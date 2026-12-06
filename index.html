@@ -47,6 +47,7 @@
       <nav class="nav-links">
         <a href="#directory">AI Directory</a>
         <a href="#apps">Apps</a>
+        <a href="#ask-mia">Ask Mia Q&amp;A</a>
         <a href="#finder">Stack Finder</a>
         <a href="#tutorials">Masterclasses</a>
         <a href="#vlog">Vlog</a>
@@ -316,6 +317,32 @@
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
       </div>
+    </section>
+
+    <!-- ASK MIA: 20 REAL QUESTIONS, STRAIGHT ANSWERS -->
+    <section id="ask-mia">
+      <div class="sec-head">
+        <div>
+          <div class="sec-kicker">💬 Ask Mia · Instant Guide</div>
+          <h2>20 Real Questions, Straight Answers</h2>
+        </div>
+        <p class="sec-sub">Not sure where to start? Pick the question closest to your goal — get the honest answer and jump straight to the right free app or setup.</p>
+      </div>
+
+      <div class="qa-toolbar">
+        <input id="ask-mia-search" class="qa-search" type="search" placeholder="Filter questions: e.g. local AI, GPU, CV, invoice, QR code, YouTube, free..." aria-label="Search Ask Mia questions" />
+        <span id="ask-mia-count" style="font-size:12px;color:#94a3b8;"></span>
+      </div>
+
+      <div class="chip-row" role="tablist" aria-label="Filter Q&A Categories" style="margin:0 0 18px;">
+        <button class="goal-chip active" data-qa-cat="all" type="button">✨ All (20)</button>
+        <button class="goal-chip" data-qa-cat="local-ai" type="button">🖥️ Local AI &amp; PC (5)</button>
+        <button class="goal-chip" data-qa-cat="apps" type="button">⚡ Free Studio Apps (6)</button>
+        <button class="goal-chip" data-qa-cat="creators" type="button">🎬 Creators &amp; Social (5)</button>
+        <button class="goal-chip" data-qa-cat="workflows" type="button">🚀 Smart Workflows (4)</button>
+      </div>
+
+      <div id="ask-mia-grid" class="qa-grid"></div>
     </section>
 
     <!-- INTERACTIVE AI STACK FINDER -->
@@ -810,6 +837,7 @@
   </script>
   <script src="app.js"></script>
   <script src="directory.js"></script>
+  <script src="ask-mia.js"></script>
   <script src="mia-brain.js"></script>
   <script src="kit-preview.js"></script>
   <script src="i18n.js"></script>
