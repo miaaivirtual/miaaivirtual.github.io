@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-06 18:13",
+  "atualizado": "2026-12-06 23:05",
   "dispatches": [
+    {
+      "badge": "AI Guide",
+      "data": "2026-12-06",
+      "titulo": "AI Has Found Weaknesses in the Encryption Protecting Our Data",
+      "resumo": "OpenAI and Anthropic say their researchers independently found weaknesses in internet encryption while testing unreleased AI models. The discoveries prompted a US security warning, raising concerns about the protection o",
+      "fb_copy": "AI Has Found Weaknesses in the Encryption Protecting Our Data\n\nOpenAI and Anthropic say their researchers independently found weaknesses in internet encryption while testing unreleased AI models.\nThe discoveries prompted a US security warning, raising concerns about the protection of private messages and sensitive information.\nBoth companies say there is no immediate threat to the public and are speeding up their mov",
+      "link": "https://www.youtube.com/@MiaAiVirtual",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI Dispatch",
       "data": "2026-12-05",
@@ -43,15 +52,6 @@
       "titulo": "AI Tool Tip: ElevenLabs",
       "resumo": "ElevenLabs is a text-to-speech platform that turns written text into speech using expressive, human-like AI voices. You can turn a written script into spoken audio and control the voice's emotion, delivery and style.",
       "fb_copy": "AI Tool Tip: ElevenLabs\n\nElevenLabs is a text-to-speech platform that turns written text into speech using expressive, human-like AI voices.\nYou can turn a written script into spoken audio and control the voice's emotion, delivery and style.\nIt helps creators, developers and content producers make audio for audiobooks, gaming, podcasts, video voiceovers and conversational agents.\n\n👉 Try ElevenLabs: https://try.eleven",
-      "link": "guides/local-ai-video-masterclass.html",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Guide",
-      "data": "2026-12-04",
-      "titulo": "AI Tool Tip: Suno",
-      "resumo": "Suno is a music company creating a platform designed to make music creation more accessible and participatory. With Suno, people can turn their songs into video clips, lyric videos or complete visual worlds ready to shar",
-      "fb_copy": "AI Tool Tip: Suno\n\nSuno is a music company creating a platform designed to make music creation more accessible and participatory.\nWith Suno, people can turn their songs into video clips, lyric videos or complete visual worlds ready to share.\nIt helps everyone from beginners to experienced musicians explore their creativity and express themselves through music.\n\nSource: Suno (official page): https://suno.com/about\n\n🤖 ",
       "link": "guides/local-ai-video-masterclass.html",
       "link_label": "Watch Vlog →"
     }
