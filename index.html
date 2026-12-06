@@ -72,9 +72,11 @@
           Hey, I'm Mia! This is my digital studio — where I share the exact AI workflows, minimalist desk setups, smart travel gear, and practical tutorials I actually love. No fluff, just clear steps you can try today.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="#finder">⚡ Build My AI Stack</a>
+          <a class="btn-primary" href="#apps">⚡ Open 15 Free Tools (No Sign-Up) →</a>
+          <a class="btn-ghost" href="#finder">⚡ Build My AI Stack</a>
           <a class="btn-ghost" href="#tutorials">📘 Explore Tutorials</a>
         </div>
+        <div class="hero-trust" style="margin:12px 0 18px;font-size:13px;font-weight:600;color:#cbd5e1;letter-spacing:0.01em;">✨ No Account · No Sign-Up · Works in 60 Seconds</div>
         <div class="socials" aria-label="Mia Social Links">
           <a class="social-pill" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener noreferrer">▶ YouTube</a>
           <a class="social-pill" href="https://www.tiktok.com/@mia.ai.virtual" target="_blank" rel="noopener noreferrer">♪ TikTok</a>
@@ -150,160 +152,167 @@
     <section id="apps">
       <div class="sec-head">
         <div>
-          <div class="sec-kicker cyan">🎛️ 15 Interactive Browser Tools · 100% Private · €0 Server</div>
-          <h2>Mia's Free Browser Studio Suite (15 Apps)</h2>
+          <div class="sec-kicker cyan">✨ 15 Free Online Tools · Private &amp; Instant</div>
+          <h2>Make What You Need in 60 Seconds</h2>
         </div>
-        <p class="sec-sub">Zero-install creative &amp; business web apps running 100% locally in your browser — no sign-up, no server uploads. Free with watermark, or unlock all 15 apps watermark-free with one shared <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a></p>
+        <p class="sec-sub">Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools free, or remove the small watermark across every tool with one <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a></p>
       </div>
 
-      <div class="grid-3">
-        <a class="card" href="visualizer.html" style="border-color:rgba(56,189,248,0.52);background:linear-gradient(135deg,rgba(56,189,248,0.11),rgba(168,85,247,0.09));">
+      <div class="chip-row" id="app-cat-bar" role="tablist" aria-label="Filter Free Tools by Goal" style="margin:0 0 22px;">
+        <button class="goal-chip app-cat-btn active" type="button" data-app-cat="all" aria-pressed="true">✨ All 15 Tools</button>
+        <button class="goal-chip app-cat-btn" type="button" data-app-cat="business" aria-pressed="false">🏪 For Your Business</button>
+        <button class="goal-chip app-cat-btn" type="button" data-app-cat="social" aria-pressed="false">📱 Social Media &amp; Music</button>
+        <button class="goal-chip app-cat-btn" type="button" data-app-cat="everyday" aria-pressed="false">🎉 Everyday &amp; Career</button>
+      </div>
+
+      <div id="apps-grid" class="grid-3">
+        <a class="card" data-cat="social" href="visualizer.html" style="border-color:rgba(56,189,248,0.52);background:linear-gradient(135deg,rgba(56,189,248,0.11),rgba(168,85,247,0.09));">
           <div class="card-top">
             <div class="icon-box">🎛️</div>
-            <span class="pill">60fps Web Audio · 8 Themes</span>
+            <span class="pill">Music Videos · 8 Themes</span>
           </div>
-          <h3>Audio Visualizer Studio</h3>
-          <p>Turn any MP3/WAV (or Demo Synth Beat) into a 16:9 YouTube or 9:16 Reels/TikTok audio-reactive video across 4 Studio + 4 Seasonal themes with WebM + Audio export.</p>
+          <h3>Music Video Visualizer</h3>
+          <p>Drop in any song or voice clip and turn it into a moving music video for YouTube, TikTok, or Reels in under a minute — ready to download and share.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="print-studio.html" style="border-color:rgba(251,191,36,0.52);background:linear-gradient(135deg,rgba(251,191,36,0.11),rgba(52,211,153,0.08));">
+        <a class="card" data-cat="business" href="print-studio.html" style="border-color:rgba(251,191,36,0.52);background:linear-gradient(135deg,rgba(251,191,36,0.11),rgba(52,211,153,0.08));">
           <div class="card-top">
             <div class="icon-box">🖨️</div>
-            <span class="pill amber">300 DPI · Front &amp; Back PDF</span>
+            <span class="pill amber">Ready to Print · Front &amp; Back</span>
           </div>
-          <h3>Business Card &amp; Flyer Studio</h3>
-          <p>Design Front &amp; Back EU Business Cards (85×55 mm) &amp; A5 Promo Flyers with 9 pro themes, live custom colors, logo upload &amp; duplex A4 sheets with crop marks.</p>
+          <h3>Business Card &amp; Flyer Maker</h3>
+          <p>Design sharp double-sided business cards and promo flyers for your shop or freelance work. Add your logo, pick your colors, and save a print-ready PDF.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="pin-studio.html" style="border-color:rgba(244,114,182,0.52);background:linear-gradient(135deg,rgba(244,114,182,0.11),rgba(251,191,36,0.08));">
+        <a class="card" data-cat="social" href="pin-studio.html" style="border-color:rgba(244,114,182,0.52);background:linear-gradient(135deg,rgba(244,114,182,0.11),rgba(251,191,36,0.08));">
           <div class="card-top">
             <div class="icon-box">📌</div>
-            <span class="pill hot">Pinterest 2:3 &amp; YouTube 16:9</span>
+            <span class="pill hot">Pinterest &amp; YouTube Covers</span>
           </div>
-          <h3>Pin &amp; Thumbnail Studio</h3>
-          <p>Design crisp, high-CTR Pinterest Pins (1000×1500) and YouTube Thumbnails (1280×720) with dark editorial themes, background photos &amp; instant PNG export.</p>
+          <h3>Pin &amp; Thumbnail Maker</h3>
+          <p>Make eye-catching Pinterest pins and YouTube video covers that people actually click. Add your photo, bold title, and download a crisp image in seconds.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="qr-studio.html" style="border-color:rgba(52,211,153,0.48);background:linear-gradient(135deg,rgba(52,211,153,0.09),rgba(56,189,248,0.07));">
+        <a class="card" data-cat="business" href="qr-studio.html" style="border-color:rgba(52,211,153,0.48);background:linear-gradient(135deg,rgba(52,211,153,0.09),rgba(56,189,248,0.07));">
           <div class="card-top">
             <div class="icon-box">📱</div>
-            <span class="pill green">Wi-Fi · WhatsApp · SVG/PNG</span>
+            <span class="pill green">Wi-Fi · WhatsApp · Links</span>
           </div>
-          <h3>Branded QR Code Studio</h3>
-          <p>Generate scannable QR codes for URLs, Wi-Fi, WhatsApp &amp; vCards with custom colors, rounded/dot modules, center logo upload, frame labels &amp; SVG/PNG export.</p>
+          <h3>Custom QR Code Maker</h3>
+          <p>Create scannable QR codes for your website, café Wi-Fi, WhatsApp chat, or contact card — styled with your brand colors, center logo, and a neat label.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="invoice-studio.html" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(148,163,184,0.06));">
+        <a class="card" data-cat="business" href="invoice-studio.html" style="border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(148,163,184,0.06));">
           <div class="card-top">
             <div class="icon-box">🧾</div>
-            <span class="pill">Invoices &amp; Quotes · A4 PDF</span>
+            <span class="pill">Invoices &amp; Quotes · PDF</span>
           </div>
-          <h3>Instant Invoice &amp; Quote Studio</h3>
-          <p>Create clean Invoices &amp; Quotes with your logo, multi-row items, automatic IVA/VAT &amp; discount totals (€, $, £, R$), custom brand colors &amp; 1-click A4 PDF.</p>
+          <h3>Simple Invoice &amp; Quote Maker</h3>
+          <p>Send clean, professional invoices and client quotes in 60 seconds. Add your logo and items — taxes, discounts, and totals calculate automatically in €, $, £, or R$.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="carousel-studio.html" style="border-color:rgba(167,139,250,0.5);background:linear-gradient(135deg,rgba(167,139,250,0.10),rgba(244,114,182,0.07));">
+        <a class="card" data-cat="social" href="carousel-studio.html" style="border-color:rgba(167,139,250,0.5);background:linear-gradient(135deg,rgba(167,139,250,0.10),rgba(244,114,182,0.07));">
           <div class="card-top">
             <div class="icon-box">🎠</div>
-            <span class="pill violet">Instagram 4:5 &amp; LinkedIn</span>
+            <span class="pill violet">Instagram &amp; LinkedIn Slides</span>
           </div>
-          <h3>Social Carousel Studio</h3>
-          <p>Build up to 8 cohesive swipeable slides (1080×1350 or 1080×1080) with author avatar, 6 editorial presets, live custom colors &amp; 1-click all-slides PNG export.</p>
+          <h3>Social Carousel Maker</h3>
+          <p>Turn your tips or story into up to 8 swipeable slides for Instagram or LinkedIn with your profile photo and matching colors — then download every slide in one click.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="social-banner-studio.html" style="border-color:rgba(56,189,248,0.48);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(167,139,250,0.07));">
+        <a class="card" data-cat="social" href="social-banner-studio.html" style="border-color:rgba(56,189,248,0.48);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(167,139,250,0.07));">
           <div class="card-top">
             <div class="icon-box">🖼️</div>
-            <span class="pill">YouTube · LinkedIn · X · Twitch</span>
+            <span class="pill">YouTube · LinkedIn · X · Facebook</span>
           </div>
-          <h3>Social Banner &amp; Cover Studio</h3>
-          <p>Exact-pixel banners (YouTube 2560×1440 with Safe-Zone guide, LinkedIn, X, Twitch &amp; Facebook) with logo/photo upload, custom colors &amp; full-res PNG export.</p>
+          <h3>Channel Banner &amp; Cover Maker</h3>
+          <p>Build perfectly sized cover banners for YouTube, LinkedIn, X, Twitch, or Facebook so your text never gets awkwardly cut off on phones or laptops.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="menu-studio.html" style="border-color:rgba(251,191,36,0.45);background:linear-gradient(135deg,rgba(251,191,36,0.09),rgba(244,114,182,0.06));">
+        <a class="card" data-cat="business" href="menu-studio.html" style="border-color:rgba(251,191,36,0.45);background:linear-gradient(135deg,rgba(251,191,36,0.09),rgba(244,114,182,0.06));">
           <div class="card-top">
             <div class="icon-box">🍽️</div>
-            <span class="pill amber">A4 / A5 · 300 DPI PDF</span>
+            <span class="pill amber">Cafés · Salons · Print PDF</span>
           </div>
-          <h3>Restaurant Menu &amp; Price List Studio</h3>
-          <p>Design café menus, restaurant cards or salon price lists across 5 editorial themes + custom colors, with categorized sections &amp; 300 DPI PNG / A4 PDF export.</p>
+          <h3>Menu &amp; Price List Maker</h3>
+          <p>Create a warm, easy-to-read menu for your café, restaurant, or beauty salon. Organize your items and prices, match your style, and print or share online.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="mockup-studio.html" style="border-color:rgba(244,114,182,0.48);background:linear-gradient(135deg,rgba(244,114,182,0.09),rgba(56,189,248,0.07));">
+        <a class="card" data-cat="social" href="mockup-studio.html" style="border-color:rgba(244,114,182,0.48);background:linear-gradient(135deg,rgba(244,114,182,0.09),rgba(56,189,248,0.07));">
           <div class="card-top">
             <div class="icon-box">💻</div>
-            <span class="pill hot">macOS · iPhone 15 · 2K PNG</span>
+            <span class="pill hot">Phone &amp; Laptop Frames</span>
           </div>
-          <h3>Screenshot &amp; Device Mockup Studio</h3>
-          <p>Drop or paste any screenshot into a sleek macOS window, iPhone 15 frame or floating card over custom studio gradients — ready for Gumroad, Product Hunt &amp; X.</p>
+          <h3>Screenshot Mockup Maker</h3>
+          <p>Paste any screenshot and instantly place it inside a clean laptop or iPhone frame over a smooth studio background — perfect for showcasing apps, websites, or products.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="certificate-studio.html" style="border-color:rgba(251,191,36,0.45);background:linear-gradient(135deg,rgba(251,191,36,0.09),rgba(167,139,250,0.06));">
+        <a class="card" data-cat="everyday" href="certificate-studio.html" style="border-color:rgba(251,191,36,0.45);background:linear-gradient(135deg,rgba(251,191,36,0.09),rgba(167,139,250,0.06));">
           <div class="card-top">
             <div class="icon-box">🏅</div>
-            <span class="pill amber">A4 Landscape · 300 DPI</span>
+            <span class="pill amber">Courses · Awards · Print PDF</span>
           </div>
-          <h3>Certificate &amp; Diploma Studio</h3>
-          <p>Generate print-ready course &amp; workshop certificates (2480×1754) with classic or modern borders, logo/seal upload, credential ID &amp; A4 Landscape PDF/PNG export.</p>
+          <h3>Certificate &amp; Award Maker</h3>
+          <p>Celebrate students, team members, or workshop guests with a polished certificate. Pick a classic or modern border, add your logo or seal, and print in seconds.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="signature-studio.html" style="border-color:rgba(52,211,153,0.45);background:linear-gradient(135deg,rgba(52,211,153,0.09),rgba(56,189,248,0.06));">
+        <a class="card" data-cat="business" href="signature-studio.html" style="border-color:rgba(52,211,153,0.45);background:linear-gradient(135deg,rgba(52,211,153,0.09),rgba(56,189,248,0.06));">
           <div class="card-top">
             <div class="icon-box">✉️</div>
             <span class="pill green">Gmail · Outlook · Apple Mail</span>
           </div>
-          <h3>Pro Email Signature Generator</h3>
-          <p>Build email-safe HTML signatures across 4 clean layouts with avatar, social links, custom brand accent &amp; 1-click Rich HTML copy straight into Gmail or Outlook.</p>
+          <h3>Email Signature Maker</h3>
+          <p>Look polished in every email you send. Add your photo, role, phone, and social links, then copy and paste your signature straight into Gmail, Outlook, or Apple Mail.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="linkbio-studio.html" style="border-color:rgba(167,139,250,0.48);background:linear-gradient(135deg,rgba(167,139,250,0.09),rgba(52,211,153,0.06));">
+        <a class="card" data-cat="social" href="linkbio-studio.html" style="border-color:rgba(167,139,250,0.48);background:linear-gradient(135deg,rgba(167,139,250,0.09),rgba(52,211,153,0.06));">
           <div class="card-top">
             <div class="icon-box">🔗</div>
-            <span class="pill violet">1-Click index.html · €0 Hosting</span>
+            <span class="pill violet">Free Forever · Mobile Ready</span>
           </div>
-          <h3>€0 Link-in-Bio Page Generator</h3>
-          <p>Visually build your own mobile Link-in-Bio page (avatar, WhatsApp button, unlimited links, 6 themes) and export a single <code>index.html</code> ready for €0 Netlify/GitHub hosting.</p>
+          <h3>Free Link-in-Bio Page Maker</h3>
+          <p>Put all your important links, photo, and a direct WhatsApp button on one clean mobile page — download your ready-to-publish file with zero monthly fees.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="cv-studio.html" style="border-color:rgba(56,189,248,0.48);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(52,211,153,0.06));">
+        <a class="card" data-cat="everyday" href="cv-studio.html" style="border-color:rgba(56,189,248,0.48);background:linear-gradient(135deg,rgba(56,189,248,0.09),rgba(52,211,153,0.06));">
           <div class="card-top">
             <div class="icon-box">📄</div>
-            <span class="pill">ATS-Friendly · A4 PDF</span>
+            <span class="pill">Job-Ready · Clean A4 PDF</span>
           </div>
-          <h3>Minimalist ATS CV / Resume Studio</h3>
-          <p>Craft a crisp, recruiter-friendly A4 Resume across 4 modern layouts with custom accent colors, optional photo, skills tags &amp; instant print-ready A4 PDF export.</p>
+          <h3>CV &amp; Resume Maker</h3>
+          <p>Build a clear, modern resume that hiring managers can scan effortlessly. Choose from 4 clean layouts, add an optional photo and skills, and download a print-ready PDF.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="logo-studio.html" style="border-color:rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(251,191,36,0.10),rgba(168,85,247,0.07));">
+        <a class="card" data-cat="business" href="logo-studio.html" style="border-color:rgba(251,191,36,0.5);background:linear-gradient(135deg,rgba(251,191,36,0.10),rgba(168,85,247,0.07));">
           <div class="card-top">
             <div class="icon-box">✦</div>
-            <span class="pill amber">2000×2000 PNG · Vector SVG</span>
+            <span class="pill amber">Logos · Icons · Transparent PNG</span>
           </div>
-          <h3>Minimalist Logo &amp; Brand Mark Studio</h3>
-          <p>Design crisp logos, circular badges &amp; app icons with 18 vector symbols, 5 layouts, 6 pro palettes, transparent background toggle &amp; instant 2K PNG / Vector SVG export.</p>
+          <h3>Simple Logo &amp; Icon Maker</h3>
+          <p>Create a clean, memorable logo or badge for your new business, side project, or channel. Pair 18 crisp symbols with curated color palettes and save with a transparent background.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
 
-        <a class="card" href="event-invite-studio.html" style="border-color:rgba(244,114,182,0.5);background:linear-gradient(135deg,rgba(244,114,182,0.10),rgba(251,191,36,0.08));">
+        <a class="card" data-cat="everyday" href="event-invite-studio.html" style="border-color:rgba(244,114,182,0.5);background:linear-gradient(135deg,rgba(244,114,182,0.10),rgba(251,191,36,0.08));">
           <div class="card-top">
             <div class="icon-box">🎟️</div>
-            <span class="pill hot">Story 9:16 · A5 300 DPI PDF</span>
+            <span class="pill hot">WhatsApp Story &amp; Printable Card</span>
           </div>
-          <h3>Event Poster &amp; Invite Studio</h3>
-          <p>Create WhatsApp/IG Story invites (1080×1920) &amp; A5 300 DPI print cards across 6 curated themes (Gala, Neon, Christmas &amp; NYE) with cover photo upload &amp; A5 PDF print.</p>
+          <h3>Birthday &amp; Event Invite Maker</h3>
+          <p>Make lovely birthday, party, dinner, or holiday invitations in a minute. Add a favorite photo and save a phone-ready WhatsApp invite plus a printable card.</p>
           <div class="card-foot"><span>Try Live Free →</span><span>↗</span></div>
         </a>
       </div>
@@ -819,6 +828,29 @@
     </form>
   </aside>
 
+  <script>
+    (function () {
+      var bar = document.getElementById("app-cat-bar");
+      var grid = document.getElementById("apps-grid");
+      if (!bar || !grid) return;
+      var btns = bar.querySelectorAll(".app-cat-btn");
+      var cards = grid.querySelectorAll("a.card[data-cat]");
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var cat = btn.getAttribute("data-app-cat") || "all";
+          btns.forEach(function (b) {
+            var isActive = b === btn;
+            b.classList.toggle("active", isActive);
+            b.setAttribute("aria-pressed", isActive ? "true" : "false");
+          });
+          cards.forEach(function (card) {
+            var show = cat === "all" || card.getAttribute("data-cat") === cat;
+            card.style.display = show ? "" : "none";
+          });
+        });
+      });
+    })();
+  </script>
   <script src="app.js"></script>
   <script src="directory.js"></script>
   <script src="mia-brain.js"></script>

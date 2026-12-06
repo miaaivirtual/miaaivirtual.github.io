@@ -24,6 +24,8 @@
       "Smart AI Tools , Step-by-Step Guides & Everyday Tech": "Ferramentas de IA, Guias Passo a Passo & Tecnologia Prática",
       "Smart AI Tools, Step-by-Step Guides & Everyday Tech": "Ferramentas de IA, Guias Passo a Passo & Tecnologia Prática",
       "Hey, I'm Mia! This is my digital studio — where I share the exact AI workflows, minimalist desk setups, smart travel gear, and practical tutorials I actually love. No fluff, just clear steps you can try today.": "Olá, sou a Mia! Este é o meu estúdio digital — onde partilho os fluxos de IA, setups minimalistas, tecnologia de viagem e tutoriais práticos que realmente uso. Sem rodeios, só passos claros para experimentares hoje.",
+      "⚡ Open 15 Free Tools (No Sign-Up) →": "⚡ Abrir 15 Ferramentas Grátis (Sem Registo) →",
+      "✨ No Account · No Sign-Up · Works in 60 Seconds": "✨ Sem Conta · Sem Registo · Funciona em 60 Segundos",
       "⚡ Build My AI Stack": "⚡ Montar o Meu Stack IA",
       "📘 Explore Tutorials": "📘 Explorar Tutoriais",
       "Explore 15 Free Browser Apps →": "Explorar 15 Apps Grátis →",
@@ -53,6 +55,7 @@
       // Section Headings (H2)
       "There's a Mia Pick For That": "Há uma Escolha da Mia Para Isso",
       "Mia's Free Browser Studio Suite (15 Apps)": "Suite de Estúdio Grátis no Browser (15 Apps)",
+      "Make What You Need in 60 Seconds": "Cria o Que Precisas em 60 Segundos",
       "Interactive Creator Studio Apps": "Apps Interativas do Estúdio (Grátis)",
       "Mia's AI Stack Finder": "Descobridor de Stack IA da Mia",
       "Top AI Creator Tools": "Melhores Ferramentas de IA",
@@ -66,6 +69,7 @@
 
       // Section Kickers
       "🎛️ 15 Interactive Browser Tools · 100% Private · €0 Server": "🎛️ 15 Ferramentas no Browser · 100% Privadas · 0 € Servidor",
+      "✨ 15 Free Online Tools · Private & Instant": "✨ 15 Ferramentas Online Grátis · Privadas e Imediatas",
       "⚡ Interactive Recommender": "⚡ Recomendador Interativo",
       "🚀 Handpicked AI Software": "🚀 Software de IA Selecionado",
       "📘 Practical Guides": "📘 Guias Práticos",
@@ -92,6 +96,62 @@
       "🖥️ Minimalist Desk Setup": "🖥️ Secretária Minimalista",
       "✈️ Smart Travel Kit": "✈️ Kit de Viagem Inteligente",
       "🔒 Privacy & Deep Focus": "🔒 Privacidade & Foco Profundo",
+
+      // Apps Goal Filter Bar
+      "✨ All 15 Tools": "✨ Todas as 15 Ferramentas",
+      "🏪 For Your Business": "🏪 Para o Teu Negócio",
+      "📱 Social Media & Music": "📱 Redes Sociais & Música",
+      "🎉 Everyday & Career": "🎉 Dia a Dia & Carreira",
+
+      // 15 Studio App Pills (Human-Friendly)
+      "Music Videos · 8 Themes": "Vídeos Musicais · 8 Temas",
+      "Ready to Print · Front & Back": "Pronto a Imprimir · Frente & Verso",
+      "Pinterest & YouTube Covers": "Capas Pinterest & YouTube",
+      "Wi-Fi · WhatsApp · Links": "Wi-Fi · WhatsApp · Links",
+      "Invoices & Quotes · PDF": "Faturas & Orçamentos · PDF",
+      "Instagram & LinkedIn Slides": "Slides Instagram & LinkedIn",
+      "YouTube · LinkedIn · X · Facebook": "YouTube · LinkedIn · X · Facebook",
+      "Cafés · Salons · Print PDF": "Cafés · Salões · PDF Impressão",
+      "Phone & Laptop Frames": "Molduras Telemóvel & Portátil",
+      "Courses · Awards · Print PDF": "Cursos · Prémios · PDF Impressão",
+      "Free Forever · Mobile Ready": "Grátis Para Sempre · Mobile",
+      "Job-Ready · Clean A4 PDF": "Pronto a Enviar · PDF A4 Limpo",
+      "Logos · Icons · Transparent PNG": "Logótipos · Ícones · PNG Transparente",
+      "WhatsApp Story & Printable Card": "Story WhatsApp & Cartão Imprimível",
+
+      // 15 Studio App Titles (Human-Friendly)
+      "Music Video Visualizer": "Criador de Vídeos Musicais",
+      "Business Card & Flyer Maker": "Cartões de Visita & Flyers",
+      "Pin & Thumbnail Maker": "Criador de Pins & Thumbnails",
+      "Custom QR Code Maker": "Gerador de QR Codes Personalizados",
+      "Simple Invoice & Quote Maker": "Criador de Faturas & Orçamentos",
+      "Social Carousel Maker": "Criador de Carrosséis Sociais",
+      "Channel Banner & Cover Maker": "Criador de Banners & Capas",
+      "Menu & Price List Maker": "Criador de Menus & Preçários",
+      "Screenshot Mockup Maker": "Criador de Mockups de Ecrã",
+      "Certificate & Award Maker": "Criador de Certificados & Diplomas",
+      "Email Signature Maker": "Criador de Assinaturas de Email",
+      "Free Link-in-Bio Page Maker": "Criador de Página Link-in-Bio",
+      "CV & Resume Maker": "Criador de CV & Currículo",
+      "Simple Logo & Icon Maker": "Criador de Logótipos & Ícones",
+      "Birthday & Event Invite Maker": "Criador de Convites & Festas",
+
+      // 15 Studio App Descriptions (Human-Friendly)
+      "Drop in any song or voice clip and turn it into a moving music video for YouTube, TikTok, or Reels in under a minute — ready to download and share.": "Carrega qualquer música ou áudio e transforma-o num vídeo animado para YouTube, TikTok ou Reels em menos de um minuto — pronto a descarregar e partilhar.",
+      "Design sharp double-sided business cards and promo flyers for your shop or freelance work. Add your logo, pick your colors, and save a print-ready PDF.": "Cria cartões de visita frente e verso e flyers promocionais para a tua loja ou serviço. Adiciona o teu logótipo, escolhe as cores e guarda um PDF pronto a imprimir.",
+      "Make eye-catching Pinterest pins and YouTube video covers that people actually click. Add your photo, bold title, and download a crisp image in seconds.": "Cria pins para o Pinterest e capas de YouTube apelativas que chamam a atenção. Adiciona a tua foto, um título forte e descarrega a imagem em segundos.",
+      "Create scannable QR codes for your website, café Wi-Fi, WhatsApp chat, or contact card — styled with your brand colors, center logo, and a neat label.": "Cria códigos QR prontos a ler para o teu site, Wi-Fi do café, WhatsApp ou contacto — com as cores da tua marca, logótipo no centro e legenda.",
+      "Send clean, professional invoices and client quotes in 60 seconds. Add your logo and items — taxes, discounts, and totals calculate automatically in €, $, £, or R$.": "Envia faturas e orçamentos limpos e profissionais em 60 segundos. Adiciona o teu logótipo e itens — impostos, descontos e totais são calculados automaticamente em €, $, £ ou R$.",
+      "Turn your tips or story into up to 8 swipeable slides for Instagram or LinkedIn with your profile photo and matching colors — then download every slide in one click.": "Transforma as tuas dicas ou história em até 8 slides para Instagram ou LinkedIn com a tua foto de perfil e cores coordenadas — e descarrega tudo num clique.",
+      "Build perfectly sized cover banners for YouTube, LinkedIn, X, Twitch, or Facebook so your text never gets awkwardly cut off on phones or laptops.": "Cria capas e banners com as medidas certas para YouTube, LinkedIn, X, Twitch ou Facebook para que o teu texto nunca fique cortado no telemóvel ou computador.",
+      "Create a warm, easy-to-read menu for your café, restaurant, or beauty salon. Organize your items and prices, match your style, and print or share online.": "Cria uma ementa ou tabela de preços elegante e fácil de ler para o teu café, restaurante ou salão. Organiza os itens, ajusta o estilo e imprime ou partilha online.",
+      "Paste any screenshot and instantly place it inside a clean laptop or iPhone frame over a smooth studio background — perfect for showcasing apps, websites, or products.": "Cola qualquer captura de ecrã e coloca-a de imediato numa moldura elegante de portátil ou iPhone com fundo de estúdio — ideal para apresentar apps, sites ou produtos.",
+      "Celebrate students, team members, or workshop guests with a polished certificate. Pick a classic or modern border, add your logo or seal, and print in seconds.": "Celebra alunos, colegas ou participantes de workshops com um certificado elegante. Escolhe uma moldura clássica ou moderna, adiciona o logótipo e imprime em segundos.",
+      "Look polished in every email you send. Add your photo, role, phone, and social links, then copy and paste your signature straight into Gmail, Outlook, or Apple Mail.": "Passa uma imagem profissional em cada email que envias. Adiciona foto, cargo, telefone e redes sociais, e cola a assinatura diretamente no Gmail, Outlook ou Apple Mail.",
+      "Put all your important links, photo, and a direct WhatsApp button on one clean mobile page — download your ready-to-publish file with zero monthly fees.": "Reúne todos os teus links importantes, foto e botão direto de WhatsApp numa página limpa para telemóvel — descarrega o ficheiro pronto a publicar sem mensalidades.",
+      "Build a clear, modern resume that hiring managers can scan effortlessly. Choose from 4 clean layouts, add an optional photo and skills, and download a print-ready PDF.": "Cria um currículo claro e moderno que os recrutadores leem sem esforço. Escolhe entre 4 layouts limpos, adiciona foto opcional e competências, e descarrega em PDF.",
+      "Create a clean, memorable logo or badge for your new business, side project, or channel. Pair 18 crisp symbols with curated color palettes and save with a transparent background.": "Cria um logótipo ou selo memorável para o teu negócio, projeto ou canal. Combina 18 símbolos nítidos com paletas selecionadas e guarda com fundo transparente.",
+      "Make lovely birthday, party, dinner, or holiday invitations in a minute. Add a favorite photo and save a phone-ready WhatsApp invite plus a printable card.": "Cria convites bonitos para aniversários, festas, jantares ou feriados num minuto. Adiciona uma foto especial e guarda o convite para WhatsApp e versão imprimível.",
 
       // 15 Studio App Pills
       "60fps Web Audio · 8 Themes": "Web Audio 60fps · 8 Temas",
@@ -404,6 +464,8 @@
       "Smart AI Tools , Step-by-Step Guides & Everyday Tech": "Herramientas de IA, Guías Paso a Paso y Tecnología Práctica",
       "Smart AI Tools, Step-by-Step Guides & Everyday Tech": "Herramientas de IA, Guías Paso a Paso y Tecnología Práctica",
       "Hey, I'm Mia! This is my digital studio — where I share the exact AI workflows, minimalist desk setups, smart travel gear, and practical tutorials I actually love. No fluff, just clear steps you can try today.": "¡Hola, soy Mia! Este es mi estudio digital, donde comparto los flujos de IA, escritorios minimalistas, tecnología de viaje y tutoriales prácticos que realmente uso. Sin relleno, solo pasos claros para probar hoy.",
+      "⚡ Open 15 Free Tools (No Sign-Up) →": "⚡ Abrir 15 Herramientas Gratis (Sin Registro) →",
+      "✨ No Account · No Sign-Up · Works in 60 Seconds": "✨ Sin Cuenta · Sin Registro · Funciona en 60 Segundos",
       "⚡ Build My AI Stack": "⚡ Crear Mi Stack IA",
       "📘 Explore Tutorials": "📘 Explorar Tutoriales",
       "Explore 15 Free Browser Apps →": "Explorar 15 Apps Gratis →",
@@ -433,6 +495,7 @@
       // Section Headings (H2)
       "There's a Mia Pick For That": "Hay una Elección de Mia Para Eso",
       "Mia's Free Browser Studio Suite (15 Apps)": "Suite de Estudio Gratis en tu Navegador (15 Apps)",
+      "Make What You Need in 60 Seconds": "Crea Lo Que Necesitas en 60 Segundos",
       "Interactive Creator Studio Apps": "Apps Interactivas de Estudio (Gratis)",
       "Mia's AI Stack Finder": "Buscador de Stack IA de Mia",
       "Top AI Creator Tools": "Mejores Herramientas de IA",
@@ -446,6 +509,7 @@
 
       // Section Kickers
       "🎛️ 15 Interactive Browser Tools · 100% Private · €0 Server": "🎛️ 15 Herramientas en el Navegador · 100% Privadas · 0 € Servidor",
+      "✨ 15 Free Online Tools · Private & Instant": "✨ 15 Herramientas Online Gratis · Privadas al Instante",
       "⚡ Interactive Recommender": "⚡ Recomendador Interactivo",
       "🚀 Handpicked AI Software": "🚀 Software de IA Seleccionado",
       "📘 Practical Guides": "📘 Guías Prácticas",
@@ -472,6 +536,62 @@
       "🖥️ Minimalist Desk Setup": "🖥️ Escritorio Minimalista",
       "✈️ Smart Travel Kit": "✈️ Kit de Viaje Inteligente",
       "🔒 Privacy & Deep Focus": "🔒 Privacidad y Enfoque",
+
+      // Apps Goal Filter Bar
+      "✨ All 15 Tools": "✨ Las 15 Herramientas",
+      "🏪 For Your Business": "🏪 Para Tu Negocio",
+      "📱 Social Media & Music": "📱 Redes Sociales y Música",
+      "🎉 Everyday & Career": "🎉 Día a Día y Carrera",
+
+      // 15 Studio App Pills (Human-Friendly)
+      "Music Videos · 8 Themes": "Videos Musicales · 8 Temas",
+      "Ready to Print · Front & Back": "Listo para Imprimir · Doble Cara",
+      "Pinterest & YouTube Covers": "Portadas Pinterest y YouTube",
+      "Wi-Fi · WhatsApp · Links": "Wi-Fi · WhatsApp · Enlaces",
+      "Invoices & Quotes · PDF": "Facturas y Presupuestos · PDF",
+      "Instagram & LinkedIn Slides": "Diapositivas Instagram y LinkedIn",
+      "YouTube · LinkedIn · X · Facebook": "YouTube · LinkedIn · X · Facebook",
+      "Cafés · Salons · Print PDF": "Cafés · Salones · PDF Impresión",
+      "Phone & Laptop Frames": "Marcos Móvil y Portátil",
+      "Courses · Awards · Print PDF": "Cursos · Premios · PDF Impresión",
+      "Free Forever · Mobile Ready": "Gratis Para Siempre · Móvil",
+      "Job-Ready · Clean A4 PDF": "Listo para Enviar · PDF A4 Limpio",
+      "Logos · Icons · Transparent PNG": "Logos · Iconos · PNG Transparente",
+      "WhatsApp Story & Printable Card": "Story WhatsApp y Tarjeta Imprimible",
+
+      // 15 Studio App Titles (Human-Friendly)
+      "Music Video Visualizer": "Creador de Videos Musicales",
+      "Business Card & Flyer Maker": "Tarjetas de Visita y Flyers",
+      "Pin & Thumbnail Maker": "Creador de Pins y Miniaturas",
+      "Custom QR Code Maker": "Creador de Códigos QR Personalizados",
+      "Simple Invoice & Quote Maker": "Creador de Facturas y Presupuestos",
+      "Social Carousel Maker": "Creador de Carruseles Sociales",
+      "Channel Banner & Cover Maker": "Creador de Banners y Portadas",
+      "Menu & Price List Maker": "Creador de Menús y Listas de Precios",
+      "Screenshot Mockup Maker": "Creador de Mockups de Capturas",
+      "Certificate & Award Maker": "Creador de Certificados y Diplomas",
+      "Email Signature Maker": "Creador de Firmas de Correo",
+      "Free Link-in-Bio Page Maker": "Creador de Página Link-in-Bio",
+      "CV & Resume Maker": "Creador de CV y Currículum",
+      "Simple Logo & Icon Maker": "Creador de Logotipos e Iconos",
+      "Birthday & Event Invite Maker": "Creador de Invitaciones y Fiestas",
+
+      // 15 Studio App Descriptions (Human-Friendly)
+      "Drop in any song or voice clip and turn it into a moving music video for YouTube, TikTok, or Reels in under a minute — ready to download and share.": "Sube cualquier canción o audio y conviértelo en un video animado para YouTube, TikTok o Reels en menos de un minuto — listo para descargar y compartir.",
+      "Design sharp double-sided business cards and promo flyers for your shop or freelance work. Add your logo, pick your colors, and save a print-ready PDF.": "Diseña tarjetas de visita a doble cara y flyers promocionales para tu negocio o servicio. Añade tu logo, elige tus colores y guarda un PDF listo para imprimir.",
+      "Make eye-catching Pinterest pins and YouTube video covers that people actually click. Add your photo, bold title, and download a crisp image in seconds.": "Crea pins llamativos para Pinterest y portadas de YouTube que inviten a hacer clic. Añade tu foto, un título claro y descarga la imagen en segundos.",
+      "Create scannable QR codes for your website, café Wi-Fi, WhatsApp chat, or contact card — styled with your brand colors, center logo, and a neat label.": "Crea códigos QR escaneables para tu web, Wi-Fi del local, WhatsApp o tarjeta de contacto — con los colores de tu marca, tu logo en el centro y etiqueta.",
+      "Send clean, professional invoices and client quotes in 60 seconds. Add your logo and items — taxes, discounts, and totals calculate automatically in €, $, £, or R$.": "Envía facturas y presupuestos limpios y profesionales en 60 segundos. Añade tu logo y conceptos — impuestos, descuentos y totales se calculan solos en €, $, £ o R$.",
+      "Turn your tips or story into up to 8 swipeable slides for Instagram or LinkedIn with your profile photo and matching colors — then download every slide in one click.": "Convierte tus consejos o historia en hasta 8 diapositivas para Instagram o LinkedIn con tu foto de perfil y colores a juego — y descárgalas todas en un clic.",
+      "Build perfectly sized cover banners for YouTube, LinkedIn, X, Twitch, or Facebook so your text never gets awkwardly cut off on phones or laptops.": "Crea portadas y banners con las medidas exactas para YouTube, LinkedIn, X, Twitch o Facebook para que tu texto nunca salga cortado en móviles o portátiles.",
+      "Create a warm, easy-to-read menu for your café, restaurant, or beauty salon. Organize your items and prices, match your style, and print or share online.": "Crea una carta o lista de precios bonita y fácil de leer para tu café, restaurante o salón. Organiza tus servicios y precios, elige tu estilo e imprime o comparte.",
+      "Paste any screenshot and instantly place it inside a clean laptop or iPhone frame over a smooth studio background — perfect for showcasing apps, websites, or products.": "Pega cualquier captura de pantalla y colócala al instante en un marco limpio de portátil o iPhone con fondo de estudio — ideal para mostrar apps, webs o productos.",
+      "Celebrate students, team members, or workshop guests with a polished certificate. Pick a classic or modern border, add your logo or seal, and print in seconds.": "Reconoce a alumnos, compañeros o asistentes de talleres con un certificado elegante. Elige un borde clásico o moderno, añade tu logo o sello e imprime en segundos.",
+      "Look polished in every email you send. Add your photo, role, phone, and social links, then copy and paste your signature straight into Gmail, Outlook, or Apple Mail.": "Da una imagen profesional en cada correo que envíes. Añade tu foto, cargo, teléfono y redes sociales, y pega tu firma directamente en Gmail, Outlook o Apple Mail.",
+      "Put all your important links, photo, and a direct WhatsApp button on one clean mobile page — download your ready-to-publish file with zero monthly fees.": "Reúne todos tus enlaces importantes, foto y botón directo de WhatsApp en una página limpia para móvil — descarga tu archivo listo para publicar sin cuotas mensuales.",
+      "Build a clear, modern resume that hiring managers can scan effortlessly. Choose from 4 clean layouts, add an optional photo and skills, and download a print-ready PDF.": "Crea un currículum claro y moderno que los reclutadores lean fácilmente. Elige entre 4 diseños limpios, añade foto opcional y habilidades, y descárgalo en PDF.",
+      "Create a clean, memorable logo or badge for your new business, side project, or channel. Pair 18 crisp symbols with curated color palettes and save with a transparent background.": "Crea un logotipo o insignia memorable para tu negocio, proyecto o canal. Combina 18 símbolos nítidos con paletas cuidadas y guárdalo con fondo transparente.",
+      "Make lovely birthday, party, dinner, or holiday invitations in a minute. Add a favorite photo and save a phone-ready WhatsApp invite plus a printable card.": "Crea invitaciones bonitas para cumpleaños, fiestas, cenas o celebraciones en un minuto. Añade una foto especial y guarda la invitación para WhatsApp y versión imprimible.",
 
       // 15 Studio App Pills
       "60fps Web Audio · 8 Themes": "Web Audio 60fps · 8 Temas",
@@ -767,6 +887,8 @@
   // Rich-HTML translations for paragraphs containing inline links/strong tags so links remain clickable
   const HTML_MAP = {
     pt: {
+      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools free, or remove the small watermark across every tool with one Pro Pass →":
+        'Tudo funciona diretamente no teu browser — sem conta, sem downloads, e os teus ficheiros ficam no teu dispositivo. Usa as 15 ferramentas grátis, ou remove a pequena marca de água em todas com um único <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
       "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. Free with watermark, or unlock all 15 apps watermark-free with one shared Pro Pass →":
         'Apps criativas e de negócio sem instalação, a correr 100% localmente no teu browser — sem registo nem uploads para servidor. Grátis com marca de água, ou desbloqueia as 15 apps sem marca de água com um único <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
       "Need help after buying? If you purchased a course or starter kit and got stuck or have questions, email me at miavirtual26@gmail.com — I'm happy to help whenever I can! (PT: Compraste um curso ou kit e ficaste com dúvidas? Manda email para miavirtual26@gmail.com — faço sempre o possível para ajudar!)":
@@ -779,6 +901,8 @@
         '© 2026 Mia\'s Corner · Tecnologia, Tutoriais IA &amp; L81 Studio Lab · <a href="mailto:miavirtual26@gmail.com" style="color:var(--accent);text-decoration:none;">miavirtual26@gmail.com</a>'
     },
     es: {
+      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools free, or remove the small watermark across every tool with one Pro Pass →":
+        'Todo funciona directamente en tu navegador — sin cuenta, sin descargas, y tus archivos se quedan en tu dispositivo. Usa las 15 herramientas gratis, o quita la pequeña marca de agua en todas con un solo <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
       "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. Free with watermark, or unlock all 15 apps watermark-free with one shared Pro Pass →":
         'Apps creativas y de negocio sin instalación que funcionan 100% en tu navegador — sin registro ni subidas a servidor. Gratis con marca de agua, o desbloquea las 15 apps sin marca de agua con un solo <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
       "Need help after buying? If you purchased a course or starter kit and got stuck or have questions, email me at miavirtual26@gmail.com — I'm happy to help whenever I can! (PT: Compraste um curso ou kit e ficaste com dúvidas? Manda email para miavirtual26@gmail.com — faço sempre o possível para ajudar!)":
@@ -807,6 +931,7 @@
       "h3",
       ".hero-desc",
       ".hero-sub",
+      ".hero-trust",
       ".float-badge",
       "#holo-sub",
       ".sec-kicker",
@@ -819,6 +944,7 @@
       ".card-foot button",
       ".card-foot a",
       ".goal-chip",
+      ".app-cat-btn",
       ".hero-actions a",
       "#pro-unlock-btn",
       "#pro-pill",
