@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-05 23:03",
+  "atualizado": "2026-12-06 00:09",
   "dispatches": [
+    {
+      "badge": "AI Dispatch",
+      "data": "2026-12-05",
+      "titulo": "AI Tool Tip: ComfyUI",
+      "resumo": "ComfyUI is available as a cloud-based tool, with no setup needed. You can load a ready-made workflow and update it using your own images or text prompts.",
+      "fb_copy": "AI Tool Tip: ComfyUI\n\nComfyUI is available as a cloud-based tool, with no setup needed.\nYou can load a ready-made workflow and update it using your own images or text prompts.\nIt comes with pre-installed models and custom nodes, helping users get started without managing local installations.\nTeam collaboration is also among its cloud features.\n\n👉 Try ComfyUI: https://www.comfy.org?via=mia-ai (on Instagram: link in bi",
+      "link": "https://www.youtube.com/@MiaAiVirtual",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI History",
       "data": "2026-12-05",
@@ -44,15 +53,6 @@
       "resumo": "Suno is a music company creating a platform designed to make music creation more accessible and participatory. With Suno, people can turn their songs into video clips, lyric videos or complete visual worlds ready to shar",
       "fb_copy": "AI Tool Tip: Suno\n\nSuno is a music company creating a platform designed to make music creation more accessible and participatory.\nWith Suno, people can turn their songs into video clips, lyric videos or complete visual worlds ready to share.\nIt helps everyone from beginners to experienced musicians explore their creativity and express themselves through music.\n\nSource: Suno (official page): https://suno.com/about\n\n🤖 ",
       "link": "guides/local-ai-video-masterclass.html",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "2026-12-03",
-      "titulo": "Ollama",
-      "resumo": "Ollama is a tool that allows users to run models locally or use cloud models via an API key. People can use it to build applications or connect it to desktop apps and coding agents.",
-      "fb_copy": "Ollama\n\nOllama is a tool that allows users to run models locally or use cloud models via an API key.\nPeople can use it to build applications or connect it to desktop apps and coding agents.\nIt helps developers and users by providing a way to run models on macOS, Windows, and Linux.\n\nSource: Ollama (official page): https://docs.ollama.com/quickstart\n\n🤖 AI TOOL TIP · AI-generated post: the image and the text summary we",
-      "link": "https://www.youtube.com/@MiaAiVirtual",
       "link_label": "Watch Vlog →"
     }
   ]
