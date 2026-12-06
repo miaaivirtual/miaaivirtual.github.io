@@ -3,7 +3,7 @@
   'use strict';
   const STORAGE_EXP_KEY = 'mia_pro_valid_until_v2';
   const LEGACY_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
-  const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/adgswa';
+  const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass';
   const KEY_HASHES = {
   "c89a4c71": "2027-01-15",
   "752a5d49": "2027-01-15",
