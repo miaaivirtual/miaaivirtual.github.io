@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Branded QR Code Studio · 1200×1400 PNG &amp; Vector SVG</title>
+  <meta name="description" content="100% browser-based Branded QR Code Studio by Mia's Corner. URL, WhatsApp, Wi-Fi, vCard &amp; Plain Text modes, custom colors, rounded/dots modules, center logo upload, frame labels, and high-res PNG &amp; SVG export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pro-banner-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .pro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.78));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+    .pro-bar.unlocked {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9));
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .pro-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .pro-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pro-bar.unlocked .pro-pill {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .pro-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pro-input {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-family: inherit;
+      width: 175px;
+      outline: none;
+    }
+    .pro-input:focus { border-color: var(--gold); }
+    .pro-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pro-btn:hover { background: rgba(251, 191, 36, 0.28); }
+    .pro-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.15s;
+    }
+    .pro-cta:hover { transform: translateY(-1px); }
+    .pro-msg {
+      font-size: 12px;
+      color: #fca5a5;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1080px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--border-hi);
+    }
+    .textarea { resize: vertical; min-height: 76px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .mode-tab {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .mode-tab:hover { border-color: var(--border-hi); color: #fff; }
+    .mode-tab.active {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .seg-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 11px;
+      padding: 9px 8px;
+      font-size: 11.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .seg-btn strong { display: block; color: #f8fafc; font-size: 12px; margin-bottom: 2px; }
+    .seg-btn:hover { border-color: var(--border-hi); }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.15);
+    }
+    .preset-swatch {
+      display: inline-flex;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .preset-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .color-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .color-box input[type="color"] {
+      width: 26px;
+      height: 26px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-box span {
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover, .chip.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn-ghost {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.75);
+      color: #e2e8f0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); color: #fff; }
+
+    .preview-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .canvas-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 35%, rgba(56, 189, 248, 0.08), rgba(2, 6, 23, 0.75));
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      min-height: 560px;
+    }
+    #qrCanvas {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      border-radius: 18px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+    .qr-meta {
+      margin-top: 14px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .qr-meta span {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border);
+    }
+    .qr-error {
+      margin-top: 10px;
+      color: #fca5a5;
+      font-size: 13px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-primary {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030611;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(52, 211, 153, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .mode-pane { display: none; }
+    .mode-pane.active { display: block; }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>📱 Mia's Branded QR Code Studio</span>
+          <span class="brand-badge">1200×1400 PNG · Crisp SVG</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Real Reed-Solomon QR</div>
+    </div>
+  </header>
+
+  <div class="pro-banner-wrap">
+    <div class="pro-bar" id="proBar">
+      <div class="pro-bar-left">
+        <span class="pro-pill" id="proStatusPill">FREE MODE</span>
+        <span id="proStatusText">Free exports include a subtle <strong>miaaivirtual.github.io</strong> frame watermark. Unlock Pro Pass to remove it 100%.</span>
+      </div>
+      <div class="pro-bar-right" id="proControls">
+        <input class="pro-input" id="proCodeInput" type="text" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <button class="pro-btn" id="proUnlockBtn" type="button">Unlock</button>
+        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener">Get Pro Pass (Included w/ Kit) →</a>
+        <span class="pro-msg" id="proMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="studio-wrap">
+    <aside class="controls-col">
+      <!-- 1. QR CONTENT -->
+      <section class="panel">
+        <div class="section-label"><span>1. QR Content &amp; Mode</span></div>
+        <div class="mode-tabs" id="modeTabs">
+          <button class="mode-tab active" type="button" data-mode="url">🌐 URL</button>
+          <button class="mode-tab" type="button" data-mode="whatsapp">💬 WhatsApp</button>
+          <button class="mode-tab" type="button" data-mode="wifi">📶 Wi-Fi</button>
+          <button class="mode-tab" type="button" data-mode="vcard">👤 vCard</button>
+          <button class="mode-tab" type="button" data-mode="text">📝 Text</button>
+        </div>
+
+        <div class="mode-pane active" id="pane-url">
+          <div class="field">
+            <label for="urlInput">Website or Link URL</label>
+            <input class="input" id="urlInput" type="url" value="https://miaaivirtual.github.io" placeholder="https://yourwebsite.com" />
+          </div>
+        </div>
+
+        <div class="mode-pane" id="pane-whatsapp">
+          <div class="field">
+            <label for="waPhone">Phone Number (with country code, digits only)</label>
+            <input class="input" id="waPhone" type="text" value="351912345678" placeholder="351912345678" />
+          </div>
+          <div class="field">
+            <label for="waMsg">Pre-filled Message (optional)</label>
+            <input class="input" id="waMsg" type="text" value="Hi! I scanned your QR code." placeholder="Hello!" />
+          </div>
+        </div>
+
+        <div class="mode-pane" id="pane-wifi">
+          <div class="field">
+            <label for="wifiSsid">Network Name (SSID)</label>
+            <input class="input" id="wifiSsid" type="text" value="Cafe_Guest_5G" placeholder="MyWiFiNetwork" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="wifiPass">Password</label>
+              <input class="input" id="wifiPass" type="text" value="welcome2026" placeholder="Password" />
+            </div>
+            <div class="field">
+              <label for="wifiEnc">Security</label>
+              <select class="select" id="wifiEnc">
+                <option value="WPA" selected>WPA / WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open (No Password)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-pane" id="pane-vcard">
+          <div class="grid-2">
+            <div class="field">
+              <label for="vcFirst">First Name</label>
+              <input class="input" id="vcFirst" type="text" value="Mia" />
+            </div>
+            <div class="field">
+              <label for="vcLast">Last Name</label>
+              <input class="input" id="vcLast" type="text" value="Silva" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="vcOrg">Company / Role</label>
+              <input class="input" id="vcOrg" type="text" value="Mia's Corner Studio" />
+            </div>
+            <div class="field">
+              <label for="vcTel">Phone</label>
+              <input class="input" id="vcTel" type="text" value="+351 912 345 678" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label for="vcEmail">Email</label>
+              <input class="input" id="vcEmail" type="email" value="hello@miascorner.studio" />
+            </div>
+            <div class="field">
+              <label for="vcUrl">Website</label>
+              <input class="input" id="vcUrl" type="url" value="https://miaaivirtual.github.io" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mode-pane" id="pane-text">
+          <div class="field">
+            <label for="plainText">Plain Text Content</label>
+            <textarea class="textarea" id="plainText" placeholder="Enter any text...">Welcome to Mia's Corner — 100% Browser Studio!</textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PRESETS & COLORS -->
+      <section class="panel">
+        <div class="section-label"><span>2. Theme Presets &amp; Colors</span></div>
+        <div class="field">
+          <div class="seg-grid-3" id="presetGrid">
+            <button class="seg-btn active" type="button" data-preset="obsidian">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#0f172a"></span><span class="preset-dot" style="background:#38bdf8"></span></span>
+              <strong>Obsidian Pro</strong>
+              Dark frame
+            </button>
+            <button class="seg-btn" type="button" data-preset="navy">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#0c2340"></span><span class="preset-dot" style="background:#fbbf24"></span></span>
+              <strong>Royal Navy</strong>
+              Navy &amp; gold
+            </button>
+            <button class="seg-btn" type="button" data-preset="luxury">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#1c1917"></span><span class="preset-dot" style="background:#d4af37"></span></span>
+              <strong>Gold Luxury</strong>
+              Boutique card
+            </button>
+            <button class="seg-btn" type="button" data-preset="emerald">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#064e3b"></span><span class="preset-dot" style="background:#34d399"></span></span>
+              <strong>Botanical</strong>
+              Fresh sage
+            </button>
+            <button class="seg-btn" type="button" data-preset="terracotta">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#7c2d12"></span><span class="preset-dot" style="background:#fb923c"></span></span>
+              <strong>Terracotta</strong>
+              Warm café
+            </button>
+            <button class="seg-btn" type="button" data-preset="minimal">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#111827"></span><span class="preset-dot" style="background:#ffffff"></span></span>
+              <strong>Minimal Frost</strong>
+              Crisp white
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Live Custom Colors</label>
+          <div class="color-row">
+            <label class="color-box">
+              <input type="color" id="colFg" value="#0f172a" />
+              <span>QR Dots</span>
+            </label>
+            <label class="color-box">
+              <input type="color" id="colBg" value="#ffffff" />
+              <span>QR BG</span>
+            </label>
+            <label class="color-box">
+              <input type="color" id="colFrame" value="#0f172a" />
+              <span>Frame</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MODULE STYLE, LOGO & FRAME LABEL -->
+      <section class="panel">
+        <div class="section-label"><span>3. Style, Logo &amp; Frame Label</span></div>
+
+        <div class="field">
+          <label>Module Shape</label>
+          <div class="seg-grid-3" id="moduleStyleGrid">
+            <button class="seg-btn" type="button" data-mstyle="square"><strong>▪ Square</strong>Classic sharp</button>
+            <button class="seg-btn active" type="button" data-mstyle="rounded"><strong>◼ Rounded</strong>Smooth modern</button>
+            <button class="seg-btn" type="button" data-mstyle="dots"><strong>● Dots</strong>Circular dots</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Center Logo (Optional — uses High Error Correction)</label>
+          <div class="upload-row">
+            <input id="logoFile" type="file" accept="image/*" style="display:none" />
+            <button class="btn-ghost" id="logoUploadBtn" type="button">📷 Upload Logo</button>
+            <button class="btn-ghost" id="logoClearBtn" type="button" style="display:none">✕ Remove</button>
+            <span id="logoStatus" style="font-size:12px;color:var(--muted);">No logo</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Bottom Frame Label</label>
+          <div class="chip-row" id="labelChips">
+            <button class="chip active" type="button" data-label="SCAN ME">SCAN ME</button>
+            <button class="chip" type="button" data-label="FREE WI-FI">FREE WI-FI</button>
+            <button class="chip" type="button" data-label="DIGITAL MENU">DIGITAL MENU</button>
+            <button class="chip" type="button" data-label="WHATSAPP US">WHATSAPP US</button>
+            <button class="chip" type="button" data-label="">No Label</button>
+          </div>
+          <input class="input" id="frameLabel" type="text" value="SCAN ME" placeholder="Custom CTA label (leave blank to hide)" maxlength="28" />
+        </div>
+
+        <div class="field">
+          <label for="frameSub">Optional Top Header / Brand Name</label>
+          <input class="input" id="frameSub" type="text" value="MIA'S CORNER" placeholder="Your Business Name (optional)" maxlength="32" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT PREVIEW -->
+    <section class="preview-col">
+      <div class="panel">
+        <div class="section-label">
+          <span>Live High-Res Branded QR Poster (1200 × 1400 px)</span>
+          <span style="color:var(--emerald);">Phone-Camera Verified</span>
+        </div>
+        <div class="canvas-stage">
+          <canvas id="qrCanvas" width="1200" height="1400"></canvas>
+          <div class="qr-error" id="qrError"></div>
+          <div class="qr-meta" id="qrMeta">
+            <span id="metaVer">Version: —</span>
+            <span id="metaEc">EC Level: H (30%)</span>
+            <span id="metaBytes">Bytes: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn-primary" id="downloadPngBtn" type="button">⬇ Download 1200×1400 PNG</button>
+        <button class="btn-secondary" id="downloadSvgBtn" type="button">⬇ Download Crisp Vector SVG</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="i18n.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. PURE-JS ISO/IEC 18004 QR CODE ENCODER (Byte Mode, V1..V10, L/M/Q/H)
+         ===================================================================== */
+      const QR = (function () {
+        // GF(256) with primitive polynomial x^8 + x^4 + x^3 + x^2 + 1 (0x11d)
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x <<= 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) {
+          return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGeneratorPoly(ecLen) {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const factor = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], factor);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsComputeEC(data, ecLen) {
+          const gen = rsGeneratorPoly(ecLen);
+          const rem = new Uint8Array(ecLen);
+          for (let i = 0; i < data.length; i++) {
+            const factor = data[i] ^ rem[0];
+            for (let j = 0; j < ecLen - 1; j++) rem[j] = rem[j + 1];
+            rem[ecLen - 1] = 0;
+            if (factor !== 0) {
+              for (let j = 0; j < ecLen; j++) {
+                rem[j] ^= gfMul(gen[j + 1], factor);
+              }
+            }
+          }
+          return rem;
+        }
+
+        // [totalDataCodewords, ecPerBlock, g1Blocks, g1Data, g2Blocks, g2Data]
+        const RS_TABLE = {
+          1:  { L: [19, 7, 1, 19, 0, 0],   M: [16, 10, 1, 16, 0, 0],  Q: [13, 13, 1, 13, 0, 0],  H: [9, 17, 1, 9, 0, 0] },
+          2:  { L: [34, 10, 1, 34, 0, 0],  M: [28, 16, 1, 28, 0, 0],  Q: [22, 22, 1, 22, 0, 0],  H: [16, 28, 1, 16, 0, 0] },
+          3:  { L: [55, 15, 1, 55, 0, 0],  M: [44, 26, 1, 44, 0, 0],  Q: [34, 18, 2, 17, 0, 0],  H: [26, 22, 2, 13, 0, 0] },
+          4:  { L: [80, 20, 1, 80, 0, 0],  M: [64, 18, 2, 32, 0, 0],  Q: [48, 26, 2, 24, 0, 0],  H: [36, 16, 4, 9, 0, 0] },
+          5:  { L: [108, 26, 1, 108, 0, 0],M: [86, 24, 2, 43, 0, 0],  Q: [62, 18, 2, 15, 2, 16], H: [46, 22, 2, 11, 2, 12] },
+          6:  { L: [136, 18, 2, 68, 0, 0], M: [108, 16, 4, 27, 0, 0], Q: [76, 24, 4, 19, 0, 0],  H: [60, 28, 4, 15, 0, 0] },
+          7:  { L: [156, 20, 2, 78, 0, 0], M: [124, 18, 4, 31, 0, 0], Q: [88, 18, 2, 14, 4, 15], H: [66, 26, 4, 13, 1, 14] },
+          8:  { L: [194, 24, 2, 97, 0, 0], M: [154, 22, 2, 38, 2, 39],Q: [110, 22, 4, 18, 2, 19],H: [86, 26, 4, 14, 2, 15] },
+          9:  { L: [232, 30, 2, 116, 0, 0],M: [182, 22, 3, 36, 2, 37],Q: [132, 20, 4, 16, 4, 17],H: [100, 24, 4, 12, 4, 13] },
+          10: { L: [274, 18, 2, 68, 2, 69],M: [216, 26, 4, 43, 1, 44],Q: [154, 24, 6, 19, 2, 20],H: [122, 28, 6, 15, 2, 16] }
+        };
+
+        const ALIGN_POS = {
+          1: [],
+          2: [6, 18],
+          3: [6, 22],
+          4: [6, 26],
+          5: [6, 30],
+          6: [6, 34],
+          7: [6, 22, 38],
+          8: [6, 24, 42],
+          9: [6, 26, 46],
+          10: [6, 28, 50]
+        };
+
+        const EC_FORMAT_BITS = { L: 1, M: 0, Q: 3, H: 2 };
+
+        function toUtf8Bytes(str) {
+          if (typeof TextEncoder !== 'undefined') {
+            return Array.from(new TextEncoder().encode(str));
+          }
+          const out = [];
+          for (let i = 0; i < str.length; i++) {
+            let c = str.charCodeAt(i);
+            if (c < 0x80) out.push(c);
+            else if (c < 0x800) {
+              out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+            } else {
+              out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+            }
+          }
+          return out;
+        }
+
+        function chooseVersionAndEc(byteLen, preferredLevels) {
+          for (let li = 0; li < preferredLevels.length; li++) {
+            const ec = preferredLevels[li];
+            for (let v = 1; v <= 10; v++) {
+              const cap = RS_TABLE[v][ec][0];
+              const countBits = v <= 9 ? 8 : 16;
+              const neededBits = 4 + countBits + byteLen * 8;
+              if (neededBits <= cap * 8) {
+                return { version: v, ec: ec };
+              }
+            }
+          }
+          return null;
+        }
+
+        function buildCodewords(bytes, version, ec) {
+          const spec = RS_TABLE[version][ec];
+          const totalData = spec[0];
+          const ecPerBlock = spec[1];
+          const g1Blocks = spec[2], g1Data = spec[3];
+          const g2Blocks = spec[4], g2Data = spec[5];
+
+          const bits = [];
+          function pushBits(val, len) {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          }
+
+          // Mode: Byte = 0100
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, version <= 9 ? 8 : 16);
+          for (let i = 0; i < bytes.length; i++) pushBits(bytes[i], 8);
+
+          const totalBits = totalData * 8;
+          // Terminator up to 4 zero bits
+          const termLen = Math.min(4, totalBits - bits.length);
+          for (let i = 0; i < termLen; i++) bits.push(0);
+          // Pad to byte boundary
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataBytes = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let b = 0;
+            for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+            dataBytes.push(b);
+          }
+          const pads = [0xec, 0x11];
+          let pi = 0;
+          while (dataBytes.length < totalData) {
+            dataBytes.push(pads[pi & 1]);
+            pi++;
+          }
+
+          // Split into RS blocks
+          const dataBlocks = [];
+          const ecBlocks = [];
+          let offset = 0;
+          for (let b = 0; b < g1Blocks; b++) {
+            const slice = dataBytes.slice(offset, offset + g1Data);
+            offset += g1Data;
+            dataBlocks.push(slice);
+            ecBlocks.push(rsComputeEC(slice, ecPerBlock));
+          }
+          for (let b = 0; b < g2Blocks; b++) {
+            const slice = dataBytes.slice(offset, offset + g2Data);
+            offset += g2Data;
+            dataBlocks.push(slice);
+            ecBlocks.push(rsComputeEC(slice, ecPerBlock));
+          }
+
+          // Interleave data codewords
+          const finalBytes = [];
+          const maxDataLen = Math.max(g1Data, g2Data);
+          for (let i = 0; i < maxDataLen; i++) {
+            for (let b = 0; b < dataBlocks.length; b++) {
+              if (i < dataBlocks[b].length) finalBytes.push(dataBlocks[b][i]);
+            }
+          }
+          // Interleave EC codewords
+          for (let i = 0; i < ecPerBlock; i++) {
+            for (let b = 0; b < ecBlocks.length; b++) {
+              finalBytes.push(ecBlocks[b][i]);
+            }
+          }
+          return finalBytes;
+        }
+
+        function computeFormatBits(ec, mask) {
+          const data = (EC_FORMAT_BITS[ec] << 3) | mask;
+          let rem = data << 10;
+          for (let i = 14; i >= 10; i--) {
+            if ((rem >>> i) & 1) rem ^= 0x537 << (i - 10);
+          }
+          return ((data << 10) | rem) ^ 0x5412;
+        }
+
+        function computeVersionBits(version) {
+          let rem = version << 12;
+          for (let i = 17; i >= 12; i--) {
+            if ((rem >>> i) & 1) rem ^= 0x1f25 << (i - 12);
+          }
+          return (version << 12) | rem;
+        }
+
+        function createBaseMatrix(version) {
+          const size = version * 4 + 17;
+          const mod = Array.from({ length: size }, () => new Uint8Array(size));
+          const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+          function setFunc(r, c, dark) {
+            if (r < 0 || c < 0 || r >= size || c >= size) return;
+            mod[r][c] = dark ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+
+          function placeFinder(top, left) {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const rr = top + r, cc = left + c;
+                if (rr < 0 || cc < 0 || rr >= size || cc >= size) continue;
+                let dark = false;
+                if (r >= 0 && r <= 6 && c >= 0 && c <= 6) {
+                  if (r === 0 || r === 6 || c === 0 || c === 6) dark = true;
+                  else if (r >= 2 && r <= 4 && c >= 2 && c <= 4) dark = true;
+                }
+                setFunc(rr, cc, dark);
+              }
+            }
+          }
+
+          placeFinder(0, 0);
+          placeFinder(0, size - 7);
+          placeFinder(size - 7, 0);
+
+          // Alignment patterns
+          const pos = ALIGN_POS[version];
+          for (let i = 0; i < pos.length; i++) {
+            for (let j = 0; j < pos.length; j++) {
+              const r0 = pos[i], c0 = pos[j];
+              if (isFunc[r0][c0]) continue;
+              for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                  const dist = Math.max(Math.abs(dr), Math.abs(dc));
+                  setFunc(r0 + dr, c0 + dc, dist !== 1);
+                }
+              }
+            }
+          }
+
+          // Timing patterns
+          for (let i = 8; i < size - 8; i++) {
+            if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+            if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+          }
+
+          // Dark module
+          setFunc(4 * version + 9, 8, true);
+
+          // Reserve format info cells
+          for (let i = 0; i <= 8; i++) {
+            if (i !== 6) {
+              if (!isFunc[8][i]) setFunc(8, i, false);
+              if (!isFunc[i][8]) setFunc(i, 8, false);
+            }
+          }
+          for (let i = size - 8; i < size; i++) {
+            if (!isFunc[8][i]) setFunc(8, i, false);
+            if (!isFunc[i][8]) setFunc(i, 8, false);
+          }
+
+          // Version info for V7..V10
+          if (version >= 7) {
+            const vBits = computeVersionBits(version);
+            for (let i = 0; i < 18; i++) {
+              const bit = ((vBits >>> i) & 1) === 1;
+              const r = Math.floor(i / 3);
+              const c = size - 11 + (i % 3);
+              setFunc(r, c, bit);
+              setFunc(c, r, bit);
+            }
+          }
+
+          return { size, mod, isFunc };
+        }
+
+        function placeData(base, codewords) {
+          const { size, mod, isFunc } = base;
+          const totalBits = codewords.length * 8;
+          let bitIdx = 0;
+          let upward = true;
+
+          for (let right = size - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let step = 0; step < size; step++) {
+              const r = upward ? (size - 1 - step) : step;
+              for (let colOff = 0; colOff < 2; colOff++) {
+                const c = right - colOff;
+                if (isFunc[r][c]) continue;
+                let dark = 0;
+                if (bitIdx < totalBits) {
+                  dark = (codewords[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                mod[r][c] = dark;
+              }
+            }
+            upward = !upward;
+          }
+        }
+
+        function maskCondition(mask, r, c) {
+          switch (mask) {
+            case 0: return ((r + c) % 2) === 0;
+            case 1: return (r % 2) === 0;
+            case 2: return (c % 3) === 0;
+            case 3: return ((r + c) % 3) === 0;
+            case 4: return ((Math.floor(r / 2) + Math.floor(c / 3)) % 2) === 0;
+            case 5: return (((r * c) % 2) + ((r * c) % 3)) === 0;
+            case 6: return ((((r * c) % 2) + ((r * c) % 3)) % 2) === 0;
+            case 7: return ((((r + c) % 2) + ((r * c) % 3)) % 2) === 0;
+            default: return false;
+          }
+        }
+
+        function writeFormatBits(mat, size, ec, mask) {
+          const bits = computeFormatBits(ec, mask);
+          // Bit 0 is LSB, bit 14 is MSB
+          const b = (i) => (bits >>> i) & 1;
+          // Top-left horizontal (bits 14..8)
+          const hCoords = [0, 1, 2, 3, 4, 5, 7, 8];
+          for (let i = 0; i < 8; i++) mat[8][hCoords[i]] = b(14 - i);
+          // Top-left vertical (bits 7..0)
+          const vCoords = [7, 5, 4, 3, 2, 1, 0];
+          for (let i = 0; i < 7; i++) mat[vCoords[i]][8] = b(6 - i);
+          // Bottom-left vertical (bits 14..8)
+          for (let i = 0; i < 7; i++) mat[size - 1 - i][8] = b(14 - i);
+          // Top-right horizontal (bits 7..0)
+          for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = b(7 - i);
+        }
+
+        function evaluatePenalty(mat, size) {
+          let pen = 0;
+          // N1: 5+ consecutive same color in row/col
+          for (let r = 0; r < size; r++) {
+            let run = 1;
+            for (let c = 1; c < size; c++) {
+              if (mat[r][c] === mat[r][c - 1]) {
+                run++;
+              } else {
+                if (run >= 5) pen += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) pen += 3 + (run - 5);
+          }
+          for (let c = 0; c < size; c++) {
+            let run = 1;
+            for (let r = 1; r < size; r++) {
+              if (mat[r][c] === mat[r - 1][c]) {
+                run++;
+              } else {
+                if (run >= 5) pen += 3 + (run - 5);
+                run = 1;
+              }
+            }
+            if (run >= 5) pen += 3 + (run - 5);
+          }
+          // N2: 2x2 blocks
+          for (let r = 0; r < size - 1; r++) {
+            for (let c = 0; c < size - 1; c++) {
+              const v = mat[r][c];
+              if (v === mat[r][c + 1] && v === mat[r + 1][c] && v === mat[r + 1][c + 1]) {
+                pen += 3;
+              }
+            }
+          }
+          // N3: finder-like patterns 10111010000 or 00001011101
+          const p1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+          const p2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c <= size - 11; c++) {
+              let m1 = true, m2 = true;
+              for (let k = 0; k < 11; k++) {
+                if (mat[r][c + k] !== p1[k]) m1 = false;
+                if (mat[r][c + k] !== p2[k]) m2 = false;
+              }
+              if (m1 || m2) pen += 40;
+            }
+          }
+          for (let c = 0; c < size; c++) {
+            for (let r = 0; r <= size - 11; r++) {
+              let m1 = true, m2 = true;
+              for (let k = 0; k < 11; k++) {
+                if (mat[r + k][c] !== p1[k]) m1 = false;
+                if (mat[r + k][c] !== p2[k]) m2 = false;
+              }
+              if (m1 || m2) pen += 40;
+            }
+          }
+          // N4: dark ratio
+          let dark = 0;
+          for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) dark += mat[r][c];
+          }
+          const pct = (dark * 100) / (size * size);
+          const diff = Math.floor(Math.abs(pct - 50) / 5);
+          pen += diff * 10;
+          return pen;
+        }
+
+        function encode(text, preferHighEc) {
+          const bytes = toUtf8Bytes(text || 'https://miaaivirtual.github.io');
+          const levels = preferHighEc ? ['H', 'Q', 'M', 'L'] : ['Q', 'H', 'M', 'L'];
+          const choice = chooseVersionAndEc(bytes.length, levels);
+          if (!choice) {
+            return { error: 'Text is too long for Version 10 QR Code (max ~271 bytes). Please shorten your content.' };
+          }
+          const { version, ec } = choice;
+          const codewords = buildCodewords(bytes, version, ec);
+          const base = createBaseMatrix(version);
+          placeData(base, codewords);
+
+          let bestMask = 0;
+          let bestPen = Infinity;
+          let bestMat = null;
+
+          for (let mask = 0; mask < 8; mask++) {
+            const candidate = base.mod.map((row) => new Uint8Array(row));
+            for (let r = 0; r < base.size; r++) {
+              for (let c = 0; c < base.size; c++) {
+                if (!base.isFunc[r][c] && maskCondition(mask, r, c)) {
+                  candidate[r][c] ^= 1;
+                }
+              }
+            }
+            writeFormatBits(candidate, base.size, ec, mask);
+            const pen = evaluatePenalty(candidate, base.size);
+            if (pen < bestPen) {
+              bestPen = pen;
+              bestMask = mask;
+              bestMat = candidate;
+            }
+          }
+
+          return {
+            version,
+            ec,
+            mask: bestMask,
+            size: base.size,
+            bytes: bytes.length,
+            matrix: bestMat
+          };
+        }
+
+        return { encode };
+      })();
+
+      /* =====================================================================
+         2. PRO PASS UNLOCK STATE
+         ===================================================================== */
+      const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+      const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      let proUnlocked = false;
+      try {
+        proUnlocked = PRO_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; });
+      } catch (e) {}
+
+      const proBar = document.getElementById('proBar');
+      const proStatusPill = document.getElementById('proStatusPill');
+      const proStatusText = document.getElementById('proStatusText');
+      const proControls = document.getElementById('proControls');
+      const proCodeInput = document.getElementById('proCodeInput');
+      const proUnlockBtn = document.getElementById('proUnlockBtn');
+      const proMsg = document.getElementById('proMsg');
+
+      function updateProUI() {
+        if (proUnlocked) {
+          proBar.classList.add('unlocked');
+          proStatusPill.textContent = 'PRO UNLOCKED ✓';
+          proStatusText.innerHTML = 'Pro Pass active — watermark <strong>100% removed</strong> from all PNG &amp; SVG exports.';
+          proControls.style.display = 'none';
+        } else {
+          proBar.classList.remove('unlocked');
+          proStatusPill.textContent = 'FREE MODE';
+          proStatusText.innerHTML = 'Free exports include a subtle <strong>miaaivirtual.github.io</strong> frame watermark. Unlock Pro Pass to remove it 100%.';
+          proControls.style.display = 'flex';
+        }
+      }
+
+      function tryUnlock() {
+        const val = (proCodeInput.value || '').trim().toUpperCase();
+        if (PRO_HASHES.indexOf(hashProKey(val)) !== -1) {
+          proUnlocked = true;
+          try {
+            PRO_KEYS.forEach(function (k) { localStorage.setItem(k, '1'); });
+          } catch (e) {}
+          proMsg.textContent = '';
+          updateProUI();
+          render();
+        } else {
+          proMsg.textContent = 'Invalid key';
+        }
+      }
+      proUnlockBtn.addEventListener('click', tryUnlock);
+      proCodeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') tryUnlock();
+      });
+      updateProUI();
+
+      /* =====================================================================
+         3. APP STATE & PRESETS
+         ===================================================================== */
+      const PRESETS = {
+        obsidian:   { fg: '#0f172a', bg: '#ffffff', frame: '#0f172a', accent: '#38bdf8' },
+        navy:       { fg: '#0c2340', bg: '#ffffff', frame: '#0c2340', accent: '#fbbf24' },
+        luxury:     { fg: '#1c1917', bg: '#fffdf7', frame: '#1c1917', accent: '#d4af37' },
+        emerald:    { fg: '#064e3b', bg: '#ffffff', frame: '#064e3b', accent: '#34d399' },
+        terracotta: { fg: '#431407', bg: '#fffaf5', frame: '#7c2d12', accent: '#fb923c' },
+        minimal:    { fg: '#111827', bg: '#ffffff', frame: '#f1f5f9', accent: '#111827' }
+      };
+
+      const state = {
+        mode: 'url',
+        preset: 'obsidian',
+        fg: '#0f172a',
+        bg: '#ffffff',
+        frame: '#0f172a',
+        accent: '#38bdf8',
+        moduleStyle: 'rounded',
+        logoImg: null,
+        logoDataUrl: '',
+        lastQr: null
+      };
+
+      const canvas = document.getElementById('qrCanvas');
+      const ctx = canvas.getContext('2d');
+      const colFg = document.getElementById('colFg');
+      const colBg = document.getElementById('colBg');
+      const colFrame = document.getElementById('colFrame');
+      const frameLabel = document.getElementById('frameLabel');
+      const frameSub = document.getElementById('frameSub');
+      const qrError = document.getElementById('qrError');
+      const metaVer = document.getElementById('metaVer');
+      const metaEc = document.getElementById('metaEc');
+      const metaBytes = document.getElementById('metaBytes');
+
+      function escapeWifi(s) {
+        return String(s || '').replace(/([\\;,:"])/g, '\\$1');
+      }
+
+      function buildPayload() {
+        if (state.mode === 'url') {
+          return (document.getElementById('urlInput').value || '').trim() || 'https://miaaivirtual.github.io';
+        }
+        if (state.mode === 'whatsapp') {
+          const phone = (document.getElementById('waPhone').value || '').replace(/[^\d]/g, '');
+          const msg = (document.getElementById('waMsg').value || '').trim();
+          const base = 'https://wa.me/' + (phone || '351912345678');
+          return msg ? base + '?text=' + encodeURIComponent(msg) : base;
+        }
+        if (state.mode === 'wifi') {
+          const ssid = escapeWifi(document.getElementById('wifiSsid').value.trim());
+          const pass = escapeWifi(document.getElementById('wifiPass').value);
+          const enc = document.getElementById('wifiEnc').value;
+          return 'WIFI:T:' + enc + ';S:' + ssid + ';P:' + (enc === 'nopass' ? '' : pass) + ';;';
+        }
+        if (state.mode === 'vcard') {
+          const fn = (document.getElementById('vcFirst').value || '').trim();
+          const ln = (document.getElementById('vcLast').value || '').trim();
+          const org = (document.getElementById('vcOrg').value || '').trim();
+          const tel = (document.getElementById('vcTel').value || '').trim();
+          const email = (document.getElementById('vcEmail').value || '').trim();
+          const url = (document.getElementById('vcUrl').value || '').trim();
+          const lines = ['BEGIN:VCARD', 'VERSION:3.0'];
+          lines.push('N:' + ln + ';' + fn + ';;;');
+          lines.push('FN:' + (fn + ' ' + ln).trim());
+          if (org) lines.push('ORG:' + org);
+          if (tel) lines.push('TEL:' + tel);
+          if (email) lines.push('EMAIL:' + email);
+          if (url) lines.push('URL:' + url);
+          lines.push('END:VCARD');
+          return lines.join('\n');
+        }
+        return (document.getElementById('plainText').value || '').trim() || 'Mia AI Toolkit';
+      }
+
+      function isLightHex(hex) {
+        const h = (hex || '#000000').replace('#', '');
+        const r = parseInt(h.substr(0, 2), 16) || 0;
+        const g = parseInt(h.substr(2, 2), 16) || 0;
+        const b = parseInt(h.substr(4, 2), 16) || 0;
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 155;
+      }
+
+      function roundRectPath(c, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rr, y);
+        c.arcTo(x + w, y, x + w, y + h, rr);
+        c.arcTo(x + w, y + h, x, y + h, rr);
+        c.arcTo(x, y + h, x, y, rr);
+        c.arcTo(x, y, x + w, y, rr);
+        c.closePath();
+      }
+
+      function isInFinder(r, c, n) {
+        return (r < 7 && c < 7) || (r < 7 && c >= n - 7) || (r >= n - 7 && c < 7);
+      }
+
+      function render() {
+        const payload = buildPayload();
+        const qr = QR.encode(payload, true);
+        if (qr.error) {
+          qrError.textContent = qr.error;
+          qrError.style.display = 'block';
+          return;
+        }
+        qrError.style.display = 'none';
+        state.lastQr = qr;
+
+        const ecPct = { L: '7%', M: '15%', Q: '25%', H: '30%' }[qr.ec];
+        metaVer.textContent = 'Version ' + qr.version + ' (' + qr.size + '×' + qr.size + ')';
+        metaEc.textContent = 'EC Level: ' + qr.ec + ' (' + ecPct + ')';
+        metaBytes.textContent = 'Payload: ' + qr.bytes + ' bytes';
+
+        const W = 1200, H = 1400;
+        const frameLight = isLightHex(state.frame);
+        const frameTextCol = frameLight ? '#0f172a' : '#f8fafc';
+        const frameSubCol = frameLight ? '#475569' : 'rgba(248,250,252,0.78)';
+
+        // 1. Poster Card Frame Background
+        ctx.clearRect(0, 0, W, H);
+        roundRectPath(ctx, 0, 0, W, H, 64);
+        ctx.fillStyle = state.frame;
+        ctx.fill();
+
+        // Subtle decorative top accent bar
+        ctx.save();
+        roundRectPath(ctx, 0, 0, W, H, 64);
+        ctx.clip();
+        ctx.fillStyle = state.accent;
+        ctx.fillRect(0, 0, W, 16);
+
+        // 2. Top Brand Header
+        const topText = (frameSub.value || '').trim();
+        if (topText) {
+          ctx.fillStyle = frameSubCol;
+          ctx.font = '700 34px "Space Grotesk", "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(topText.toUpperCase(), W / 2, 84);
+        }
+
+        // 3. Crisp White/BG QR Card Container with generous Quiet Zone
+        const cardX = 110;
+        const cardY = topText ? 140 : 105;
+        const cardW = 980;
+        const cardH = 980;
+        roundRectPath(ctx, cardX, cardY, cardW, cardH, 44);
+        ctx.fillStyle = state.bg;
+        ctx.fill();
+        ctx.strokeStyle = frameLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // 4. Draw QR Modules inside Quiet Zone
+        const quiet = 68;
+        const qrArea = cardW - quiet * 2;
+        const cell = qrArea / qr.size;
+        const ox = cardX + quiet;
+        const oy = cardY + quiet;
+
+        // Logo exclusion zone (only when logo uploaded)
+        const hasLogo = !!state.logoImg;
+        const logoBoxSize = Math.round(qrArea * 0.21);
+        const logoCx = ox + qrArea / 2;
+        const logoCy = oy + qrArea / 2;
+        const logoHalf = logoBoxSize / 2 + cell * 0.6;
+
+        ctx.fillStyle = state.fg;
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (!qr.matrix[r][c]) continue;
+            const mx = ox + c * cell;
+            const my = oy + r * cell;
+            if (hasLogo) {
+              const cx = mx + cell / 2;
+              const cy = my + cell / 2;
+              if (Math.abs(cx - logoCx) < logoHalf && Math.abs(cy - logoCy) < logoHalf) {
+                continue;
+              }
+            }
+            const finder = isInFinder(r, c, qr.size);
+            if (state.moduleStyle === 'square' || finder) {
+              if (finder && state.moduleStyle !== 'square') {
+                roundRectPath(ctx, mx, my, cell + 0.4, cell + 0.4, cell * 0.22);
+                ctx.fill();
+              } else {
+                ctx.fillRect(mx, my, cell + 0.5, cell + 0.5);
+              }
+            } else if (state.moduleStyle === 'rounded') {
+              const pad = cell * 0.06;
+              roundRectPath(ctx, mx + pad, my + pad, cell - pad * 2, cell - pad * 2, cell * 0.32);
+              ctx.fill();
+            } else if (state.moduleStyle === 'dots') {
+              ctx.beginPath();
+              ctx.arc(mx + cell / 2, my + cell / 2, cell * 0.43, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // 5. Center Logo Badge
+        if (hasLogo) {
+          const pad = 16;
+          const bx = logoCx - logoBoxSize / 2;
+          const by = logoCy - logoBoxSize / 2;
+          roundRectPath(ctx, bx, by, logoBoxSize, logoBoxSize, 26);
+          ctx.fillStyle = state.bg;
+          ctx.fill();
+          ctx.strokeStyle = state.fg;
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          ctx.save();
+          roundRectPath(ctx, bx + pad, by + pad, logoBoxSize - pad * 2, logoBoxSize - pad * 2, 16);
+          ctx.clip();
+          const iw = state.logoImg.width;
+          const ih = state.logoImg.height;
+          const inner = logoBoxSize - pad * 2;
+          const scale = Math.min(inner / iw, inner / ih);
+          const dw = iw * scale;
+          const dh = ih * scale;
+          ctx.drawImage(state.logoImg, logoCx - dw / 2, logoCy - dh / 2, dw, dh);
+          ctx.restore();
+        }
+
+        // 6. Bottom Frame Label CTA
+        const lbl = (frameLabel.value || '').trim();
+        if (lbl) {
+          const pillW = 680;
+          const pillH = 104;
+          const pillX = (W - pillW) / 2;
+          const pillY = cardY + cardH + 74;
+          roundRectPath(ctx, pillX, pillY, pillW, pillH, 52);
+          ctx.fillStyle = state.accent;
+          ctx.fill();
+
+          ctx.fillStyle = isLightHex(state.accent) ? '#0f172a' : '#ffffff';
+          ctx.font = '800 46px "Space Grotesk", "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(lbl.toUpperCase(), W / 2, pillY + pillH / 2 + 2);
+        }
+
+        // 7. Anti-crop Free Watermark (outside QR scan area on outer poster frame so QR scans 100% reliably!)
+        if (!proUnlocked) {
+          ctx.save();
+          ctx.fillStyle = frameLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(255, 255, 255, 0.24)';
+          ctx.font = '700 28px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          // Diagonal frame watermarks along corners and bottom band (never touching the QR modules)
+          const wmText = 'miaaivirtual.github.io';
+          const spots = [
+            { x: 165, y: 72, rot: -0.22 },
+            { x: W - 165, y: 72, rot: 0.22 },
+            { x: 54, y: cardY + cardH / 2, rot: -Math.PI / 2 },
+            { x: W - 54, y: cardY + cardH / 2, rot: Math.PI / 2 },
+            { x: 220, y: H - 54, rot: -0.18 },
+            { x: W - 220, y: H - 54, rot: 0.18 }
+          ];
+          spots.forEach(function (s) {
+            ctx.save();
+            ctx.translate(s.x, s.y);
+            ctx.rotate(s.rot);
+            ctx.fillText(wmText, 0, 0);
+            ctx.restore();
+          });
+
+          // Center-bottom subtle strip
+          ctx.fillStyle = frameLight ? 'rgba(15, 23, 42, 0.42)' : 'rgba(255, 255, 255, 0.45)';
+          ctx.font = '700 22px "Inter", sans-serif';
+          ctx.fillText('FREE PREVIEW · miaaivirtual.github.io', W / 2, H - 34);
+          ctx.restore();
+        }
+
+        ctx.restore();
+      }
+
+      function escXml(s) {
+        return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function buildSvgString() {
+        const qr = state.lastQr;
+        if (!qr) return '';
+        const W = 1200, H = 1400;
+        const frameLight = isLightHex(state.frame);
+        const frameSubCol = frameLight ? '#475569' : 'rgba(248,250,252,0.78)';
+        const topText = (frameSub.value || '').trim();
+        const cardX = 110;
+        const cardY = topText ? 140 : 105;
+        const cardW = 980, cardH = 980;
+        const quiet = 68;
+        const qrArea = cardW - quiet * 2;
+        const cell = qrArea / qr.size;
+        const ox = cardX + quiet;
+        const oy = cardY + quiet;
+        const hasLogo = !!state.logoDataUrl;
+        const logoBoxSize = Math.round(qrArea * 0.21);
+        const logoCx = ox + qrArea / 2;
+        const logoCy = oy + qrArea / 2;
+        const logoHalf = logoBoxSize / 2 + cell * 0.6;
+
+        const parts = [];
+        parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1400" viewBox="0 0 1200 1400">');
+        parts.push('<defs><clipPath id="cardClip"><rect x="0" y="0" width="1200" height="1400" rx="64" ry="64"/></clipPath></defs>');
+        parts.push('<g clip-path="url(#cardClip)">');
+        parts.push('<rect x="0" y="0" width="1200" height="1400" fill="' + escXml(state.frame) + '"/>');
+        parts.push('<rect x="0" y="0" width="1200" height="16" fill="' + escXml(state.accent) + '"/>');
+
+        if (topText) {
+          parts.push('<text x="600" y="84" text-anchor="middle" dominant-baseline="middle" fill="' + escXml(frameSubCol) + '" font-family="Space Grotesk, Inter, sans-serif" font-size="34" font-weight="700">' + escXml(topText.toUpperCase()) + '</text>');
+        }
+
+        parts.push('<rect x="' + cardX + '" y="' + cardY + '" width="' + cardW + '" height="' + cardH + '" rx="44" ry="44" fill="' + escXml(state.bg) + '" stroke="' + (frameLight ? 'rgba(15,23,42,0.12)' : 'rgba(255,255,255,0.12)') + '" stroke-width="4"/>');
+
+        for (let r = 0; r < qr.size; r++) {
+          for (let c = 0; c < qr.size; c++) {
+            if (!qr.matrix[r][c]) continue;
+            const mx = ox + c * cell;
+            const my = oy + r * cell;
+            if (hasLogo) {
+              const cx = mx + cell / 2;
+              const cy = my + cell / 2;
+              if (Math.abs(cx - logoCx) < logoHalf && Math.abs(cy - logoCy) < logoHalf) continue;
+            }
+            const finder = isInFinder(r, c, qr.size);
+            if (state.moduleStyle === 'square' || finder) {
+              const rx = (finder && state.moduleStyle !== 'square') ? (cell * 0.22).toFixed(2) : '0';
+              parts.push('<rect x="' + mx.toFixed(2) + '" y="' + my.toFixed(2) + '" width="' + (cell + 0.35).toFixed(2) + '" height="' + (cell + 0.35).toFixed(2) + '" rx="' + rx + '" fill="' + escXml(state.fg) + '"/>');
+            } else if (state.moduleStyle === 'rounded') {
+              const pad = cell * 0.06;
+              parts.push('<rect x="' + (mx + pad).toFixed(2) + '" y="' + (my + pad).toFixed(2) + '" width="' + (cell - pad * 2).toFixed(2) + '" height="' + (cell - pad * 2).toFixed(2) + '" rx="' + (cell * 0.32).toFixed(2) + '" fill="' + escXml(state.fg) + '"/>');
+            } else {
+              parts.push('<circle cx="' + (mx + cell / 2).toFixed(2) + '" cy="' + (my + cell / 2).toFixed(2) + '" r="' + (cell * 0.43).toFixed(2) + '" fill="' + escXml(state.fg) + '"/>');
+            }
+          }
+        }
+
+        if (hasLogo) {
+          const pad = 16;
+          const bx = logoCx - logoBoxSize / 2;
+          const by = logoCy - logoBoxSize / 2;
+          parts.push('<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + logoBoxSize + '" height="' + logoBoxSize + '" rx="26" fill="' + escXml(state.bg) + '" stroke="' + escXml(state.fg) + '" stroke-width="4"/>');
+          parts.push('<image href="' + state.logoDataUrl + '" x="' + (bx + pad).toFixed(1) + '" y="' + (by + pad).toFixed(1) + '" width="' + (logoBoxSize - pad * 2) + '" height="' + (logoBoxSize - pad * 2) + '" preserveAspectRatio="xMidYMid meet"/>');
+        }
+
+        const lbl = (frameLabel.value || '').trim();
+        if (lbl) {
+          const pillW = 680, pillH = 104;
+          const pillX = (W - pillW) / 2;
+          const pillY = cardY + cardH + 74;
+          const pillTextCol = isLightHex(state.accent) ? '#0f172a' : '#ffffff';
+          parts.push('<rect x="' + pillX + '" y="' + pillY + '" width="' + pillW + '" height="' + pillH + '" rx="52" fill="' + escXml(state.accent) + '"/>');
+          parts.push('<text x="600" y="' + (pillY + pillH / 2 + 2) + '" text-anchor="middle" dominant-baseline="middle" fill="' + pillTextCol + '" font-family="Space Grotesk, Inter, sans-serif" font-size="46" font-weight="800">' + escXml(lbl.toUpperCase()) + '</text>');
+        }
+
+        if (!proUnlocked) {
+          const wmCol = frameLight ? 'rgba(15,23,42,0.22)' : 'rgba(255,255,255,0.24)';
+          const wmSubCol = frameLight ? 'rgba(15,23,42,0.42)' : 'rgba(255,255,255,0.45)';
+          const spots = [
+            [165, 72, -13], [1035, 72, 13],
+            [54, cardY + cardH / 2, -90], [1146, cardY + cardH / 2, 90],
+            [220, H - 54, -10], [980, H - 54, 10]
+          ];
+          spots.forEach(function (s) {
+            parts.push('<text x="' + s[0] + '" y="' + s[1] + '" transform="rotate(' + s[2] + ' ' + s[0] + ' ' + s[1] + ')" text-anchor="middle" dominant-baseline="middle" fill="' + wmCol + '" font-family="Inter, sans-serif" font-size="28" font-weight="700">miaaivirtual.github.io</text>');
+          });
+          parts.push('<text x="600" y="' + (H - 34) + '" text-anchor="middle" dominant-baseline="middle" fill="' + wmSubCol + '" font-family="Inter, sans-serif" font-size="22" font-weight="700">FREE PREVIEW · miaaivirtual.github.io</text>');
+        }
+
+        parts.push('</g></svg>');
+        return parts.join('');
+      }
+
+      /* =====================================================================
+         4. EVENT WIRING
+         ===================================================================== */
+      document.getElementById('modeTabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('.mode-tab');
+        if (!btn) return;
+        state.mode = btn.dataset.mode;
+        document.querySelectorAll('.mode-tab').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        document.querySelectorAll('.mode-pane').forEach(function (p) { p.classList.toggle('active', p.id === 'pane-' + state.mode); });
+        render();
+      });
+
+      document.getElementById('presetGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        const p = PRESETS[btn.dataset.preset];
+        if (!p) return;
+        state.preset = btn.dataset.preset;
+        state.fg = p.fg;
+        state.bg = p.bg;
+        state.frame = p.frame;
+        state.accent = p.accent;
+        colFg.value = p.fg;
+        colBg.value = p.bg;
+        colFrame.value = p.frame;
+        document.querySelectorAll('#presetGrid .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        render();
+      });
+
+      document.getElementById('moduleStyleGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.moduleStyle = btn.dataset.mstyle;
+        document.querySelectorAll('#moduleStyleGrid .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        render();
+      });
+
+      document.getElementById('labelChips').addEventListener('click', function (e) {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        frameLabel.value = chip.dataset.label;
+        document.querySelectorAll('#labelChips .chip').forEach(function (c) { c.classList.toggle('active', c === chip); });
+        render();
+      });
+
+      colFg.addEventListener('input', function () { state.fg = colFg.value; render(); });
+      colBg.addEventListener('input', function () { state.bg = colBg.value; render(); });
+      colFrame.addEventListener('input', function () { state.frame = colFrame.value; render(); });
+
+      ['urlInput', 'waPhone', 'waMsg', 'wifiSsid', 'wifiPass', 'wifiEnc', 'vcFirst', 'vcLast', 'vcOrg', 'vcTel', 'vcEmail', 'vcUrl', 'plainText', 'frameLabel', 'frameSub'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', render);
+        if (el && el.tagName === 'SELECT') el.addEventListener('change', render);
+      });
+
+      const logoFile = document.getElementById('logoFile');
+      const logoUploadBtn = document.getElementById('logoUploadBtn');
+      const logoClearBtn = document.getElementById('logoClearBtn');
+      const logoStatus = document.getElementById('logoStatus');
+
+      logoUploadBtn.addEventListener('click', function () { logoFile.click(); });
+      logoFile.addEventListener('change', function () {
+        const file = logoFile.files && logoFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.logoImg = img;
+            state.logoDataUrl = ev.target.result;
+            logoClearBtn.style.display = 'inline-block';
+            logoStatus.textContent = file.name.slice(0, 22);
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      logoClearBtn.addEventListener('click', function () {
+        state.logoImg = null;
+        state.logoDataUrl = '';
+        logoFile.value = '';
+        logoClearBtn.style.display = 'none';
+        logoStatus.textContent = 'No logo';
+        render();
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', function () {
+        render();
+        const a = document.createElement('a');
+        a.download = 'mia-qr-code-1200x1400.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+
+      document.getElementById('downloadSvgBtn').addEventListener('click', function () {
+        render();
+        const svg = buildSvgString();
+        const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.download = 'mia-qr-code-vector.svg';
+        a.href = url;
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

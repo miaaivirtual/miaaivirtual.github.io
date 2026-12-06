@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Minimalist ATS Resume / CV Builder · A4 PDF</title>
+  <meta name="description" content="100% browser-based ATS-friendly A4 Resume &amp; CV Builder by Mia's Corner. 4 clean layouts, live color pickers, multi-entry experience &amp; education, optional photo, and 1-click A4 PDF print." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #bae6fd;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 460px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1120px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-bottom: 12px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field input[type="text"],
+    .field input[type="email"],
+    .field textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8.5px 11px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field textarea { resize: vertical; min-height: 68px; line-height: 1.45; }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .layout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .seg-btn strong { display: block; color: #f8fafc; font-size: 12.5px; margin-bottom: 2px; }
+    .seg-btn:hover { border-color: rgba(56, 189, 248, 0.45); }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .color-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .color-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .color-card span { font-size: 11.5px; font-weight: 600; color: #cbd5e1; }
+    .color-pick-row { display: flex; align-items: center; gap: 7px; }
+    .color-pick-row input[type="color"] {
+      width: 26px; height: 24px; border: none; border-radius: 6px; background: transparent; cursor: pointer;
+    }
+    .color-hex { font-family: ui-monospace, Menlo, monospace; font-size: 11px; color: #e2e8f0; }
+
+    .upload-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .upload-label {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 12px; border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      color: #7dd3fc; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .upload-label input { display: none; }
+    .mini-link-btn {
+      background: none; border: none; color: #f87171;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+
+    .entry-list { display: flex; flex-direction: column; gap: 10px; }
+    .entry-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .entry-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .entry-card input, .entry-card textarea {
+      width: 100%;
+      background: rgba(3, 6, 17, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 7px 9px;
+      outline: none;
+    }
+    .entry-card textarea { min-height: 62px; resize: vertical; line-height: 1.4; }
+    .entry-card input:focus, .entry-card textarea:focus { border-color: var(--accent); }
+    .btn-del {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      color: #fca5a5;
+      border-radius: 7px;
+      padding: 2px 8px;
+      font-size: 11px;
+      cursor: pointer; font-weight: 700;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.26);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn-secondary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #09090b;
+    }
+
+    .pro-box {
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(168, 85, 247, 0.06));
+    }
+    .pro-box.unlocked {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(56, 189, 248, 0.08));
+    }
+    .pro-row { display: flex; gap: 8px; align-items: center; }
+    .pro-row input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      outline: none;
+      font-family: ui-monospace, Menlo, monospace;
+    }
+    .pro-status { margin-top: 8px; font-size: 12px; color: #cbd5e1; line-height: 1.45; }
+
+    /* LIVE A4 PREVIEW */
+    .preview-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .a4-stage {
+      background: radial-gradient(circle at 50% 35%, rgba(30, 41, 59, 0.55), rgba(3, 6, 17, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    /* A4 SHEET (210mm x 297mm) */
+    .a4-sheet {
+      position: relative;
+      width: 210mm;
+      min-height: 297mm;
+      background: #ffffff;
+      color: #1e293b;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      font-family: 'Inter', Arial, sans-serif;
+      --cv-accent: #2563eb;
+      --cv-bg: #0f172a;
+    }
+
+    /* Watermark overlay for Free mode */
+    .cv-watermark {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      align-items: center;
+      overflow: hidden;
+    }
+    .cv-watermark span {
+      font-family: 'Space Grotesk', Arial, sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: rgba(15, 23, 42, 0.08);
+      transform: rotate(-30deg);
+      white-space: nowrap;
+      user-select: none;
+    }
+    .a4-sheet.pro-clean .cv-watermark { display: none; }
+
+    /* SHARED CV TYPOGRAPHY */
+    .cv-sec-title {
+      font-size: 10.5pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--cv-accent);
+      border-bottom: 1.5px solid #e2e8f0;
+      padding-bottom: 4px;
+      margin-bottom: 9px;
+    }
+    .cv-exp-item { margin-bottom: 13px; }
+    .cv-exp-item:last-child { margin-bottom: 0; }
+    .cv-exp-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .cv-role { font-size: 10.5pt; font-weight: 700; color: #0f172a; }
+    .cv-dates { font-size: 9pt; font-weight: 600; color: #64748b; white-space: nowrap; }
+    .cv-company { font-size: 9.5pt; font-weight: 600; color: var(--cv-accent); margin-bottom: 4px; }
+    .cv-bullets { padding-left: 16px; font-size: 9.2pt; line-height: 1.5; color: #334155; }
+    .cv-bullets li { margin-bottom: 3px; }
+    .cv-summary { font-size: 9.4pt; line-height: 1.55; color: #334155; }
+    .cv-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .cv-tag {
+      font-size: 8.5pt;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #1e293b;
+      border: 1px solid #e2e8f0;
+    }
+    .cv-photo {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--cv-accent);
+      flex-shrink: 0;
+    }
+
+    /* LAYOUT 1: MODERN TWO-COLUMN */
+    .cv-modern {
+      display: grid;
+      grid-template-columns: 68mm 1fr;
+      min-height: 297mm;
+    }
+    .cv-modern .cv-side {
+      background: var(--cv-bg);
+      color: #f8fafc;
+      padding: 18mm 9mm;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .cv-modern .cv-side .cv-sec-title {
+      color: #ffffff;
+      border-bottom-color: rgba(255, 255, 255, 0.22);
+    }
+    .cv-modern .cv-side .cv-tag {
+      background: rgba(255, 255, 255, 0.12);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+    .cv-modern .cv-contact-list {
+      font-size: 8.8pt;
+      line-height: 1.7;
+      color: rgba(248, 250, 252, 0.88);
+      word-break: break-word;
+    }
+    .cv-modern .cv-main {
+      padding: 18mm 14mm;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* LAYOUT 2: EXECUTIVE CLASSIC */
+    .cv-executive {
+      padding: 16mm 17mm;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .cv-executive .cv-header {
+      border-bottom: 3px solid var(--cv-accent);
+      padding-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cv-executive h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24pt;
+      color: #0f172a;
+      line-height: 1.1;
+    }
+
+    /* LAYOUT 3: MINIMALIST TECH */
+    .cv-tech {
+      display: flex;
+      flex-direction: column;
+      min-height: 297mm;
+    }
+    .cv-tech .cv-banner {
+      background: var(--cv-bg);
+      color: #f8fafc;
+      padding: 14mm 16mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .cv-tech .cv-body {
+      padding: 14mm 16mm;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* LAYOUT 4: EDITORIAL WARM */
+    .cv-editorial {
+      background: #fdfbf7;
+      min-height: 297mm;
+      padding: 16mm 17mm;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border-top: 8px solid var(--cv-accent);
+    }
+    .cv-editorial h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 24pt;
+      color: #1c1917;
+    }
+    .cv-editorial .cv-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+      html, body {
+        width: 210mm;
+        background: #ffffff !important;
+        margin: 0;
+        padding: 0;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .aurora, .topbar, .controls-col, .preview-col > .panel {
+        display: none !important;
+      }
+      .studio-wrap {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: none !important;
+      }
+      .preview-col {
+        position: static !important;
+        display: block !important;
+      }
+      .a4-stage {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      .a4-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        min-height: 297mm !important;
+      }
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>📄 Mia's Minimalist ATS Resume / CV Builder</span>
+          <span class="brand-badge">A4 Print-Ready PDF · ATS Clean</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · Zero Account · Crisp A4 PDF</div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <aside class="controls-col">
+      <!-- 1. LAYOUT & COLORS -->
+      <section class="panel">
+        <div class="section-label"><span>1. Resume Layout &amp; Colors</span></div>
+        <div class="field">
+          <div class="layout-grid" id="layoutGrid">
+            <button type="button" class="seg-btn active" data-layout="modern-two">
+              <strong>Modern Two-Column</strong>
+              Dark Sidebar · Clean Main
+            </button>
+            <button type="button" class="seg-btn" data-layout="executive-classic">
+              <strong>Executive Classic</strong>
+              Single-Column · Serif Header
+            </button>
+            <button type="button" class="seg-btn" data-layout="minimal-tech">
+              <strong>Minimalist Tech</strong>
+              Bold Top Banner · Structured
+            </button>
+            <button type="button" class="seg-btn" data-layout="editorial-warm">
+              <strong>Editorial Warm</strong>
+              Warm Paper · Top Rule
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="color-grid-2">
+            <div class="color-card">
+              <span>Accent</span>
+              <div class="color-pick-row">
+                <input type="color" id="colAccent" value="#2563eb" />
+                <span class="color-hex" id="hexAccent">#2563EB</span>
+              </div>
+            </div>
+            <div class="color-card">
+              <span>Sidebar / Header</span>
+              <div class="color-pick-row">
+                <input type="color" id="colBg" value="#0f172a" />
+                <span class="color-hex" id="hexBg">#0F172A</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. PROFILE & CONTACT -->
+      <section class="panel">
+        <div class="section-label"><span>2. Personal Info &amp; Summary</span></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inpName">Full Name</label>
+            <input type="text" id="inpName" value="Daniel Alvarez" />
+          </div>
+          <div class="field">
+            <label for="inpRole">Role / Headline</label>
+            <input type="text" id="inpRole" value="Senior Product Manager" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inpEmail">Email</label>
+            <input type="email" id="inpEmail" value="daniel.alvarez@email.com" />
+          </div>
+          <div class="field">
+            <label for="inpPhone">Phone</label>
+            <input type="text" id="inpPhone" value="+34 612 345 678" />
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="inpLocation">Location</label>
+            <input type="text" id="inpLocation" value="Madrid, Spain (Remote EU)" />
+          </div>
+          <div class="field">
+            <label for="inpWeb">Website / LinkedIn</label>
+            <input type="text" id="inpWeb" value="linkedin.com/in/danielalvarez" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="inpSummary">Professional Summary</label>
+          <textarea id="inpSummary">Product leader with 8+ years scaling B2B SaaS and AI workflow platforms from €1M to €18M ARR. Track record of uniting engineering, design, and GTM teams to ship measurable customer outcomes.</textarea>
+        </div>
+        <div class="field">
+          <label>Profile Photo (Optional)</label>
+          <div class="upload-row">
+            <label class="upload-label">
+              <span>📷 Upload Photo</span>
+              <input type="file" id="inpPhoto" accept="image/*" />
+            </label>
+            <span id="photoStatus" style="font-size:12px;color:var(--muted);">No photo (ATS-classic)</span>
+            <button type="button" id="btnRemovePhoto" class="mini-link-btn" style="display:none;">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. EXPERIENCE -->
+      <section class="panel">
+        <div class="section-label">
+          <span>3. Experience</span>
+          <button type="button" class="btn btn-secondary" id="btnAddExp" style="padding:5px 10px;font-size:11.5px;">+ Add Role</button>
+        </div>
+        <div class="entry-list" id="expList"></div>
+      </section>
+
+      <!-- 4. EDUCATION, SKILLS & LANGUAGES -->
+      <section class="panel">
+        <div class="section-label">
+          <span>4. Education, Skills &amp; Languages</span>
+          <button type="button" class="btn btn-secondary" id="btnAddEdu" style="padding:5px 10px;font-size:11.5px;">+ Add Education</button>
+        </div>
+        <div class="entry-list" id="eduList" style="margin-bottom:12px;"></div>
+
+        <div class="field">
+          <label for="inpSkills">Skills (comma-separated)</label>
+          <input type="text" id="inpSkills" value="Product Strategy, Roadmapping, SQL &amp; Analytics, AI/LLM Workflows, B2B SaaS, Agile Delivery, Stakeholder Alignment, Figma" />
+        </div>
+        <div class="field">
+          <label for="inpLangs">Languages (comma-separated)</label>
+          <input type="text" id="inpLangs" value="English (Fluent C2), Spanish (Native), French (Conversational B1)" />
+        </div>
+      </section>
+
+      <!-- 5. PRO PASS -->
+      <section class="panel pro-box" id="proBox">
+        <div class="section-label"><span id="proTitle">⚡ Pro Pass · Remove Watermark</span></div>
+        <div class="pro-row">
+          <input type="text" id="proCodeInput" placeholder="Enter your Pro Pass key..." />
+          <button type="button" class="btn btn-gold" id="btnUnlockPro">Unlock</button>
+        </div>
+        <div class="pro-status" id="proStatusText">
+          Free mode adds a subtle diagonal <strong>miaaivirtual.github.io</strong> watermark on the A4 preview &amp; PDF. Unlock with Pro Pass to remove it 100%.
+        </div>
+        <div style="margin-top:10px;" id="proCtaWrap">
+          <a class="btn btn-secondary" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener" style="width:100%;">
+            Get Pro Pass (Included w/ Kit) →
+          </a>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT A4 PREVIEW -->
+    <section class="preview-col">
+      <div class="panel">
+        <div class="preview-toolbar">
+          <div style="font-size:13px;font-weight:700;color:#cbd5e1;">Live A4 Resume Preview (210 × 297 mm)</div>
+          <button type="button" class="btn btn-primary" id="btnPrintPdf">🖨️ Print / Save A4 PDF</button>
+        </div>
+      </div>
+
+      <div class="a4-stage">
+        <div class="a4-sheet" id="a4Sheet">
+          <div class="cv-watermark" aria-hidden="true">
+            <span>miaaivirtual.github.io &nbsp;·&nbsp; miaaivirtual.github.io</span>
+            <span>miaaivirtual.github.io &nbsp;·&nbsp; miaaivirtual.github.io</span>
+            <span>miaaivirtual.github.io &nbsp;·&nbsp; miaaivirtual.github.io</span>
+          </div>
+          <div id="cvMount"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      function isProStored() {
+        const a = localStorage.getItem('mia_viz_pro_unlocked');
+        const b = localStorage.getItem('mia_viz_pro_v1');
+        return a === '1' || a === 'true' || b === '1' || b === 'true';
+      }
+
+      const state = {
+        layout: 'modern-two',
+        accent: '#2563eb',
+        bg: '#0f172a',
+        photoDataUrl: '',
+        proUnlocked: isProStored(),
+        experience: [
+          {
+            role: 'Senior Product Manager',
+            company: 'CloudPulse Analytics',
+            dates: '2022 – Present',
+            bullets: 'Led 3 cross-functional squads (18 engineers & designers) launching AI-assisted reporting, lifting enterprise retention by 14%.\nRedesigned self-serve onboarding funnel, improving trial-to-paid conversion from 8.2% to 13.6%.\nOwned annual product roadmap and quarterly OKRs across €18M ARR product line.'
+          },
+          {
+            role: 'Product Manager',
+            company: 'VeloPay Fintech',
+            dates: '2019 – 2022',
+            bullets: 'Shipped multi-currency invoicing & automated reconciliation used by 12,000+ European SMBs.\nReduced customer support tickets by 31% through proactive in-app diagnostics and UX simplification.'
+          }
+        ],
+        education: [
+          { degree: 'M.Sc. in Industrial Engineering & Management', school: 'Universidad Politécnica de Madrid', dates: '2015 – 2017' },
+          { degree: 'B.Sc. in Computer Science', school: 'Universidad Carlos III de Madrid', dates: '2011 – 2015' }
+        ]
+      };
+
+      const el = {
+        colAccent: document.getElementById('colAccent'),
+        colBg: document.getElementById('colBg'),
+        hexAccent: document.getElementById('hexAccent'),
+        hexBg: document.getElementById('hexBg'),
+        inpName: document.getElementById('inpName'),
+        inpRole: document.getElementById('inpRole'),
+        inpEmail: document.getElementById('inpEmail'),
+        inpPhone: document.getElementById('inpPhone'),
+        inpLocation: document.getElementById('inpLocation'),
+        inpWeb: document.getElementById('inpWeb'),
+        inpSummary: document.getElementById('inpSummary'),
+        inpPhoto: document.getElementById('inpPhoto'),
+        photoStatus: document.getElementById('photoStatus'),
+        btnRemovePhoto: document.getElementById('btnRemovePhoto'),
+        expList: document.getElementById('expList'),
+        btnAddExp: document.getElementById('btnAddExp'),
+        eduList: document.getElementById('eduList'),
+        btnAddEdu: document.getElementById('btnAddEdu'),
+        inpSkills: document.getElementById('inpSkills'),
+        inpLangs: document.getElementById('inpLangs'),
+        a4Sheet: document.getElementById('a4Sheet'),
+        cvMount: document.getElementById('cvMount'),
+        btnPrintPdf: document.getElementById('btnPrintPdf'),
+        proBox: document.getElementById('proBox'),
+        proTitle: document.getElementById('proTitle'),
+        proCodeInput: document.getElementById('proCodeInput'),
+        btnUnlockPro: document.getElementById('btnUnlockPro'),
+        proStatusText: document.getElementById('proStatusText'),
+        proCtaWrap: document.getElementById('proCtaWrap')
+      };
+
+      function esc(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderExpEditor() {
+        el.expList.innerHTML = '';
+        state.experience.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'entry-card';
+          card.innerHTML =
+            '<div class="entry-head"><span>Experience #' + (idx + 1) + '</span><button type="button" class="btn-del">Remove</button></div>' +
+            '<input type="text" value="' + esc(item.role) + '" placeholder="Role / Job Title" />' +
+            '<div class="field-row">' +
+              '<input type="text" value="' + esc(item.company) + '" placeholder="Company" />' +
+              '<input type="text" value="' + esc(item.dates) + '" placeholder="2022 – Present" />' +
+            '</div>' +
+            '<textarea placeholder="One achievement bullet per line...">' + esc(item.bullets) + '</textarea>';
+
+          const inputs = card.querySelectorAll('input');
+          const ta = card.querySelector('textarea');
+          inputs[0].addEventListener('input', function () { state.experience[idx].role = inputs[0].value; renderCV(); });
+          inputs[1].addEventListener('input', function () { state.experience[idx].company = inputs[1].value; renderCV(); });
+          inputs[2].addEventListener('input', function () { state.experience[idx].dates = inputs[2].value; renderCV(); });
+          ta.addEventListener('input', function () { state.experience[idx].bullets = ta.value; renderCV(); });
+          card.querySelector('.btn-del').addEventListener('click', function () {
+            state.experience.splice(idx, 1);
+            renderExpEditor();
+            renderCV();
+          });
+          el.expList.appendChild(card);
+        });
+      }
+
+      function renderEduEditor() {
+        el.eduList.innerHTML = '';
+        state.education.forEach(function (item, idx) {
+          const card = document.createElement('div');
+          card.className = 'entry-card';
+          card.innerHTML =
+            '<div class="entry-head"><span>Education #' + (idx + 1) + '</span><button type="button" class="btn-del">Remove</button></div>' +
+            '<input type="text" value="' + esc(item.degree) + '" placeholder="Degree / Certification" />' +
+            '<div class="field-row">' +
+              '<input type="text" value="' + esc(item.school) + '" placeholder="University / School" />' +
+              '<input type="text" value="' + esc(item.dates) + '" placeholder="2015 – 2017" />' +
+            '</div>';
+
+          const inputs = card.querySelectorAll('input');
+          inputs[0].addEventListener('input', function () { state.education[idx].degree = inputs[0].value; renderCV(); });
+          inputs[1].addEventListener('input', function () { state.education[idx].school = inputs[1].value; renderCV(); });
+          inputs[2].addEventListener('input', function () { state.education[idx].dates = inputs[2].value; renderCV(); });
+          card.querySelector('.btn-del').addEventListener('click', function () {
+            state.education.splice(idx, 1);
+            renderEduEditor();
+            renderCV();
+          });
+          el.eduList.appendChild(card);
+        });
+      }
+
+      function buildExperienceHtml() {
+        return state.experience.map(function (exp) {
+          const lines = (exp.bullets || '').split('\n').map(function (l) { return l.trim().replace(/^[-•*]\s*/, ''); }).filter(Boolean);
+          const ul = lines.length ? '<ul class="cv-bullets">' + lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>' : '';
+          return '<div class="cv-exp-item">' +
+            '<div class="cv-exp-top"><span class="cv-role">' + esc(exp.role) + '</span><span class="cv-dates">' + esc(exp.dates) + '</span></div>' +
+            '<div class="cv-company">' + esc(exp.company) + '</div>' +
+            ul +
+          '</div>';
+        }).join('');
+      }
+
+      function buildEducationHtml() {
+        return state.education.map(function (ed) {
+          return '<div class="cv-exp-item">' +
+            '<div class="cv-exp-top"><span class="cv-role">' + esc(ed.degree) + '</span><span class="cv-dates">' + esc(ed.dates) + '</span></div>' +
+            '<div class="cv-company">' + esc(ed.school) + '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function buildTagsHtml(csv) {
+        const parts = (csv || '').split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+        return '<div class="cv-tags">' + parts.map(function (t) { return '<span class="cv-tag">' + esc(t) + '</span>'; }).join('') + '</div>';
+      }
+
+      function renderCV() {
+        el.a4Sheet.style.setProperty('--cv-accent', state.accent);
+        el.a4Sheet.style.setProperty('--cv-bg', state.bg);
+        el.a4Sheet.classList.toggle('pro-clean', state.proUnlocked);
+
+        const name = esc(el.inpName.value.trim() || 'Your Name');
+        const role = esc(el.inpRole.value.trim());
+        const email = esc(el.inpEmail.value.trim());
+        const phone = esc(el.inpPhone.value.trim());
+        const loc = esc(el.inpLocation.value.trim());
+        const web = esc(el.inpWeb.value.trim());
+        const summary = esc(el.inpSummary.value.trim());
+        const photoTag = state.photoDataUrl ? '<img class="cv-photo" src="' + state.photoDataUrl + '" alt="' + name + '" />' : '';
+        const expHtml = buildExperienceHtml();
+        const eduHtml = buildEducationHtml();
+        const skillsHtml = buildTagsHtml(el.inpSkills.value);
+        const langsHtml = buildTagsHtml(el.inpLangs.value);
+        const contactInline = [email, phone, loc, web].filter(Boolean).join(' &nbsp;·&nbsp; ');
+
+        if (state.layout === 'modern-two') {
+          el.cvMount.innerHTML =
+            '<div class="cv-modern">' +
+              '<aside class="cv-side">' +
+                '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                  photoTag +
+                  '<h1 style="font-size:19pt;font-weight:800;line-height:1.15;color:#fff;">' + name + '</h1>' +
+                  '<div style="font-size:10pt;font-weight:600;color:#93c5fd;">' + role + '</div>' +
+                '</div>' +
+                '<div><div class="cv-sec-title">Contact</div><div class="cv-contact-list">' +
+                  (email ? '<div>✉ ' + email + '</div>' : '') +
+                  (phone ? '<div>☎ ' + phone + '</div>' : '') +
+                  (loc ? '<div>📍 ' + loc + '</div>' : '') +
+                  (web ? '<div>🔗 ' + web + '</div>' : '') +
+                '</div></div>' +
+                '<div><div class="cv-sec-title">Skills</div>' + skillsHtml + '</div>' +
+                '<div><div class="cv-sec-title">Languages</div>' + langsHtml + '</div>' +
+              '</aside>' +
+              '<div class="cv-main">' +
+                (summary ? '<div><div class="cv-sec-title">Profile</div><p class="cv-summary">' + summary + '</p></div>' : '') +
+                '<div><div class="cv-sec-title">Experience</div>' + expHtml + '</div>' +
+                '<div><div class="cv-sec-title">Education</div>' + eduHtml + '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        if (state.layout === 'executive-classic') {
+          el.cvMount.innerHTML =
+            '<div class="cv-executive">' +
+              '<header class="cv-header">' +
+                '<div>' +
+                  '<h1>' + name + '</h1>' +
+                  '<div style="font-size:11pt;font-weight:600;color:var(--cv-accent);margin-top:3px;">' + role + '</div>' +
+                  '<div style="font-size:8.8pt;color:#475569;margin-top:6px;">' + contactInline + '</div>' +
+                '</div>' +
+                photoTag +
+              '</header>' +
+              (summary ? '<div><div class="cv-sec-title">Executive Summary</div><p class="cv-summary">' + summary + '</p></div>' : '') +
+              '<div><div class="cv-sec-title">Professional Experience</div>' + expHtml + '</div>' +
+              '<div><div class="cv-sec-title">Education</div>' + eduHtml + '</div>' +
+              '<div><div class="cv-sec-title">Core Competencies</div>' + skillsHtml + '</div>' +
+              '<div><div class="cv-sec-title">Languages</div>' + langsHtml + '</div>' +
+            '</div>';
+          return;
+        }
+
+        if (state.layout === 'minimal-tech') {
+          el.cvMount.innerHTML =
+            '<div class="cv-tech">' +
+              '<header class="cv-banner">' +
+                '<div>' +
+                  '<h1 style="font-family:\'Space Grotesk\',sans-serif;font-size:22pt;font-weight:700;color:#fff;">' + name + '</h1>' +
+                  '<div style="font-size:10.5pt;font-weight:600;color:#93c5fd;margin-top:2px;">' + role + '</div>' +
+                  '<div style="font-size:8.8pt;color:rgba(248,250,252,0.82);margin-top:7px;">' + contactInline + '</div>' +
+                '</div>' +
+                photoTag +
+              '</header>' +
+              '<div class="cv-body">' +
+                (summary ? '<div><div class="cv-sec-title">Summary</div><p class="cv-summary">' + summary + '</p></div>' : '') +
+                '<div><div class="cv-sec-title">Experience</div>' + expHtml + '</div>' +
+                '<div><div class="cv-sec-title">Education</div>' + eduHtml + '</div>' +
+                '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:16px;">' +
+                  '<div><div class="cv-sec-title">Technical &amp; Core Skills</div>' + skillsHtml + '</div>' +
+                  '<div><div class="cv-sec-title">Languages</div>' + langsHtml + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          return;
+        }
+
+        // editorial-warm
+        el.cvMount.innerHTML =
+          '<div class="cv-editorial">' +
+            '<header style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;border-bottom:1px solid #e7e5e4;">' +
+              '<div>' +
+                '<h1>' + name + '</h1>' +
+                '<div style="font-size:10.5pt;font-weight:600;color:var(--cv-accent);margin-top:2px;">' + role + '</div>' +
+                '<div style="font-size:8.8pt;color:#57534e;margin-top:6px;">' + contactInline + '</div>' +
+              '</div>' +
+              photoTag +
+            '</header>' +
+            (summary ? '<div><div class="cv-sec-title">Profile</div><p class="cv-summary">' + summary + '</p></div>' : '') +
+            '<div><div class="cv-sec-title">Experience</div>' + expHtml + '</div>' +
+            '<div class="cv-grid-bottom">' +
+              '<div><div class="cv-sec-title">Education</div>' + eduHtml + '</div>' +
+              '<div style="display:flex;flex-direction:column;gap:14px;">' +
+                '<div><div class="cv-sec-title">Skills</div>' + skillsHtml + '</div>' +
+                '<div><div class="cv-sec-title">Languages</div>' + langsHtml + '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+      }
+
+      function updateProUI() {
+        if (state.proUnlocked) {
+          el.proBox.classList.add('unlocked');
+          el.proTitle.textContent = '✅ Pro Pass Unlocked';
+          el.proStatusText.innerHTML = 'Watermark 100% removed. Export crisp, ATS-clean A4 PDFs.';
+          el.proCodeInput.value = 'PRO-UNLOCKED';
+          el.proCodeInput.disabled = true;
+          el.btnUnlockPro.textContent = 'Active';
+          el.btnUnlockPro.disabled = true;
+          el.proCtaWrap.style.display = 'none';
+        }
+      }
+
+      document.querySelectorAll('#layoutGrid [data-layout]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#layoutGrid [data-layout]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.layout = btn.dataset.layout;
+          renderCV();
+        });
+      });
+
+      el.colAccent.addEventListener('input', function () { state.accent = el.colAccent.value; el.hexAccent.textContent = state.accent.toUpperCase(); renderCV(); });
+      el.colBg.addEventListener('input', function () { state.bg = el.colBg.value; el.hexBg.textContent = state.bg.toUpperCase(); renderCV(); });
+
+      [el.inpName, el.inpRole, el.inpEmail, el.inpPhone, el.inpLocation, el.inpWeb, el.inpSummary, el.inpSkills, el.inpLangs].forEach(function (inp) {
+        inp.addEventListener('input', renderCV);
+      });
+
+      el.inpPhoto.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          state.photoDataUrl = ev.target.result;
+          el.photoStatus.textContent = file.name;
+          el.btnRemovePhoto.style.display = 'inline';
+          renderCV();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el.btnRemovePhoto.addEventListener('click', function () {
+        state.photoDataUrl = '';
+        el.inpPhoto.value = '';
+        el.photoStatus.textContent = 'No photo (ATS-classic)';
+        el.btnRemovePhoto.style.display = 'none';
+        renderCV();
+      });
+
+      el.btnAddExp.addEventListener('click', function () {
+        state.experience.push({ role: 'New Role', company: 'Company Name', dates: '2024 – Present', bullets: 'Key impact or measurable result.' });
+        renderExpEditor();
+        renderCV();
+      });
+
+      el.btnAddEdu.addEventListener('click', function () {
+        state.education.push({ degree: 'Degree / Certification', school: 'Institution', dates: '2020 – 2022' });
+        renderEduEditor();
+        renderCV();
+      });
+
+      el.btnPrintPdf.addEventListener('click', function () {
+        window.print();
+      });
+
+      el.btnUnlockPro.addEventListener('click', function () {
+        const entered = (el.proCodeInput.value || '').trim().toUpperCase();
+        if (PRO_HASHES.indexOf(hashProKey(entered)) !== -1) {
+          state.proUnlocked = true;
+          localStorage.setItem('mia_viz_pro_unlocked', '1');
+          localStorage.setItem('mia_viz_pro_v1', '1');
+          updateProUI();
+          renderCV();
+        } else {
+          el.proStatusText.innerHTML = '<span style="color:#f87171;">Invalid Pro Pass key. Check your Gumroad receipt or get the Pro Pass below.</span>';
+        }
+      });
+
+      updateProUI();
+      renderExpEditor();
+      renderEduEditor();
+      renderCV();
+    })();
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

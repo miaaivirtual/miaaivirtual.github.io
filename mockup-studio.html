@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Screenshot &amp; Device Mockup Studio · macOS · iPhone 15 · Floating Card</title>
+  <meta name="description" content="100% browser-based Screenshot &amp; Device Mockup Studio by Mia's Corner. Wrap any screenshot in a macOS Browser Window, iPhone 15 Frame, Floating Shadow Card, or Editorial Border with custom gradients and crisp PNG export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(168, 85, 247, 0.14), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* PRO PASS BAR */
+    .pro-bar-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .pro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    .pro-bar.unlocked {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(56, 189, 248, 0.08));
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .pro-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .pro-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pro-bar.unlocked .pro-pill {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .pro-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pro-input {
+      width: 195px !important;
+      padding: 7px 11px !important;
+      font-size: 12.5px !important;
+      border-radius: 9px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      letter-spacing: 0.04em;
+    }
+    .pro-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .pro-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+    }
+    .pro-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b0f19;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .pro-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35);
+    }
+    .pro-msg {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .seg-btn {
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .seg-btn strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 12px;
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .seg-btn.active strong { color: #fff; }
+
+    .grad-swatch {
+      display: block;
+      width: 100%;
+      height: 14px;
+      border-radius: 6px;
+      margin-bottom: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .color-pickers-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+    }
+    .color-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .color-chip span {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .color-chip input[type="color"] {
+      width: 100%;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .upload-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: 1px dashed rgba(56, 189, 248, 0.55);
+      background: rgba(56, 189, 248, 0.1);
+      color: #e0f2fe;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .file-btn:hover {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+    }
+    .demo-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      background: rgba(251, 191, 36, 0.12);
+      color: #fde68a;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .demo-btn:hover {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fff;
+    }
+
+    /* STAGE COLUMN */
+    .stage-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stage-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stage-meta strong { color: #e2e8f0; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 17px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030611;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .canvas-stage {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        rgba(2, 6, 23, 0.72);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 400px;
+      gap: 12px;
+    }
+    .canvas-stage.drag-over {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+    }
+
+    #mockup-canvas {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 66vh;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+
+    .stage-note {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>📱 Mia's Screenshot &amp; Device Mockup Studio</span>
+          <span class="brand-badge">macOS · iPhone 15 · PNG</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Drag &amp; Drop Ready</div>
+    </div>
+  </header>
+
+  <div class="pro-bar-wrap">
+    <div class="pro-bar" id="pro-bar">
+      <div class="pro-status">
+        <span class="pro-pill" id="pro-pill">Free Mode · Watermark Active</span>
+        <span id="pro-desc">Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.</span>
+      </div>
+      <div class="pro-actions">
+        <input type="text" class="pro-input" id="pro-code-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <button type="button" class="pro-btn" id="pro-unlock-btn">Unlock Pro</button>
+        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">Get Pro Pass (Included w/ Kit) →</a>
+        <span class="pro-msg" id="pro-msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="studio-wrap">
+    <aside class="controls-col">
+      <!-- 1. SCREENSHOT SOURCE -->
+      <section class="panel">
+        <div class="section-label"><span>1. Screenshot Source</span></div>
+        <div class="upload-stack">
+          <label class="file-btn" for="shot-upload">📷 Upload Screenshot / Image (or Paste Ctrl+V)</label>
+          <input type="file" id="shot-upload" accept="image/*" style="display:none;" />
+          <button type="button" class="demo-btn" id="btn-load-demo">✨ Load Demo App Screenshot</button>
+        </div>
+      </section>
+
+      <!-- 2. DEVICE FRAME & OUTPUT RATIO -->
+      <section class="panel">
+        <div class="section-label"><span>2. Frame Style &amp; Output Canvas</span></div>
+
+        <div class="field">
+          <label>Device / Frame Style</label>
+          <div class="seg-grid">
+            <button type="button" class="seg-btn active" data-frame="macos">
+              <strong>🖥️ macOS Browser</strong>
+              Window + URL bar
+            </button>
+            <button type="button" class="seg-btn" data-frame="iphone15">
+              <strong>📱 iPhone 15 Frame</strong>
+              Dynamic Island
+            </button>
+            <button type="button" class="seg-btn" data-frame="floating">
+              <strong>✨ Floating Card</strong>
+              Deep studio shadow
+            </button>
+            <button type="button" class="seg-btn" data-frame="editorial">
+              <strong>🖼️ Editorial Border</strong>
+              Clean gallery mat
+            </button>
+          </div>
+        </div>
+
+        <div class="field" id="browser-url-field">
+          <label>Browser Address Bar URL</label>
+          <input type="text" id="input-url" value="miaaivirtual.github.io/mia-ai-toolkit" />
+        </div>
+
+        <div class="field">
+          <label>Output Canvas Size</label>
+          <div class="seg-grid">
+            <button type="button" class="seg-btn active" data-canvas="16:9">
+              <strong>16:9 Widescreen</strong>
+              1920 × 1080 px
+            </button>
+            <button type="button" class="seg-btn" data-canvas="4:3">
+              <strong>4:3 Presentation</strong>
+              1600 × 1200 px
+            </button>
+            <button type="button" class="seg-btn" data-canvas="1:1">
+              <strong>1:1 Square</strong>
+              1200 × 1200 px
+            </button>
+            <button type="button" class="seg-btn" data-canvas="9:16">
+              <strong>9:16 Story / Reel</strong>
+              1080 × 1920 px
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BACKGROUND & STYLING -->
+      <section class="panel">
+        <div class="section-label"><span>3. Background Gradient &amp; Geometry</span></div>
+
+        <div class="field">
+          <label>6 Background Gradients</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn active" data-grad="ocean-dusk">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#0f172a,#0284c7)"></span>
+              <strong>Ocean Dusk</strong>
+            </button>
+            <button type="button" class="seg-btn" data-grad="aurora-violet">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#3b0764,#ec4899)"></span>
+              <strong>Aurora</strong>
+            </button>
+            <button type="button" class="seg-btn" data-grad="warm-sunset">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#f97316,#db2777)"></span>
+              <strong>Sunset</strong>
+            </button>
+            <button type="button" class="seg-btn" data-grad="emerald-mint">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#064e3b,#10b981)"></span>
+              <strong>Emerald</strong>
+            </button>
+            <button type="button" class="seg-btn" data-grad="obsidian-steel">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#09090b,#334155)"></span>
+              <strong>Obsidian</strong>
+            </button>
+            <button type="button" class="seg-btn" data-grad="peach-cream">
+              <span class="grad-swatch" style="background:linear-gradient(135deg,#fde68a,#fca5a5)"></span>
+              <strong>Peach</strong>
+            </button>
+          </div>
+
+          <div class="color-pickers-row-2">
+            <div class="color-chip">
+              <span>Gradient Start</span>
+              <input type="color" id="grad-start" value="#0f172a" />
+            </div>
+            <div class="color-chip">
+              <span>Gradient End</span>
+              <input type="color" id="grad-end" value="#0284c7" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label><span>Canvas Padding</span><span id="val-padding">12%</span></label>
+          <input type="range" id="slider-padding" min="5" max="24" value="12" />
+        </div>
+
+        <div class="field">
+          <label><span>Corner Radius</span><span id="val-radius">20px</span></label>
+          <input type="range" id="slider-radius" min="0" max="44" value="20" />
+        </div>
+
+        <div class="field">
+          <label><span>Shadow Intensity</span><span id="val-shadow">65%</span></label>
+          <input type="range" id="slider-shadow" min="0" max="100" value="65" />
+        </div>
+      </section>
+
+      <!-- 4. OPTIONAL CAPTIONS -->
+      <section class="panel">
+        <div class="section-label"><span>4. Optional Captions</span></div>
+
+        <div class="field">
+          <label>Top Caption (optional)</label>
+          <input type="text" id="input-top-cap" placeholder="e.g. Ship studio-grade visuals in seconds" />
+        </div>
+        <div class="field">
+          <label>Bottom Caption (optional)</label>
+          <input type="text" id="input-bot-cap" placeholder="e.g. 100% Client-Side · Zero Subscriptions" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT STAGE -->
+    <section class="stage-col">
+      <div class="panel">
+        <div class="stage-header">
+          <div class="stage-meta" id="stage-meta">
+            <strong>16:9 Widescreen · 1920 × 1080 px</strong> · macOS Browser
+          </div>
+          <button type="button" class="btn-primary" id="btn-export">⬇ Export Crisp PNG</button>
+        </div>
+
+        <div class="canvas-stage" id="drop-stage">
+          <canvas id="mockup-canvas" width="1920" height="1080"></canvas>
+          <div class="stage-note">
+            <span>Tip: Drag &amp; drop any PNG/JPG onto the preview stage, or press <strong>Ctrl+V</strong> to paste a clipboard screenshot.</span>
+            <span id="shot-info">Loaded: Demo App Screenshot</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+      const VALID_PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      const WATERMARK_TEXT = 'miaaivirtual.github.io';
+
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+
+      function isProStored() {
+        return PRO_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; });
+      }
+
+      function setProStored(val) {
+        PRO_KEYS.forEach(function (k) {
+          if (val) localStorage.setItem(k, '1');
+          else localStorage.removeItem(k);
+        });
+      }
+
+      const CANVASES = {
+        '16:9': { label: '16:9 Widescreen',   w: 1920, h: 1080 },
+        '4:3':  { label: '4:3 Presentation',  w: 1600, h: 1200 },
+        '1:1':  { label: '1:1 Square',        w: 1200, h: 1200 },
+        '9:16': { label: '9:16 Story / Reel', w: 1080, h: 1920 }
+      };
+
+      const FRAME_LABELS = {
+        macos: 'macOS Browser',
+        iphone15: 'iPhone 15 Frame',
+        floating: 'Floating Shadow Card',
+        editorial: 'Clean Editorial Border'
+      };
+
+      const GRADIENTS = {
+        'ocean-dusk':     { c1: '#0f172a', c2: '#0284c7' },
+        'aurora-violet':  { c1: '#3b0764', c2: '#ec4899' },
+        'warm-sunset':    { c1: '#f97316', c2: '#db2777' },
+        'emerald-mint':   { c1: '#064e3b', c2: '#10b981' },
+        'obsidian-steel': { c1: '#09090b', c2: '#334155' },
+        'peach-cream':    { c1: '#fde68a', c2: '#fca5a5' }
+      };
+
+      const state = {
+        proUnlocked: isProStored(),
+        frame: 'macos',
+        canvasKey: '16:9',
+        gradStart: '#0f172a',
+        gradEnd: '#0284c7',
+        paddingPct: 12,
+        cornerRadius: 20,
+        shadowPct: 65,
+        browserUrl: 'miaaivirtual.github.io/mia-ai-toolkit',
+        topCaption: '',
+        botCaption: '',
+        shotImg: null,
+        shotLabel: 'Demo App Screenshot'
+      };
+
+      const canvas = document.getElementById('mockup-canvas');
+      const proBar = document.getElementById('pro-bar');
+      const proPill = document.getElementById('pro-pill');
+      const proDesc = document.getElementById('pro-desc');
+      const proCodeInput = document.getElementById('pro-code-input');
+      const proUnlockBtn = document.getElementById('pro-unlock-btn');
+      const proMsg = document.getElementById('pro-msg');
+
+      const shotUpload = document.getElementById('shot-upload');
+      const btnLoadDemo = document.getElementById('btn-load-demo');
+      const browserUrlField = document.getElementById('browser-url-field');
+      const inputUrl = document.getElementById('input-url');
+      const gradStart = document.getElementById('grad-start');
+      const gradEnd = document.getElementById('grad-end');
+      const sliderPadding = document.getElementById('slider-padding');
+      const sliderRadius = document.getElementById('slider-radius');
+      const sliderShadow = document.getElementById('slider-shadow');
+      const valPadding = document.getElementById('val-padding');
+      const valRadius = document.getElementById('val-radius');
+      const valShadow = document.getElementById('val-shadow');
+      const inputTopCap = document.getElementById('input-top-cap');
+      const inputBotCap = document.getElementById('input-bot-cap');
+      const stageMeta = document.getElementById('stage-meta');
+      const shotInfo = document.getElementById('shot-info');
+      const dropStage = document.getElementById('drop-stage');
+      const btnExport = document.getElementById('btn-export');
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map(function (c) { return c + c; }).join('')
+          : clean;
+        const num = parseInt(full, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function isLightGradient(c1, c2) {
+        const a = hexToRgb(c1);
+        const b = hexToRgb(c2);
+        const lumA = (0.299 * a.r + 0.587 * a.g + 0.114 * a.b) / 255;
+        const lumB = (0.299 * b.r + 0.587 * b.g + 0.114 * b.b) / 255;
+        return ((lumA + lumB) / 2) > 0.62;
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const rad = Math.max(0, Math.min(r, w / 2, h / 2));
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function buildDemoAppCanvas() {
+        const dc = document.createElement('canvas');
+        dc.width = 1440;
+        dc.height = 900;
+        const c = dc.getContext('2d');
+
+        // Dark SaaS dashboard demo screenshot
+        c.fillStyle = '#070b18';
+        c.fillRect(0, 0, dc.width, dc.height);
+
+        // Ambient glow
+        const glow = c.createRadialGradient(1120, 140, 20, 1120, 140, 560);
+        glow.addColorStop(0, 'rgba(56, 189, 248, 0.22)');
+        glow.addColorStop(1, 'rgba(56, 189, 248, 0)');
+        c.fillStyle = glow;
+        c.fillRect(0, 0, dc.width, dc.height);
+
+        // Sidebar
+        c.fillStyle = '#0c1326';
+        c.fillRect(0, 0, 260, dc.height);
+        c.strokeStyle = 'rgba(148,163,184,0.14)';
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(260, 0);
+        c.lineTo(260, dc.height);
+        c.stroke();
+
+        // Sidebar Brand
+        c.fillStyle = '#38bdf8';
+        drawRoundedRect(c, 32, 34, 34, 34, 9);
+        c.fill();
+        c.fillStyle = '#f8fafc';
+        c.font = '700 22px "Space Grotesk", sans-serif';
+        c.fillText("Mia's Analytics", 80, 58);
+
+        const navItems = ['Overview', 'Creator Revenue', 'Carousel Exports', 'Banner Studio', 'Pro Pass'];
+        navItems.forEach(function (item, i) {
+          const ny = 122 + i * 54;
+          if (i === 0) {
+            c.fillStyle = 'rgba(56, 189, 248, 0.16)';
+            drawRoundedRect(c, 22, ny - 24, 216, 42, 10);
+            c.fill();
+            c.fillStyle = '#38bdf8';
+          } else {
+            c.fillStyle = '#94a3b8';
+          }
+          c.font = '600 17px "Inter", sans-serif';
+          c.fillText(item, 40, ny + 3);
+        });
+
+        // Main Header
+        c.fillStyle = '#f8fafc';
+        c.font = '700 32px "Space Grotesk", sans-serif';
+        c.fillText('Creator Studio Performance', 310, 68);
+        c.fillStyle = '#94a3b8';
+        c.font = '500 17px "Inter", sans-serif';
+        c.fillText('100% client-side metrics · Updated live', 310, 98);
+
+        // KPI Cards
+        const kpis = [
+          { label: 'EXPORTS THIS MONTH', val: '14,820', delta: '+38.4%', col: '#38bdf8' },
+          { label: 'PRO PASS CONVERSION', val: '6.8%', delta: '+1.9%', col: '#34d399' },
+          { label: 'SERVER COST', val: '€0.00', delta: '100% Local', col: '#fbbf24' }
+        ];
+        kpis.forEach(function (k, idx) {
+          const kx = 310 + idx * 365;
+          const ky = 136;
+          c.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          c.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+          c.lineWidth = 2;
+          drawRoundedRect(c, kx, ky, 340, 144, 18);
+          c.fill();
+          c.stroke();
+
+          c.fillStyle = '#94a3b8';
+          c.font = '700 13px "Inter", sans-serif';
+          c.fillText(k.label, kx + 24, ky + 38);
+
+          c.fillStyle = '#f8fafc';
+          c.font = '700 44px "Space Grotesk", sans-serif';
+          c.fillText(k.val, kx + 24, ky + 96);
+
+          c.fillStyle = k.col;
+          c.font = '700 15px "Inter", sans-serif';
+          c.fillText(k.delta, kx + 24, ky + 126);
+        });
+
+        // Chart Card
+        const cx = 310, cy = 314, cw = 1070, ch = 530;
+        c.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        c.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        c.lineWidth = 2;
+        drawRoundedRect(c, cx, cy, cw, ch, 20);
+        c.fill();
+        c.stroke();
+
+        c.fillStyle = '#f8fafc';
+        c.font = '700 22px "Space Grotesk", sans-serif';
+        c.fillText('Weekly Export Velocity', cx + 30, cy + 46);
+
+        // Bar Chart
+        const bars = [42, 58, 51, 74, 68, 86, 94, 82, 100, 91, 112, 124];
+        const barW = 52;
+        const barGap = 28;
+        const baseY = cy + ch - 56;
+        bars.forEach(function (v, idx) {
+          const bx = cx + 44 + idx * (barW + barGap);
+          const bh = v * 2.8;
+          const grad = c.createLinearGradient(0, baseY - bh, 0, baseY);
+          grad.addColorStop(0, '#38bdf8');
+          grad.addColorStop(1, '#818cf8');
+          c.fillStyle = grad;
+          drawRoundedRect(c, bx, baseY - bh, barW, bh, 10);
+          c.fill();
+        });
+
+        return dc;
+      }
+
+      function drawAntiCropWatermark(c, W, H, lightBg) {
+        c.save();
+        const scale = Math.max(0.75, Math.min(1.25, W / 1400));
+        const fillCol = lightBg ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.14)';
+        const strokeCol = lightBg ? 'rgba(255, 255, 255, 0.28)' : 'rgba(0, 0, 0, 0.26)';
+
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 6);
+        c.font = '700 ' + Math.round(30 * scale) + 'px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const stepX = Math.round(420 * scale);
+        const stepY = Math.round(220 * scale);
+        const diag = Math.hypot(W, H);
+        for (let y = -diag; y <= diag; y += stepY) {
+          for (let x = -diag; x <= diag; x += stepX) {
+            const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
+            c.fillStyle = fillCol;
+            c.fillText(WATERMARK_TEXT, x + offsetX, y);
+          }
+        }
+        c.restore();
+
+        c.save();
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 14);
+        c.font = '800 ' + Math.round(46 * scale) + 'px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 3;
+        c.strokeStyle = strokeCol;
+        c.strokeText(WATERMARK_TEXT, 0, 0);
+        c.fillStyle = lightBg ? 'rgba(15, 23, 42, 0.21)' : 'rgba(255, 255, 255, 0.23)';
+        c.fillText(WATERMARK_TEXT, 0, 0);
+        c.restore();
+      }
+
+      function renderMockup(targetCanvas) {
+        const cfg = CANVASES[state.canvasKey];
+        const W = cfg.w;
+        const H = cfg.h;
+        targetCanvas.width = W;
+        targetCanvas.height = H;
+        const c = targetCanvas.getContext('2d');
+        const lightBg = isLightGradient(state.gradStart, state.gradEnd);
+
+        // 1. Background Gradient
+        const bgGrad = c.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0, state.gradStart);
+        bgGrad.addColorStop(1, state.gradEnd);
+        c.fillStyle = bgGrad;
+        c.fillRect(0, 0, W, H);
+
+        // Subtle radial sheen
+        const sheen = c.createRadialGradient(W * 0.25, H * 0.15, 20, W * 0.25, H * 0.15, W * 0.75);
+        sheen.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+        sheen.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        c.fillStyle = sheen;
+        c.fillRect(0, 0, W, H);
+
+        // Optional Top / Bottom Captions space
+        const hasTop = !!state.topCaption.trim();
+        const hasBot = !!state.botCaption.trim();
+        const capFontSize = Math.round(Math.min(W, H) * 0.038);
+        const topReserve = hasTop ? capFontSize * 2.1 : 0;
+        const botReserve = hasBot ? capFontSize * 2.0 : 0;
+
+        // Available bounding rect for device mockup
+        const padX = Math.round(W * (state.paddingPct / 100));
+        const padY = Math.round(H * (state.paddingPct / 100));
+        const availX = padX;
+        const availY = padY + topReserve;
+        const availW = Math.max(200, W - padX * 2);
+        const availH = Math.max(200, H - padY * 2 - topReserve - botReserve);
+
+        const img = state.shotImg;
+        const imgW = img ? img.width : 1440;
+        const imgH = img ? img.height : 900;
+
+        const shadowAlpha = (state.shadowPct / 100) * 0.65;
+        const shadowBlur = Math.round((state.shadowPct / 100) * 90);
+        const shadowOffY = Math.round((state.shadowPct / 100) * 34);
+        const rad = state.cornerRadius;
+
+        if (state.frame === 'macos') {
+          const barH = Math.max(36, Math.round(Math.min(W, H) * 0.042));
+          const maxImgH = availH - barH;
+          const sc = Math.min(availW / imgW, maxImgH / imgH);
+          const dw = Math.round(imgW * sc);
+          const dh = Math.round(imgH * sc);
+          const fw = dw;
+          const fh = dh + barH;
+          const fx = Math.round(availX + (availW - fw) / 2);
+          const fy = Math.round(availY + (availH - fh) / 2);
+
+          // Drop shadow
+          c.save();
+          if (state.shadowPct > 0) {
+            c.shadowColor = 'rgba(2, 6, 23, ' + shadowAlpha.toFixed(2) + ')';
+            c.shadowBlur = shadowBlur;
+            c.shadowOffsetY = shadowOffY;
+          }
+          c.fillStyle = '#0f172a';
+          drawRoundedRect(c, fx, fy, fw, fh, rad);
+          c.fill();
+          c.restore();
+
+          // Clip whole window
+          c.save();
+          drawRoundedRect(c, fx, fy, fw, fh, rad);
+          c.clip();
+
+          // Title bar
+          c.fillStyle = '#1e293b';
+          c.fillRect(fx, fy, fw, barH);
+          c.fillStyle = 'rgba(255,255,255,0.08)';
+          c.fillRect(fx, fy + barH - 1, fw, 1);
+
+          // Traffic lights
+          const dotR = Math.max(5, Math.round(barH * 0.16));
+          const dotY = fy + barH / 2;
+          const dotStart = fx + Math.round(barH * 0.55);
+          const dotGap = Math.round(dotR * 3.1);
+          ['#ef4444', '#f59e0b', '#22c55e'].forEach(function (col, i) {
+            c.fillStyle = col;
+            c.beginPath();
+            c.arc(dotStart + i * dotGap, dotY, dotR, 0, Math.PI * 2);
+            c.fill();
+          });
+
+          // URL Pill
+          const urlW = Math.min(fw * 0.54, 520);
+          const urlH = Math.round(barH * 0.58);
+          const urlX = fx + (fw - urlW) / 2;
+          const urlY = fy + (barH - urlH) / 2;
+          c.fillStyle = 'rgba(2, 6, 23, 0.55)';
+          drawRoundedRect(c, urlX, urlY, urlW, urlH, urlH / 2);
+          c.fill();
+          c.fillStyle = '#94a3b8';
+          c.font = '500 ' + Math.max(11, Math.round(urlH * 0.52)) + 'px "Inter", sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText((state.browserUrl || 'miaaivirtual.github.io').slice(0, 48), urlX + urlW / 2, urlY + urlH / 2 + 1);
+
+          // Screenshot image
+          if (img) {
+            c.drawImage(img, fx, fy + barH, dw, dh);
+          }
+          c.restore();
+
+          // Crisp rim stroke
+          c.save();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+          c.lineWidth = 2;
+          drawRoundedRect(c, fx, fy, fw, fh, rad);
+          c.stroke();
+          c.restore();
+
+        } else if (state.frame === 'iphone15') {
+          // iPhone 15 Pro aspect ratio ~ 9:19.5
+          const phoneRatio = 9 / 19.3;
+          let ph = availH;
+          let pw = Math.round(ph * phoneRatio);
+          if (pw > availW) {
+            pw = availW;
+            ph = Math.round(pw / phoneRatio);
+          }
+          const px = Math.round(availX + (availW - pw) / 2);
+          const py = Math.round(availY + (availH - ph) / 2);
+          const bezel = Math.max(12, Math.round(pw * 0.042));
+          const outerR = Math.round(pw * 0.16);
+          const innerR = Math.max(8, outerR - bezel * 0.8);
+
+          // Shadow + Titanium outer body
+          c.save();
+          if (state.shadowPct > 0) {
+            c.shadowColor = 'rgba(2, 6, 23, ' + shadowAlpha.toFixed(2) + ')';
+            c.shadowBlur = shadowBlur;
+            c.shadowOffsetY = shadowOffY;
+          }
+          c.fillStyle = '#18181b';
+          drawRoundedRect(c, px, py, pw, ph, outerR);
+          c.fill();
+          c.restore();
+
+          // Titanium border rim
+          c.save();
+          c.strokeStyle = 'rgba(226, 232, 240, 0.45)';
+          c.lineWidth = Math.max(3, Math.round(pw * 0.01));
+          drawRoundedRect(c, px, py, pw, ph, outerR);
+          c.stroke();
+          c.restore();
+
+          // Screen area (cover fit so any screenshot fills cleanly)
+          const sx = px + bezel;
+          const sy = py + bezel;
+          const sw = pw - bezel * 2;
+          const sh = ph - bezel * 2;
+
+          c.save();
+          drawRoundedRect(c, sx, sy, sw, sh, innerR);
+          c.clip();
+          c.fillStyle = '#09090b';
+          c.fillRect(sx, sy, sw, sh);
+          if (img) {
+            const sc = Math.max(sw / imgW, sh / imgH);
+            const dw = imgW * sc;
+            const dh = imgH * sc;
+            c.drawImage(img, sx + (sw - dw) / 2, sy + (sh - dh) / 2, dw, dh);
+          }
+
+          // Dynamic Island
+          const diW = Math.round(sw * 0.3);
+          const diH = Math.round(sw * 0.075);
+          c.fillStyle = '#09090b';
+          drawRoundedRect(c, sx + (sw - diW) / 2, sy + Math.round(sw * 0.036), diW, diH, diH / 2);
+          c.fill();
+
+          // Home Indicator
+          const hiW = Math.round(sw * 0.36);
+          const hiH = Math.max(4, Math.round(sw * 0.014));
+          c.fillStyle = 'rgba(255, 255, 255, 0.72)';
+          drawRoundedRect(c, sx + (sw - hiW) / 2, sy + sh - hiH - Math.round(sw * 0.025), hiW, hiH, hiH / 2);
+          c.fill();
+          c.restore();
+
+        } else if (state.frame === 'editorial') {
+          const mat = Math.max(18, Math.round(Math.min(availW, availH) * 0.038));
+          const sc = Math.min((availW - mat * 2) / imgW, (availH - mat * 2) / imgH);
+          const dw = Math.round(imgW * sc);
+          const dh = Math.round(imgH * sc);
+          const fw = dw + mat * 2;
+          const fh = dh + mat * 2;
+          const fx = Math.round(availX + (availW - fw) / 2);
+          const fy = Math.round(availY + (availH - fh) / 2);
+
+          c.save();
+          if (state.shadowPct > 0) {
+            c.shadowColor = 'rgba(2, 6, 23, ' + shadowAlpha.toFixed(2) + ')';
+            c.shadowBlur = shadowBlur;
+            c.shadowOffsetY = shadowOffY;
+          }
+          c.fillStyle = 'rgba(255, 255, 255, 0.94)';
+          drawRoundedRect(c, fx, fy, fw, fh, rad);
+          c.fill();
+          c.restore();
+
+          c.save();
+          const innerRad = Math.max(0, rad - 8);
+          drawRoundedRect(c, fx + mat, fy + mat, dw, dh, innerRad);
+          c.clip();
+          if (img) {
+            c.drawImage(img, fx + mat, fy + mat, dw, dh);
+          }
+          c.restore();
+
+          c.save();
+          c.strokeStyle = 'rgba(15, 23, 42, 0.14)';
+          c.lineWidth = 2;
+          drawRoundedRect(c, fx + mat, fy + mat, dw, dh, Math.max(0, rad - 8));
+          c.stroke();
+          c.restore();
+
+        } else {
+          // Floating Shadow Card
+          const sc = Math.min(availW / imgW, availH / imgH);
+          const dw = Math.round(imgW * sc);
+          const dh = Math.round(imgH * sc);
+          const fx = Math.round(availX + (availW - dw) / 2);
+          const fy = Math.round(availY + (availH - dh) / 2);
+
+          c.save();
+          if (state.shadowPct > 0) {
+            c.shadowColor = 'rgba(2, 6, 23, ' + shadowAlpha.toFixed(2) + ')';
+            c.shadowBlur = shadowBlur;
+            c.shadowOffsetY = shadowOffY;
+          }
+          c.fillStyle = '#0f172a';
+          drawRoundedRect(c, fx, fy, dw, dh, rad);
+          c.fill();
+          c.restore();
+
+          c.save();
+          drawRoundedRect(c, fx, fy, dw, dh, rad);
+          c.clip();
+          if (img) {
+            c.drawImage(img, fx, fy, dw, dh);
+          }
+          c.restore();
+
+          c.save();
+          c.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+          c.lineWidth = 2;
+          drawRoundedRect(c, fx, fy, dw, dh, rad);
+          c.stroke();
+          c.restore();
+        }
+
+        // Captions
+        c.save();
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillStyle = lightBg ? '#0f172a' : '#ffffff';
+        if (hasTop) {
+          c.font = '700 ' + capFontSize + 'px "Space Grotesk", "Inter", sans-serif';
+          c.shadowColor = lightBg ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+          c.shadowBlur = 12;
+          c.fillText(state.topCaption.trim(), W / 2, padY + topReserve * 0.42);
+        }
+        if (hasBot) {
+          c.font = '600 ' + Math.round(capFontSize * 0.78) + 'px "Inter", sans-serif';
+          c.fillStyle = lightBg ? 'rgba(15, 23, 42, 0.85)' : 'rgba(248, 250, 252, 0.88)';
+          c.fillText(state.botCaption.trim(), W / 2, H - padY - botReserve * 0.42);
+        }
+        c.restore();
+
+        // Anti-Crop Watermark if Free
+        if (!state.proUnlocked) {
+          drawAntiCropWatermark(c, W, H, lightBg);
+        }
+      }
+
+      function render() {
+        const cfg = CANVASES[state.canvasKey];
+        stageMeta.innerHTML = '<strong>' + cfg.label + ' · ' + cfg.w + ' × ' + cfg.h + ' px</strong> · ' + FRAME_LABELS[state.frame];
+        browserUrlField.style.display = state.frame === 'macos' ? 'block' : 'none';
+        shotInfo.textContent = 'Loaded: ' + state.shotLabel;
+        renderMockup(canvas);
+      }
+
+      function loadImageFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.shotImg = img;
+            state.shotLabel = file.name || 'Pasted Screenshot';
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      function loadDemoScreenshot() {
+        state.shotImg = buildDemoAppCanvas();
+        state.shotLabel = 'Demo App Screenshot (1440×900)';
+        render();
+      }
+
+      function updateProUI() {
+        if (state.proUnlocked) {
+          proBar.classList.add('unlocked');
+          proPill.textContent = '✓ Pro Pass Unlocked';
+          proDesc.innerHTML = 'Clean, watermark-free PNG mockup exports are active across Mia\'s Studio Suite.';
+          proCodeInput.style.display = 'none';
+          proUnlockBtn.textContent = 'Lock (Preview Free)';
+          proMsg.textContent = '';
+        } else {
+          proBar.classList.remove('unlocked');
+          proPill.textContent = 'Free Mode · Watermark Active';
+          proDesc.innerHTML = 'Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.';
+          proCodeInput.style.display = '';
+          proUnlockBtn.textContent = 'Unlock Pro';
+        }
+      }
+
+      proUnlockBtn.addEventListener('click', function () {
+        if (state.proUnlocked) {
+          setProStored(false);
+          state.proUnlocked = false;
+          updateProUI();
+          render();
+          return;
+        }
+        const entered = proCodeInput.value.trim().toUpperCase();
+        if (VALID_PRO_HASHES.indexOf(hashProKey(entered)) !== -1) {
+          setProStored(true);
+          state.proUnlocked = true;
+          proCodeInput.value = '';
+          proMsg.style.color = '#6ee7b7';
+          proMsg.textContent = 'Unlocked!';
+          updateProUI();
+          render();
+        } else {
+          proMsg.style.color = '#fca5a5';
+          proMsg.textContent = 'Invalid key';
+        }
+      });
+      proCodeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') proUnlockBtn.click();
+      });
+
+      // Frame buttons
+      document.querySelectorAll('[data-frame]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.frame = btn.getAttribute('data-frame');
+          document.querySelectorAll('[data-frame]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Canvas size buttons
+      document.querySelectorAll('[data-canvas]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.canvasKey = btn.getAttribute('data-canvas');
+          document.querySelectorAll('[data-canvas]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Gradient presets
+      document.querySelectorAll('[data-grad]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const g = GRADIENTS[btn.getAttribute('data-grad')];
+          if (!g) return;
+          state.gradStart = g.c1;
+          state.gradEnd = g.c2;
+          gradStart.value = g.c1;
+          gradEnd.value = g.c2;
+          document.querySelectorAll('[data-grad]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      gradStart.addEventListener('input', function () { state.gradStart = gradStart.value; render(); });
+      gradEnd.addEventListener('input', function () { state.gradEnd = gradEnd.value; render(); });
+
+      sliderPadding.addEventListener('input', function () {
+        state.paddingPct = Number(sliderPadding.value);
+        valPadding.textContent = state.paddingPct + '%';
+        render();
+      });
+      sliderRadius.addEventListener('input', function () {
+        state.cornerRadius = Number(sliderRadius.value);
+        valRadius.textContent = state.cornerRadius + 'px';
+        render();
+      });
+      sliderShadow.addEventListener('input', function () {
+        state.shadowPct = Number(sliderShadow.value);
+        valShadow.textContent = state.shadowPct + '%';
+        render();
+      });
+
+      inputUrl.addEventListener('input', function () { state.browserUrl = inputUrl.value; render(); });
+      inputTopCap.addEventListener('input', function () { state.topCaption = inputTopCap.value; render(); });
+      inputBotCap.addEventListener('input', function () { state.botCaption = inputBotCap.value; render(); });
+
+      shotUpload.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (file) loadImageFile(file);
+      });
+      btnLoadDemo.addEventListener('click', loadDemoScreenshot);
+
+      // Drag & drop + clipboard paste support
+      dropStage.addEventListener('dragover', function (e) {
+        e.preventDefault();
+        dropStage.classList.add('drag-over');
+      });
+      dropStage.addEventListener('dragleave', function () {
+        dropStage.classList.remove('drag-over');
+      });
+      dropStage.addEventListener('drop', function (e) {
+        e.preventDefault();
+        dropStage.classList.remove('drag-over');
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadImageFile(file);
+      });
+      window.addEventListener('paste', function (e) {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (items[i].type.indexOf('image/') === 0) {
+            loadImageFile(items[i].getAsFile());
+            break;
+          }
+        }
+      });
+
+      btnExport.addEventListener('click', function () {
+        const off = document.createElement('canvas');
+        renderMockup(off);
+        const a = document.createElement('a');
+        a.href = off.toDataURL('image/png', 1.0);
+        a.download = 'mia-mockup-' + state.frame + '-' + state.canvasKey.replace(':', 'x') + '.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Init
+      updateProUI();
+      loadDemoScreenshot();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () {
+          if (state.shotLabel.indexOf('Demo App Screenshot') === 0) {
+            state.shotImg = buildDemoAppCanvas();
+          }
+          render();
+        });
+      }
+    })();
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

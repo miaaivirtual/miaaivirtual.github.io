@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Social Banner &amp; Cover Studio · YouTube · LinkedIn · X · Twitch · Facebook</title>
+  <meta name="description" content="100% browser-based Social Banner &amp; Cover Studio by Mia's Corner. Exact pixel presets for YouTube (2560x1440 with 1546x423 safe-zone guide), LinkedIn, X/Twitter, Twitch, and Facebook with 1-click full-resolution PNG export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* PRO PASS BAR */
+    .pro-bar-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .pro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    .pro-bar.unlocked {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(56, 189, 248, 0.08));
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .pro-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .pro-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pro-bar.unlocked .pro-pill {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .pro-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pro-input {
+      width: 190px !important;
+      padding: 7px 11px !important;
+      font-size: 12.5px !important;
+      border-radius: 9px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      letter-spacing: 0.04em;
+    }
+    .pro-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .pro-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+    }
+    .pro-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b0f19;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .pro-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35);
+    }
+    .pro-msg {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input[type="text"]:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .seg-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .seg-btn strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .seg-btn.active strong { color: #fff; }
+
+    .platform-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .platform-dim {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .seg-btn.active .platform-dim {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+    }
+
+    .preset-swatch {
+      display: inline-flex;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .preset-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .color-pickers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+    }
+    .color-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .color-chip span {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .color-chip input[type="color"] {
+      width: 100%;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .file-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+    }
+    .mini-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s;
+    }
+    .mini-btn:hover {
+      border-color: var(--border-hi);
+      color: #fff;
+    }
+
+    /* STAGE COLUMN */
+    .stage-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stage-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stage-meta strong { color: #e2e8f0; }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 17px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030611;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+
+    .canvas-stage {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        rgba(2, 6, 23, 0.72);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 360px;
+      gap: 14px;
+    }
+
+    #banner-canvas {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      object-fit: contain;
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+
+    .stage-note {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .safezone-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-weight: 600;
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>🖼️ Mia's Social Banner &amp; Cover Studio</span>
+          <span class="brand-badge">Exact Pixel Presets · PNG</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Full-Res Export</div>
+    </div>
+  </header>
+
+  <div class="pro-bar-wrap">
+    <div class="pro-bar" id="pro-bar">
+      <div class="pro-status">
+        <span class="pro-pill" id="pro-pill">Free Mode · Watermark Active</span>
+        <span id="pro-desc">Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported banners.</span>
+      </div>
+      <div class="pro-actions">
+        <input type="text" class="pro-input" id="pro-code-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <button type="button" class="pro-btn" id="pro-unlock-btn">Unlock Pro</button>
+        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">Get Pro Pass (Included w/ Kit) →</a>
+        <span class="pro-msg" id="pro-msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="studio-wrap">
+    <aside class="controls-col">
+      <!-- 1. PLATFORM PRESETS -->
+      <section class="panel">
+        <div class="section-label"><span>1. Platform &amp; Dimensions</span></div>
+
+        <div class="platform-grid" id="platform-grid">
+          <button type="button" class="seg-btn platform-btn active" data-platform="youtube">
+            <div>
+              <strong>▶️ YouTube Channel Banner</strong>
+              TV + Desktop + Mobile safe zone (1546×423)
+            </div>
+            <span class="platform-dim">2560 × 1440</span>
+          </button>
+          <button type="button" class="seg-btn platform-btn" data-platform="linkedin">
+            <div>
+              <strong>💼 LinkedIn Cover</strong>
+              Profile header · Crisp personal brand
+            </div>
+            <span class="platform-dim">1584 × 396</span>
+          </button>
+          <button type="button" class="seg-btn platform-btn" data-platform="x">
+            <div>
+              <strong>𝕏 X / Twitter Header</strong>
+              Wide creator banner
+            </div>
+            <span class="platform-dim">1500 × 500</span>
+          </button>
+          <button type="button" class="seg-btn platform-btn" data-platform="twitch">
+            <div>
+              <strong>🎮 Twitch Banner</strong>
+              Stream channel offline &amp; profile cover
+            </div>
+            <span class="platform-dim">1200 × 480</span>
+          </button>
+          <button type="button" class="seg-btn platform-btn" data-platform="facebook">
+            <div>
+              <strong>📘 Facebook Cover</strong>
+              Page &amp; community header
+            </div>
+            <span class="platform-dim">1640 × 624</span>
+          </button>
+        </div>
+
+        <div class="field" id="safezone-wrap" style="margin-top:11px;">
+          <label class="toggle-row">
+            <span>Show YouTube 1546×423 Safe-Zone Guide (Preview only)</span>
+            <input type="checkbox" id="toggle-safezone" checked />
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. BRAND TEXT & UPLOADS -->
+      <section class="panel">
+        <div class="section-label"><span>2. Channel / Brand Details</span></div>
+
+        <div class="field">
+          <label>Channel / Brand Name</label>
+          <input type="text" id="input-brand" value="MIA'S CORNER STUDIO" />
+        </div>
+
+        <div class="field">
+          <label>Tagline / Value Proposition</label>
+          <input type="text" id="input-tagline" value="AI Workflows, Client-Side Tools &amp; Creator Systems" />
+        </div>
+
+        <div class="field">
+          <label>Schedule / CTA Pill</label>
+          <input type="text" id="input-pill" value="NEW VIDEOS EVERY THURSDAY · SUBSCRIBE →" />
+        </div>
+
+        <div class="field">
+          <label>Content Alignment</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn active" data-align="center"><strong>Centered</strong>Balanced</button>
+            <button type="button" class="seg-btn" data-align="left"><strong>Left</strong>Editorial</button>
+            <button type="button" class="seg-btn" data-align="right"><strong>Right</strong>Clear avatar</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Optional Avatar / Logo</label>
+          <div class="upload-row">
+            <label class="file-btn" for="logo-upload">📷 Upload Logo / Avatar</label>
+            <input type="file" id="logo-upload" accept="image/*" style="display:none;" />
+            <button type="button" class="mini-btn" id="btn-clear-logo">Remove</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Optional Background Photo</label>
+          <div class="upload-row">
+            <label class="file-btn" for="bg-upload">🌄 Upload Background Photo</label>
+            <input type="file" id="bg-upload" accept="image/*" style="display:none;" />
+            <button type="button" class="mini-btn" id="btn-clear-bg">Remove</button>
+          </div>
+        </div>
+
+        <div class="field" id="bg-dim-field" style="display:none;">
+          <label><span>Photo Darken / Overlay</span><span id="bg-dim-val">60%</span></label>
+          <input type="range" id="bg-dim" min="15" max="90" value="60" />
+        </div>
+      </section>
+
+      <!-- 3. STUDIO THEMES & COLORS -->
+      <section class="panel">
+        <div class="section-label"><span>3. Studio Themes &amp; Effects</span></div>
+
+        <div class="field">
+          <label>6 Studio Themes</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn active" data-theme="midnight-studio">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#081024"></span><span class="preset-dot" style="background:#38bdf8"></span></span>
+              <strong>Midnight</strong>
+              Studio blue
+            </button>
+            <button type="button" class="seg-btn" data-theme="obsidian-gold">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#13100d"></span><span class="preset-dot" style="background:#e5be67"></span></span>
+              <strong>Obsidian Gold</strong>
+              Luxury foil
+            </button>
+            <button type="button" class="seg-btn" data-theme="cyber-violet">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#140b2e"></span><span class="preset-dot" style="background:#c084fc"></span></span>
+              <strong>Cyber Violet</strong>
+              Neon mesh
+            </button>
+            <button type="button" class="seg-btn" data-theme="nordic-light">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#f8fafc"></span><span class="preset-dot" style="background:#2563eb"></span></span>
+              <strong>Nordic Light</strong>
+              Minimalist
+            </button>
+            <button type="button" class="seg-btn" data-theme="emerald-tech">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#061b18"></span><span class="preset-dot" style="background:#34d399"></span></span>
+              <strong>Emerald Tech</strong>
+              Clean mint
+            </button>
+            <button type="button" class="seg-btn" data-theme="sunset-coral">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#210c19"></span><span class="preset-dot" style="background:#fb7185"></span></span>
+              <strong>Sunset Coral</strong>
+              Creator pop
+            </button>
+          </div>
+
+          <div class="color-pickers-row">
+            <div class="color-chip">
+              <span>Background</span>
+              <input type="color" id="color-bg" value="#081024" />
+            </div>
+            <div class="color-chip">
+              <span>Accent</span>
+              <input type="color" id="color-accent" value="#38bdf8" />
+            </div>
+            <div class="color-chip">
+              <span>Text</span>
+              <input type="color" id="color-text" value="#f8fafc" />
+            </div>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Subtle Geometric Grid &amp; Mesh Glow</span>
+          <input type="checkbox" id="toggle-mesh" checked />
+        </label>
+      </section>
+    </aside>
+
+    <!-- RIGHT STAGE -->
+    <section class="stage-col">
+      <div class="panel">
+        <div class="stage-header">
+          <div class="stage-meta" id="stage-meta">
+            <strong>YouTube Channel Banner</strong> · 2560 × 1440 px
+          </div>
+          <button type="button" class="btn-primary" id="btn-export">⬇ Export Full-Res PNG</button>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="banner-canvas" width="2560" height="1440"></canvas>
+          <div class="stage-note">
+            <span id="stage-tip">Tip: On YouTube, keep your logo and text inside the dashed 1546×423 safe box so it displays cleanly on mobile &amp; desktop.</span>
+            <span class="safezone-badge" id="safezone-badge">Safe-Zone Guide: Preview Only (Never Exported)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+      const VALID_PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      const WATERMARK_TEXT = 'miaaivirtual.github.io';
+
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+
+      function isProStored() {
+        return PRO_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; });
+      }
+
+      function setProStored(val) {
+        PRO_KEYS.forEach(function (k) {
+          if (val) localStorage.setItem(k, '1');
+          else localStorage.removeItem(k);
+        });
+      }
+
+      const PLATFORMS = {
+        youtube:  { label: 'YouTube Channel Banner', w: 2560, h: 1440, safeW: 1546, safeH: 423, file: 'youtube-banner-2560x1440.png' },
+        linkedin: { label: 'LinkedIn Cover',         w: 1584, h: 396,  safeW: 1420, safeH: 320, file: 'linkedin-cover-1584x396.png' },
+        x:        { label: 'X / Twitter Header',     w: 1500, h: 500,  safeW: 1340, safeH: 400, file: 'x-header-1500x500.png' },
+        twitch:   { label: 'Twitch Banner',          w: 1200, h: 480,  safeW: 1080, safeH: 380, file: 'twitch-banner-1200x480.png' },
+        facebook: { label: 'Facebook Cover',         w: 1640, h: 624,  safeW: 1460, safeH: 500, file: 'facebook-cover-1640x624.png' }
+      };
+
+      const THEMES = {
+        'midnight-studio': { bg: '#081024', accent: '#38bdf8', text: '#f8fafc' },
+        'obsidian-gold':   { bg: '#13100d', accent: '#e5be67', text: '#faf7f0' },
+        'cyber-violet':    { bg: '#140b2e', accent: '#c084fc', text: '#f8fafc' },
+        'nordic-light':    { bg: '#f8fafc', accent: '#2563eb', text: '#0f172a' },
+        'emerald-tech':    { bg: '#061b18', accent: '#34d399', text: '#ecfdf5' },
+        'sunset-coral':    { bg: '#210c19', accent: '#fb7185', text: '#fff1f2' }
+      };
+
+      const state = {
+        proUnlocked: isProStored(),
+        platform: 'youtube',
+        theme: 'midnight-studio',
+        colors: { bg: '#081024', accent: '#38bdf8', text: '#f8fafc' },
+        brand: "MIA'S CORNER STUDIO",
+        tagline: 'AI Workflows, Client-Side Tools & Creator Systems',
+        pill: 'NEW VIDEOS EVERY THURSDAY · SUBSCRIBE →',
+        align: 'center',
+        showSafeZone: true,
+        showMesh: true,
+        logoImg: null,
+        bgImg: null,
+        bgDim: 60
+      };
+
+      const canvas = document.getElementById('banner-canvas');
+      const proBar = document.getElementById('pro-bar');
+      const proPill = document.getElementById('pro-pill');
+      const proDesc = document.getElementById('pro-desc');
+      const proCodeInput = document.getElementById('pro-code-input');
+      const proUnlockBtn = document.getElementById('pro-unlock-btn');
+      const proMsg = document.getElementById('pro-msg');
+
+      const inputBrand = document.getElementById('input-brand');
+      const inputTagline = document.getElementById('input-tagline');
+      const inputPill = document.getElementById('input-pill');
+      const colorBg = document.getElementById('color-bg');
+      const colorAccent = document.getElementById('color-accent');
+      const colorText = document.getElementById('color-text');
+      const toggleSafezone = document.getElementById('toggle-safezone');
+      const safezoneWrap = document.getElementById('safezone-wrap');
+      const safezoneBadge = document.getElementById('safezone-badge');
+      const toggleMesh = document.getElementById('toggle-mesh');
+      const logoUpload = document.getElementById('logo-upload');
+      const btnClearLogo = document.getElementById('btn-clear-logo');
+      const bgUpload = document.getElementById('bg-upload');
+      const btnClearBg = document.getElementById('btn-clear-bg');
+      const bgDimField = document.getElementById('bg-dim-field');
+      const bgDim = document.getElementById('bg-dim');
+      const bgDimVal = document.getElementById('bg-dim-val');
+      const stageMeta = document.getElementById('stage-meta');
+      const stageTip = document.getElementById('stage-tip');
+      const btnExport = document.getElementById('btn-export');
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map(function (c) { return c + c; }).join('')
+          : clean;
+        const num = parseInt(full, 16);
+        return { r: (num >> 16) & 255, g: (num >> 8) & 255, b: num & 255 };
+      }
+
+      function rgba(hex, alpha) {
+        const c = hexToRgb(hex);
+        return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
+      }
+
+      function isLightColor(hex) {
+        const c = hexToRgb(hex);
+        return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255 > 0.62;
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function drawAntiCropWatermark(c, W, H, lightBg) {
+        c.save();
+        const scale = Math.max(0.7, Math.min(1.35, W / 1600));
+        const fillCol = lightBg ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.13)';
+        const strokeCol = lightBg ? 'rgba(255, 255, 255, 0.28)' : 'rgba(0, 0, 0, 0.25)';
+
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 7);
+        c.font = '700 ' + Math.round(30 * scale) + 'px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const stepX = Math.round(420 * scale);
+        const stepY = Math.round(210 * scale);
+        const diag = Math.hypot(W, H);
+        for (let y = -diag; y <= diag; y += stepY) {
+          for (let x = -diag; x <= diag; x += stepX) {
+            const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
+            c.fillStyle = fillCol;
+            c.fillText(WATERMARK_TEXT, x + offsetX, y);
+          }
+        }
+        c.restore();
+
+        c.save();
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 16);
+        c.font = '800 ' + Math.round(46 * scale) + 'px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 3;
+        c.strokeStyle = strokeCol;
+        c.strokeText(WATERMARK_TEXT, 0, 0);
+        c.fillStyle = lightBg ? 'rgba(15, 23, 42, 0.22)' : 'rgba(255, 255, 255, 0.23)';
+        c.fillText(WATERMARK_TEXT, 0, 0);
+        c.restore();
+      }
+
+      function renderBanner(targetCanvas, isExport) {
+        const p = PLATFORMS[state.platform];
+        const W = p.w;
+        const H = p.h;
+        targetCanvas.width = W;
+        targetCanvas.height = H;
+        const c = targetCanvas.getContext('2d');
+
+        const bgHex = state.colors.bg;
+        const accHex = state.colors.accent;
+        const txtHex = state.colors.text;
+        const lightBg = isLightColor(bgHex) && !state.bgImg;
+
+        // 1. Base Background
+        c.fillStyle = bgHex;
+        c.fillRect(0, 0, W, H);
+
+        // 2. Optional Background Photo (cover crop)
+        if (state.bgImg) {
+          const img = state.bgImg;
+          const scale = Math.max(W / img.width, H / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          c.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+          c.fillStyle = rgba(bgHex, state.bgDim / 100);
+          c.fillRect(0, 0, W, H);
+        }
+
+        // 3. Geometric Grid & Mesh Glow
+        if (state.showMesh) {
+          const g1 = c.createRadialGradient(W * 0.2, H * 0.25, 10, W * 0.2, H * 0.25, W * 0.45);
+          g1.addColorStop(0, rgba(accHex, lightBg ? 0.16 : 0.26));
+          g1.addColorStop(1, rgba(accHex, 0));
+          c.fillStyle = g1;
+          c.fillRect(0, 0, W, H);
+
+          const g2 = c.createRadialGradient(W * 0.82, H * 0.78, 10, W * 0.82, H * 0.78, W * 0.42);
+          g2.addColorStop(0, rgba(accHex, lightBg ? 0.12 : 0.2));
+          g2.addColorStop(1, rgba(accHex, 0));
+          c.fillStyle = g2;
+          c.fillRect(0, 0, W, H);
+
+          // Fine geometric grid
+          c.save();
+          c.strokeStyle = rgba(txtHex, lightBg ? 0.055 : 0.05);
+          c.lineWidth = Math.max(1, W / 1600);
+          const step = Math.round(W / 24);
+          for (let x = step; x < W; x += step) {
+            c.beginPath();
+            c.moveTo(x, 0);
+            c.lineTo(x, H);
+            c.stroke();
+          }
+          for (let y = step; y < H; y += step) {
+            c.beginPath();
+            c.moveTo(0, y);
+            c.lineTo(W, y);
+            c.stroke();
+          }
+
+          // Subtle diagonal accent lines
+          c.strokeStyle = rgba(accHex, lightBg ? 0.16 : 0.2);
+          c.lineWidth = Math.max(2, W / 900);
+          c.beginPath();
+          c.moveTo(W * 0.04, H * 0.92);
+          c.lineTo(W * 0.22, H * 0.08);
+          c.stroke();
+          c.beginPath();
+          c.moveTo(W * 0.96, H * 0.08);
+          c.lineTo(W * 0.78, H * 0.92);
+          c.stroke();
+          c.restore();
+        }
+
+        // 4. Safe Zone Bounding Box for content placement
+        const boxW = p.safeW;
+        const boxH = p.safeH;
+        const boxX = (W - boxW) / 2;
+        const boxY = (H - boxH) / 2;
+
+        // Subtle inner accent bar at top & bottom of safe area or canvas
+        const barH = Math.max(6, Math.round(H * 0.01));
+        c.fillStyle = accHex;
+        c.fillRect(0, 0, W, barH);
+
+        // Compute dynamic typography scales from safe box height
+        const brandSize = Math.round(Math.min(boxH * 0.25, boxW * 0.068));
+        const tagSize = Math.round(brandSize * 0.38);
+        const pillFontSize = Math.round(brandSize * 0.27);
+        const logoSize = state.logoImg ? Math.round(boxH * 0.42) : 0;
+        const hasLogo = !!state.logoImg;
+        const gapLogo = hasLogo ? Math.round(logoSize * 0.24) : 0;
+
+        // Measure text block width to fit safely
+        const padX = Math.round(boxW * 0.05);
+        const availW = boxW - padX * 2 - (hasLogo ? logoSize + gapLogo : 0);
+
+        let adjBrandSize = brandSize;
+        c.font = '800 ' + adjBrandSize + 'px "Space Grotesk", "Inter", sans-serif';
+        while (c.measureText(state.brand || ' ').width > availW && adjBrandSize > 24) {
+          adjBrandSize -= 2;
+          c.font = '800 ' + adjBrandSize + 'px "Space Grotesk", "Inter", sans-serif';
+        }
+        const brandW = c.measureText(state.brand || '').width;
+
+        let adjTagSize = tagSize;
+        c.font = '500 ' + adjTagSize + 'px "Inter", sans-serif';
+        while (c.measureText(state.tagline || ' ').width > availW && adjTagSize > 16) {
+          adjTagSize -= 1;
+          c.font = '500 ' + adjTagSize + 'px "Inter", sans-serif';
+        }
+        const tagW = c.measureText(state.tagline || '').width;
+
+        const pillText = (state.pill || '').trim();
+        c.font = '700 ' + pillFontSize + 'px "Space Grotesk", "Inter", sans-serif';
+        const pillH = pillText ? Math.round(pillFontSize * 2.15) : 0;
+        const pillW = pillText ? Math.min(availW, c.measureText(pillText).width + Math.round(pillFontSize * 2.6)) : 0;
+
+        const textBlockW = Math.max(brandW, tagW, pillW);
+        const totalGroupW = textBlockW + (hasLogo ? logoSize + gapLogo : 0);
+
+        // Horizontal start based on alignment
+        let groupStartX;
+        if (state.align === 'left') {
+          groupStartX = boxX + padX;
+        } else if (state.align === 'right') {
+          groupStartX = boxX + boxW - padX - totalGroupW;
+        } else {
+          groupStartX = boxX + (boxW - totalGroupW) / 2;
+        }
+
+        // Vertical centering inside safe box
+        const lineGap1 = Math.round(adjBrandSize * 0.22);
+        const lineGap2 = pillText ? Math.round(adjBrandSize * 0.34) : 0;
+        const textBlockH = adjBrandSize + (state.tagline ? lineGap1 + adjTagSize : 0) + (pillText ? lineGap2 + pillH : 0);
+        const textStartY = boxY + (boxH - textBlockH) / 2;
+
+        // Draw Logo if uploaded
+        const textStartX = hasLogo ? groupStartX + logoSize + gapLogo : groupStartX;
+        if (hasLogo) {
+          const lx = groupStartX;
+          const ly = boxY + (boxH - logoSize) / 2;
+          c.save();
+          c.beginPath();
+          c.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+          c.closePath();
+          c.save();
+          c.clip();
+          const img = state.logoImg;
+          const sc = Math.max(logoSize / img.width, logoSize / img.height);
+          const dw = img.width * sc;
+          const dh = img.height * sc;
+          c.drawImage(img, lx + (logoSize - dw) / 2, ly + (logoSize - dh) / 2, dw, dh);
+          c.restore();
+          c.strokeStyle = accHex;
+          c.lineWidth = Math.max(4, Math.round(logoSize * 0.035));
+          c.beginPath();
+          c.arc(lx + logoSize / 2, ly + logoSize / 2, logoSize / 2, 0, Math.PI * 2);
+          c.stroke();
+          c.restore();
+        }
+
+        // Draw Text Alignment within text block
+        const textAnchorX = state.align === 'center' && !hasLogo
+          ? boxX + boxW / 2
+          : state.align === 'right'
+            ? groupStartX + totalGroupW
+            : textStartX;
+        const canvasAlign = state.align === 'center' && !hasLogo
+          ? 'center'
+          : state.align === 'right'
+            ? 'right'
+            : 'left';
+
+        let cy = textStartY;
+
+        // Brand Name
+        c.save();
+        c.font = '800 ' + adjBrandSize + 'px "Space Grotesk", "Inter", sans-serif';
+        c.fillStyle = txtHex;
+        c.textAlign = canvasAlign;
+        c.textBaseline = 'top';
+        c.shadowColor = lightBg ? 'rgba(0,0,0,0.06)' : 'rgba(0,0,0,0.42)';
+        c.shadowBlur = 18;
+        c.fillText(state.brand || '', textAnchorX, cy);
+        c.restore();
+        cy += adjBrandSize;
+
+        // Tagline
+        if (state.tagline && state.tagline.trim()) {
+          cy += lineGap1;
+          c.save();
+          c.font = '500 ' + adjTagSize + 'px "Inter", sans-serif';
+          c.fillStyle = rgba(txtHex, lightBg ? 0.78 : 0.84);
+          c.textAlign = canvasAlign;
+          c.textBaseline = 'top';
+          c.fillText(state.tagline.trim(), textAnchorX, cy);
+          c.restore();
+          cy += adjTagSize;
+        }
+
+        // Schedule / CTA Pill
+        if (pillText) {
+          cy += lineGap2;
+          let px;
+          if (canvasAlign === 'center') {
+            px = textAnchorX - pillW / 2;
+          } else if (canvasAlign === 'right') {
+            px = textAnchorX - pillW;
+          } else {
+            px = textAnchorX;
+          }
+          c.save();
+          c.fillStyle = accHex;
+          drawRoundedRect(c, px, cy, pillW, pillH, pillH / 2);
+          c.fill();
+          c.font = '800 ' + pillFontSize + 'px "Space Grotesk", "Inter", sans-serif';
+          c.fillStyle = isLightColor(accHex) ? '#0b0f19' : '#ffffff';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(pillText, px + pillW / 2, cy + pillH / 2 + 1);
+          c.restore();
+        }
+
+        // 5. Anti-Crop Watermark if Free
+        if (!state.proUnlocked) {
+          drawAntiCropWatermark(c, W, H, lightBg);
+        }
+
+        // 6. YouTube Safe-Zone Guide (ONLY in Preview, NEVER on export!)
+        if (!isExport && state.platform === 'youtube' && state.showSafeZone) {
+          c.save();
+          // Dim outside safe zone lightly
+          c.fillStyle = 'rgba(2, 6, 23, 0.34)';
+          c.fillRect(0, 0, W, boxY);
+          c.fillRect(0, boxY + boxH, W, H - (boxY + boxH));
+          c.fillRect(0, boxY, boxX, boxH);
+          c.fillRect(boxX + boxW, boxY, W - (boxX + boxW), boxH);
+
+          // Dashed safe zone border
+          c.strokeStyle = '#38bdf8';
+          c.lineWidth = 4;
+          c.setLineDash([18, 12]);
+          c.strokeRect(boxX, boxY, boxW, boxH);
+          c.setLineDash([]);
+
+          // Label pill
+          const lbl = 'SAFE ZONE · 1546 × 423 (VISIBLE ON ALL DEVICES · NOT EXPORTED)';
+          c.font = '700 26px "Space Grotesk", "Inter", sans-serif';
+          const lw = c.measureText(lbl).width + 36;
+          const lh = 46;
+          c.fillStyle = 'rgba(3, 6, 17, 0.88)';
+          c.strokeStyle = '#38bdf8';
+          c.lineWidth = 2;
+          drawRoundedRect(c, boxX + 16, boxY - lh - 14, lw, lh, 12);
+          c.fill();
+          c.stroke();
+          c.fillStyle = '#7dd3fc';
+          c.textAlign = 'left';
+          c.textBaseline = 'middle';
+          c.fillText(lbl, boxX + 34, boxY - lh / 2 - 13);
+          c.restore();
+        }
+      }
+
+      function render() {
+        const p = PLATFORMS[state.platform];
+        stageMeta.innerHTML = '<strong>' + p.label + '</strong> · ' + p.w + ' × ' + p.h + ' px';
+        safezoneWrap.style.display = state.platform === 'youtube' ? 'block' : 'none';
+        safezoneBadge.style.display = (state.platform === 'youtube' && state.showSafeZone) ? 'inline-flex' : 'none';
+        if (state.platform === 'youtube') {
+          stageTip.textContent = 'Tip: Content is automatically centered inside the 1546×423 safe box for mobile & desktop.';
+        } else if (state.platform === 'linkedin' || state.platform === 'x') {
+          stageTip.textContent = 'Tip: Use Centered or Right alignment so your bottom-left profile avatar never overlaps your text.';
+        } else {
+          stageTip.textContent = 'Tip: Export is rendered at full native pixel resolution (' + p.w + '×' + p.h + ' px).';
+        }
+        renderBanner(canvas, false);
+      }
+
+      function updateProUI() {
+        if (state.proUnlocked) {
+          proBar.classList.add('unlocked');
+          proPill.textContent = '✓ Pro Pass Unlocked';
+          proDesc.innerHTML = 'Clean, watermark-free full-resolution PNG banner exports are active.';
+          proCodeInput.style.display = 'none';
+          proUnlockBtn.textContent = 'Lock (Preview Free)';
+          proMsg.textContent = '';
+        } else {
+          proBar.classList.remove('unlocked');
+          proPill.textContent = 'Free Mode · Watermark Active';
+          proDesc.innerHTML = 'Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported banners.';
+          proCodeInput.style.display = '';
+          proUnlockBtn.textContent = 'Unlock Pro';
+        }
+      }
+
+      proUnlockBtn.addEventListener('click', function () {
+        if (state.proUnlocked) {
+          setProStored(false);
+          state.proUnlocked = false;
+          updateProUI();
+          render();
+          return;
+        }
+        const entered = proCodeInput.value.trim().toUpperCase();
+        if (VALID_PRO_HASHES.indexOf(hashProKey(entered)) !== -1) {
+          setProStored(true);
+          state.proUnlocked = true;
+          proCodeInput.value = '';
+          proMsg.style.color = '#6ee7b7';
+          proMsg.textContent = 'Unlocked!';
+          updateProUI();
+          render();
+        } else {
+          proMsg.style.color = '#fca5a5';
+          proMsg.textContent = 'Invalid key';
+        }
+      });
+      proCodeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') proUnlockBtn.click();
+      });
+
+      // Platform buttons
+      document.querySelectorAll('[data-platform]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.platform = btn.getAttribute('data-platform');
+          document.querySelectorAll('[data-platform]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Theme buttons
+      document.querySelectorAll('[data-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-theme');
+          const t = THEMES[key];
+          if (!t) return;
+          state.theme = key;
+          state.colors.bg = t.bg;
+          state.colors.accent = t.accent;
+          state.colors.text = t.text;
+          colorBg.value = t.bg;
+          colorAccent.value = t.accent;
+          colorText.value = t.text;
+          document.querySelectorAll('[data-theme]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Alignment buttons
+      document.querySelectorAll('[data-align]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.align = btn.getAttribute('data-align');
+          document.querySelectorAll('[data-align]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Text & Color inputs
+      inputBrand.addEventListener('input', function () { state.brand = inputBrand.value; render(); });
+      inputTagline.addEventListener('input', function () { state.tagline = inputTagline.value; render(); });
+      inputPill.addEventListener('input', function () { state.pill = inputPill.value; render(); });
+      colorBg.addEventListener('input', function () { state.colors.bg = colorBg.value; render(); });
+      colorAccent.addEventListener('input', function () { state.colors.accent = colorAccent.value; render(); });
+      colorText.addEventListener('input', function () { state.colors.text = colorText.value; render(); });
+      toggleSafezone.addEventListener('change', function () { state.showSafeZone = toggleSafezone.checked; render(); });
+      toggleMesh.addEventListener('change', function () { state.showMesh = toggleMesh.checked; render(); });
+
+      // Uploads
+      logoUpload.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () { state.logoImg = img; render(); };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      btnClearLogo.addEventListener('click', function () {
+        state.logoImg = null;
+        logoUpload.value = '';
+        render();
+      });
+
+      bgUpload.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.bgImg = img;
+            bgDimField.style.display = 'block';
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      btnClearBg.addEventListener('click', function () {
+        state.bgImg = null;
+        bgUpload.value = '';
+        bgDimField.style.display = 'none';
+        render();
+      });
+      bgDim.addEventListener('input', function () {
+        state.bgDim = Number(bgDim.value);
+        bgDimVal.textContent = state.bgDim + '%';
+        render();
+      });
+
+      // Full-res export (isExport = true guarantees safe-zone guide is NEVER drawn)
+      btnExport.addEventListener('click', function () {
+        const off = document.createElement('canvas');
+        renderBanner(off, true);
+        const p = PLATFORMS[state.platform];
+        const a = document.createElement('a');
+        a.href = off.toDataURL('image/png', 1.0);
+        a.download = 'mia-' + p.file;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      });
+
+      // Init
+      updateProUI();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      }
+      render();
+    })();
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

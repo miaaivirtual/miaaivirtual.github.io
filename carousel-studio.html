@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Instagram &amp; LinkedIn Carousel Studio · 1080px Multi-Slide PNG</title>
+  <meta name="description" content="100% browser-based Instagram &amp; LinkedIn Carousel Studio by Mia's Corner. 4:5 Portrait &amp; 1:1 Square, up to 8 slides, 6 editorial presets, live color pickers, avatar upload, and instant 1080px PNG export." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(168, 85, 247, 0.14), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    /* PRO PASS BAR */
+    .pro-bar-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .pro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      backdrop-filter: blur(10px);
+    }
+    .pro-bar.unlocked {
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.12), rgba(56, 189, 248, 0.08));
+      border-color: rgba(52, 211, 153, 0.4);
+    }
+    .pro-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .pro-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: rgba(251, 191, 36, 0.2);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pro-bar.unlocked .pro-pill {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .pro-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pro-input {
+      width: 190px !important;
+      padding: 7px 11px !important;
+      font-size: 12.5px !important;
+      border-radius: 9px !important;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+      letter-spacing: 0.04em;
+    }
+    .pro-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-family: inherit;
+    }
+    .pro-btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+    }
+    .pro-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0b0f19;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .pro-cta:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(251, 191, 36, 0.35);
+    }
+    .pro-msg {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+      display: grid;
+      grid-template-columns: 430px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1080px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .field-row-2 .field { margin-bottom: 0; }
+
+    input[type="text"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    input[type="text"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .seg-btn {
+      padding: 8px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .seg-btn strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 12px;
+      margin-bottom: 2px;
+      line-height: 1.25;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .seg-btn.active strong { color: #fff; }
+
+    .preset-swatch {
+      display: inline-flex;
+      gap: 3px;
+      margin-bottom: 4px;
+    }
+    .preset-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+    }
+
+    .color-pickers-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+    }
+    .color-chip {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .color-chip span {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .color-chip input[type="color"] {
+      width: 100%;
+      height: 30px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: transparent;
+      cursor: pointer;
+      padding: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: #cbd5e1;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+    .toggle-row:last-child { margin-bottom: 0; }
+    .toggle-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .file-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      color: #bae6fd;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .file-btn:hover {
+      background: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent);
+    }
+    .mini-btn {
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.8);
+      color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s;
+    }
+    .mini-btn:hover {
+      border-color: var(--border-hi);
+      color: #fff;
+    }
+    .mini-btn.danger:hover {
+      border-color: rgba(248, 113, 113, 0.6);
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .mini-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* STAGE COLUMN */
+    .stage-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .stage-meta {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .stage-meta strong { color: #e2e8f0; }
+
+    .export-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030611;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.12);
+      color: #e0f2fe;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn-secondary:hover {
+      background: rgba(56, 189, 248, 0.22);
+      color: #fff;
+    }
+
+    .canvas-stage {
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.08), transparent 60%),
+        rgba(2, 6, 23, 0.72);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    #carousel-canvas {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      max-height: 62vh;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.72);
+    }
+
+    .slide-strip-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .slide-strip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .slide-strip {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .slide-pill {
+      flex: 0 0 auto;
+      min-width: 112px;
+      max-width: 150px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      color: #94a3b8;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s;
+    }
+    .slide-pill:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e2e8f0;
+    }
+    .slide-pill.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.3);
+    }
+    .slide-pill-num {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .slide-pill-title {
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+    }
+    .add-slide-pill {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px dashed rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.08);
+      color: #7dd3fc;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s;
+    }
+    .add-slide-pill:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.18);
+      color: #fff;
+    }
+    .add-slide-pill:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .slide-nav-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>🎠 Mia's Instagram &amp; LinkedIn Carousel Studio</span>
+          <span class="brand-badge">1080px · Multi-Slide PNG</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Instant Export</div>
+    </div>
+  </header>
+
+  <div class="pro-bar-wrap">
+    <div class="pro-bar" id="pro-bar">
+      <div class="pro-status">
+        <span class="pro-pill" id="pro-pill">Free Mode · Watermark Active</span>
+        <span id="pro-desc">Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.</span>
+      </div>
+      <div class="pro-actions" id="pro-actions">
+        <input type="text" class="pro-input" id="pro-code-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <button type="button" class="pro-btn" id="pro-unlock-btn">Unlock Pro</button>
+        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">Get Pro Pass (Included w/ Kit) →</a>
+        <span class="pro-msg" id="pro-msg"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="studio-wrap">
+    <aside class="controls-col">
+      <!-- 1. FORMAT & THEME -->
+      <section class="panel">
+        <div class="section-label"><span>1. Aspect Ratio &amp; Style Theme</span></div>
+
+        <div class="field">
+          <label>Canvas Aspect Ratio</label>
+          <div class="seg-grid">
+            <button type="button" class="seg-btn active" data-ratio="4:5">
+              <strong>📱 4:5 Portrait</strong>
+              1080 × 1350 px (IG / LI)
+            </button>
+            <button type="button" class="seg-btn" data-ratio="1:1">
+              <strong>🟦 1:1 Square</strong>
+              1080 × 1080 px (Feed)
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Curated Presets (6 Styles)</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn active" data-preset="editorial-dark">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#0b1120"></span><span class="preset-dot" style="background:#38bdf8"></span></span>
+              <strong>Editorial Dark</strong>
+              Midnight sky
+            </button>
+            <button type="button" class="seg-btn" data-preset="minimalist-white">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#f8fafc"></span><span class="preset-dot" style="background:#2563eb"></span></span>
+              <strong>Minimalist White</strong>
+              Crisp clean
+            </button>
+            <button type="button" class="seg-btn" data-preset="obsidian-gold">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#12100e"></span><span class="preset-dot" style="background:#e5be67"></span></span>
+              <strong>Obsidian Gold</strong>
+              Foil luxury
+            </button>
+            <button type="button" class="seg-btn" data-preset="tech-gradient">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#110d2e"></span><span class="preset-dot" style="background:#c084fc"></span></span>
+              <strong>Tech Gradient</strong>
+              Violet glow
+            </button>
+            <button type="button" class="seg-btn" data-preset="warm-paper">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#f5ede1"></span><span class="preset-dot" style="background:#c2410c"></span></span>
+              <strong>Warm Paper</strong>
+              Editorial ink
+            </button>
+            <button type="button" class="seg-btn" data-preset="bold-coral">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#e11d48"></span><span class="preset-dot" style="background:#fde047"></span></span>
+              <strong>Bold Coral</strong>
+              High impact
+            </button>
+          </div>
+
+          <div class="color-pickers-row">
+            <div class="color-chip">
+              <span>Background</span>
+              <input type="color" id="color-bg" value="#0b1120" />
+            </div>
+            <div class="color-chip">
+              <span>Accent</span>
+              <input type="color" id="color-accent" value="#38bdf8" />
+            </div>
+            <div class="color-chip">
+              <span>Text</span>
+              <input type="color" id="color-text" value="#f8fafc" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. ACTIVE SLIDE CONTENT -->
+      <section class="panel">
+        <div class="section-label">
+          <span id="slide-editor-label">2. Slide 01 Content</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-btn" id="btn-move-left" title="Move slide left">←</button>
+            <button type="button" class="mini-btn" id="btn-move-right" title="Move slide right">→</button>
+            <button type="button" class="mini-btn danger" id="btn-delete-slide" title="Delete slide">Delete</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Slide Layout Type</label>
+          <div class="seg-grid-3">
+            <button type="button" class="seg-btn" data-slide-type="cover">
+              <strong>Cover</strong>
+              Big hook
+            </button>
+            <button type="button" class="seg-btn" data-slide-type="content">
+              <strong>Content</strong>
+              Point + body
+            </button>
+            <button type="button" class="seg-btn" data-slide-type="cta">
+              <strong>Final CTA</strong>
+              Action card
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Eyebrow / Tag Pill</label>
+          <input type="text" id="slide-kicker" placeholder="e.g. CREATOR PLAYBOOK · 2026" />
+        </div>
+
+        <div class="field">
+          <label>Headline</label>
+          <textarea id="slide-headline" rows="2" placeholder="Write a punchy slide headline..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>Body Copy (supports line breaks)</label>
+          <textarea id="slide-body" rows="4" placeholder="Add concise, scannable value..."></textarea>
+        </div>
+
+        <div class="field" id="cta-field">
+          <label>CTA Button / Action Text</label>
+          <input type="text" id="slide-cta" placeholder="e.g. Save &amp; Follow @mia.corner" />
+        </div>
+      </section>
+
+      <!-- 3. AUTHOR & CHROME -->
+      <section class="panel">
+        <div class="section-label"><span>3. Author Branding &amp; Chrome</span></div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label>Author Name</label>
+            <input type="text" id="author-name" value="Mia's Corner" />
+          </div>
+          <div class="field">
+            <label>Handle</label>
+            <input type="text" id="author-handle" value="@miaaivirtual" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Author Avatar</label>
+          <div class="upload-row">
+            <label class="file-btn" for="avatar-upload">
+              <span>📷 Upload Avatar</span>
+            </label>
+            <input type="file" id="avatar-upload" accept="image/*" style="display:none;" />
+            <button type="button" class="mini-btn" id="btn-clear-avatar">Remove</button>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>Show Slide Number Badge (01 / 05)</span>
+          <input type="checkbox" id="toggle-badge" checked />
+        </label>
+        <label class="toggle-row">
+          <span>Show Swipe Arrow Indicator</span>
+          <input type="checkbox" id="toggle-swipe" checked />
+        </label>
+      </section>
+    </aside>
+
+    <!-- RIGHT STAGE -->
+    <section class="stage-col">
+      <div class="panel">
+        <div class="stage-header">
+          <div class="stage-meta" id="stage-meta">
+            <strong>4:5 Portrait · 1080 × 1350 px</strong> · Slide 01 of 05
+          </div>
+          <div class="export-actions">
+            <button type="button" class="btn-secondary" id="btn-dl-current">⬇ Download Current Slide PNG</button>
+            <button type="button" class="btn-primary" id="btn-dl-all">📦 Download All Slides PNG</button>
+          </div>
+        </div>
+
+        <div class="canvas-stage">
+          <canvas id="carousel-canvas" width="1080" height="1350"></canvas>
+
+          <div class="slide-strip-wrap">
+            <div class="slide-strip-head">
+              <span id="strip-count">Slides (5 / 8)</span>
+              <div class="slide-nav-btns">
+                <button type="button" class="mini-btn" id="btn-prev-slide">← Prev</button>
+                <button type="button" class="mini-btn" id="btn-next-slide">Next →</button>
+              </div>
+            </div>
+            <div class="slide-strip" id="slide-strip"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+      const VALID_PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      const WATERMARK_TEXT = 'miaaivirtual.github.io';
+
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+
+      function isProStored() {
+        return PRO_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; });
+      }
+
+      function setProStored(val) {
+        PRO_KEYS.forEach(function (k) {
+          if (val) localStorage.setItem(k, '1');
+          else localStorage.removeItem(k);
+        });
+      }
+
+      const PRESETS = {
+        'editorial-dark': {
+          name: 'Editorial Dark',
+          bg: '#0b1120',
+          bg2: '#131d36',
+          accent: '#38bdf8',
+          text: '#f8fafc',
+          isLight: false,
+          gradient: true
+        },
+        'minimalist-white': {
+          name: 'Minimalist White',
+          bg: '#f8fafc',
+          bg2: '#eef2f6',
+          accent: '#2563eb',
+          text: '#0f172a',
+          isLight: true,
+          gradient: false
+        },
+        'obsidian-gold': {
+          name: 'Obsidian Gold',
+          bg: '#12100e',
+          bg2: '#1e1914',
+          accent: '#e5be67',
+          text: '#f8f5ef',
+          isLight: false,
+          gradient: true
+        },
+        'tech-gradient': {
+          name: 'Tech Gradient',
+          bg: '#110d2e',
+          bg2: '#1e114a',
+          accent: '#c084fc',
+          text: '#f8fafc',
+          isLight: false,
+          gradient: true
+        },
+        'warm-paper': {
+          name: 'Warm Paper',
+          bg: '#f5ede1',
+          bg2: '#ece0cf',
+          accent: '#c2410c',
+          text: '#1f1712',
+          isLight: true,
+          gradient: false
+        },
+        'bold-coral': {
+          name: 'Bold Coral',
+          bg: '#e11d48',
+          bg2: '#be123c',
+          accent: '#fde047',
+          text: '#fff7ed',
+          isLight: false,
+          gradient: true
+        }
+      };
+
+      const state = {
+        proUnlocked: isProStored(),
+        ratio: '4:5',
+        preset: 'editorial-dark',
+        colors: {
+          bg: '#0b1120',
+          accent: '#38bdf8',
+          text: '#f8fafc'
+        },
+        authorName: "Mia's Corner",
+        authorHandle: '@miaaivirtual',
+        avatarImg: null,
+        showBadge: true,
+        showSwipe: true,
+        activeIndex: 0,
+        slides: [
+          {
+            type: 'cover',
+            kicker: 'CREATOR PLAYBOOK · 2026',
+            headline: '5 Client-Side Design Workflows That Save 10 Hours a Week',
+            body: 'No subscriptions. No cloud lag. Just crisp, high-converting visuals exported straight from your browser.',
+            cta: ''
+          },
+          {
+            type: 'content',
+            kicker: 'STEP 01 · HOOK FIRST',
+            headline: 'Lead With One Unmistakable Promise',
+            body: 'Your first slide earns the swipe. Keep headlines under 10 words, pair strong contrast with generous whitespace, and cut every filler adjective.',
+            cta: ''
+          },
+          {
+            type: 'content',
+            kicker: 'STEP 02 · VISUAL RHYTHM',
+            headline: 'Use Consistent Anchors Across Every Slide',
+            body: 'Lock your author handle, slide counter, and color palette in the same coordinates so readers glide effortlessly from slide 1 to the final takeaway.',
+            cta: ''
+          },
+          {
+            type: 'content',
+            kicker: 'STEP 03 · SCANNABILITY',
+            headline: 'One Core Idea Per Frame',
+            body: 'Crowded slides kill retention. Split dense checklists into crisp, bite-sized cards with bold sub-points and breathing room around the edges.',
+            cta: ''
+          },
+          {
+            type: 'cta',
+            kicker: 'READY TO SHIP?',
+            headline: 'Save This Carousel & Build Yours in 60 Seconds',
+            body: 'Bookmark this framework for your next LinkedIn or Instagram post. Share it with a creator who still fights clunky templates.',
+            cta: 'Follow @miaaivirtual for more →'
+          }
+        ]
+      };
+
+      // DOM refs
+      const canvas = document.getElementById('carousel-canvas');
+      const ctx = canvas.getContext('2d');
+      const proBar = document.getElementById('pro-bar');
+      const proPill = document.getElementById('pro-pill');
+      const proDesc = document.getElementById('pro-desc');
+      const proCodeInput = document.getElementById('pro-code-input');
+      const proUnlockBtn = document.getElementById('pro-unlock-btn');
+      const proMsg = document.getElementById('pro-msg');
+
+      const colorBg = document.getElementById('color-bg');
+      const colorAccent = document.getElementById('color-accent');
+      const colorText = document.getElementById('color-text');
+
+      const slideEditorLabel = document.getElementById('slide-editor-label');
+      const slideKicker = document.getElementById('slide-kicker');
+      const slideHeadline = document.getElementById('slide-headline');
+      const slideBody = document.getElementById('slide-body');
+      const slideCta = document.getElementById('slide-cta');
+      const ctaField = document.getElementById('cta-field');
+
+      const authorNameInput = document.getElementById('author-name');
+      const authorHandleInput = document.getElementById('author-handle');
+      const avatarUpload = document.getElementById('avatar-upload');
+      const btnClearAvatar = document.getElementById('btn-clear-avatar');
+      const toggleBadge = document.getElementById('toggle-badge');
+      const toggleSwipe = document.getElementById('toggle-swipe');
+
+      const stageMeta = document.getElementById('stage-meta');
+      const stripCount = document.getElementById('strip-count');
+      const slideStrip = document.getElementById('slide-strip');
+      const btnPrevSlide = document.getElementById('btn-prev-slide');
+      const btnNextSlide = document.getElementById('btn-next-slide');
+      const btnMoveLeft = document.getElementById('btn-move-left');
+      const btnMoveRight = document.getElementById('btn-move-right');
+      const btnDeleteSlide = document.getElementById('btn-delete-slide');
+      const btnDlCurrent = document.getElementById('btn-dl-current');
+      const btnDlAll = document.getElementById('btn-dl-all');
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : String(n);
+      }
+
+      function hexToRgb(hex) {
+        const clean = hex.replace('#', '');
+        const full = clean.length === 3
+          ? clean.split('').map(function (c) { return c + c; }).join('')
+          : clean;
+        const num = parseInt(full, 16);
+        return {
+          r: (num >> 16) & 255,
+          g: (num >> 8) & 255,
+          b: num & 255
+        };
+      }
+
+      function rgba(hex, alpha) {
+        const c = hexToRgb(hex);
+        return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + alpha + ')';
+      }
+
+      function isLightColor(hex) {
+        const c = hexToRgb(hex);
+        const lum = (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) / 255;
+        return lum > 0.62;
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        const rad = Math.min(r, w / 2, h / 2);
+        c.beginPath();
+        c.moveTo(x + rad, y);
+        c.arcTo(x + w, y, x + w, y + h, rad);
+        c.arcTo(x + w, y + h, x, y + h, rad);
+        c.arcTo(x, y + h, x, y, rad);
+        c.arcTo(x, y, x + w, y, rad);
+        c.closePath();
+      }
+
+      function wrapText(c, text, maxWidth) {
+        const paragraphs = String(text || '').split('\n');
+        const lines = [];
+        for (let p = 0; p < paragraphs.length; p++) {
+          const para = paragraphs[p].trim();
+          if (!para) {
+            lines.push('');
+            continue;
+          }
+          const words = para.split(/\s+/);
+          let line = '';
+          for (let i = 0; i < words.length; i++) {
+            const test = line ? line + ' ' + words[i] : words[i];
+            if (c.measureText(test).width > maxWidth && line) {
+              lines.push(line);
+              line = words[i];
+            } else {
+              line = test;
+            }
+          }
+          if (line) lines.push(line);
+        }
+        return lines;
+      }
+
+      function drawAntiCropWatermark(c, W, H, lightBg) {
+        c.save();
+        const fillCol = lightBg ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.13)';
+        const strokeCol = lightBg ? 'rgba(255, 255, 255, 0.28)' : 'rgba(0, 0, 0, 0.25)';
+
+        // Repeating diagonal watermark grid
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 6);
+        c.font = '700 32px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        const stepX = 430;
+        const stepY = 230;
+        const diag = Math.hypot(W, H);
+        for (let y = -diag; y <= diag; y += stepY) {
+          for (let x = -diag; x <= diag; x += stepX) {
+            const offsetX = (Math.round(y / stepY) % 2 === 0) ? 0 : stepX / 2;
+            c.fillStyle = fillCol;
+            c.fillText(WATERMARK_TEXT, x + offsetX, y);
+          }
+        }
+        c.restore();
+
+        // Centered anti-crop stamp
+        c.save();
+        c.translate(W / 2, H / 2);
+        c.rotate(-Math.PI / 14);
+        c.font = '800 46px "Space Grotesk", "Inter", sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.lineWidth = 3;
+        c.strokeStyle = strokeCol;
+        c.strokeText(WATERMARK_TEXT, 0, 0);
+        c.fillStyle = lightBg ? 'rgba(15, 23, 42, 0.20)' : 'rgba(255, 255, 255, 0.22)';
+        c.fillText(WATERMARK_TEXT, 0, 0);
+        c.restore();
+      }
+
+      function renderSlideToCanvas(slideIndex, targetCanvas) {
+        const W = 1080;
+        const H = state.ratio === '4:5' ? 1350 : 1080;
+        targetCanvas.width = W;
+        targetCanvas.height = H;
+        const c = targetCanvas.getContext('2d');
+
+        const slide = state.slides[slideIndex];
+        const total = state.slides.length;
+        const bgHex = state.colors.bg;
+        const accHex = state.colors.accent;
+        const txtHex = state.colors.text;
+        const lightBg = isLightColor(bgHex);
+        const presetCfg = PRESETS[state.preset] || PRESETS['editorial-dark'];
+
+        // 1. Background
+        if (presetCfg.gradient && !lightBg) {
+          const grad = c.createLinearGradient(0, 0, W, H);
+          grad.addColorStop(0, bgHex);
+          grad.addColorStop(1, rgba(accHex, 0.22));
+          c.fillStyle = bgHex;
+          c.fillRect(0, 0, W, H);
+          c.fillStyle = grad;
+          c.fillRect(0, 0, W, H);
+        } else {
+          c.fillStyle = bgHex;
+          c.fillRect(0, 0, W, H);
+        }
+
+        // Subtle atmospheric glow orbs
+        const orb1 = c.createRadialGradient(W * 0.88, H * 0.12, 20, W * 0.88, H * 0.12, W * 0.55);
+        orb1.addColorStop(0, rgba(accHex, lightBg ? 0.14 : 0.22));
+        orb1.addColorStop(1, rgba(accHex, 0));
+        c.fillStyle = orb1;
+        c.fillRect(0, 0, W, H);
+
+        const orb2 = c.createRadialGradient(W * 0.1, H * 0.88, 20, W * 0.1, H * 0.88, W * 0.5);
+        orb2.addColorStop(0, rgba(accHex, lightBg ? 0.08 : 0.14));
+        orb2.addColorStop(1, rgba(accHex, 0));
+        c.fillStyle = orb2;
+        c.fillRect(0, 0, W, H);
+
+        // Subtle editorial grid lines
+        c.save();
+        c.strokeStyle = rgba(txtHex, lightBg ? 0.05 : 0.045);
+        c.lineWidth = 1;
+        const gridStep = 90;
+        for (let gx = gridStep; gx < W; gx += gridStep) {
+          c.beginPath();
+          c.moveTo(gx, 0);
+          c.lineTo(gx, H);
+          c.stroke();
+        }
+        for (let gy = gridStep; gy < H; gy += gridStep) {
+          c.beginPath();
+          c.moveTo(0, gy);
+          c.lineTo(W, gy);
+          c.stroke();
+        }
+        c.restore();
+
+        // Outer subtle frame
+        const pad = 76;
+        c.save();
+        c.strokeStyle = rgba(txtHex, lightBg ? 0.1 : 0.12);
+        c.lineWidth = 2;
+        drawRoundedRect(c, 34, 34, W - 68, H - 68, 32);
+        c.stroke();
+        c.restore();
+
+        // Top Accent Bar
+        c.fillStyle = accHex;
+        drawRoundedRect(c, pad, 68, 96, 8, 4);
+        c.fill();
+
+        // Top-right Slide Number Badge
+        if (state.showBadge) {
+          const badgeText = pad2(slideIndex + 1) + ' / ' + pad2(total);
+          c.save();
+          c.font = '700 26px "Space Grotesk", "Inter", sans-serif';
+          const bw = c.measureText(badgeText).width + 44;
+          const bh = 52;
+          const bx = W - pad - bw;
+          const by = 54;
+          c.fillStyle = rgba(accHex, lightBg ? 0.13 : 0.18);
+          c.strokeStyle = rgba(accHex, 0.5);
+          c.lineWidth = 2;
+          drawRoundedRect(c, bx, by, bw, bh, 26);
+          c.fill();
+          c.stroke();
+          c.fillStyle = lightBg ? accHex : txtHex;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(badgeText, bx + bw / 2, by + bh / 2 + 1);
+          c.restore();
+        }
+
+        // Main Content Area
+        const contentMaxW = W - pad * 2;
+        const isSquare = state.ratio === '1:1';
+        let cursorY = slide.type === 'cover'
+          ? (isSquare ? 220 : 285)
+          : slide.type === 'cta'
+            ? (isSquare ? 210 : 275)
+            : (isSquare ? 200 : 255);
+
+        // Kicker Pill
+        if (slide.kicker && slide.kicker.trim()) {
+          c.save();
+          c.font = '700 24px "Inter", sans-serif';
+          const kText = slide.kicker.trim().toUpperCase();
+          const kw = Math.min(contentMaxW, c.measureText(kText).width + 44);
+          const kh = 48;
+          c.fillStyle = rgba(accHex, lightBg ? 0.14 : 0.18);
+          c.strokeStyle = rgba(accHex, 0.45);
+          c.lineWidth = 1.5;
+          drawRoundedRect(c, pad, cursorY, kw, kh, 24);
+          c.fill();
+          c.stroke();
+          c.fillStyle = lightBg ? accHex : accHex;
+          c.textAlign = 'left';
+          c.textBaseline = 'middle';
+          c.fillText(kText, pad + 22, cursorY + kh / 2 + 1);
+          c.restore();
+          cursorY += kh + 42;
+        }
+
+        // Headline
+        const headlineSize = slide.type === 'cover'
+          ? (isSquare ? 72 : 82)
+          : slide.type === 'cta'
+            ? (isSquare ? 64 : 72)
+            : (isSquare ? 58 : 66);
+        const headlineLH = Math.round(headlineSize * 1.15);
+        c.save();
+        c.font = '700 ' + headlineSize + 'px "Space Grotesk", "Inter", sans-serif';
+        c.fillStyle = txtHex;
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        const headLines = wrapText(c, slide.headline, contentMaxW);
+        for (let i = 0; i < headLines.length; i++) {
+          c.fillText(headLines[i], pad, cursorY);
+          cursorY += headlineLH;
+        }
+        c.restore();
+
+        // Divider accent rule
+        cursorY += 24;
+        c.fillStyle = accHex;
+        drawRoundedRect(c, pad, cursorY, 120, 6, 3);
+        c.fill();
+        cursorY += 42;
+
+        // Body Copy
+        if (slide.body && slide.body.trim()) {
+          const bodySize = isSquare ? 34 : 38;
+          const bodyLH = Math.round(bodySize * 1.48);
+          c.save();
+          c.font = '400 ' + bodySize + 'px "Inter", sans-serif';
+          c.fillStyle = rgba(txtHex, lightBg ? 0.8 : 0.84);
+          c.textAlign = 'left';
+          c.textBaseline = 'top';
+          const bodyLines = wrapText(c, slide.body, contentMaxW);
+          const maxBodyY = H - (slide.type === 'cta' ? 320 : 210);
+          for (let i = 0; i < bodyLines.length; i++) {
+            if (cursorY + bodyLH > maxBodyY) break;
+            c.fillText(bodyLines[i], pad, cursorY);
+            cursorY += bodyLH;
+          }
+          c.restore();
+        }
+
+        // CTA Pill Button on CTA slides
+        if (slide.type === 'cta' && slide.cta && slide.cta.trim()) {
+          cursorY = Math.min(cursorY + 34, H - 285);
+          c.save();
+          c.font = '800 32px "Space Grotesk", "Inter", sans-serif';
+          const ctaText = slide.cta.trim();
+          const btnW = Math.min(contentMaxW, c.measureText(ctaText).width + 76);
+          const btnH = 82;
+          c.fillStyle = accHex;
+          drawRoundedRect(c, pad, cursorY, btnW, btnH, 41);
+          c.fill();
+          c.fillStyle = isLightColor(accHex) ? '#0b0f19' : '#ffffff';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(ctaText, pad + btnW / 2, cursorY + btnH / 2 + 1);
+          c.restore();
+        }
+
+        // Footer Separator
+        const footY = H - 154;
+        c.strokeStyle = rgba(txtHex, lightBg ? 0.12 : 0.14);
+        c.lineWidth = 2;
+        c.beginPath();
+        c.moveTo(pad, footY);
+        c.lineTo(W - pad, footY);
+        c.stroke();
+
+        // Author Avatar + Name/Handle
+        const avSize = 64;
+        const avX = pad;
+        const avY = footY + 26;
+        c.save();
+        c.beginPath();
+        c.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+        c.closePath();
+        if (state.avatarImg) {
+          c.save();
+          c.clip();
+          const img = state.avatarImg;
+          const scale = Math.max(avSize / img.width, avSize / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          c.drawImage(img, avX + (avSize - dw) / 2, avY + (avSize - dh) / 2, dw, dh);
+          c.restore();
+        } else {
+          c.fillStyle = rgba(accHex, 0.22);
+          c.fill();
+          c.fillStyle = accHex;
+          c.font = '800 28px "Space Grotesk", sans-serif';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          const initials = (state.authorName || 'M').trim().slice(0, 1).toUpperCase();
+          c.fillText(initials, avX + avSize / 2, avY + avSize / 2 + 1);
+        }
+        c.strokeStyle = accHex;
+        c.lineWidth = 3;
+        c.beginPath();
+        c.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+
+        // Author Text
+        const nameX = avX + avSize + 20;
+        c.save();
+        c.textAlign = 'left';
+        c.textBaseline = 'top';
+        c.font = '700 26px "Inter", sans-serif';
+        c.fillStyle = txtHex;
+        c.fillText(state.authorName || "Mia's Corner", nameX, avY + 4);
+        c.font = '500 22px "Inter", sans-serif';
+        c.fillStyle = rgba(txtHex, 0.68);
+        c.fillText(state.authorHandle || '@miaaivirtual', nameX, avY + 36);
+        c.restore();
+
+        // Swipe Arrow Indicator (shown on non-final slides)
+        if (state.showSwipe && slideIndex < total - 1) {
+          c.save();
+          const pillW = 164;
+          const pillH = 52;
+          const px = W - pad - pillW;
+          const py = avY + 6;
+          c.fillStyle = rgba(accHex, lightBg ? 0.14 : 0.18);
+          c.strokeStyle = rgba(accHex, 0.45);
+          c.lineWidth = 2;
+          drawRoundedRect(c, px, py, pillW, pillH, 26);
+          c.fill();
+          c.stroke();
+          c.font = '700 22px "Space Grotesk", "Inter", sans-serif';
+          c.fillStyle = lightBg ? accHex : txtHex;
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText('SWIPE  →', px + pillW / 2, py + pillH / 2 + 1);
+          c.restore();
+        } else if (slideIndex === total - 1) {
+          // Slide progress dots on final slide
+          c.save();
+          c.font = '700 20px "Space Grotesk", sans-serif';
+          c.fillStyle = accHex;
+          c.textAlign = 'right';
+          c.textBaseline = 'middle';
+          c.fillText('★ SAVE & SHARE', W - pad, avY + avSize / 2);
+          c.restore();
+        }
+
+        // Anti-crop Watermark if Free
+        if (!state.proUnlocked) {
+          drawAntiCropWatermark(c, W, H, lightBg);
+        }
+      }
+
+      function render() {
+        renderSlideToCanvas(state.activeIndex, canvas);
+        const dimText = state.ratio === '4:5' ? '4:5 Portrait · 1080 × 1350 px' : '1:1 Square · 1080 × 1080 px';
+        stageMeta.innerHTML = '<strong>' + dimText + '</strong> · Slide ' + pad2(state.activeIndex + 1) + ' of ' + pad2(state.slides.length);
+      }
+
+      function syncEditorToActiveSlide() {
+        const s = state.slides[state.activeIndex];
+        slideEditorLabel.textContent = '2. Slide ' + pad2(state.activeIndex + 1) + ' Content';
+        slideKicker.value = s.kicker;
+        slideHeadline.value = s.headline;
+        slideBody.value = s.body;
+        slideCta.value = s.cta || '';
+        ctaField.style.display = s.type === 'cta' ? 'block' : 'none';
+
+        document.querySelectorAll('[data-slide-type]').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-slide-type') === s.type);
+        });
+
+        btnMoveLeft.disabled = state.activeIndex === 0;
+        btnMoveRight.disabled = state.activeIndex === state.slides.length - 1;
+        btnDeleteSlide.disabled = state.slides.length <= 2;
+        btnPrevSlide.disabled = state.activeIndex === 0;
+        btnNextSlide.disabled = state.activeIndex === state.slides.length - 1;
+      }
+
+      function renderSlideStrip() {
+        stripCount.textContent = 'Slides (' + state.slides.length + ' / 8)';
+        slideStrip.innerHTML = '';
+
+        state.slides.forEach(function (s, idx) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slide-pill' + (idx === state.activeIndex ? ' active' : '');
+          const typeLabel = s.type === 'cover' ? 'Cover' : s.type === 'cta' ? 'CTA' : 'Content';
+          btn.innerHTML =
+            '<div class="slide-pill-num"><span>' + pad2(idx + 1) + '</span><span>' + typeLabel + '</span></div>' +
+            '<div class="slide-pill-title">' + (s.headline || 'Untitled slide').replace(/</g, '&lt;') + '</div>';
+          btn.addEventListener('click', function () {
+            state.activeIndex = idx;
+            syncEditorToActiveSlide();
+            renderSlideStrip();
+            render();
+          });
+          slideStrip.appendChild(btn);
+        });
+
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = 'add-slide-pill';
+        addBtn.textContent = '+ Add Slide';
+        addBtn.disabled = state.slides.length >= 8;
+        addBtn.addEventListener('click', function () {
+          if (state.slides.length >= 8) return;
+          const insertIdx = Math.max(1, state.slides.length - 1);
+          state.slides.splice(insertIdx, 0, {
+            type: 'content',
+            kicker: 'STEP ' + pad2(insertIdx) + ' · INSIGHT',
+            headline: 'Add Your Next Key Takeaway Here',
+            body: 'Keep each slide focused on one clear idea so your audience stays engaged all the way to the CTA.',
+            cta: ''
+          });
+          state.activeIndex = insertIdx;
+          syncEditorToActiveSlide();
+          renderSlideStrip();
+          render();
+        });
+        slideStrip.appendChild(addBtn);
+      }
+
+      function updateProUI() {
+        if (state.proUnlocked) {
+          proBar.classList.add('unlocked');
+          proPill.textContent = '✓ Pro Pass Unlocked';
+          proDesc.innerHTML = 'Clean, watermark-free 1080px PNG exports are active across Mia\'s Studio Suite.';
+          proCodeInput.style.display = 'none';
+          proUnlockBtn.textContent = 'Lock (Preview Free)';
+          proMsg.textContent = '';
+        } else {
+          proBar.classList.remove('unlocked');
+          proPill.textContent = 'Free Mode · Watermark Active';
+          proDesc.innerHTML = 'Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.';
+          proCodeInput.style.display = '';
+          proUnlockBtn.textContent = 'Unlock Pro';
+        }
+      }
+
+      proUnlockBtn.addEventListener('click', function () {
+        if (state.proUnlocked) {
+          setProStored(false);
+          state.proUnlocked = false;
+          updateProUI();
+          render();
+          return;
+        }
+        const entered = proCodeInput.value.trim().toUpperCase();
+        if (VALID_PRO_HASHES.indexOf(hashProKey(entered)) !== -1) {
+          setProStored(true);
+          state.proUnlocked = true;
+          proCodeInput.value = '';
+          proMsg.style.color = '#6ee7b7';
+          proMsg.textContent = 'Unlocked!';
+          updateProUI();
+          render();
+        } else {
+          proMsg.style.color = '#fca5a5';
+          proMsg.textContent = 'Invalid key';
+        }
+      });
+
+      proCodeInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') proUnlockBtn.click();
+      });
+
+      // Ratio buttons
+      document.querySelectorAll('[data-ratio]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.ratio = btn.getAttribute('data-ratio');
+          document.querySelectorAll('[data-ratio]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Preset buttons
+      document.querySelectorAll('[data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.getAttribute('data-preset');
+          const p = PRESETS[key];
+          if (!p) return;
+          state.preset = key;
+          state.colors.bg = p.bg;
+          state.colors.accent = p.accent;
+          state.colors.text = p.text;
+          colorBg.value = p.bg;
+          colorAccent.value = p.accent;
+          colorText.value = p.text;
+          document.querySelectorAll('[data-preset]').forEach(function (b) {
+            b.classList.toggle('active', b === btn);
+          });
+          render();
+        });
+      });
+
+      // Live Color Pickers
+      colorBg.addEventListener('input', function () { state.colors.bg = colorBg.value; render(); });
+      colorAccent.addEventListener('input', function () { state.colors.accent = colorAccent.value; render(); });
+      colorText.addEventListener('input', function () { state.colors.text = colorText.value; render(); });
+
+      // Slide type buttons
+      document.querySelectorAll('[data-slide-type]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const t = btn.getAttribute('data-slide-type');
+          state.slides[state.activeIndex].type = t;
+          if (t === 'cta' && !state.slides[state.activeIndex].cta) {
+            state.slides[state.activeIndex].cta = 'Follow ' + (state.authorHandle || '@miaaivirtual') + ' →';
+          }
+          syncEditorToActiveSlide();
+          renderSlideStrip();
+          render();
+        });
+      });
+
+      // Slide text inputs
+      slideKicker.addEventListener('input', function () {
+        state.slides[state.activeIndex].kicker = slideKicker.value;
+        render();
+      });
+      slideHeadline.addEventListener('input', function () {
+        state.slides[state.activeIndex].headline = slideHeadline.value;
+        renderSlideStrip();
+        render();
+      });
+      slideBody.addEventListener('input', function () {
+        state.slides[state.activeIndex].body = slideBody.value;
+        render();
+      });
+      slideCta.addEventListener('input', function () {
+        state.slides[state.activeIndex].cta = slideCta.value;
+        render();
+      });
+
+      // Slide navigation & ordering
+      btnPrevSlide.addEventListener('click', function () {
+        if (state.activeIndex > 0) {
+          state.activeIndex--;
+          syncEditorToActiveSlide();
+          renderSlideStrip();
+          render();
+        }
+      });
+      btnNextSlide.addEventListener('click', function () {
+        if (state.activeIndex < state.slides.length - 1) {
+          state.activeIndex++;
+          syncEditorToActiveSlide();
+          renderSlideStrip();
+          render();
+        }
+      });
+      btnMoveLeft.addEventListener('click', function () {
+        if (state.activeIndex <= 0) return;
+        const i = state.activeIndex;
+        const tmp = state.slides[i - 1];
+        state.slides[i - 1] = state.slides[i];
+        state.slides[i] = tmp;
+        state.activeIndex = i - 1;
+        syncEditorToActiveSlide();
+        renderSlideStrip();
+        render();
+      });
+      btnMoveRight.addEventListener('click', function () {
+        if (state.activeIndex >= state.slides.length - 1) return;
+        const i = state.activeIndex;
+        const tmp = state.slides[i + 1];
+        state.slides[i + 1] = state.slides[i];
+        state.slides[i] = tmp;
+        state.activeIndex = i + 1;
+        syncEditorToActiveSlide();
+        renderSlideStrip();
+        render();
+      });
+      btnDeleteSlide.addEventListener('click', function () {
+        if (state.slides.length <= 2) return;
+        state.slides.splice(state.activeIndex, 1);
+        if (state.activeIndex >= state.slides.length) {
+          state.activeIndex = state.slides.length - 1;
+        }
+        syncEditorToActiveSlide();
+        renderSlideStrip();
+        render();
+      });
+
+      // Author & Chrome
+      authorNameInput.addEventListener('input', function () { state.authorName = authorNameInput.value; render(); });
+      authorHandleInput.addEventListener('input', function () { state.authorHandle = authorHandleInput.value; render(); });
+      toggleBadge.addEventListener('change', function () { state.showBadge = toggleBadge.checked; render(); });
+      toggleSwipe.addEventListener('change', function () { state.showSwipe = toggleSwipe.checked; render(); });
+
+      avatarUpload.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.avatarImg = img;
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      btnClearAvatar.addEventListener('click', function () {
+        state.avatarImg = null;
+        avatarUpload.value = '';
+        render();
+      });
+
+      function triggerDownload(dataUrl, filename) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      btnDlCurrent.addEventListener('click', function () {
+        const off = document.createElement('canvas');
+        renderSlideToCanvas(state.activeIndex, off);
+        const filename = 'mia-carousel-slide-' + pad2(state.activeIndex + 1) + '.png';
+        triggerDownload(off.toDataURL('image/png', 1.0), filename);
+      });
+
+      btnDlAll.addEventListener('click', function () {
+        const origText = btnDlAll.textContent;
+        btnDlAll.disabled = true;
+        const off = document.createElement('canvas');
+        let idx = 0;
+
+        function next() {
+          if (idx >= state.slides.length) {
+            btnDlAll.disabled = false;
+            btnDlAll.textContent = origText;
+            return;
+          }
+          btnDlAll.textContent = 'Exporting ' + pad2(idx + 1) + ' / ' + pad2(state.slides.length) + '...';
+          renderSlideToCanvas(idx, off);
+          triggerDownload(off.toDataURL('image/png', 1.0), 'mia-carousel-slide-' + pad2(idx + 1) + '.png');
+          idx++;
+          setTimeout(next, 240);
+        }
+        next();
+      });
+
+      // Init
+      updateProUI();
+      syncEditorToActiveSlide();
+      renderSlideStrip();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      }
+      render();
+    })();
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

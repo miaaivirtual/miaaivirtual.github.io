@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Certificate &amp; Diploma Studio · A4 Landscape 300 DPI</title>
+  <meta name="description" content="100% browser-based A4 Landscape 300 DPI Certificate &amp; Diploma Studio by Mia's Corner. 5 curated presets, live custom colors, decorative borders, logo upload, high-res PNG export, and A4 Landscape PDF print." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(251, 191, 36, 0.38);
+      color: #fde68a;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      font-weight: 600;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 430px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1060px) {
+      .studio-wrap {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      backdrop-filter: blur(12px);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #7dd3fc;
+      margin-bottom: 12px;
+    }
+
+    .field {
+      margin-bottom: 11px;
+    }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .field input[type="text"],
+    .field textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 9px 11px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 66px;
+      line-height: 1.45;
+    }
+    .field input[type="text"]:focus,
+    .field textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .seg-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+    .preset-grid .seg-btn:last-child {
+      grid-column: span 2;
+    }
+    .seg-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 9px 10px;
+      color: #cbd5e1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .seg-btn:hover {
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #fff;
+    }
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+    .swatch-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .color-card {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .color-card span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .color-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .color-pick-row input[type="color"] {
+      width: 26px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+    .color-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .upload-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .upload-label:hover {
+      background: rgba(56, 189, 248, 0.12);
+      border-color: var(--accent);
+    }
+    .upload-label input { display: none; }
+    .mini-link-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-link-btn:hover { text-decoration: underline; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.26);
+    }
+    .btn-primary:hover { transform: translateY(-1px); filter: brightness(1.07); }
+    .btn-secondary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      color: #e0f2fe;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .btn-secondary:hover { transform: translateY(-1px); border-color: #7dd3fc; color: #fff; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #09090b;
+      box-shadow: 0 8px 22px rgba(251, 191, 36, 0.25);
+    }
+    .btn-gold:hover { transform: translateY(-1px); filter: brightness(1.06); }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      border-color: var(--border);
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); color: #fff; }
+
+    .pro-box {
+      border: 1px solid rgba(251, 191, 36, 0.36);
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(168, 85, 247, 0.06));
+    }
+    .pro-box.unlocked {
+      border-color: rgba(52, 211, 153, 0.5);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.1), rgba(56, 189, 248, 0.08));
+    }
+    .pro-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pro-row input {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #fff;
+      font-size: 12.5px;
+      padding: 8px 10px;
+      outline: none;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .pro-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      line-height: 1.45;
+    }
+
+    /* PREVIEW COLUMN */
+    .preview-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .preview-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .meta-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .export-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .canvas-stage {
+      background: radial-gradient(circle at 50% 40%, rgba(30, 41, 59, 0.6), rgba(3, 6, 17, 0.92));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+    }
+    #certCanvas {
+      width: 100%;
+      max-width: 920px;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    #printSheet { display: none; }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      html, body {
+        width: 297mm;
+        height: 210mm;
+        margin: 0;
+        padding: 0;
+        background: #fff !important;
+        overflow: hidden;
+      }
+      .aurora, .topbar, .studio-wrap {
+        display: none !important;
+      }
+      #printSheet {
+        display: block !important;
+        width: 297mm;
+        height: 210mm;
+        position: fixed;
+        inset: 0;
+      }
+      #printSheet img {
+        display: block;
+        width: 297mm;
+        height: 210mm;
+        object-fit: cover;
+      }
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>🎓 Mia's Certificate &amp; Diploma Studio</span>
+          <span class="brand-badge">A4 Landscape · 300 DPI · 2480×1754</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Instant PNG &amp; PDF</div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <!-- LEFT CONTROLS -->
+    <aside class="controls-col">
+      <!-- 1. PRESETS, COLORS & BORDER -->
+      <section class="panel">
+        <div class="section-label"><span>1. Style Presets, Colors &amp; Border</span></div>
+
+        <div class="field">
+          <label>Curated Presets (5 Styles)</label>
+          <div class="preset-grid" id="presetGrid">
+            <button class="seg-btn active" type="button" data-preset="ivory-gold">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#fbf8f1,#b8860b)"></span>
+              Classic Ivory Gold
+            </button>
+            <button class="seg-btn" type="button" data-preset="executive-navy">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#0b1830,#e2b857)"></span>
+              Executive Navy
+            </button>
+            <button class="seg-btn" type="button" data-preset="minimal-white">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#ffffff,#2563eb)"></span>
+              Modern Minimal White
+            </button>
+            <button class="seg-btn" type="button" data-preset="noir-luxury">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#0c0c0f,#d4af37)"></span>
+              Noir Luxury
+            </button>
+            <button class="seg-btn" type="button" data-preset="emerald-academic">
+              <span class="swatch-dot" style="background:linear-gradient(135deg,#09221b,#d9b061)"></span>
+              Emerald Academic
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Live Custom Colors</label>
+          <div class="color-grid">
+            <div class="color-card">
+              <span>Background</span>
+              <div class="color-pick-row">
+                <input type="color" id="colBg" value="#fbf8f1" />
+                <span class="color-hex" id="hexBg">#FBF8F1</span>
+              </div>
+            </div>
+            <div class="color-card">
+              <span>Accent</span>
+              <div class="color-pick-row">
+                <input type="color" id="colAccent" value="#b8860b" />
+                <span class="color-hex" id="hexAccent">#B8860B</span>
+              </div>
+            </div>
+            <div class="color-card">
+              <span>Text</span>
+              <div class="color-pick-row">
+                <input type="color" id="colText" value="#1e293b" />
+                <span class="color-hex" id="hexText">#1E293B</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Decorative Border Style</label>
+          <div class="seg-grid-3" id="borderGrid">
+            <button class="seg-btn active" type="button" data-border="classic-double" style="justify-content:center;">Classic Double</button>
+            <button class="seg-btn" type="button" data-border="modern-corner" style="justify-content:center;">Modern Corner</button>
+            <button class="seg-btn" type="button" data-border="minimal" style="justify-content:center;">Minimal</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CERTIFICATE CONTENT -->
+      <section class="panel">
+        <div class="section-label"><span>2. Certificate Details</span></div>
+
+        <div class="field">
+          <label for="inpTitle">Certificate Title</label>
+          <input type="text" id="inpTitle" value="CERTIFICATE OF COMPLETION" />
+        </div>
+
+        <div class="field">
+          <label for="inpSubtitle">Subtitle / Presentation Line</label>
+          <input type="text" id="inpSubtitle" value="THIS CERTIFICATE IS PROUDLY PRESENTED TO" />
+        </div>
+
+        <div class="field">
+          <label for="inpRecipient">Recipient Full Name</label>
+          <input type="text" id="inpRecipient" value="Elena Morales" />
+        </div>
+
+        <div class="field">
+          <label for="inpDesc">Course / Award Description</label>
+          <textarea id="inpDesc">For successfully completing the AI Automation &amp; Digital Product Mastery Program with distinction, demonstrating excellence across practical studio projects.</textarea>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inpDate">Issue Date</label>
+            <input type="text" id="inpDate" value="June 15, 2026" />
+          </div>
+          <div class="field">
+            <label for="inpCredId">Credential ID</label>
+            <input type="text" id="inpCredId" value="MIA-2026-8492" />
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inpSigName">Signatory Name</label>
+            <input type="text" id="inpSigName" value="Dr. Sofia Vance" />
+          </div>
+          <div class="field">
+            <label for="inpSigRole">Signatory Role / Org</label>
+            <input type="text" id="inpSigRole" value="Director of Education · Mia's Academy" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Organization Logo (Optional)</label>
+          <div class="upload-row">
+            <label class="upload-label">
+              <span>📁 Upload PNG / SVG / JPG</span>
+              <input type="file" id="inpLogo" accept="image/*" />
+            </label>
+            <span id="logoStatus" style="font-size:12px;color:var(--muted);">No logo uploaded</span>
+            <button type="button" id="btnRemoveLogo" class="mini-link-btn" style="display:none;">Remove</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. PRO PASS UNLOCK -->
+      <section class="panel pro-box" id="proBox">
+        <div class="section-label">
+          <span id="proTitle">⚡ Pro Pass · Remove Watermark</span>
+        </div>
+        <div class="pro-row">
+          <input type="text" id="proCodeInput" placeholder="Enter your Pro Pass key..." />
+          <button type="button" class="btn btn-gold" id="btnUnlockPro">Unlock</button>
+        </div>
+        <div class="pro-status" id="proStatusText">
+          Free mode adds an anti-crop <strong>miaaivirtual.github.io</strong> watermark. Unlock with your Pro Pass code to export 100% clean 300 DPI certificates.
+        </div>
+        <div style="margin-top:10px;" id="proCtaWrap">
+          <a class="btn btn-secondary" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener" style="width:100%;">
+            Get Pro Pass (Included w/ Kit) →
+          </a>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT LIVE PREVIEW -->
+    <section class="preview-col">
+      <div class="panel">
+        <div class="preview-toolbar">
+          <div class="preview-meta">
+            <span class="meta-pill">📐 2480 × 1754 px (A4 Landscape 300 DPI)</span>
+            <span class="meta-pill" id="wmBadge">🔒 Free Watermark Active</span>
+          </div>
+          <div class="export-actions">
+            <button type="button" class="btn btn-primary" id="btnDownloadPng">⬇️ Download 300 DPI PNG</button>
+            <button type="button" class="btn btn-ghost" id="btnPrintPdf">🖨️ Print / Save A4 Landscape PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <canvas id="certCanvas" width="2480" height="1754"></canvas>
+      </div>
+    </section>
+  </main>
+
+  <div id="printSheet"></div>
+
+  <script>
+    (function () {
+      const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      function isProStored() {
+        const a = localStorage.getItem('mia_viz_pro_unlocked');
+        const b = localStorage.getItem('mia_viz_pro_v1');
+        return a === '1' || a === 'true' || b === '1' || b === 'true';
+      }
+
+      const PRESETS = {
+        'ivory-gold':       { bg: '#fbf8f1', accent: '#b8860b', text: '#1e293b' },
+        'executive-navy':   { bg: '#0b1830', accent: '#e2b857', text: '#f8fafc' },
+        'minimal-white':    { bg: '#ffffff', accent: '#2563eb', text: '#0f172a' },
+        'noir-luxury':      { bg: '#0c0c0f', accent: '#d4af37', text: '#f3efe6' },
+        'emerald-academic': { bg: '#09221b', accent: '#d9b061', text: '#f5f5ee' }
+      };
+
+      const state = {
+        preset: 'ivory-gold',
+        bg: '#fbf8f1',
+        accent: '#b8860b',
+        text: '#1e293b',
+        border: 'classic-double',
+        logoImg: null,
+        proUnlocked: isProStored()
+      };
+
+      const canvas = document.getElementById('certCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = 2480;
+      const H = 1754;
+
+      const el = {
+        colBg: document.getElementById('colBg'),
+        colAccent: document.getElementById('colAccent'),
+        colText: document.getElementById('colText'),
+        hexBg: document.getElementById('hexBg'),
+        hexAccent: document.getElementById('hexAccent'),
+        hexText: document.getElementById('hexText'),
+        inpTitle: document.getElementById('inpTitle'),
+        inpSubtitle: document.getElementById('inpSubtitle'),
+        inpRecipient: document.getElementById('inpRecipient'),
+        inpDesc: document.getElementById('inpDesc'),
+        inpDate: document.getElementById('inpDate'),
+        inpCredId: document.getElementById('inpCredId'),
+        inpSigName: document.getElementById('inpSigName'),
+        inpSigRole: document.getElementById('inpSigRole'),
+        inpLogo: document.getElementById('inpLogo'),
+        logoStatus: document.getElementById('logoStatus'),
+        btnRemoveLogo: document.getElementById('btnRemoveLogo'),
+        proBox: document.getElementById('proBox'),
+        proTitle: document.getElementById('proTitle'),
+        proCodeInput: document.getElementById('proCodeInput'),
+        btnUnlockPro: document.getElementById('btnUnlockPro'),
+        proStatusText: document.getElementById('proStatusText'),
+        proCtaWrap: document.getElementById('proCtaWrap'),
+        wmBadge: document.getElementById('wmBadge'),
+        btnDownloadPng: document.getElementById('btnDownloadPng'),
+        btnPrintPdf: document.getElementById('btnPrintPdf'),
+        printSheet: document.getElementById('printSheet')
+      };
+
+      function hexToRgba(hex, alpha) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16) || 0;
+        const g = parseInt(clean.substring(2, 4), 16) || 0;
+        const b = parseInt(clean.substring(4, 6), 16) || 0;
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
+
+      function isLightColor(hex) {
+        const clean = hex.replace('#', '');
+        const r = parseInt(clean.substring(0, 2), 16) || 0;
+        const g = parseInt(clean.substring(2, 4), 16) || 0;
+        const b = parseInt(clean.substring(4, 6), 16) || 0;
+        return (0.299 * r + 0.587 * g + 0.114 * b) > 145;
+      }
+
+      function wrapLines(context, text, maxWidth) {
+        const words = (text || '').trim().split(/\s+/);
+        if (!words.length || !words[0]) return [];
+        const lines = [];
+        let line = words[0];
+        for (let i = 1; i < words.length; i++) {
+          const test = line + ' ' + words[i];
+          if (context.measureText(test).width > maxWidth) {
+            lines.push(line);
+            line = words[i];
+          } else {
+            line = test;
+          }
+        }
+        lines.push(line);
+        return lines;
+      }
+
+      function drawBorder() {
+        const a = state.accent;
+        ctx.save();
+        if (state.border === 'classic-double') {
+          // Outer heavy frame
+          ctx.strokeStyle = a;
+          ctx.lineWidth = 14;
+          ctx.strokeRect(72, 72, W - 144, H - 144);
+
+          // Inner fine frame
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = hexToRgba(a, 0.72);
+          ctx.strokeRect(104, 104, W - 208, H - 208);
+
+          // Corner diamond accents
+          const corners = [
+            [104, 104], [W - 104, 104],
+            [104, H - 104], [W - 104, H - 104]
+          ];
+          ctx.fillStyle = a;
+          corners.forEach(function (pt) {
+            ctx.save();
+            ctx.translate(pt[0], pt[1]);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-14, -14, 28, 28);
+            ctx.fillStyle = state.bg;
+            ctx.fillRect(-7, -7, 14, 14);
+            ctx.fillStyle = a;
+            ctx.restore();
+          });
+        } else if (state.border === 'modern-corner') {
+          // Thin perimeter frame
+          ctx.strokeStyle = hexToRgba(a, 0.35);
+          ctx.lineWidth = 4;
+          ctx.strokeRect(96, 96, W - 192, H - 192);
+
+          // Bold L-shaped architectural corners
+          const len = 170;
+          const m = 78;
+          ctx.strokeStyle = a;
+          ctx.lineWidth = 16;
+          ctx.lineCap = 'square';
+
+          // Top-left
+          ctx.beginPath();
+          ctx.moveTo(m, m + len); ctx.lineTo(m, m); ctx.lineTo(m + len, m);
+          // Top-right
+          ctx.moveTo(W - m - len, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + len);
+          // Bottom-left
+          ctx.moveTo(m, H - m - len); ctx.lineTo(m, H - m); ctx.lineTo(m + len, H - m);
+          // Bottom-right
+          ctx.moveTo(W - m - len, H - m); ctx.lineTo(W - m, H - m); ctx.lineTo(W - m, H - m - len);
+          ctx.stroke();
+
+          // Subtle top & bottom center bars
+          ctx.fillStyle = a;
+          ctx.fillRect(W / 2 - 120, m - 4, 240, 8);
+          ctx.fillRect(W / 2 - 120, H - m - 4, 240, 8);
+        } else {
+          // Minimal clean border + top accent bar
+          ctx.strokeStyle = hexToRgba(a, 0.4);
+          ctx.lineWidth = 4;
+          ctx.strokeRect(86, 86, W - 172, H - 172);
+          ctx.fillStyle = a;
+          ctx.fillRect(86, 86, W - 172, 22);
+        }
+        ctx.restore();
+      }
+
+      function drawSeal(cx, cy, radius) {
+        ctx.save();
+        ctx.translate(cx, cy);
+        const spikes = 28;
+        ctx.beginPath();
+        for (let i = 0; i < spikes * 2; i++) {
+          const r = (i % 2 === 0) ? radius : radius * 0.88;
+          const angle = (i * Math.PI) / spikes;
+          const x = Math.cos(angle) * r;
+          const y = Math.sin(angle) * r;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = hexToRgba(state.accent, 0.16);
+        ctx.fill();
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = state.accent;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 0.72, 0, Math.PI * 2);
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = state.accent;
+        ctx.stroke();
+
+        // Star icon inside seal
+        ctx.fillStyle = state.accent;
+        ctx.font = '700 44px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', 0, -10);
+
+        ctx.font = '700 18px "Inter", sans-serif';
+        ctx.fillText('VERIFIED', 0, 32);
+        ctx.restore();
+      }
+
+      function drawWatermark() {
+        if (state.proUnlocked) return;
+        const lightBg = isLightColor(state.bg);
+        const wmColor = lightBg ? 'rgba(15, 23, 42, 0.13)' : 'rgba(255, 255, 255, 0.14)';
+        const centerColor = lightBg ? 'rgba(15, 23, 42, 0.18)' : 'rgba(255, 255, 255, 0.2)';
+
+        ctx.save();
+        ctx.translate(W / 2, H / 2);
+        ctx.rotate(-28 * Math.PI / 180);
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '800 54px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = wmColor;
+
+        for (let y = -1100; y <= 1100; y += 340) {
+          for (let x = -1500; x <= 1500; x += 820) {
+            ctx.fillText('miaaivirtual.github.io', x, y);
+          }
+        }
+
+        // Anti-crop bold center stamp
+        ctx.font = '800 92px "Space Grotesk", "Inter", sans-serif';
+        ctx.fillStyle = centerColor;
+        ctx.fillText('miaaivirtual.github.io', 0, 0);
+        ctx.restore();
+      }
+
+      function render() {
+        // Background fill
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle radial glow
+        const grad = ctx.createRadialGradient(W / 2, H * 0.42, 120, W / 2, H * 0.5, W * 0.65);
+        grad.addColorStop(0, hexToRgba(state.accent, 0.08));
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        drawBorder();
+
+        // Top logo or crest
+        let cursorY = 235;
+        if (state.logoImg) {
+          const maxH = 140;
+          const maxW = 420;
+          const ratio = Math.min(maxW / state.logoImg.width, maxH / state.logoImg.height, 1);
+          const dw = state.logoImg.width * ratio;
+          const dh = state.logoImg.height * ratio;
+          ctx.drawImage(state.logoImg, (W - dw) / 2, cursorY - 55, dw, dh);
+          cursorY += dh + 35;
+        } else {
+          // Small ornamental emblem
+          ctx.save();
+          ctx.fillStyle = state.accent;
+          ctx.font = '700 44px "Playfair Display", Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('✦   ❖   ✦', W / 2, cursorY);
+          ctx.restore();
+          cursorY += 78;
+        }
+
+        // Certificate Title
+        const title = (el.inpTitle.value || 'CERTIFICATE OF COMPLETION').toUpperCase();
+        ctx.save();
+        ctx.fillStyle = state.text;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = '700 84px "Playfair Display", Georgia, serif';
+        ctx.fillText(title, W / 2, cursorY, W - 360);
+        ctx.restore();
+        cursorY += 72;
+
+        // Ornamental divider under title
+        ctx.save();
+        ctx.strokeStyle = state.accent;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 280, cursorY);
+        ctx.lineTo(W / 2 + 280, cursorY);
+        ctx.stroke();
+        ctx.restore();
+        cursorY += 72;
+
+        // Subtitle
+        const subtitle = (el.inpSubtitle.value || '').toUpperCase();
+        ctx.save();
+        ctx.fillStyle = hexToRgba(state.text, 0.72);
+        ctx.textAlign = 'center';
+        ctx.font = '700 32px "Inter", sans-serif';
+        ctx.fillText(subtitle, W / 2, cursorY, W - 400);
+        ctx.restore();
+        cursorY += 126;
+
+        // Recipient Name
+        const recipient = el.inpRecipient.value || 'Recipient Name';
+        ctx.save();
+        ctx.fillStyle = state.accent;
+        ctx.textAlign = 'center';
+        ctx.font = 'italic 700 132px "Playfair Display", Georgia, serif';
+        ctx.fillText(recipient, W / 2, cursorY, W - 360);
+        ctx.restore();
+        cursorY += 66;
+
+        // Thin underline under recipient
+        ctx.save();
+        ctx.strokeStyle = hexToRgba(state.accent, 0.45);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 420, cursorY);
+        ctx.lineTo(W / 2 + 420, cursorY);
+        ctx.stroke();
+        ctx.restore();
+        cursorY += 86;
+
+        // Description
+        ctx.save();
+        ctx.fillStyle = hexToRgba(state.text, 0.86);
+        ctx.textAlign = 'center';
+        ctx.font = '500 36px "Inter", sans-serif';
+        const descLines = wrapLines(ctx, el.inpDesc.value, 1680);
+        descLines.slice(0, 4).forEach(function (line) {
+          ctx.fillText(line, W / 2, cursorY);
+          cursorY += 54;
+        });
+        ctx.restore();
+
+        // Footer row: Date (left), Official Seal (center), Signatory (right)
+        const footerY = H - 290;
+
+        // Left: Date & Credential ID
+        ctx.save();
+        ctx.textAlign = 'center';
+        const leftX = 560;
+        ctx.fillStyle = state.text;
+        ctx.font = '600 36px "Inter", sans-serif';
+        ctx.fillText(el.inpDate.value || 'Date', leftX, footerY - 22, 460);
+
+        ctx.strokeStyle = hexToRgba(state.text, 0.45);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(leftX - 210, footerY + 12);
+        ctx.lineTo(leftX + 210, footerY + 12);
+        ctx.stroke();
+
+        ctx.fillStyle = hexToRgba(state.text, 0.65);
+        ctx.font = '700 24px "Inter", sans-serif';
+        ctx.fillText('ISSUE DATE', leftX, footerY + 52);
+
+        if (el.inpCredId.value.trim()) {
+          ctx.fillStyle = hexToRgba(state.text, 0.52);
+          ctx.font = '600 22px ui-monospace, Menlo, monospace';
+          ctx.fillText('ID: ' + el.inpCredId.value.trim(), leftX, footerY + 94, 460);
+        }
+        ctx.restore();
+
+        // Center: Seal
+        drawSeal(W / 2, footerY + 10, 108);
+
+        // Right: Signatory
+        ctx.save();
+        ctx.textAlign = 'center';
+        const rightX = W - 560;
+        ctx.fillStyle = state.text;
+        ctx.font = 'italic 600 52px "Playfair Display", Georgia, serif';
+        ctx.fillText(el.inpSigName.value || 'Signatory', rightX, footerY - 22, 480);
+
+        ctx.strokeStyle = hexToRgba(state.text, 0.45);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(rightX - 220, footerY + 12);
+        ctx.lineTo(rightX + 220, footerY + 12);
+        ctx.stroke();
+
+        ctx.fillStyle = hexToRgba(state.text, 0.72);
+        ctx.font = '600 24px "Inter", sans-serif';
+        ctx.fillText(el.inpSigRole.value || 'Authorized Signature', rightX, footerY + 52, 500);
+        ctx.restore();
+
+        // Watermark if free mode
+        drawWatermark();
+      }
+
+      function syncColorInputs() {
+        el.colBg.value = state.bg;
+        el.colAccent.value = state.accent;
+        el.colText.value = state.text;
+        el.hexBg.textContent = state.bg.toUpperCase();
+        el.hexAccent.textContent = state.accent.toUpperCase();
+        el.hexText.textContent = state.text.toUpperCase();
+      }
+
+      function updateProUI() {
+        if (state.proUnlocked) {
+          el.proBox.classList.add('unlocked');
+          el.proTitle.textContent = '✅ Pro Pass Unlocked';
+          el.proStatusText.innerHTML = 'Watermark 100% removed. Enjoy unlimited clean 300 DPI PNG &amp; A4 PDF certificate exports!';
+          el.proCodeInput.value = 'PRO-UNLOCKED';
+          el.proCodeInput.disabled = true;
+          el.btnUnlockPro.textContent = 'Active';
+          el.btnUnlockPro.disabled = true;
+          el.proCtaWrap.style.display = 'none';
+          el.wmBadge.textContent = '✨ Pro Pass · Clean Export';
+          el.wmBadge.style.color = '#6ee7b7';
+          el.wmBadge.style.borderColor = 'rgba(52, 211, 153, 0.4)';
+        } else {
+          el.proBox.classList.remove('unlocked');
+          el.wmBadge.textContent = '🔒 Free Watermark Active';
+        }
+      }
+
+      // Preset clicks
+      document.querySelectorAll('#presetGrid [data-preset]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#presetGrid [data-preset]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          const p = PRESETS[btn.dataset.preset];
+          if (p) {
+            state.preset = btn.dataset.preset;
+            state.bg = p.bg;
+            state.accent = p.accent;
+            state.text = p.text;
+            syncColorInputs();
+            render();
+          }
+        });
+      });
+
+      // Border clicks
+      document.querySelectorAll('#borderGrid [data-border]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#borderGrid [data-border]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.border = btn.dataset.border;
+          render();
+        });
+      });
+
+      // Color pickers
+      el.colBg.addEventListener('input', function () {
+        state.bg = el.colBg.value;
+        el.hexBg.textContent = state.bg.toUpperCase();
+        render();
+      });
+      el.colAccent.addEventListener('input', function () {
+        state.accent = el.colAccent.value;
+        el.hexAccent.textContent = state.accent.toUpperCase();
+        render();
+      });
+      el.colText.addEventListener('input', function () {
+        state.text = el.colText.value;
+        el.hexText.textContent = state.text.toUpperCase();
+        render();
+      });
+
+      // Text inputs
+      [el.inpTitle, el.inpSubtitle, el.inpRecipient, el.inpDesc, el.inpDate, el.inpCredId, el.inpSigName, el.inpSigRole].forEach(function (input) {
+        input.addEventListener('input', render);
+      });
+
+      // Logo upload
+      el.inpLogo.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.logoImg = img;
+            el.logoStatus.textContent = file.name;
+            el.btnRemoveLogo.style.display = 'inline';
+            render();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      el.btnRemoveLogo.addEventListener('click', function () {
+        state.logoImg = null;
+        el.inpLogo.value = '';
+        el.logoStatus.textContent = 'No logo uploaded';
+        el.btnRemoveLogo.style.display = 'none';
+        render();
+      });
+
+      // Pro unlock
+      el.btnUnlockPro.addEventListener('click', function () {
+        const entered = (el.proCodeInput.value || '').trim().toUpperCase();
+        if (PRO_HASHES.indexOf(hashProKey(entered)) !== -1) {
+          state.proUnlocked = true;
+          localStorage.setItem('mia_viz_pro_unlocked', '1');
+          localStorage.setItem('mia_viz_pro_v1', '1');
+          updateProUI();
+          render();
+        } else {
+          el.proStatusText.innerHTML = '<span style="color:#f87171;">Invalid Pro Pass key. Check your Gumroad receipt or get the Pro Pass below.</span>';
+        }
+      });
+
+      // Export PNG
+      el.btnDownloadPng.addEventListener('click', function () {
+        render();
+        const safeName = (el.inpRecipient.value || 'certificate').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const link = document.createElement('a');
+        link.download = 'certificate-' + safeName + '-300dpi.png';
+        link.href = canvas.toDataURL('image/png', 1.0);
+        link.click();
+      });
+
+      // Print / Save A4 Landscape PDF
+      el.btnPrintPdf.addEventListener('click', function () {
+        render();
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        el.printSheet.innerHTML = '<img src="' + dataUrl + '" alt="Certificate A4 Landscape" />';
+        const im = el.printSheet.querySelector('img');
+        const goPrint = function () { window.print(); };
+        if (im && im.decode) {
+          im.decode().then(goPrint).catch(goPrint);
+        } else {
+          goPrint();
+        }
+      });
+
+      // Init
+      syncColorInputs();
+      updateProUI();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(render);
+      }
+      render();
+    })();
+  </script>
+  <script src="i18n.js"></script>
+</body>
+</html>

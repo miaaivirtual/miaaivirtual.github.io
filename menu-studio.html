@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Restaurant &amp; Price List Menu PDF Studio · 300 DPI A4 &amp; A5</title>
+  <meta name="description" content="100% browser-based Restaurant, Café, Salon &amp; Freelance Price List Menu Studio by Mia's Corner. 5 editorial themes, live color pickers, logo upload, 300 DPI PNG &amp; Print-Ready A4/A5 PDF." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .pro-banner-wrap {
+      position: relative;
+      z-index: 5;
+      max-width: 1460px;
+      margin: 14px auto 0;
+      padding: 0 20px;
+    }
+    .pro-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(30, 27, 75, 0.78));
+      border: 1px solid rgba(251, 191, 36, 0.34);
+    }
+    .pro-bar.unlocked {
+      background: linear-gradient(135deg, rgba(6, 78, 59, 0.42), rgba(15, 23, 42, 0.9));
+      border-color: rgba(52, 211, 153, 0.45);
+    }
+    .pro-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #e2e8f0;
+      flex-wrap: wrap;
+    }
+    .pro-pill {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.45);
+    }
+    .pro-bar.unlocked .pro-pill {
+      background: rgba(52, 211, 153, 0.2);
+      color: #6ee7b7;
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+    .pro-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pro-input {
+      background: rgba(2, 6, 23, 0.8);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-family: inherit;
+      width: 195px;
+      outline: none;
+    }
+    .pro-input:focus { border-color: var(--gold); }
+    .pro-btn {
+      padding: 7px 13px;
+      border-radius: 9px;
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.16);
+      color: #fef08a;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .pro-btn:hover { background: rgba(251, 191, 36, 0.28); }
+    .pro-cta {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 13px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
+      color: #0f172a;
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 800;
+      transition: transform 0.15s;
+    }
+    .pro-cta:hover { transform: translateY(-1px); }
+    .pro-msg { font-size: 12px; color: #fca5a5; font-weight: 600; }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 18px 20px 44px;
+      display: grid;
+      grid-template-columns: 460px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 1100px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .input, .textarea {
+      width: 100%;
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input:focus, .textarea:focus { border-color: var(--border-hi); }
+    .textarea { resize: vertical; min-height: 92px; line-height: 1.45; font-size: 12.2px; }
+
+    .seg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .seg-grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    @media (max-width: 520px) {
+      .seg-grid-5 { grid-template-columns: repeat(2, 1fr); }
+    }
+    .seg-btn {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 7px;
+      font-size: 11px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .seg-btn strong { display: block; color: #f8fafc; font-size: 11.5px; margin-bottom: 2px; }
+    .seg-btn:hover { border-color: var(--border-hi); }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+    .preset-swatch { display: inline-flex; gap: 3px; margin-bottom: 4px; }
+    .preset-dot { width: 11px; height: 11px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.28); }
+
+    .color-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .color-box {
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 8px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .color-box input[type="color"] { width: 24px; height: 24px; border: none; background: transparent; cursor: pointer; }
+    .color-box span { font-size: 11.5px; color: #cbd5e1; font-weight: 600; }
+
+    .upload-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      padding: 7px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.78);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-ghost:hover { border-color: var(--border-hi); color: #fff; }
+
+    .hint-pill {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .hint-pill code { color: #7dd3fc; font-family: monospace; }
+
+    .sec-card {
+      background: rgba(2, 6, 23, 0.5);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .sec-card:last-child { margin-bottom: 0; }
+
+    /* Right Preview */
+    .preview-col {
+      position: sticky;
+      top: 76px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .canvas-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: radial-gradient(circle at 50% 30%, rgba(251, 191, 36, 0.08), rgba(2, 6, 23, 0.78));
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    #menuCanvas {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+    .export-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .btn-primary {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #030611;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(56, 189, 248, 0.35);
+    }
+    .btn-secondary {
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      background: rgba(52, 211, 153, 0.14);
+      color: #6ee7b7;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    .btn-secondary:hover {
+      background: rgba(52, 211, 153, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Hidden Print Container */
+    #printMount { display: none; }
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+    @media print {
+      html, body {
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .aurora, .topbar, .pro-banner-wrap, .studio-wrap { display: none !important; }
+      #printMount {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        width: 210mm;
+        height: 297mm;
+        margin: 0;
+        padding: 0;
+      }
+      #printMount img.print-a4 {
+        width: 210mm;
+        height: 297mm;
+        object-fit: contain;
+        display: block;
+      }
+      #printMount img.print-a5 {
+        width: 148mm;
+        height: 210mm;
+        object-fit: contain;
+        display: block;
+        border: 0.2mm dashed #94a3b8;
+      }
+    }
+  </style>
+  <script src="pro-pass.js"></script>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>🍽️ Mia's Restaurant &amp; Price List Menu Studio</span>
+          <span class="brand-badge">300 DPI PNG · A4 / A5 PDF</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · Print-Ready Layout</div>
+    </div>
+  </header>
+
+  <div class="pro-banner-wrap">
+    <div class="pro-bar" id="proBar">
+      <div class="pro-bar-left">
+        <span class="pro-pill" id="proStatusPill">FREE MODE</span>
+        <span id="proStatusText">Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. Unlock Pro Pass to remove it 100%.</span>
+      </div>
+      <div class="pro-bar-right" id="proControls">
+        <input class="pro-input" id="proCodeInput" type="text" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <button class="pro-btn" id="proUnlockBtn" type="button">Unlock</button>
+        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener">Get Pro Pass (Included w/ Kit) →</a>
+        <span class="pro-msg" id="proMsg"></span>
+      </div>
+    </div>
+  </div>
+
+  <main class="studio-wrap">
+    <!-- LEFT CONTROLS -->
+    <aside class="controls-col">
+      <!-- 1. FORMAT, SAMPLES & THEMES -->
+      <section class="panel">
+        <div class="section-label"><span>1. Format, Industry Sample &amp; Theme</span></div>
+
+        <div class="field">
+          <label>Quick-Start Demo Content</label>
+          <div class="seg-grid-3" id="sampleGrid">
+            <button class="seg-btn active" type="button" data-sample="bistro"><strong>☕ Café / Bistro</strong>Food &amp; coffee</button>
+            <button class="seg-btn" type="button" data-sample="salon"><strong>✂️ Salon / Spa</strong>Beauty prices</button>
+            <button class="seg-btn" type="button" data-sample="freelance"><strong>💼 Freelance</strong>Service rates</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Page Format (300 DPI)</label>
+          <div class="seg-grid" id="formatGrid">
+            <button class="seg-btn active" type="button" data-format="A4">
+              <strong>📄 A4 Standard</strong>
+              210 × 297 mm · 2480×3508 px
+            </button>
+            <button class="seg-btn" type="button" data-format="A5">
+              <strong>📑 A5 Compact</strong>
+              148 × 210 mm · 1748×2480 px
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>5 Editorial Themes</label>
+          <div class="seg-grid-5" id="themeGrid">
+            <button class="seg-btn active" type="button" data-theme="bistro">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#f9f4eb"></span><span class="preset-dot" style="background:#9a3412"></span></span>
+              <strong>Cream</strong>
+            </button>
+            <button class="seg-btn" type="button" data-theme="noir">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#111111"></span><span class="preset-dot" style="background:#d4af37"></span></span>
+              <strong>Noir</strong>
+            </button>
+            <button class="seg-btn" type="button" data-theme="olive">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#f4f5ee"></span><span class="preset-dot" style="background:#4d6b3c"></span></span>
+              <strong>Olive</strong>
+            </button>
+            <button class="seg-btn" type="button" data-theme="minimal">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#ffffff"></span><span class="preset-dot" style="background:#0f172a"></span></span>
+              <strong>Minimal</strong>
+            </button>
+            <button class="seg-btn" type="button" data-theme="kraft">
+              <span class="preset-swatch"><span class="preset-dot" style="background:#e7d7c1"></span><span class="preset-dot" style="background:#5c3317"></span></span>
+              <strong>Kraft</strong>
+            </button>
+          </div>
+        </div>
+
+        <div class="color-row">
+          <label class="color-box">
+            <input type="color" id="colBg" value="#f9f4eb" />
+            <span>BG</span>
+          </label>
+          <label class="color-box">
+            <input type="color" id="colAccent" value="#9a3412" />
+            <span>Accent</span>
+          </label>
+          <label class="color-box">
+            <input type="color" id="colText" value="#292524" />
+            <span>Text</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 2. BUSINESS HEADER -->
+      <section class="panel">
+        <div class="section-label"><span>2. Business Header &amp; Logo</span></div>
+        <div class="field">
+          <label>Logo (Optional)</label>
+          <div class="upload-row">
+            <input id="logoFile" type="file" accept="image/*" style="display:none" />
+            <button class="btn-ghost" id="logoUploadBtn" type="button">📷 Upload Logo</button>
+            <button class="btn-ghost" id="logoClearBtn" type="button" style="display:none">✕ Remove</button>
+            <span id="logoStatus" style="font-size:12px;color:var(--muted);">No logo</span>
+          </div>
+        </div>
+        <div class="field">
+          <label for="bizName">Business Name</label>
+          <input class="input" id="bizName" type="text" value="CASA SOLSTICE BISTRO" />
+        </div>
+        <div class="field">
+          <label for="bizSub">Subtitle / Opening Hours / Location</label>
+          <input class="input" id="bizSub" type="text" value="ARTISAN KITCHEN &amp; SPECIALTY COFFEE · DAILY 08:30 – 22:30" />
+        </div>
+        <div class="field">
+          <label for="bizFooter">Footer Note (Allergens / Wi-Fi / Social)</label>
+          <input class="input" id="bizFooter" type="text" value="Prices include VAT · Please inform us of any allergies · @casasolstice" />
+        </div>
+      </section>
+
+      <!-- 3. MENU SECTIONS -->
+      <section class="panel">
+        <div class="section-label"><span>3. Menu / Price List Sections (Up to 4)</span></div>
+        <div class="hint-pill">Format each line as: <code>Item Name | Short Description | €Price</code> (leave a section blank to hide it)</div>
+
+        <div class="sec-card">
+          <div class="field">
+            <label for="sec1Title">Section 1 Title</label>
+            <input class="input" id="sec1Title" type="text" />
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="sec1Items"></textarea>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="field">
+            <label for="sec2Title">Section 2 Title</label>
+            <input class="input" id="sec2Title" type="text" />
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="sec2Items"></textarea>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="field">
+            <label for="sec3Title">Section 3 Title</label>
+            <input class="input" id="sec3Title" type="text" />
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="sec3Items"></textarea>
+          </div>
+        </div>
+
+        <div class="sec-card">
+          <div class="field">
+            <label for="sec4Title">Section 4 Title</label>
+            <input class="input" id="sec4Title" type="text" />
+          </div>
+          <div class="field">
+            <textarea class="textarea" id="sec4Items"></textarea>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT LIVE CANVAS PREVIEW -->
+    <section class="preview-col">
+      <div class="panel">
+        <div class="section-label">
+          <span id="previewBadge">Live 300 DPI Preview · A4 (2480 × 3508 px)</span>
+          <span style="color:var(--emerald);">Print-Ready Vector Crisp</span>
+        </div>
+        <div class="canvas-stage">
+          <canvas id="menuCanvas" width="2480" height="3508"></canvas>
+        </div>
+      </div>
+
+      <div class="export-row">
+        <button class="btn-primary" id="downloadPngBtn" type="button">⬇ Download 300 DPI PNG</button>
+        <button class="btn-secondary" id="printPdfBtn" type="button">🖨️ Print / Save A4 PDF</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="printMount"></div>
+
+  <script src="i18n.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         1. PRO PASS UNLOCK (FNV-1a hash + dual localStorage keys)
+         ===================================================================== */
+      const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+      const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      let proUnlocked = false;
+      try {
+        proUnlocked = PRO_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; });
+      } catch (e) {}
+
+      const proBar = document.getElementById('proBar');
+      const proStatusPill = document.getElementById('proStatusPill');
+      const proStatusText = document.getElementById('proStatusText');
+      const proControls = document.getElementById('proControls');
+      const proCodeInput = document.getElementById('proCodeInput');
+      const proUnlockBtn = document.getElementById('proUnlockBtn');
+      const proMsg = document.getElementById('proMsg');
+
+      function updateProUI() {
+        if (proUnlocked) {
+          proBar.classList.add('unlocked');
+          proStatusPill.textContent = 'PRO UNLOCKED ✓';
+          proStatusText.innerHTML = 'Pro Pass active — 300 DPI PNG &amp; PDF watermark <strong>100% removed</strong>.';
+          proControls.style.display = 'none';
+        } else {
+          proBar.classList.remove('unlocked');
+          proStatusPill.textContent = 'FREE MODE';
+          proStatusText.innerHTML = 'Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. Unlock Pro Pass to remove it 100%.';
+          proControls.style.display = 'flex';
+        }
+      }
+
+      function tryUnlock() {
+        const val = (proCodeInput.value || '').trim().toUpperCase();
+        if (PRO_HASHES.indexOf(hashProKey(val)) !== -1) {
+          proUnlocked = true;
+          try {
+            PRO_KEYS.forEach(function (k) { localStorage.setItem(k, '1'); });
+          } catch (e) {}
+          proMsg.textContent = '';
+          updateProUI();
+          drawMenu();
+        } else {
+          proMsg.textContent = 'Invalid key';
+        }
+      }
+      proUnlockBtn.addEventListener('click', tryUnlock);
+      proCodeInput.addEventListener('keydown', function (e) { if (e.key === 'Enter') tryUnlock(); });
+
+      /* =====================================================================
+         2. THEMES & INDUSTRY SAMPLES
+         ===================================================================== */
+      const THEMES = {
+        bistro:  { bg: '#f9f4eb', accent: '#9a3412', text: '#292524' },
+        noir:    { bg: '#111111', accent: '#d4af37', text: '#f5f5f4' },
+        olive:   { bg: '#f4f5ee', accent: '#4d6b3c', text: '#1f291c' },
+        minimal: { bg: '#ffffff', accent: '#0f172a', text: '#1e293b' },
+        kraft:   { bg: '#e7d7c1', accent: '#5c3317', text: '#2b1810' }
+      };
+
+      const SAMPLES = {
+        bistro: {
+          bizName: 'CASA SOLSTICE BISTRO',
+          bizSub: 'ARTISAN KITCHEN & SPECIALTY COFFEE · DAILY 08:30 – 22:30',
+          bizFooter: 'Prices include VAT · Please inform us of any allergies · @casasolstice',
+          sections: [
+            {
+              title: 'ARTISAN STARTERS',
+              items: [
+                'Sourdough & Smoked Butter | House-baked country loaf with sea salt | €4.50',
+                'Burrata & Heirloom Tomato | Fresh basil oil, aged balsamic, toasted pine nuts | €11.00',
+                'Crispy Calamari | Lemon aioli and pickled red chili | €10.50',
+                'Roasted Garlic Hummus | Warm za\'atar flatbread and olive oil | €7.50'
+              ].join('\n')
+            },
+            {
+              title: 'SIGNATURE MAINS',
+              items: [
+                'Grilled Atlantic Sea Bass | Fennel salad, saffron potato purée | €19.50',
+                'Truffle Wild Mushroom Risotto | Aged Parmigiano-Reggiano & thyme | €16.00',
+                'Chargrilled Ribeye Steak | Herb chimichurri and hand-cut fries | €24.00',
+                'Mediterranean Harvest Bowl | Roasted squash, quinoa, feta & tahini | €14.50'
+              ].join('\n')
+            },
+            {
+              title: 'SPECIALTY COFFEE & DRINKS',
+              items: [
+                'Single-Origin Espresso | Roasted locally in Lisbon | €2.20',
+                'Oat Milk Flat White | Velvety double ristretto microfoam | €3.60',
+                'House Yuzu Lemonade | Sparkling water, fresh mint & yuzu | €4.20',
+                'Douro Reserve Red (Glass) | Full-bodied Portuguese vintage | €6.50'
+              ].join('\n')
+            },
+            {
+              title: 'HOUSE DESSERTS',
+              items: [
+                'Burnt Basque Cheesecake | Warm berry compote | €6.80',
+                'Dark Chocolate Mousse | Fleur de sel & extra-virgin olive oil | €6.50',
+                'Pastel de Nata Tart | Cinnamon gelato & caramel | €5.50'
+              ].join('\n')
+            }
+          ]
+        },
+        salon: {
+          bizName: 'ATELIER LUMIÈRE SALON',
+          bizSub: 'HAIR STUDIO & BOTANICAL SPA · TUE – SAT 09:30 – 19:30',
+          bizFooter: '24h cancellation notice appreciated · Book via WhatsApp · @atelierlumiere',
+          sections: [
+            {
+              title: 'CUT & STYLING',
+              items: [
+                'Signature Haircut & Blowdry | Consultation, relaxing wash & finish | €45',
+                'Precision Men\'s Cut | Tailored scissor or fade cut & wash | €26',
+                'Luxury Blowout | Smooth volume or soft beach waves | €32',
+                'Bridal & Event Updo | Custom pinned styling | €65'
+              ].join('\n')
+            },
+            {
+              title: 'COLOR & BALAYAGE',
+              items: [
+                'Sun-Kissed Balayage | Hand-painted highlights + gloss toner | €125',
+                'Full Root Touch-Up | Ammonia-free botanical color | €58',
+                'Gloss & Shine Treatment | Tone refresh & deep hydration | €42'
+              ].join('\n')
+            },
+            {
+              title: 'NAILS & MANICURE',
+              items: [
+                'Gel Manicure | Cuticle care, shaping & long-wear polish | €28',
+                'Spa Pedicure | Exfoliation, massage & polish | €38',
+                'Nail Art (Per Finger) | Minimalist chrome or fine-line | €4'
+              ].join('\n')
+            },
+            {
+              title: 'FACIAL & SPA',
+              items: [
+                'Botanical Glow Facial (60m) | Deep cleanse, Gua Sha & serum mask | €68',
+                'Relaxing Aromatherapy (50m) | Warm essential oil full-body massage | €62',
+                'Brow Lamination & Tint | Sculpted natural lift | €34'
+              ].join('\n')
+            }
+          ]
+        },
+        freelance: {
+          bizName: 'MIA DESIGN & AI STUDIO',
+          bizSub: 'BRANDING, WEB DESIGN & DIGITAL PACKAGES · 2026 RATE CARD',
+          bizFooter: '50% deposit to reserve booking · Custom retainers available · hello@miascorner.studio',
+          sections: [
+            {
+              title: 'BRAND IDENTITY',
+              items: [
+                'Logo & Mini Brand Kit | Primary logo, color palette & typography | €390',
+                'Complete Visual Identity | Full guidelines, social kit & print assets | €950',
+                'Business Card & Flyer Pack | Print-ready 300 DPI front & back files | €180'
+              ].join('\n')
+            },
+            {
+              title: 'WEB & LANDING PAGES',
+              items: [
+                'High-Converting Landing Page | Custom mobile-first design & launch | €650',
+                '5-Page Business Website | Fast static/CMS site + SEO setup | €1,450',
+                'Monthly Care & Updates | Speed checks, edits & backups | €120/mo'
+              ].join('\n')
+            },
+            {
+              title: 'SOCIAL & CONTENT',
+              items: [
+                'Social Media Template Pack | 15 branded editable post & story templates | €240',
+                'Promo Carousel & Copy | 4 custom multi-slide posts per month | €320',
+                'QR Menu & Digital Catalog | Interactive mobile menu + print QR card | €150'
+              ].join('\n')
+            },
+            {
+              title: 'CONSULTING & AI',
+              items: [
+                '1-on-1 Strategy Call (60m) | Brand audit & actionable roadmap | €95',
+                'AI Workflow Setup | Custom prompts & client automation toolkit | €420'
+              ].join('\n')
+            }
+          ]
+        }
+      };
+
+      const state = {
+        format: 'A4',
+        bg: '#f9f4eb',
+        accent: '#9a3412',
+        text: '#292524',
+        logoImg: null
+      };
+
+      const canvas = document.getElementById('menuCanvas');
+      const ctx = canvas.getContext('2d');
+      const colBg = document.getElementById('colBg');
+      const colAccent = document.getElementById('colAccent');
+      const colText = document.getElementById('colText');
+      const previewBadge = document.getElementById('previewBadge');
+
+      function loadSample(key) {
+        const s = SAMPLES[key];
+        if (!s) return;
+        document.getElementById('bizName').value = s.bizName;
+        document.getElementById('bizSub').value = s.bizSub;
+        document.getElementById('bizFooter').value = s.bizFooter;
+        for (let i = 0; i < 4; i++) {
+          document.getElementById('sec' + (i + 1) + 'Title').value = s.sections[i] ? s.sections[i].title : '';
+          document.getElementById('sec' + (i + 1) + 'Items').value = s.sections[i] ? s.sections[i].items : '';
+        }
+        drawMenu();
+      }
+
+      function hexToRgba(hex, alpha) {
+        const h = (hex || '#000000').replace('#', '');
+        const r = parseInt(h.substr(0, 2), 16) || 0;
+        const g = parseInt(h.substr(2, 2), 16) || 0;
+        const b = parseInt(h.substr(4, 2), 16) || 0;
+        return 'rgba(' + r + ',' + g + ',' + b + ',' + alpha + ')';
+      }
+
+      function parseSection(idx) {
+        const title = (document.getElementById('sec' + idx + 'Title').value || '').trim();
+        const raw = (document.getElementById('sec' + idx + 'Items').value || '').trim();
+        if (!title && !raw) return null;
+        const lines = raw.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+        const items = lines.map(function (line) {
+          const parts = line.split('|').map(function (p) { return p.trim(); });
+          if (parts.length >= 3) return { name: parts[0], desc: parts[1], price: parts[2] };
+          if (parts.length === 2) return { name: parts[0], desc: '', price: parts[1] };
+          return { name: parts[0], desc: '', price: '' };
+        });
+        return { title: title || 'SECTION ' + idx, items: items };
+      }
+
+      function wrapLines(c, text, maxW) {
+        if (!text) return [];
+        const words = text.split(/\s+/);
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < words.length; i++) {
+          const test = cur ? cur + ' ' + words[i] : words[i];
+          if (c.measureText(test).width <= maxW) {
+            cur = test;
+          } else {
+            if (cur) lines.push(cur);
+            cur = words[i];
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      function drawMenu() {
+        const isA5 = state.format === 'A5';
+        const W = isA5 ? 1748 : 2480;
+        const H = isA5 ? 2480 : 3508;
+        if (canvas.width !== W || canvas.height !== H) {
+          canvas.width = W;
+          canvas.height = H;
+        }
+        const S = W / 2480; // Scale factor relative to A4 300 DPI
+
+        previewBadge.textContent = 'Live 300 DPI Preview · ' + state.format + ' (' + W + ' × ' + H + ' px)';
+
+        // 1. Background paper
+        ctx.fillStyle = state.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Editorial Double Border Frame
+        const m1 = Math.round(96 * S);
+        const m2 = Math.round(122 * S);
+        ctx.strokeStyle = hexToRgba(state.accent, 0.55);
+        ctx.lineWidth = Math.max(3, Math.round(5 * S));
+        ctx.strokeRect(m1, m1, W - m1 * 2, H - m1 * 2);
+
+        ctx.strokeStyle = hexToRgba(state.accent, 0.25);
+        ctx.lineWidth = Math.max(2, Math.round(2.5 * S));
+        ctx.strokeRect(m2, m2, W - m2 * 2, H - m2 * 2);
+
+        // Corner diamond accents
+        const cornerOff = m1;
+        const dSize = Math.round(18 * S);
+        ctx.fillStyle = state.accent;
+        [[cornerOff, cornerOff], [W - cornerOff, cornerOff], [cornerOff, H - cornerOff], [W - cornerOff, H - cornerOff]].forEach(function (pt) {
+          ctx.beginPath();
+          ctx.moveTo(pt[0], pt[1] - dSize);
+          ctx.lineTo(pt[0] + dSize, pt[1]);
+          ctx.lineTo(pt[0], pt[1] + dSize);
+          ctx.lineTo(pt[0] - dSize, pt[1]);
+          ctx.closePath();
+          ctx.fill();
+        });
+
+        // 3. Header (Logo + Business Name + Subtitle)
+        let curY = Math.round(210 * S);
+        if (state.logoImg) {
+          const maxLogoH = Math.round(170 * S);
+          const maxLogoW = Math.round(420 * S);
+          const sc = Math.min(maxLogoW / state.logoImg.width, maxLogoH / state.logoImg.height);
+          const dw = state.logoImg.width * sc;
+          const dh = state.logoImg.height * sc;
+          ctx.drawImage(state.logoImg, (W - dw) / 2, curY, dw, dh);
+          curY += dh + Math.round(42 * S);
+        } else {
+          // Decorative crest line
+          ctx.strokeStyle = state.accent;
+          ctx.lineWidth = Math.max(2, Math.round(3 * S));
+          ctx.beginPath();
+          ctx.moveTo(W / 2 - 140 * S, curY);
+          ctx.lineTo(W / 2 + 140 * S, curY);
+          ctx.stroke();
+          curY += Math.round(56 * S);
+        }
+
+        const bizName = (document.getElementById('bizName').value || 'YOUR BUSINESS').trim();
+        ctx.fillStyle = state.text;
+        ctx.font = '700 ' + Math.round(108 * S) + 'px "Playfair Display", Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        ctx.fillText(bizName, W / 2, curY);
+        curY += Math.round(134 * S);
+
+        const bizSub = (document.getElementById('bizSub').value || '').trim();
+        if (bizSub) {
+          ctx.fillStyle = state.accent;
+          ctx.font = '700 ' + Math.round(32 * S) + 'px "Inter", sans-serif';
+          ctx.fillText(bizSub, W / 2, curY);
+          curY += Math.round(64 * S);
+        }
+
+        // Divider rule below header
+        ctx.strokeStyle = hexToRgba(state.accent, 0.45);
+        ctx.lineWidth = Math.max(2, Math.round(3 * S));
+        ctx.beginPath();
+        ctx.moveTo(Math.round(220 * S), curY);
+        ctx.lineTo(W - Math.round(220 * S), curY);
+        ctx.stroke();
+        curY += Math.round(86 * S);
+
+        // 4. Sections Layout (2-Column Editorial Grid if 2+ sections, centered single-col if 1)
+        const sections = [1, 2, 3, 4].map(parseSection).filter(Boolean);
+        const padX = Math.round(210 * S);
+        const colGap = Math.round(130 * S);
+        const useTwoCols = sections.length >= 2;
+        const colW = useTwoCols ? (W - padX * 2 - colGap) / 2 : (W - padX * 2);
+
+        const leftSecs = [];
+        const rightSecs = [];
+        if (useTwoCols) {
+          sections.forEach(function (sec, i) {
+            if (i % 2 === 0) leftSecs.push(sec);
+            else rightSecs.push(sec);
+          });
+        } else {
+          sections.forEach(function (sec) { leftSecs.push(sec); });
+        }
+
+        function drawColumn(secList, x, startY, width) {
+          let y = startY;
+          secList.forEach(function (sec) {
+            // Section Heading
+            ctx.fillStyle = state.accent;
+            ctx.font = '700 ' + Math.round(48 * S) + 'px "Playfair Display", Georgia, serif';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillText(sec.title, x, y);
+            y += Math.round(64 * S);
+
+            // Accent underline
+            ctx.fillStyle = state.accent;
+            ctx.fillRect(x, y, Math.round(110 * S), Math.max(3, Math.round(5 * S)));
+            ctx.fillStyle = hexToRgba(state.text, 0.14);
+            ctx.fillRect(x + Math.round(110 * S), y + Math.round(2 * S), width - Math.round(110 * S), Math.max(1, Math.round(2 * S)));
+            y += Math.round(42 * S);
+
+            sec.items.forEach(function (item) {
+              // Price right-aligned
+              ctx.font = '700 ' + Math.round(38 * S) + 'px "Space Grotesk", "Inter", sans-serif';
+              const priceW = item.price ? ctx.measureText(item.price).width : 0;
+
+              // Item Name
+              ctx.fillStyle = state.text;
+              ctx.font = '700 ' + Math.round(38 * S) + 'px "Inter", sans-serif';
+              ctx.textAlign = 'left';
+              const maxNameW = width - priceW - Math.round(48 * S);
+              const nameLines = wrapLines(ctx, item.name, maxNameW);
+              const firstName = nameLines[0] || '';
+              ctx.fillText(firstName, x, y);
+
+              if (item.price) {
+                // Dotted leader
+                const nameEnd = x + ctx.measureText(firstName).width + Math.round(18 * S);
+                const priceStart = x + width - priceW - Math.round(18 * S);
+                if (priceStart > nameEnd + 24 * S) {
+                  ctx.save();
+                  ctx.strokeStyle = hexToRgba(state.text, 0.28);
+                  ctx.lineWidth = Math.max(2, Math.round(3 * S));
+                  ctx.setLineDash([Math.round(4 * S), Math.round(10 * S)]);
+                  ctx.beginPath();
+                  ctx.moveTo(nameEnd, y + Math.round(30 * S));
+                  ctx.lineTo(priceStart, y + Math.round(30 * S));
+                  ctx.stroke();
+                  ctx.restore();
+                }
+
+                ctx.fillStyle = state.accent;
+                ctx.font = '700 ' + Math.round(38 * S) + 'px "Space Grotesk", "Inter", sans-serif';
+                ctx.textAlign = 'right';
+                ctx.fillText(item.price, x + width, y);
+              }
+
+              y += Math.round(48 * S);
+              // Remaining wrapped name lines if any
+              for (let nl = 1; nl < nameLines.length; nl++) {
+                ctx.fillStyle = state.text;
+                ctx.font = '700 ' + Math.round(36 * S) + 'px "Inter", sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(nameLines[nl], x, y);
+                y += Math.round(44 * S);
+              }
+
+              // Item Description
+              if (item.desc) {
+                ctx.fillStyle = hexToRgba(state.text, 0.72);
+                ctx.font = 'italic 500 ' + Math.round(30 * S) + 'px "Playfair Display", Georgia, serif';
+                ctx.textAlign = 'left';
+                const descLines = wrapLines(ctx, item.desc, width - Math.round(20 * S));
+                descLines.forEach(function (dl) {
+                  ctx.fillText(dl, x, y);
+                  y += Math.round(38 * S);
+                });
+              }
+
+              y += Math.round(36 * S);
+            });
+
+            y += Math.round(52 * S);
+          });
+        }
+
+        drawColumn(leftSecs, padX, curY, colW);
+        if (useTwoCols) {
+          // Subtle center vertical divider
+          ctx.strokeStyle = hexToRgba(state.accent, 0.22);
+          ctx.lineWidth = Math.max(2, Math.round(2.5 * S));
+          ctx.beginPath();
+          ctx.moveTo(W / 2, curY);
+          ctx.lineTo(W / 2, H - Math.round(280 * S));
+          ctx.stroke();
+
+          drawColumn(rightSecs, padX + colW + colGap, curY, colW);
+        }
+
+        // 5. Footer Note
+        const bizFooter = (document.getElementById('bizFooter').value || '').trim();
+        if (bizFooter) {
+          const footY = H - Math.round(200 * S);
+          ctx.strokeStyle = hexToRgba(state.accent, 0.35);
+          ctx.lineWidth = Math.max(2, Math.round(2.5 * S));
+          ctx.beginPath();
+          ctx.moveTo(Math.round(220 * S), footY - Math.round(36 * S));
+          ctx.lineTo(W - Math.round(220 * S), footY - Math.round(36 * S));
+          ctx.stroke();
+
+          ctx.fillStyle = hexToRgba(state.text, 0.72);
+          ctx.font = '600 ' + Math.round(29 * S) + 'px "Inter", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(bizFooter, W / 2, footY);
+        }
+
+        // 6. Anti-crop Free Watermark (!proUnlocked)
+        if (!proUnlocked) {
+          ctx.save();
+          ctx.fillStyle = hexToRgba(state.text, 0.13);
+          ctx.font = '700 ' + Math.round(76 * S) + 'px "Space Grotesk", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const stepX = Math.round(920 * S);
+          const stepY = Math.round(680 * S);
+          for (let wy = Math.round(320 * S); wy < H; wy += stepY) {
+            for (let wx = Math.round(380 * S); wx < W; wx += stepX) {
+              ctx.save();
+              ctx.translate(wx, wy);
+              ctx.rotate(-0.46);
+              ctx.fillText('miaaivirtual.github.io', 0, 0);
+              ctx.restore();
+            }
+          }
+
+          // Center stamp
+          ctx.save();
+          ctx.translate(W / 2, H / 2);
+          ctx.rotate(-0.46);
+          ctx.fillStyle = hexToRgba(state.accent, 0.18);
+          ctx.font = '800 ' + Math.round(108 * S) + 'px "Space Grotesk", sans-serif';
+          ctx.fillText('miaaivirtual.github.io', 0, 0);
+          ctx.restore();
+          ctx.restore();
+        }
+      }
+
+      /* =====================================================================
+         3. EVENTS
+         ===================================================================== */
+      document.getElementById('sampleGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        document.querySelectorAll('#sampleGrid .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        loadSample(btn.dataset.sample);
+      });
+
+      document.getElementById('formatGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        state.format = btn.dataset.format;
+        document.querySelectorAll('#formatGrid .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        drawMenu();
+      });
+
+      document.getElementById('themeGrid').addEventListener('click', function (e) {
+        const btn = e.target.closest('.seg-btn');
+        if (!btn) return;
+        const t = THEMES[btn.dataset.theme];
+        if (!t) return;
+        state.bg = t.bg;
+        state.accent = t.accent;
+        state.text = t.text;
+        colBg.value = t.bg;
+        colAccent.value = t.accent;
+        colText.value = t.text;
+        document.querySelectorAll('#themeGrid .seg-btn').forEach(function (b) { b.classList.toggle('active', b === btn); });
+        drawMenu();
+      });
+
+      colBg.addEventListener('input', function () { state.bg = colBg.value; drawMenu(); });
+      colAccent.addEventListener('input', function () { state.accent = colAccent.value; drawMenu(); });
+      colText.addEventListener('input', function () { state.text = colText.value; drawMenu(); });
+
+      ['bizName', 'bizSub', 'bizFooter', 'sec1Title', 'sec1Items', 'sec2Title', 'sec2Items', 'sec3Title', 'sec3Items', 'sec4Title', 'sec4Items'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', drawMenu);
+      });
+
+      // Logo upload
+      const logoFile = document.getElementById('logoFile');
+      const logoUploadBtn = document.getElementById('logoUploadBtn');
+      const logoClearBtn = document.getElementById('logoClearBtn');
+      const logoStatus = document.getElementById('logoStatus');
+
+      logoUploadBtn.addEventListener('click', function () { logoFile.click(); });
+      logoFile.addEventListener('change', function () {
+        const file = logoFile.files && logoFile.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.logoImg = img;
+            logoClearBtn.style.display = 'inline-block';
+            logoStatus.textContent = file.name.slice(0, 22);
+            drawMenu();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      logoClearBtn.addEventListener('click', function () {
+        state.logoImg = null;
+        logoFile.value = '';
+        logoClearBtn.style.display = 'none';
+        logoStatus.textContent = 'No logo';
+        drawMenu();
+      });
+
+      document.getElementById('downloadPngBtn').addEventListener('click', function () {
+        drawMenu();
+        const a = document.createElement('a');
+        a.download = 'mia-menu-' + state.format.toLowerCase() + '-300dpi.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+
+      document.getElementById('printPdfBtn').addEventListener('click', function () {
+        drawMenu();
+        const mount = document.getElementById('printMount');
+        const cls = state.format === 'A5' ? 'print-a5' : 'print-a4';
+        mount.innerHTML = '<img class="' + cls + '" src="' + canvas.toDataURL('image/png') + '" alt="Print-Ready Menu" />';
+        const im = mount.querySelector('img');
+        const done = function () { window.print(); };
+        if (im && im.decode) im.decode().then(done, done);
+        else done();
+      });
+
+      updateProUI();
+      loadSample('bistro');
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(drawMenu);
+      }
+    })();
+  </script>
+</body>
+</html>
