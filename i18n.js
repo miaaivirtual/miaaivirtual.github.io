@@ -131,7 +131,84 @@
       "FREE MODE": "MODO GRÁTIS",
       "PRO UNLOCKED ✓": "PRO ATIVO ✓",
       "Get Pro Pass on Gumroad →": "Obter Pro Pass no Gumroad →",
-      "Get Pro Pass (Included w/ Kit) →": "Obter Pro Pass (Incluído no Kit) →"
+      "Get Pro Pass (Included w/ Kit) →": "Obter Pro Pass (Incluído no Kit) →",
+
+      // In-App Studio UI Labels, Buttons & Controls (60+ strings)
+      "Download PNG": "Descarregar PNG",
+      "Print / Save A4 PDF": "Imprimir / Guardar PDF A4",
+      "🖨️ Print / Save A4 PDF": "🖨️ Imprimir / Guardar PDF A4",
+      "🖨️ Print / Save A4 Landscape PDF": "🖨️ Imprimir / Guardar PDF A4 Paisagem",
+      "🖨️ Print / Save A5 PDF": "🖨️ Imprimir / Guardar PDF A5",
+      "⬇ Download High-Res PNG": "⬇ Descarregar PNG Alta Res.",
+      "⬇ Download 300 DPI PNG": "⬇ Descarregar PNG 300 DPI",
+      "⬇️ Download 300 DPI PNG": "⬇️ Descarregar PNG 300 DPI",
+      "⬇ Download 1200×1400 PNG": "⬇ Descarregar PNG 1200×1400",
+      "⬇ Download 2000×2000 PNG": "⬇ Descarregar PNG 2000×2000",
+      "⬇ Download Current Slide PNG": "⬇ Descarregar Slide Atual PNG",
+      "📦 Download All Slides PNG": "📦 Descarregar Todos os Slides PNG",
+      "⬇ Export Full-Res PNG": "⬇ Exportar PNG Alta Res.",
+      "⬇ Export Crisp PNG": "⬇ Exportar PNG Nítido",
+      "Download SVG": "Descarregar SVG",
+      "⬇ Download Crisp Vector SVG": "⬇ Descarregar SVG Vetorial",
+      "✦ Download Crisp Vector SVG": "✦ Descarregar SVG Vetorial",
+      "Download index.html": "Descarregar index.html",
+      "⬇️ Download Standalone index.html": "⬇️ Descarregar index.html Autónomo",
+      "Copy HTML": "Copiar HTML",
+      "</> Copy Raw HTML": "</> Copiar HTML Bruto",
+      "📋 Copy Signature (Gmail / Outlook)": "📋 Copiar Assinatura (Gmail / Outlook)",
+      "Front": "Frente",
+      "Back": "Verso",
+      "🪪 Front (Frente)": "🪪 Frente",
+      "🔁 Back (Verso)": "🔁 Verso",
+      "⬇ Front PNG (300 DPI)": "⬇ PNG Frente (300 DPI)",
+      "⬇ Back PNG (300 DPI)": "⬇ PNG Verso (300 DPI)",
+      "Themes": "Temas",
+      "Colors": "Cores",
+      "Live Custom Colors": "Cores Personalizadas ao Vivo",
+      "Background": "Fundo",
+      "Accent": "Destaque",
+      "Text": "Texto",
+      "Upload Logo": "Carregar Logótipo",
+      "📷 Upload Logo": "📷 Carregar Logótipo",
+      "📷 Upload Photo / Logo": "📷 Carregar Foto / Logótipo",
+      "Format": "Formato",
+      "Reset": "Repor",
+      "Reset to preset": "Repor predefinição",
+      "Preview": "Pré-visualizar",
+      "▶ Play Preview": "▶ Reproduzir Prévia",
+      "Export": "Exportar",
+      "⏺ Start Video Export": "⏺ Iniciar Exportação Vídeo",
+      "Add Slide": "Adicionar Slide",
+      "Add Item": "Adicionar Item",
+      "+ Add Row": "+ Adicionar Linha",
+      "+ Add Link": "+ Adicionar Link",
+      "+ Add Role": "+ Adicionar Função",
+      "+ Add Education": "+ Adicionar Formação",
+      "Remove": "Remover",
+      "✕ Remove": "✕ Remover",
+      "Unlock Pro": "Desbloquear Pro",
+      "⚡ Pro Pass · Remove Watermark": "⚡ Pro Pass · Remover Marca de Água",
+      "⚡ Pro Pass · Remove Footer Credit": "⚡ Pro Pass · Remover Crédito Rodapé",
+      "Enter your Pro Pass key...": "Insere a tua chave Pro Pass...",
+      "Email": "Email",
+      "Website": "Website",
+      "Phone": "Telefone",
+      "Full Name": "Nome Completo",
+      "Location": "Localização",
+      "Brand Name": "Nome da Marca",
+      "Job Title": "Cargo / Função",
+      "Headline": "Título Principal",
+      "Tagline / Role": "Subtítulo / Cargo",
+      "Artist Name": "Nome do Artista",
+      "Track Title": "Título da Faixa",
+      "Issue Date": "Data de Emissão",
+      "Due / Valid Until": "Vencimento / Válido Até",
+      "Currency": "Moeda",
+      "Discount (%)": "Desconto (%)",
+      "Security": "Segurança",
+      "← Prev": "← Anterior",
+      "Next →": "Seguinte →",
+      "✨ Load Demo App Screenshot": "✨ Carregar Captura Demo"
     },
 
     es: {
@@ -262,7 +339,84 @@
       "FREE MODE": "MODO GRATIS",
       "PRO UNLOCKED ✓": "PRO ACTIVO ✓",
       "Get Pro Pass on Gumroad →": "Obtener Pro Pass en Gumroad →",
-      "Get Pro Pass (Included w/ Kit) →": "Obtener Pro Pass (Incluido en el Kit) →"
+      "Get Pro Pass (Included w/ Kit) →": "Obtener Pro Pass (Incluido en el Kit) →",
+
+      // In-App Studio UI Labels, Buttons & Controls (60+ strings)
+      "Download PNG": "Descargar PNG",
+      "Print / Save A4 PDF": "Imprimir / Guardar PDF A4",
+      "🖨️ Print / Save A4 PDF": "🖨️ Imprimir / Guardar PDF A4",
+      "🖨️ Print / Save A4 Landscape PDF": "🖨️ Imprimir / Guardar PDF A4 Horizontal",
+      "🖨️ Print / Save A5 PDF": "🖨️ Imprimir / Guardar PDF A5",
+      "⬇ Download High-Res PNG": "⬇ Descargar PNG Alta Res.",
+      "⬇ Download 300 DPI PNG": "⬇ Descargar PNG 300 DPI",
+      "⬇️ Download 300 DPI PNG": "⬇️ Descargar PNG 300 DPI",
+      "⬇ Download 1200×1400 PNG": "⬇ Descargar PNG 1200×1400",
+      "⬇ Download 2000×2000 PNG": "⬇ Descargar PNG 2000×2000",
+      "⬇ Download Current Slide PNG": "⬇ Descargar Diapositiva PNG",
+      "📦 Download All Slides PNG": "📦 Descargar Todas las Diapositivas PNG",
+      "⬇ Export Full-Res PNG": "⬇ Exportar PNG Alta Res.",
+      "⬇ Export Crisp PNG": "⬇ Exportar PNG Nítido",
+      "Download SVG": "Descargar SVG",
+      "⬇ Download Crisp Vector SVG": "⬇ Descargar SVG Vectorial",
+      "✦ Download Crisp Vector SVG": "✦ Descargar SVG Vectorial",
+      "Download index.html": "Descargar index.html",
+      "⬇️ Download Standalone index.html": "⬇️ Descargar index.html Independiente",
+      "Copy HTML": "Copiar HTML",
+      "</> Copy Raw HTML": "</> Copiar HTML Sin Formato",
+      "📋 Copy Signature (Gmail / Outlook)": "📋 Copiar Firma (Gmail / Outlook)",
+      "Front": "Anverso",
+      "Back": "Reverso",
+      "🪪 Front (Frente)": "🪪 Frente",
+      "🔁 Back (Verso)": "🔁 Reverso",
+      "⬇ Front PNG (300 DPI)": "⬇ PNG Frente (300 DPI)",
+      "⬇ Back PNG (300 DPI)": "⬇ PNG Reverso (300 DPI)",
+      "Themes": "Temas",
+      "Colors": "Colores",
+      "Live Custom Colors": "Colores Personalizados en Vivo",
+      "Background": "Fondo",
+      "Accent": "Acento",
+      "Text": "Texto",
+      "Upload Logo": "Subir Logo",
+      "📷 Upload Logo": "📷 Subir Logo",
+      "📷 Upload Photo / Logo": "📷 Subir Foto / Logo",
+      "Format": "Formato",
+      "Reset": "Restablecer",
+      "Reset to preset": "Restablecer tema",
+      "Preview": "Vista previa",
+      "▶ Play Preview": "▶ Reproducir Vista Previa",
+      "Export": "Exportar",
+      "⏺ Start Video Export": "⏺ Iniciar Exportación Video",
+      "Add Slide": "Añadir Diapositiva",
+      "Add Item": "Añadir Elemento",
+      "+ Add Row": "+ Añadir Fila",
+      "+ Add Link": "+ Añadir Enlace",
+      "+ Add Role": "+ Añadir Puesto",
+      "+ Add Education": "+ Añadir Formación",
+      "Remove": "Eliminar",
+      "✕ Remove": "✕ Eliminar",
+      "Unlock Pro": "Desbloquear Pro",
+      "⚡ Pro Pass · Remove Watermark": "⚡ Pro Pass · Quitar Marca de Agua",
+      "⚡ Pro Pass · Remove Footer Credit": "⚡ Pro Pass · Quitar Crédito del Pie",
+      "Enter your Pro Pass key...": "Introduce tu clave Pro Pass...",
+      "Email": "Correo",
+      "Website": "Sitio Web",
+      "Phone": "Teléfono",
+      "Full Name": "Nombre Completo",
+      "Location": "Ubicación",
+      "Brand Name": "Nombre de Marca",
+      "Job Title": "Puesto / Cargo",
+      "Headline": "Titular Principal",
+      "Tagline / Role": "Subtítulo / Cargo",
+      "Artist Name": "Nombre del Artista",
+      "Track Title": "Título de la Pista",
+      "Issue Date": "Fecha de Emisión",
+      "Due / Valid Until": "Vencimiento / Válido Hasta",
+      "Currency": "Moneda",
+      "Discount (%)": "Descuento (%)",
+      "Security": "Seguridad",
+      "← Prev": "← Anterior",
+      "Next →": "Siguiente →",
+      "✨ Load Demo App Screenshot": "✨ Cargar Captura Demo"
     }
   };
 
@@ -288,7 +442,11 @@
       "#pro-pill",
       "#pro-badge-pill",
       ".pro-link",
-      ".finder-box > div:first-child"
+      ".finder-box > div:first-child",
+      "label",
+      "button",
+      ".section-label span",
+      ".tab-btn"
     ].join(", ");
     return Array.prototype.slice.call(document.querySelectorAll(selectors));
   }
@@ -301,15 +459,38 @@
 
     collectNodes().forEach(function (el) {
       if (el.closest(".mia-lang-pill")) return;
+      if (el.querySelector("input, select, textarea, svg, canvas, img")) return;
+      const currentNorm = norm(el.textContent);
+      if (!currentNorm) return;
       if (!el.dataset.origEn) {
-        el.dataset.origEn = norm(el.textContent);
+        el.dataset.origEn = currentNorm;
         el.dataset.origHtml = el.innerHTML;
       }
       const orig = el.dataset.origEn;
       if (lang === "en") {
-        if (el.dataset.origHtml) el.innerHTML = el.dataset.origHtml;
-      } else if (MAP[lang] && MAP[lang][orig]) {
+        if (el.dataset.i18nTranslated === "1" && el.dataset.origHtml) {
+          el.innerHTML = el.dataset.origHtml;
+          el.dataset.i18nTranslated = "0";
+        }
+      } else if (MAP[lang] && Object.prototype.hasOwnProperty.call(MAP[lang], orig)) {
         el.textContent = MAP[lang][orig];
+        el.dataset.i18nTranslated = "1";
+      }
+    });
+
+    document.querySelectorAll("input[placeholder]").forEach(function (inp) {
+      if (!inp.dataset.origPlaceholder) {
+        inp.dataset.origPlaceholder = norm(inp.placeholder);
+      }
+      const origPh = inp.dataset.origPlaceholder;
+      if (lang === "en") {
+        if (inp.dataset.i18nPhTranslated === "1") {
+          inp.placeholder = origPh;
+          inp.dataset.i18nPhTranslated = "0";
+        }
+      } else if (MAP[lang] && Object.prototype.hasOwnProperty.call(MAP[lang], origPh)) {
+        inp.placeholder = MAP[lang][origPh];
+        inp.dataset.i18nPhTranslated = "1";
       }
     });
 

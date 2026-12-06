@@ -1,4 +1,4 @@
-// Interactive "Preview Inside" Modal for all 9 Gumroad Courses & Pro Starter Kits
+// Interactive "Preview Inside" Modal for all 10 Gumroad Courses & Pro Starter Kits
 (function () {
   const PREVIEWS = {
     "local-jarvis-a-to-z": {
@@ -16,11 +16,11 @@
       ],
       sample: "Ch 1: WSL2 Ubuntu + NVIDIA CUDA -> Ch 2: Free Local Brain (Ollama) -> Ch 3: Tailscale €0 Mobile VPN + Android ADB -> Ch 4: Your Own Mobile PWA App -> Ch 5: Skills, Guardrails & Quality Judges -> Ch 6: Interactive Prompt Generator & Quiz. Every chapter includes BOTH exact steps AND a prompt to ask Antigravity/Claude to do it for you!"
     },
-    "ai-content-factory-reels": {
+    "vjqkxi": {
       title: "AI Content Factory: Reels, Shorts & Posts — €4.99",
       badge: "Creator Pro · EN + PT · 180 KB",
       img: "assets/kit-factory.jpg",
-      buy: "https://miaaivirtual.gumroad.com/l/ai-content-factory-reels",
+      buy: "https://miaaivirtual.gumroad.com/l/vjqkxi",
       files: [
         "AI_Content_Factory_Course_EN_PT.html (141 KB · Interactive Handbook + Studio Photo + 60s Reel Generator)",
         "scripts/auto_reel_assembler.py (7.5 KB · Python + FFmpeg 9:16 1080x1920 + -14 LUFS ducking)",
@@ -29,6 +29,20 @@
         "30_Viral_Reel_and_Post_Prompts_EN_PT.txt (30 copy-paste hooks & prompts)"
       ],
       sample: "Turn 1 core idea into 5 formats (Vertical Reel/Short, Carousel, 3 Pinterest Pins, Facebook/Story post & Guide). Includes 2-Phase High-Retention Scriptwriting, Character DNA Lock, FFmpeg 9:16 automation, and anti-paywall multi-platform publishing rules."
+    },
+    "adgswa": {
+      title: "3-in-1 €0-Hosting Website Templates Pack + Pro Pass — €4.99",
+      badge: "Templates + Bonus Pro Pass · EN + PT",
+      img: "assets/mia-hero.jpg",
+      buy: "https://miaaivirtual.gumroad.com/l/adgswa",
+      files: [
+        "01_Creator_Hub_LinkInBio.html (Standalone mobile-first Creator Link-in-Bio & media hub)",
+        "02_Local_Business_WhatsApp.html (Local business landing page with 1-click WhatsApp CTA)",
+        "03_Freelancer_Portfolio.html (Clean freelancer & creative studio portfolio showcase)",
+        "Setup_Guide_EN_PT.html (Step-by-step EN + PT €0 GitHub Pages & Netlify deploy guide)",
+        "🎁 Bonus: 1-Month All-Apps Pro Pass (Watermark-free exports across all 15 Studio Apps!)"
+      ],
+      sample: "Launch a fast, €0/month website in minutes with 3 ready-to-edit single-file HTML templates (Creator Hub, Local Business WhatsApp, and Freelancer Portfolio), bilingual EN + PT setup guide, plus a Bonus 1-Month All-Apps Pro Pass!"
     },
     "ai-zero-to-pro-course": {
       title: "AI From Zero to Pro (Beginner Course) — €2.99",
@@ -119,6 +133,7 @@
       sample: "Exact ergonomic desk measurements (50-70cm viewing distance, 3000K bias lighting), 1-bag GaN carry-on pouch, 5-layer digital travel privacy protocol (eSIM, WireGuard VPN, USB data blocker, 3-2-1 backup), and interactive checklist."
     }
   };
+  PREVIEWS["ai-content-factory-reels"] = PREVIEWS["vjqkxi"];
 
   function ensureModal() {
     let m = document.getElementById("kit-preview-modal");
