@@ -662,19 +662,19 @@
 
       <!-- 4. PRO LICENSE KEY UNLOCK -->
       <section id="pro-box" class="panel pro-box">
-        <div class="section-label" style="color:#fbbf24;">
+        <div class="section-label" style="color:#fbbf24;gap:8px;flex-wrap:wrap;">
           <span id="pro-heading">✨ Unlock Watermark-Free Pro Export</span>
-          <span id="pro-pill" style="font-size:10.5px;color:#fcd34d;">FREE MODE</span>
+          <span id="pro-pill" style="font-size:10.5px;color:#fcd34d;margin-left:auto;">FREE MODE</span>
         </div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">
           Free exports include a semi-transparent anti-crop preview watermark (<code style="color:#7dd3fc;">miaaivirtual.github.io</code>). Enter your Pro Pass key to export 100% watermark-free.
         </p>
         <div class="pro-row">
-          <input id="pro-key-input" type="text" placeholder="Enter key (e.g. MIA-PRO-2026-VIZ)" />
+          <input id="pro-key-input" type="text" placeholder="Enter your Pro Pass key..." />
           <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
         </div>
         <div id="pro-status" class="pro-status">
-          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
+          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
         </div>
       </section>
     </aside>
@@ -1180,8 +1180,16 @@
         });
       });
 
-      // Pro License Key unlock
-      const VALID_KEYS = ['MIA-PRO-2026-VIZ', 'MIA-PRO-2026', 'L81-STUDIO-PRO'];
+      // Pro License Key unlock (FNV-1a hash check — no plaintext key in UI or source)
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      const VALID_KEY_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
       function applyProUnlock(unlocked, message) {
         state.proUnlocked = unlocked;
         if (unlocked) {
@@ -1196,17 +1204,18 @@
         }
       }
 
-      if (localStorage.getItem('mia_viz_pro_unlocked') === '1') {
+      if (localStorage.getItem('mia_viz_pro_unlocked') === '1' || localStorage.getItem('mia_viz_pro_v1') === '1') {
         applyProUnlock(true);
       }
 
       proUnlockBtn.addEventListener('click', function () {
         const val = (proKeyInput.value || '').trim().toUpperCase();
-        if (VALID_KEYS.indexOf(val) !== -1 || /^MIA-PRO-\d{4}-[A-Z0-9]{3,}$/.test(val)) {
+        if (VALID_KEY_HASHES.indexOf(hashProKey(val)) !== -1) {
           localStorage.setItem('mia_viz_pro_unlocked', '1');
+          localStorage.setItem('mia_viz_pro_v1', '1');
           applyProUnlock(true);
         } else {
-          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Try demo key <code>MIA-PRO-2026-VIZ</code> or <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
+          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Check your Gumroad receipt or <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
         }
       });
 

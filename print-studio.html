@@ -1010,19 +1010,19 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
 
       <!-- 3. PRO PASS (WATERMARK-FREE EXPORT) -->
       <section id="pro-box" class="panel pro-box">
-        <div class="section-label" style="color:#fbbf24;">
+        <div class="section-label" style="color:#fbbf24;gap:8px;flex-wrap:wrap;">
           <span>3. Export Watermark &amp; Pro Pass</span>
-          <span id="pro-badge-pill" style="color:#fcd34d;font-size:10.5px;">FREE MODE</span>
+          <span id="pro-badge-pill" style="color:#fcd34d;font-size:10.5px;margin-left:auto;">FREE MODE</span>
         </div>
         <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
           Free mode adds a diagonal anti-crop <code style="color:#7dd3fc;">miaaivirtual.github.io</code> watermark across cards, flyers &amp; PDFs. Enter your Pro Pass key to export 100% watermark-free (synced across all Mia Studio apps).
         </p>
         <div class="pro-row">
-          <input id="pro-key-input" type="text" placeholder="Enter key (e.g. MIA-PRO-2026-VIZ)" />
+          <input id="pro-key-input" type="text" placeholder="Enter your Pro Pass key..." />
           <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
         </div>
         <div id="pro-status" class="pro-status">
-          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
+          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
         </div>
       </section>
     </aside>
@@ -1155,7 +1155,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
       const proStatus = document.getElementById('pro-status');
       const proBadgePill = document.getElementById('pro-badge-pill');
 
-      const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass';
+      const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/adgswa';
 
       const THEMES = {
         'minimalist-pro': {
@@ -2546,8 +2546,16 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
       backUrlInput.addEventListener('input', function () { state.backUrl = backUrlInput.value; drawAll(); });
       backShowLogoInput.addEventListener('change', function () { state.backShowLogo = backShowLogoInput.checked; drawAll(); });
 
-      // Pro Pass Unlock (shared key & localStorage with visualizer.html)
-      const VALID_KEYS = ['MIA-PRO-2026-VIZ', 'MIA-PRO-2026', 'L81-STUDIO-PRO'];
+      // Pro Pass Unlock (FNV-1a hash check, synced across all Mia Studio apps)
+      function hashProKey(s) {
+        let x = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          x ^= s.charCodeAt(i);
+          x = Math.imul(x, 16777619);
+        }
+        return (x >>> 0).toString(16);
+      }
+      const VALID_KEY_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
       function applyProUnlock(unlocked, message) {
         state.proUnlocked = unlocked;
         if (unlocked) {
@@ -2567,7 +2575,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
       }
 
       try {
-        if (localStorage.getItem('mia_viz_pro_unlocked') === '1') {
+        if (localStorage.getItem('mia_viz_pro_unlocked') === '1' || localStorage.getItem('mia_viz_pro_v1') === '1') {
           applyProUnlock(true);
         }
       } catch (err) {
@@ -2576,9 +2584,10 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
 
       proUnlockBtn.addEventListener('click', function () {
         const val = (proKeyInput.value || '').trim().toUpperCase();
-        if (VALID_KEYS.indexOf(val) !== -1 || /^MIA-PRO-\d{4}-[A-Z0-9]{3,}$/.test(val)) {
+        if (VALID_KEY_HASHES.indexOf(hashProKey(val)) !== -1) {
           try {
             localStorage.setItem('mia_viz_pro_unlocked', '1');
+            localStorage.setItem('mia_viz_pro_v1', '1');
           } catch (err) {
             // Ignore storage errors
           }
@@ -2586,7 +2595,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
         } else {
           applyProUnlock(
             false,
-            '<span style="color:#fda4af;">Invalid key.</span> Try demo key <code>MIA-PRO-2026-VIZ</code> or <a class="pro-link" href="' + GUMROAD_PRO_URL + '" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>'
+            '<span style="color:#fda4af;">Invalid key.</span> Check your Gumroad receipt or <a class="pro-link" href="' + GUMROAD_PRO_URL + '" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>'
           );
         }
       });
