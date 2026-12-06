@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Pin &amp; Thumbnail Studio · Free High-Res PNG Designer</title>
+  <meta name="description" content="100% browser-based Pinterest 2:3 (1000x1500) and YouTube 16:9 (1280x720) graphic designer by Mia's Corner. Upload a photo, pick a curated editorial theme, and export crisp high-res PNGs." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --pink: #ec4899;
+      --amber: #f59e0b;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(236, 72, 153, 0.16), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(168, 85, 247, 0.14), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.85);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.16);
+      color: #f9a8d4;
+      border: 1px solid rgba(244, 114, 182, 0.38);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 390px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.8);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .seg-btn strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .seg-btn.active strong { color: #fff; }
+
+    .file-drop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px dashed rgba(56, 189, 248, 0.38);
+      background: rgba(56, 189, 248, 0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-drop:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--accent);
+    }
+    .file-drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .file-name {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+    .file-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+    .mini-link-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-link-btn:hover { text-decoration: underline; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-hi);
+      color: #fff;
+    }
+
+    /* PREVIEW STAGE */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      background: #02040b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 460px;
+    }
+
+    #pin-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.68);
+    }
+
+    /* SUBTLE BOTTOM CTA BANNER */
+    .cta-banner {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 4px auto 34px;
+      padding: 0 20px;
+    }
+    .cta-card {
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(244, 114, 182, 0.09), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(244, 114, 182, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cta-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.5px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .cta-card p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .cta-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.18s;
+    }
+    .cta-pill.pink {
+      background: rgba(244, 114, 182, 0.16);
+      color: #fbcfe8;
+      border: 1px solid rgba(244, 114, 182, 0.42);
+    }
+    .cta-pill.pink:hover { background: rgba(244, 114, 182, 0.28); color: #fff; }
+    .cta-pill.cyan {
+      background: rgba(56, 189, 248, 0.15);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+    }
+    .cta-pill.cyan:hover { background: rgba(56, 189, 248, 0.26); color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>📌 Mia's Pin &amp; Thumbnail Studio</span>
+          <span class="brand-badge">High-Res PNG Export</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Free · Zero Watermark · Browser Canvas</div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <!-- LEFT CONTROLS -->
+    <aside class="controls-col">
+      <!-- 1. FORMAT & THEME -->
+      <section class="panel">
+        <div class="section-label"><span>1. Format &amp; Editorial Theme</span></div>
+
+        <div class="field">
+          <label>Canvas Format</label>
+          <div class="seg-grid">
+            <button class="seg-btn active" type="button" data-format="pin">
+              <strong>📌 Pinterest 2:3</strong>
+              1000 × 1500 px
+            </button>
+            <button class="seg-btn" type="button" data-format="yt">
+              <strong>▶ YouTube 16:9</strong>
+              1280 × 720 px
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Curated Dark / Editorial Theme</label>
+          <div class="seg-grid">
+            <button class="seg-btn active" type="button" data-theme="midnight">
+              <strong>Midnight Cyan</strong>
+              Deep navy + neon halo
+            </button>
+            <button class="seg-btn" type="button" data-theme="gold">
+              <strong>Editorial Gold</strong>
+              Obsidian + warm amber
+            </button>
+            <button class="seg-btn" type="button" data-theme="magenta">
+              <strong>Hyper Magenta</strong>
+              High-CTR creator glow
+            </button>
+            <button class="seg-btn" type="button" data-theme="monochrome">
+              <strong>Minimalist Noir</strong>
+              Architectural clean type
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BACKGROUND PHOTO -->
+      <section class="panel">
+        <div class="section-label"><span>2. Background Photo (Optional)</span></div>
+        <div class="field">
+          <label>
+            <span>Upload Photo</span>
+            <button id="clear-photo-btn" class="mini-link-btn" type="button" style="display:none;">Remove</button>
+          </label>
+          <div class="file-drop">
+            <span id="photo-name" class="file-name">Choose JPG, PNG, or WebP…</span>
+            <span class="file-tag">Upload</span>
+            <input id="photo-input" type="file" accept="image/*" />
+          </div>
+        </div>
+        <div class="field">
+          <label>
+            <span>Photo Contrast Dimming</span>
+            <span id="dim-val" style="color:#7dd3fc;">58%</span>
+          </label>
+          <input id="dim-slider" type="range" min="15" max="88" value="58" />
+        </div>
+      </section>
+
+      <!-- 3. TEXT COPY -->
+      <section class="panel">
+        <div class="section-label"><span>3. Card Typography</span></div>
+        <div class="field">
+          <label for="kicker-input">Kicker Badge</label>
+          <input id="kicker-input" type="text" value="2026 AI CREATOR WORKFLOW" maxlength="42" />
+        </div>
+        <div class="field">
+          <label for="headline-input">Main Headline</label>
+          <textarea id="headline-input" rows="3" maxlength="110">7 Free AI Tools That Save 10 Hours Every Week</textarea>
+        </div>
+        <div class="field">
+          <label for="subtitle-input">Subtitle</label>
+          <textarea id="subtitle-input" rows="2" maxlength="130">No GPU needed · Step-by-step prompts &amp; clean workflows you can try today.</textarea>
+        </div>
+        <div class="field">
+          <label for="footer-input">Footer URL / Handle</label>
+          <input id="footer-input" type="text" value="miaaivirtual.github.io" maxlength="48" />
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT LIVE CANVAS PREVIEW -->
+    <section class="stage-col">
+      <div class="panel">
+        <div class="stage-head">
+          <div>
+            <strong style="font-size:15px;">Live Canvas Preview</strong>
+            <span id="format-meta" style="font-size:12.5px;color:#94a3b8;margin-left:8px;">Pinterest 2:3 · 1000 × 1500 px</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="download-btn" class="btn btn-primary" type="button">⬇ Download High-Res PNG</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="pin-canvas" width="1000" height="1500"></canvas>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SUBTLE CTA BANNER -->
+  <section class="cta-banner">
+    <div class="cta-card">
+      <div>
+        <h3>🚀 Want our 30 High-CTR Pin Templates &amp; Full Reels Content System?</h3>
+        <p>Pair your fresh pins &amp; thumbnails with Mia's evergreen Pinterest SEO Flywheel and 1-Idea → 5-Formats AI Content Factory.</p>
+      </div>
+      <div class="cta-links">
+        <a class="cta-pill pink" href="https://miaaivirtual.gumroad.com/l/creator-traffic-pinterest-kit" target="_blank" rel="noopener noreferrer">📌 Pinterest Traffic Flywheel Kit (€2.99) →</a>
+        <a class="cta-pill cyan" href="https://miaaivirtual.gumroad.com/l/ai-content-factory-reels" target="_blank" rel="noopener noreferrer">🎥 AI Content Factory Course (€4.99) →</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('pin-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const formatMeta = document.getElementById('format-meta');
+      const photoInput = document.getElementById('photo-input');
+      const photoName = document.getElementById('photo-name');
+      const clearPhotoBtn = document.getElementById('clear-photo-btn');
+      const dimSlider = document.getElementById('dim-slider');
+      const dimVal = document.getElementById('dim-val');
+
+      const kickerInput = document.getElementById('kicker-input');
+      const headlineInput = document.getElementById('headline-input');
+      const subtitleInput = document.getElementById('subtitle-input');
+      const footerInput = document.getElementById('footer-input');
+      const downloadBtn = document.getElementById('download-btn');
+
+      const THEMES = {
+        midnight: {
+          bg1: '#06112a',
+          bg2: '#030611',
+          glow1: 'rgba(56, 189, 248, 0.34)',
+          glow2: 'rgba(168, 85, 247, 0.24)',
+          accent: '#38bdf8',
+          badgeBg: 'rgba(56, 189, 248, 0.18)',
+          badgeBorder: 'rgba(56, 189, 248, 0.55)',
+          badgeText: '#e0f2fe',
+          headline: '#ffffff',
+          subtitle: '#cbd5e1',
+          frame: 'rgba(56, 189, 248, 0.35)'
+        },
+        gold: {
+          bg1: '#1c1509',
+          bg2: '#080706',
+          glow1: 'rgba(245, 158, 11, 0.30)',
+          glow2: 'rgba(251, 191, 36, 0.16)',
+          accent: '#fbbf24',
+          badgeBg: 'rgba(251, 191, 36, 0.16)',
+          badgeBorder: 'rgba(251, 191, 36, 0.52)',
+          badgeText: '#fef3c7',
+          headline: '#fffbeb',
+          subtitle: '#d6d3d1',
+          frame: 'rgba(251, 191, 36, 0.36)'
+        },
+        magenta: {
+          bg1: '#230a2e',
+          bg2: '#070414',
+          glow1: 'rgba(236, 72, 153, 0.38)',
+          glow2: 'rgba(129, 140, 248, 0.26)',
+          accent: '#f472b6',
+          badgeBg: 'rgba(244, 114, 182, 0.2)',
+          badgeBorder: 'rgba(244, 114, 182, 0.6)',
+          badgeText: '#fce7f3',
+          headline: '#ffffff',
+          subtitle: '#e2e8f0',
+          frame: 'rgba(244, 114, 182, 0.4)'
+        },
+        monochrome: {
+          bg1: '#18181b',
+          bg2: '#09090b',
+          glow1: 'rgba(255, 255, 255, 0.12)',
+          glow2: 'rgba(161, 161, 170, 0.1)',
+          accent: '#ffffff',
+          badgeBg: 'rgba(255, 255, 255, 0.1)',
+          badgeBorder: 'rgba(255, 255, 255, 0.38)',
+          badgeText: '#f4f4f5',
+          headline: '#ffffff',
+          subtitle: '#a1a1aa',
+          frame: 'rgba(255, 255, 255, 0.24)'
+        }
+      };
+
+      const state = {
+        format: 'pin', // 'pin' (1000x1500) or 'yt' (1280x720)
+        theme: 'midnight',
+        photo: null,
+        dim: 0.58,
+        kicker: kickerInput.value,
+        headline: headlineInput.value,
+        subtitle: subtitleInput.value,
+        footer: footerInput.value
+      };
+
+      function wrapLines(text, maxWidth, font, maxLines) {
+        ctx.font = font;
+        const paragraphs = String(text || '').split('\n');
+        const lines = [];
+        for (let p = 0; p < paragraphs.length; p++) {
+          const words = paragraphs[p].trim().split(/\s+/).filter(Boolean);
+          let current = '';
+          for (let i = 0; i < words.length; i++) {
+            const test = current ? current + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = words[i];
+            } else {
+              current = test;
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines.slice(0, maxLines);
+      }
+
+      function draw() {
+        const w = canvas.width;
+        const h = canvas.height;
+        const isPin = state.format === 'pin';
+        const th = THEMES[state.theme] || THEMES.midnight;
+
+        // 1. Base gradient backdrop
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, th.bg1);
+        bgGrad.addColorStop(1, th.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Ambient radial lighting
+        const g1 = ctx.createRadialGradient(w * 0.18, h * 0.16, 20, w * 0.18, h * 0.16, Math.max(w, h) * 0.65);
+        g1.addColorStop(0, th.glow1);
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        const g2 = ctx.createRadialGradient(w * 0.85, h * 0.82, 20, w * 0.85, h * 0.82, Math.max(w, h) * 0.6);
+        g2.addColorStop(0, th.glow2);
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. Optional uploaded background photo (cover crop + dim overlay)
+        if (state.photo) {
+          const img = state.photo;
+          const scale = Math.max(w / img.width, h / img.height);
+          const iw = img.width * scale;
+          const ih = img.height * scale;
+          ctx.drawImage(img, (w - iw) / 2, (h - ih) / 2, iw, ih);
+
+          // Studio gradient overlay for guaranteed readability
+          const ov = ctx.createLinearGradient(0, 0, 0, h);
+          ov.addColorStop(0, 'rgba(3, 6, 17, ' + (state.dim * 0.78).toFixed(2) + ')');
+          ov.addColorStop(0.5, 'rgba(3, 6, 17, ' + (state.dim * 0.92).toFixed(2) + ')');
+          ov.addColorStop(1, 'rgba(3, 6, 17, ' + Math.min(0.95, state.dim + 0.22).toFixed(2) + ')');
+          ctx.fillStyle = ov;
+          ctx.fillRect(0, 0, w, h);
+        }
+
+        // 4. Subtle editorial dot/grid accent
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.045)';
+        const step = isPin ? 48 : 44;
+        for (let x = step; x < w; x += step) {
+          for (let y = step; y < h; y += step) {
+            ctx.fillRect(x, y, 2, 2);
+          }
+        }
+        ctx.restore();
+
+        // 5. Outer editorial frame
+        const pad = isPin ? 56 : 44;
+        ctx.save();
+        ctx.strokeStyle = th.frame;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, w - pad * 2, h - pad * 2, 28);
+        ctx.stroke();
+        ctx.restore();
+
+        // 6. Content layout
+        const innerX = pad + (isPin ? 54 : 58);
+        const innerW = w - innerX * 2;
+        let cursorY = isPin ? pad + 120 : pad + 88;
+
+        // Kicker badge pill
+        const kickerText = (state.kicker || '').trim().toUpperCase();
+        if (kickerText) {
+          const badgeFont = '700 ' + (isPin ? 24 : 20) + 'px "Inter", sans-serif';
+          ctx.font = badgeFont;
+          const tw = ctx.measureText(kickerText).width;
+          const pillPadX = 28;
+          const pillH = isPin ? 56 : 46;
+          const pillW = Math.min(innerW, tw + pillPadX * 2);
+          const pillX = isPin ? (w - pillW) / 2 : innerX;
+
+          ctx.save();
+          ctx.fillStyle = th.badgeBg;
+          ctx.strokeStyle = th.badgeBorder;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(pillX, cursorY, pillW, pillH, 999);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = th.badgeText;
+          ctx.textAlign = isPin ? 'center' : 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(kickerText, isPin ? w / 2 : pillX + pillPadX, cursorY + pillH / 2 + 1);
+          ctx.restore();
+
+          cursorY += pillH + (isPin ? 68 : 42);
+        }
+
+        // Main Headline
+        const headSize = isPin ? 84 : 72;
+        const headFont = '700 ' + headSize + 'px "Space Grotesk", sans-serif';
+        const headLines = wrapLines(state.headline, innerW, headFont, isPin ? 5 : 3);
+        const headLineH = headSize * 1.13;
+
+        ctx.save();
+        ctx.font = headFont;
+        ctx.fillStyle = th.headline;
+        ctx.textAlign = isPin ? 'center' : 'left';
+        ctx.textBaseline = 'top';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+        ctx.shadowBlur = 24;
+        for (let i = 0; i < headLines.length; i++) {
+          ctx.fillText(headLines[i], isPin ? w / 2 : innerX, cursorY + i * headLineH);
+        }
+        ctx.restore();
+
+        cursorY += headLines.length * headLineH + (isPin ? 44 : 28);
+
+        // Accent divider bar
+        ctx.save();
+        const barW = isPin ? 140 : 120;
+        const barX = isPin ? (w - barW) / 2 : innerX;
+        ctx.fillStyle = th.accent;
+        ctx.beginPath();
+        ctx.roundRect(barX, cursorY, barW, 6, 999);
+        ctx.fill();
+        ctx.restore();
+
+        cursorY += isPin ? 46 : 30;
+
+        // Subtitle
+        const subSize = isPin ? 34 : 28;
+        const subFont = '500 ' + subSize + 'px "Inter", sans-serif';
+        const subLines = wrapLines(state.subtitle, isPin ? innerW * 0.92 : innerW * 0.85, subFont, 3);
+        const subLineH = subSize * 1.42;
+
+        ctx.save();
+        ctx.font = subFont;
+        ctx.fillStyle = th.subtitle;
+        ctx.textAlign = isPin ? 'center' : 'left';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i < subLines.length; i++) {
+          ctx.fillText(subLines[i], isPin ? w / 2 : innerX, cursorY + i * subLineH);
+        }
+        ctx.restore();
+
+        // Footer bar inside card
+        const footerY = h - pad - (isPin ? 72 : 54);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(innerX, footerY - (isPin ? 32 : 24));
+        ctx.lineTo(w - innerX, footerY - (isPin ? 32 : 24));
+        ctx.stroke();
+
+        ctx.font = '700 ' + (isPin ? 28 : 22) + 'px "Space Grotesk", sans-serif';
+        ctx.fillStyle = th.accent;
+        ctx.textAlign = isPin ? 'center' : 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(state.footer || 'miaaivirtual.github.io', isPin ? w / 2 : innerX, footerY);
+
+        if (!isPin) {
+          ctx.font = '600 18px "Inter", sans-serif';
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.65)';
+          ctx.textAlign = 'right';
+          ctx.fillText('HD 16:9 STUDIO CARD', w - innerX, footerY);
+        }
+        ctx.restore();
+      }
+
+      // Format switchers
+      document.querySelectorAll('[data-format]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-format]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.format = btn.getAttribute('data-format');
+          if (state.format === 'yt') {
+            canvas.width = 1280;
+            canvas.height = 720;
+            formatMeta.textContent = 'YouTube 16:9 · 1280 × 720 px';
+          } else {
+            canvas.width = 1000;
+            canvas.height = 1500;
+            formatMeta.textContent = 'Pinterest 2:3 · 1000 × 1500 px';
+          }
+          draw();
+        });
+      });
+
+      // Theme switchers
+      document.querySelectorAll('[data-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-theme]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.theme = btn.getAttribute('data-theme');
+          draw();
+        });
+      });
+
+      // Photo upload
+      photoInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.photo = img;
+            photoName.textContent = file.name;
+            clearPhotoBtn.style.display = 'inline';
+            draw();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      clearPhotoBtn.addEventListener('click', function () {
+        state.photo = null;
+        photoInput.value = '';
+        photoName.textContent = 'Choose JPG, PNG, or WebP…';
+        clearPhotoBtn.style.display = 'none';
+        draw();
+      });
+
+      dimSlider.addEventListener('input', function () {
+        const v = Number(dimSlider.value);
+        state.dim = v / 100;
+        dimVal.textContent = v + '%';
+        draw();
+      });
+
+      // Live text bindings
+      kickerInput.addEventListener('input', function () { state.kicker = kickerInput.value; draw(); });
+      headlineInput.addEventListener('input', function () { state.headline = headlineInput.value; draw(); });
+      subtitleInput.addEventListener('input', function () { state.subtitle = subtitleInput.value; draw(); });
+      footerInput.addEventListener('input', function () { state.footer = footerInput.value; draw(); });
+
+      // 1-Click High-Res PNG Download
+      downloadBtn.addEventListener('click', function () {
+        draw();
+        const link = document.createElement('a');
+        const slug = (state.headline || 'mia-design').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 42);
+        const suffix = state.format === 'yt' ? 'youtube-1280x720' : 'pinterest-1000x1500';
+        link.download = (slug || 'mia-studio') + '-' + suffix + '.png';
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // Wait for Google Fonts to load before crisp final draw
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
