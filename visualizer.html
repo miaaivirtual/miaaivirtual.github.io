@@ -667,14 +667,14 @@
           <span id="pro-pill" style="font-size:10.5px;color:#fcd34d;">FREE MODE</span>
         </div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">
-          Free exports include a clean discrete corner watermark (<code style="color:#7dd3fc;">miaaivirtual.github.io</code>). Enter your Pro Pass key to export 100% watermark-free.
+          Free exports include a semi-transparent anti-crop preview watermark (<code style="color:#7dd3fc;">miaaivirtual.github.io</code>). Enter your Pro Pass key to export 100% watermark-free.
         </p>
         <div class="pro-row">
           <input id="pro-key-input" type="text" placeholder="Enter key (e.g. MIA-PRO-2026-VIZ)" />
           <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
         </div>
         <div id="pro-status" class="pro-status">
-          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
+          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
         </div>
       </section>
     </aside>
@@ -1206,7 +1206,7 @@
           localStorage.setItem('mia_viz_pro_unlocked', '1');
           applyProUnlock(true);
         } else {
-          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Try demo key <code>MIA-PRO-2026-VIZ</code> or <a class="pro-link" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
+          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Try demo key <code>MIA-PRO-2026-VIZ</code> or <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
         }
       });
 
@@ -1913,11 +1913,50 @@
 
       function drawWatermark(w, h) {
         if (state.proUnlocked) return;
+        const isVert = state.aspect === '9:16';
+
+        // 1. Repeating diagonal anti-crop watermark grid (-24deg across entire canvas)
         ctx.save();
-        ctx.font = '600 15px "Inter", sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillStyle = 'rgba(248, 250, 252, 0.55)';
-        ctx.fillText('miaaivirtual.github.io', w - 24, h - 22);
+        ctx.translate(w * 0.5, h * 0.5);
+        ctx.rotate(-24 * Math.PI / 180);
+        const gridFontSize = isVert ? 20 : 22;
+        ctx.font = '700 ' + gridFontSize + 'px "Space Grotesk", "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.18)';
+        ctx.lineWidth = 2;
+
+        const diag = Math.hypot(w, h);
+        const stepX = isVert ? 320 : 380;
+        const stepY = isVert ? 190 : 185;
+        let rowIdx = 0;
+        for (let y = -diag * 0.65; y <= diag * 0.65; y += stepY) {
+          const offsetX = (rowIdx % 2 === 0) ? 0 : stepX * 0.5;
+          for (let x = -diag * 0.65; x <= diag * 0.65; x += stepX) {
+            ctx.strokeText('miaaivirtual.github.io', x + offsetX, y);
+            ctx.fillText('miaaivirtual.github.io', x + offsetX, y);
+          }
+          rowIdx++;
+        }
+        ctx.restore();
+
+        // 2. Prominent centered / middle-band watermark over visual center
+        ctx.save();
+        const centerFontSize = isVert ? 24 : 30;
+        ctx.font = '700 ' + centerFontSize + 'px "Space Grotesk", "Inter", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const label = 'miaaivirtual.github.io · FREE PREVIEW';
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 10;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 2;
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.34)';
+        ctx.strokeText(label, w * 0.5, h * 0.5);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillText(label, w * 0.5, h * 0.5);
         ctx.restore();
       }
 
