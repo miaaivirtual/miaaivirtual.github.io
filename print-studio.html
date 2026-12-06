@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia's Business Card &amp; Flyer Print Studio · 300 DPI &amp; A4 Print-Ready PDF</title>
+  <meta name="description" content="100% browser-based Business Card (85x55mm EU) and Promo Flyer (A5) Print Studio by Mia's Corner. 6 curated themes, logo upload, 300 DPI PNG export, and 1-click A4 Print-Ready PDF with crop marks." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #030611;
+      --panel: rgba(9, 15, 34, 0.86);
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.52);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #a855f7;
+      --gold: #fbbf24;
+      --emerald: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .aurora {
+      position: fixed;
+      inset: -20%;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(640px 460px at 14% 12%, rgba(251, 191, 36, 0.14), transparent 65%),
+        radial-gradient(640px 460px at 88% 18%, rgba(56, 189, 248, 0.18), transparent 65%),
+        radial-gradient(520px 420px at 50% 92%, rgba(52, 211, 153, 0.12), transparent 65%);
+      filter: blur(44px);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(3, 6, 17, 0.86);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.7);
+      transition: all 0.2s;
+    }
+    .back-link:hover {
+      color: #fff;
+      border-color: var(--border-hi);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand-badge {
+      font-family: 'Inter', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .privacy-pill {
+      font-size: 12px;
+      color: #6ee7b7;
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .studio-wrap {
+      position: relative;
+      z-index: 2;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 405px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .studio-wrap { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      backdrop-filter: blur(12px);
+    }
+
+    .controls-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .field { margin-bottom: 11px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 5px;
+    }
+
+    .field-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 11px;
+    }
+    .field-row-2 .field { margin-bottom: 0; }
+
+    input[type="text"],
+    input[type="email"],
+    textarea,
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.82);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: vertical;
+    }
+    input[type="text"]:focus,
+    input[type="email"]:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    .seg-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .seg-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.72);
+      color: #94a3b8;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.18s;
+    }
+    .seg-btn strong {
+      display: block;
+      color: #e2e8f0;
+      font-size: 12.5px;
+      margin-bottom: 2px;
+    }
+    .seg-btn.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+    }
+    .seg-btn.active strong { color: #fff; }
+
+    .file-drop {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px dashed rgba(56, 189, 248, 0.38);
+      background: rgba(56, 189, 248, 0.05);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .file-drop:hover {
+      background: rgba(56, 189, 248, 0.1);
+      border-color: var(--accent);
+    }
+    .file-drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+    .file-name {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 230px;
+    }
+    .file-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      flex-shrink: 0;
+    }
+    .mini-link-btn {
+      background: none;
+      border: none;
+      color: #f87171;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .mini-link-btn:hover { text-decoration: underline; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8, #a855f7);
+      color: #fff;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.28);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #09090b;
+      box-shadow: 0 8px 22px rgba(251, 191, 36, 0.25);
+    }
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+    .btn-ghost {
+      background: rgba(15, 23, 42, 0.8);
+      color: #e2e8f0;
+      border-color: var(--border);
+    }
+    .btn-ghost:hover {
+      border-color: var(--border-hi);
+      color: #fff;
+    }
+
+    /* PRO PASS BOX */
+    .pro-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .pro-status {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #94a3b8;
+      line-height: 1.45;
+    }
+    .pro-link {
+      color: #7dd3fc;
+      text-decoration: underline;
+      font-weight: 600;
+    }
+
+    /* PREVIEW STAGE */
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 76px;
+    }
+
+    .stage-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .canvas-shell {
+      width: 100%;
+      background: radial-gradient(circle at 50% 45%, #0c1428, #02040b 75%);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 450px;
+    }
+
+    #print-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+    }
+
+    .stage-foot {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .print-opt-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .print-opt-wrap select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .flyer-only {
+      display: none;
+    }
+    body.mode-flyer .flyer-only {
+      display: block;
+    }
+
+    /* BOTTOM CANVA CTA BANNER */
+    .cta-banner {
+      position: relative;
+      z-index: 2;
+      max-width: 1420px;
+      margin: 4px auto 34px;
+      padding: 0 20px;
+    }
+    .cta-card {
+      padding: 18px 22px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, rgba(251, 191, 36, 0.09), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .cta-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15.5px;
+      margin-bottom: 4px;
+      color: #fff;
+    }
+    .cta-card p {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .cta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      background: rgba(56, 189, 248, 0.16);
+      color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      transition: all 0.18s;
+    }
+    .cta-pill:hover {
+      background: rgba(56, 189, 248, 0.28);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+
+    /* ============================================================
+       PRINT-READY A4 SHEET (HIDDEN ON SCREEN, EXACT MM ON PRINT)
+       ============================================================ */
+    #print-sheet {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm;
+        height: 297mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .aurora,
+      .topbar,
+      .studio-wrap,
+      .cta-banner {
+        display: none !important;
+      }
+
+      #print-sheet {
+        display: block !important;
+        position: relative;
+        width: 210mm;
+        height: 297mm;
+        background: #ffffff;
+        overflow: hidden;
+        page-break-after: avoid;
+      }
+
+      /* 10 Business Cards (2x5 grid of 85mm x 55mm) centered on A4 (210x297mm) */
+      .sheet-cards-grid {
+        position: absolute;
+        top: 11mm;
+        left: 20mm;
+        width: 170mm;
+        height: 275mm;
+        display: grid;
+        grid-template-columns: 85mm 85mm;
+        grid-template-rows: repeat(5, 55mm);
+        gap: 0;
+      }
+      .sheet-card-cell {
+        position: relative;
+        width: 85mm;
+        height: 55mm;
+      }
+      .sheet-card-cell img {
+        display: block;
+        width: 85mm;
+        height: 55mm;
+        object-fit: cover;
+      }
+
+      .sheet-crop-svg {
+        position: absolute;
+        inset: 0;
+        width: 210mm;
+        height: 297mm;
+        pointer-events: none;
+      }
+
+      /* A5 Flyer (148mm x 210mm) centered on A4 with crop marks */
+      .sheet-flyer-a5 {
+        position: absolute;
+        top: 43.5mm;
+        left: 31mm;
+        width: 148mm;
+        height: 210mm;
+      }
+      .sheet-flyer-a5 img {
+        display: block;
+        width: 148mm;
+        height: 210mm;
+        object-fit: cover;
+      }
+
+      /* Full A4 Flyer fit */
+      .sheet-flyer-a4 {
+        position: absolute;
+        inset: 0;
+        width: 210mm;
+        height: 297mm;
+      }
+      .sheet-flyer-a4 img {
+        display: block;
+        width: 210mm;
+        height: 297mm;
+        object-fit: cover;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora"></div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <a class="back-link" href="index.html">← Back to Mia's Corner</a>
+        <div class="brand-title">
+          <span>🖨️ Mia's Business Card &amp; Flyer Print Studio</span>
+          <span class="brand-badge">300 DPI · Print-Ready PDF</span>
+        </div>
+      </div>
+      <div class="privacy-pill">✨ 100% Browser · €0 Server · A4 Crop Marks</div>
+    </div>
+  </header>
+
+  <main class="studio-wrap">
+    <!-- LEFT CONTROLS -->
+    <aside class="controls-col">
+      <!-- 1. MODE & THEME -->
+      <section class="panel">
+        <div class="section-label"><span>1. Print Format &amp; Theme</span></div>
+
+        <div class="field">
+          <label>Studio Mode</label>
+          <div class="seg-grid">
+            <button class="seg-btn active" type="button" data-mode="card">
+              <strong>💳 Business Card</strong>
+              85 × 55 mm (EU Standard)
+            </button>
+            <button class="seg-btn" type="button" data-mode="flyer">
+              <strong>📄 Promo Flyer</strong>
+              A5 Vertical (148 × 210 mm)
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Design Theme (6 Curated Styles)</label>
+          <div class="seg-grid">
+            <button class="seg-btn active" type="button" data-theme="luxury-gold">
+              <strong>Luxury Dark Gold</strong>
+              Obsidian + foil gold
+            </button>
+            <button class="seg-btn" type="button" data-theme="minimal-white">
+              <strong>Clean Minimal White</strong>
+              Crisp architectural paper
+            </button>
+            <button class="seg-btn" type="button" data-theme="cyber-neon">
+              <strong>Cyber Tech Neon</strong>
+              Deep navy + cyan/magenta
+            </button>
+            <button class="seg-btn" type="button" data-theme="warm-cafe">
+              <strong>Warm Café / Craft</strong>
+              Artisan parchment &amp; roast
+            </button>
+            <button class="seg-btn" type="button" data-theme="christmas">
+              <strong>🎄 Christmas Promo</strong>
+              Evergreen, crimson &amp; snow
+            </button>
+            <button class="seg-btn" type="button" data-theme="new-year">
+              <strong>🎆 New Year Special</strong>
+              Midnight + champagne gold
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BRAND IDENTITY & LOGO -->
+      <section class="panel">
+        <div class="section-label"><span>2. Brand Identity &amp; Logo</span></div>
+
+        <div class="field">
+          <label>
+            <span>Logo Image (Optional)</span>
+            <button id="clear-logo-btn" class="mini-link-btn" type="button" style="display:none;">Remove</button>
+          </label>
+          <div class="file-drop">
+            <span id="logo-name" class="file-name">Upload PNG, SVG, JPG or WebP…</span>
+            <span class="file-tag">Upload</span>
+            <input id="logo-input" type="file" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="biz-name">Business / Brand Name</label>
+          <input id="biz-name" type="text" value="ATELIER NOVA STUDIO" maxlength="46" />
+        </div>
+
+        <div class="field">
+          <label for="biz-tagline">Tagline / Role</label>
+          <input id="biz-tagline" type="text" value="Creative Direction · Branding &amp; Digital Design" maxlength="68" />
+        </div>
+
+        <div class="field flyer-only">
+          <label for="promo-badge">Flyer Promo Ribbon / Headline Badge</label>
+          <input id="promo-badge" type="text" value="SPECIAL OFFER · 20% OFF THIS MONTH" maxlength="44" />
+        </div>
+
+        <div class="field flyer-only">
+          <label for="biz-services">Services / Offer Lines (1 per line)</label>
+          <textarea id="biz-services" rows="4" maxlength="260">Brand Identity &amp; Logo Kits
+High-Impact Social Media Packs
+Print-Ready Menus, Cards &amp; Flyers
+Fast 48h Turnaround · Free Consultation</textarea>
+        </div>
+      </section>
+
+      <!-- 3. CONTACT DETAILS -->
+      <section class="panel">
+        <div class="section-label"><span>3. Contact Details</span></div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="biz-phone">Phone / WhatsApp</label>
+            <input id="biz-phone" type="text" value="+351 912 345 678" maxlength="32" />
+          </div>
+          <div class="field">
+            <label for="biz-email">Email</label>
+            <input id="biz-email" type="email" value="hello@ateliernova.co" maxlength="44" />
+          </div>
+        </div>
+
+        <div class="field-row-2">
+          <div class="field">
+            <label for="biz-website">Website</label>
+            <input id="biz-website" type="text" value="www.ateliernova.co" maxlength="44" />
+          </div>
+          <div class="field">
+            <label for="biz-address">Address / City</label>
+            <input id="biz-address" type="text" value="Rua da Prata 42, Lisbon" maxlength="54" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. PRO PASS (WATERMARK-FREE EXPORT) -->
+      <section class="panel">
+        <div class="section-label">
+          <span>4. Export Watermark &amp; Pro Pass</span>
+          <span id="pro-badge-pill" style="color:#94a3b8;font-size:10.5px;">FREE MODE</span>
+        </div>
+        <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
+          Free mode adds a tiny discrete <code style="color:#7dd3fc;">miaaivirtual.github.io</code> watermark. Enter your Pro Pass key to export 100% watermark-free (synced across all Mia Studio apps).
+        </p>
+        <div class="pro-row">
+          <input id="pro-key-input" type="text" placeholder="Enter key (e.g. MIA-PRO-2026-VIZ)" />
+          <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
+        </div>
+        <div id="pro-status" class="pro-status">
+          Try Pro Pass key <code style="color:#fde68a;">MIA-PRO-2026-VIZ</code> or keep using Free Mode anytime.
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT LIVE CANVAS PREVIEW -->
+    <section class="stage-col">
+      <div class="panel">
+        <div class="stage-head">
+          <div>
+            <strong style="font-size:15px;">Live 300 DPI Preview</strong>
+            <span id="format-meta" style="font-size:12.5px;color:#94a3b8;margin-left:8px;">Business Card · 85 × 55 mm · 1004 × 650 px</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="download-png-btn" class="btn btn-primary" type="button">⬇ Download High-Res PNG</button>
+            <button id="print-pdf-btn" class="btn btn-gold" type="button">🖨️ Print / Save Print-Ready PDF</button>
+          </div>
+        </div>
+
+        <div class="canvas-shell">
+          <canvas id="print-canvas" width="1004" height="650"></canvas>
+        </div>
+
+        <div class="stage-foot">
+          <span id="print-hint">📄 Print / PDF outputs an exact <strong>A4 sheet with 10 Business Cards (2×5) + cut crop marks</strong>. Enable "Background graphics" in your print dialog.</span>
+          <div class="print-opt-wrap flyer-only">
+            <label for="flyer-print-scale" style="font-size:12px;color:#cbd5e1;font-weight:600;">PDF Sheet:</label>
+            <select id="flyer-print-scale">
+              <option value="a5-crop">Exact A5 on A4 + Crop Marks</option>
+              <option value="a4-full">Full-Page A4 Fit</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM OPTIONAL CANVA PRINT CTA -->
+  <section class="cta-banner">
+    <div class="cta-card">
+      <div>
+        <h3>📦 Prefer home delivery printing on thick matte or glossy cardstock?</h3>
+        <p>Download your 300 DPI PNG above or open Canva to order professional doorstep delivery prints in minutes.</p>
+      </div>
+      <div>
+        <a id="canva-print-cta" class="cta-pill" href="https://www.canva.com/" target="_blank" rel="noopener noreferrer">Prefer home delivery printing? Open in Canva →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEDICATED PRINT-ONLY A4 SHEET -->
+  <div id="print-sheet" aria-hidden="true"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const canvas = document.getElementById('print-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const formatMeta = document.getElementById('format-meta');
+      const printHint = document.getElementById('print-hint');
+      const printSheet = document.getElementById('print-sheet');
+      const flyerPrintScale = document.getElementById('flyer-print-scale');
+
+      const logoInput = document.getElementById('logo-input');
+      const logoName = document.getElementById('logo-name');
+      const clearLogoBtn = document.getElementById('clear-logo-btn');
+
+      const bizNameInput = document.getElementById('biz-name');
+      const bizTaglineInput = document.getElementById('biz-tagline');
+      const promoBadgeInput = document.getElementById('promo-badge');
+      const bizServicesInput = document.getElementById('biz-services');
+      const bizPhoneInput = document.getElementById('biz-phone');
+      const bizEmailInput = document.getElementById('biz-email');
+      const bizWebsiteInput = document.getElementById('biz-website');
+      const bizAddressInput = document.getElementById('biz-address');
+
+      const downloadPngBtn = document.getElementById('download-png-btn');
+      const printPdfBtn = document.getElementById('print-pdf-btn');
+
+      const proKeyInput = document.getElementById('pro-key-input');
+      const proUnlockBtn = document.getElementById('pro-unlock-btn');
+      const proStatus = document.getElementById('pro-status');
+      const proBadgePill = document.getElementById('pro-badge-pill');
+
+      const THEMES = {
+        'luxury-gold': {
+          name: 'Luxury Dark Gold',
+          isLight: false,
+          bg1: '#141210',
+          bg2: '#070707',
+          glow1: 'rgba(217, 173, 74, 0.24)',
+          glow2: 'rgba(180, 128, 38, 0.14)',
+          accent: '#e5be67',
+          accent2: '#b88933',
+          textPrimary: '#fdf8ee',
+          textSecondary: '#d6ccb8',
+          textMuted: '#a69b86',
+          frame: 'rgba(229, 190, 103, 0.55)',
+          panelBg: 'rgba(229, 190, 103, 0.08)',
+          badgeBg: 'rgba(229, 190, 103, 0.16)',
+          badgeText: '#fde68a',
+          titleFont: '"Playfair Display", Georgia, serif',
+          motif: 'luxury'
+        },
+        'minimal-white': {
+          name: 'Clean Minimal White',
+          isLight: true,
+          bg1: '#ffffff',
+          bg2: '#f3f5f8',
+          glow1: 'rgba(15, 23, 42, 0.04)',
+          glow2: 'rgba(56, 189, 248, 0.06)',
+          accent: '#0f172a',
+          accent2: '#2563eb',
+          textPrimary: '#0f172a',
+          textSecondary: '#334155',
+          textMuted: '#64748b',
+          frame: 'rgba(15, 23, 42, 0.18)',
+          panelBg: 'rgba(15, 23, 42, 0.045)',
+          badgeBg: '#0f172a',
+          badgeText: '#ffffff',
+          titleFont: '"Space Grotesk", sans-serif',
+          motif: 'minimal'
+        },
+        'cyber-neon': {
+          name: 'Cyber Tech Neon',
+          isLight: false,
+          bg1: '#07122b',
+          bg2: '#030612',
+          glow1: 'rgba(56, 189, 248, 0.34)',
+          glow2: 'rgba(236, 72, 153, 0.26)',
+          accent: '#38bdf8',
+          accent2: '#f472b6',
+          textPrimary: '#f8fafc',
+          textSecondary: '#cbd5e1',
+          textMuted: '#94a3b8',
+          frame: 'rgba(56, 189, 248, 0.52)',
+          panelBg: 'rgba(56, 189, 248, 0.09)',
+          badgeBg: 'rgba(236, 72, 153, 0.2)',
+          badgeText: '#fbcfe8',
+          titleFont: '"Space Grotesk", sans-serif',
+          motif: 'cyber'
+        },
+        'warm-cafe': {
+          name: 'Warm Café / Craft',
+          isLight: true,
+          bg1: '#f7efe2',
+          bg2: '#eadbc6',
+          glow1: 'rgba(180, 83, 9, 0.10)',
+          glow2: 'rgba(120, 53, 15, 0.08)',
+          accent: '#9a3412',
+          accent2: '#b45309',
+          textPrimary: '#2c1810',
+          textSecondary: '#573626',
+          textMuted: '#7c5340',
+          frame: 'rgba(120, 53, 15, 0.38)',
+          panelBg: 'rgba(120, 53, 15, 0.07)',
+          badgeBg: '#9a3412',
+          badgeText: '#fff7ed',
+          titleFont: '"Playfair Display", Georgia, serif',
+          motif: 'craft'
+        },
+        'christmas': {
+          name: 'Christmas Promo',
+          isLight: false,
+          bg1: '#0d3324',
+          bg2: '#061a12',
+          glow1: 'rgba(220, 38, 38, 0.28)',
+          glow2: 'rgba(251, 191, 36, 0.22)',
+          accent: '#f59e0b',
+          accent2: '#ef4444',
+          textPrimary: '#fffdf7',
+          textSecondary: '#e2f1e8',
+          textMuted: '#b7d4c4',
+          frame: 'rgba(245, 158, 11, 0.6)',
+          panelBg: 'rgba(255, 255, 255, 0.08)',
+          badgeBg: '#dc2626',
+          badgeText: '#fef2f2',
+          titleFont: '"Playfair Display", Georgia, serif',
+          motif: 'christmas'
+        },
+        'new-year': {
+          name: 'New Year Special',
+          isLight: false,
+          bg1: '#111030',
+          bg2: '#050512',
+          glow1: 'rgba(251, 191, 36, 0.30)',
+          glow2: 'rgba(168, 85, 247, 0.24)',
+          accent: '#fcd34d',
+          accent2: '#c084fc',
+          textPrimary: '#ffffff',
+          textSecondary: '#e2e8f0',
+          textMuted: '#a5b4fc',
+          frame: 'rgba(252, 211, 77, 0.56)',
+          panelBg: 'rgba(252, 211, 77, 0.09)',
+          badgeBg: 'rgba(252, 211, 77, 0.18)',
+          badgeText: '#fef3c7',
+          titleFont: '"Space Grotesk", sans-serif',
+          motif: 'newyear'
+        }
+      };
+
+      const state = {
+        mode: 'card', // 'card' (1004x650) or 'flyer' (1748x2480)
+        theme: 'luxury-gold',
+        logo: null,
+        proUnlocked: false,
+        bizName: bizNameInput.value,
+        tagline: bizTaglineInput.value,
+        promoBadge: promoBadgeInput.value,
+        services: bizServicesInput.value,
+        phone: bizPhoneInput.value,
+        email: bizEmailInput.value,
+        website: bizWebsiteInput.value,
+        address: bizAddressInput.value
+      };
+
+      // Helper: wrap text cleanly
+      function wrapLines(text, maxWidth, font, maxLines) {
+        ctx.font = font;
+        const paragraphs = String(text || '').split('\n');
+        const lines = [];
+        for (let p = 0; p < paragraphs.length; p++) {
+          const words = paragraphs[p].trim().split(/\s+/).filter(Boolean);
+          let current = '';
+          for (let i = 0; i < words.length; i++) {
+            const test = current ? current + ' ' + words[i] : words[i];
+            if (ctx.measureText(test).width > maxWidth && current) {
+              lines.push(current);
+              current = words[i];
+            } else {
+              current = test;
+            }
+          }
+          if (current) lines.push(current);
+        }
+        return lines.slice(0, maxLines);
+      }
+
+      // Deterministic pseudo-random for crisp static festive motifs
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return function () {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function drawSnowflake(cx, cy, r, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = Math.max(1.2, r * 0.12);
+        ctx.lineCap = 'round';
+        for (let a = 0; a < 6; a++) {
+          const ang = (Math.PI / 3) * a;
+          const x2 = cx + Math.cos(ang) * r;
+          const y2 = cy + Math.sin(ang) * r;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(x2, y2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawFireworkBurst(cx, cy, radius, color) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        const rays = 14;
+        for (let i = 0; i < rays; i++) {
+          const ang = (Math.PI * 2 * i) / rays;
+          const inner = radius * 0.28;
+          const outer = radius * (i % 2 === 0 ? 1 : 0.72);
+          ctx.lineWidth = i % 2 === 0 ? 2.4 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * inner, cy + Math.sin(ang) * inner);
+          ctx.lineTo(cx + Math.cos(ang) * outer, cy + Math.sin(ang) * outer);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(cx + Math.cos(ang) * (outer + 4), cy + Math.sin(ang) * (outer + 4), 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawThemeBackground(w, h, th, isFlyer) {
+        // 1. Base gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+        bgGrad.addColorStop(0, th.bg1);
+        bgGrad.addColorStop(1, th.bg2);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, w, h);
+
+        // 2. Ambient radial glows
+        const g1 = ctx.createRadialGradient(w * 0.16, h * 0.14, 10, w * 0.16, h * 0.14, Math.max(w, h) * 0.65);
+        g1.addColorStop(0, th.glow1);
+        g1.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, w, h);
+
+        const g2 = ctx.createRadialGradient(w * 0.88, h * 0.86, 10, w * 0.88, h * 0.86, Math.max(w, h) * 0.62);
+        g2.addColorStop(0, th.glow2);
+        g2.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, w, h);
+
+        // 3. Motif-specific accents
+        const rand = seededRand(isFlyer ? 20269 : 20261);
+
+        if (th.motif === 'luxury') {
+          // Subtle diagonal gold sheen
+          ctx.save();
+          ctx.strokeStyle = 'rgba(229, 190, 103, 0.08)';
+          ctx.lineWidth = isFlyer ? 3 : 2;
+          for (let i = -h; i < w + h; i += isFlyer ? 96 : 64) {
+            ctx.beginPath();
+            ctx.moveTo(i, 0);
+            ctx.lineTo(i - h * 0.4, h);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (th.motif === 'minimal') {
+          // Crisp architectural left accent stripe
+          ctx.save();
+          ctx.fillStyle = th.accent2;
+          ctx.fillRect(0, 0, isFlyer ? 26 : 16, h);
+          ctx.restore();
+        } else if (th.motif === 'cyber') {
+          // Neon dot grid + glowing top/bottom edge bars
+          ctx.save();
+          ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+          const step = isFlyer ? 60 : 38;
+          for (let x = step; x < w; x += step) {
+            for (let y = step; y < h; y += step) {
+              ctx.fillRect(x, y, 2.5, 2.5);
+            }
+          }
+          const barGrad = ctx.createLinearGradient(0, 0, w, 0);
+          barGrad.addColorStop(0, th.accent);
+          barGrad.addColorStop(1, th.accent2);
+          ctx.fillStyle = barGrad;
+          ctx.fillRect(0, 0, w, isFlyer ? 16 : 10);
+          ctx.fillRect(0, h - (isFlyer ? 16 : 10), w, isFlyer ? 16 : 10);
+          ctx.restore();
+        } else if (th.motif === 'craft') {
+          // Subtle paper grain specks + warm stitched border feel
+          ctx.save();
+          ctx.fillStyle = 'rgba(120, 53, 15, 0.06)';
+          const count = isFlyer ? 280 : 120;
+          for (let i = 0; i < count; i++) {
+            ctx.fillRect(rand() * w, rand() * h, 3, 3);
+          }
+          ctx.restore();
+        } else if (th.motif === 'christmas') {
+          // Festive crimson top ribbon + delicate snowflakes
+          ctx.save();
+          ctx.fillStyle = '#b91c1c';
+          ctx.fillRect(0, 0, w, isFlyer ? 24 : 14);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fillRect(0, isFlyer ? 24 : 14, w, isFlyer ? 6 : 4);
+          const flakes = isFlyer ? 26 : 14;
+          for (let i = 0; i < flakes; i++) {
+            const fx = rand() * w;
+            const fy = rand() * h;
+            const fr = (isFlyer ? 16 : 9) + rand() * (isFlyer ? 26 : 14);
+            drawSnowflake(fx, fy, fr, 'rgba(255, 255, 255, 0.14)');
+          }
+          ctx.restore();
+        } else if (th.motif === 'newyear') {
+          // Champagne starbursts & confetti dots
+          drawFireworkBurst(w * 0.86, h * 0.17, isFlyer ? 160 : 88, 'rgba(252, 211, 77, 0.24)');
+          drawFireworkBurst(w * 0.14, h * 0.84, isFlyer ? 130 : 68, 'rgba(192, 132, 252, 0.20)');
+          ctx.save();
+          const sparks = isFlyer ? 70 : 35;
+          for (let i = 0; i < sparks; i++) {
+            ctx.fillStyle = i % 3 === 0 ? 'rgba(252, 211, 77, 0.35)' : 'rgba(255, 255, 255, 0.22)';
+            ctx.beginPath();
+            ctx.arc(rand() * w, rand() * h, 2 + rand() * (isFlyer ? 5 : 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        // 4. Outer framing border
+        const pad = isFlyer ? 58 : 34;
+        ctx.save();
+        ctx.strokeStyle = th.frame;
+        ctx.lineWidth = isFlyer ? 3 : 2;
+        if (th.motif === 'craft') {
+          ctx.setLineDash([12, 8]);
+        }
+        ctx.beginPath();
+        ctx.roundRect(pad, pad, w - pad * 2, h - pad * 2, isFlyer ? 24 : 16);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawLogoBox(x, y, boxSize, th) {
+        if (!state.logo) return false;
+        const img = state.logo;
+        ctx.save();
+        // Clean rounded frame behind logo
+        ctx.fillStyle = th.isLight ? 'rgba(15,23,42,0.05)' : 'rgba(255,255,255,0.07)';
+        ctx.strokeStyle = th.frame;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(x, y, boxSize, boxSize, boxSize * 0.2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Contain-fit logo inside box with small inner padding
+        const pad = boxSize * 0.12;
+        const maxD = boxSize - pad * 2;
+        const scale = Math.min(maxD / img.width, maxD / img.height);
+        const dw = img.width * scale;
+        const dh = img.height * scale;
+        ctx.beginPath();
+        ctx.roundRect(x + 2, y + 2, boxSize - 4, boxSize - 4, boxSize * 0.18);
+        ctx.clip();
+        ctx.drawImage(img, x + (boxSize - dw) / 2, y + (boxSize - dh) / 2, dw, dh);
+        ctx.restore();
+        return true;
+      }
+
+      function drawWatermark(w, h, th, isFlyer) {
+        if (state.proUnlocked) return;
+        ctx.save();
+        const fontSize = isFlyer ? 24 : 15;
+        ctx.font = '600 ' + fontSize + 'px "Inter", sans-serif';
+        ctx.fillStyle = th.isLight ? 'rgba(15, 23, 42, 0.32)' : 'rgba(248, 250, 252, 0.34)';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        const padX = isFlyer ? 84 : 50;
+        const padY = isFlyer ? 78 : 46;
+        ctx.fillText('miaaivirtual.github.io', w - padX, h - padY);
+        ctx.restore();
+      }
+
+      function drawBusinessCard(th) {
+        const w = canvas.width;  // 1004
+        const h = canvas.height; // 650
+        drawThemeBackground(w, h, th, false);
+
+        const pad = 64;
+        const contentW = w - pad * 2;
+
+        // Top section: Logo (optional) + Brand Name & Tagline
+        let textStartX = pad;
+        let textMaxW = contentW;
+        const topY = 74;
+
+        if (state.logo) {
+          const logoSize = 118;
+          drawLogoBox(pad, topY, logoSize, th);
+          textStartX = pad + logoSize + 28;
+          textMaxW = w - pad - textStartX;
+        }
+
+        // Brand Name
+        const nameFont = '700 48px ' + th.titleFont;
+        const nameLines = wrapLines(state.bizName || 'YOUR BRAND NAME', textMaxW, nameFont, 2);
+        ctx.save();
+        ctx.font = nameFont;
+        ctx.fillStyle = th.textPrimary;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        let curY = state.logo && nameLines.length === 1 ? topY + 12 : topY + 2;
+        for (let i = 0; i < nameLines.length; i++) {
+          ctx.fillText(nameLines[i], textStartX, curY + i * 54);
+        }
+        ctx.restore();
+
+        curY += nameLines.length * 54 + 12;
+
+        // Tagline / Role
+        const tagFont = '600 22px "Inter", sans-serif';
+        const tagLines = wrapLines(state.tagline || '', textMaxW, tagFont, 2);
+        ctx.save();
+        ctx.font = tagFont;
+        ctx.fillStyle = th.accent;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i < tagLines.length; i++) {
+          ctx.fillText(tagLines[i], textStartX, curY + i * 29);
+        }
+        ctx.restore();
+
+        // Divider accent bar
+        const divY = Math.max(curY + tagLines.length * 29 + 34, 248);
+        ctx.save();
+        ctx.fillStyle = th.accent;
+        ctx.beginPath();
+        ctx.roundRect(pad, divY, 110, 5, 999);
+        ctx.fill();
+        ctx.strokeStyle = th.frame;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad + 128, divY + 2.5);
+        ctx.lineTo(w - pad, divY + 2.5);
+        ctx.stroke();
+        ctx.restore();
+
+        // Contact details block (2x2 clean grid in lower half)
+        const items = [
+          { icon: '📞', label: 'PHONE / WHATSAPP', val: state.phone },
+          { icon: '✉️', label: 'EMAIL', val: state.email },
+          { icon: '🌐', label: 'WEBSITE', val: state.website },
+          { icon: '📍', label: 'LOCATION', val: state.address }
+        ].filter(function (it) { return (it.val || '').trim().length > 0; });
+
+        const gridTop = divY + 42;
+        const colW = (contentW - 28) / 2;
+        const rowH = 112;
+
+        for (let i = 0; i < items.length; i++) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const bx = pad + col * (colW + 28);
+          const by = gridTop + row * rowH;
+
+          // Subtle info pill card
+          ctx.save();
+          ctx.fillStyle = th.panelBg;
+          ctx.beginPath();
+          ctx.roundRect(bx, by, colW, 88, 14);
+          ctx.fill();
+
+          ctx.font = '700 14px "Inter", sans-serif';
+          ctx.fillStyle = th.accent;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'top';
+          ctx.fillText(items[i].icon + '  ' + items[i].label, bx + 18, by + 16);
+
+          const valFont = '600 22px "Inter", sans-serif';
+          ctx.font = valFont;
+          ctx.fillStyle = th.textPrimary;
+          const valLines = wrapLines(items[i].val, colW - 36, valFont, 1);
+          ctx.fillText(valLines[0] || '', bx + 18, by + 44);
+          ctx.restore();
+        }
+
+        drawWatermark(w, h, th, false);
+      }
+
+      function drawPromoFlyer(th) {
+        const w = canvas.width;  // 1748
+        const h = canvas.height; // 2480
+        drawThemeBackground(w, h, th, true);
+
+        const pad = 128;
+        const contentW = w - pad * 2;
+        let curY = 148;
+
+        // 1. Optional Logo centered at top
+        if (state.logo) {
+          const logoSize = 210;
+          drawLogoBox((w - logoSize) / 2, curY, logoSize, th);
+          curY += logoSize + 48;
+        }
+
+        // 2. Promo Badge Pill
+        const badgeText = (state.promoBadge || '').trim().toUpperCase();
+        if (badgeText) {
+          const badgeFont = '800 32px "Inter", sans-serif';
+          ctx.font = badgeFont;
+          const tw = ctx.measureText(badgeText).width;
+          const pillW = Math.min(contentW, tw + 76);
+          const pillH = 74;
+          const pillX = (w - pillW) / 2;
+
+          ctx.save();
+          ctx.fillStyle = th.badgeBg;
+          ctx.strokeStyle = th.accent;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(pillX, curY, pillW, pillH, 999);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = th.badgeText;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(badgeText, w / 2, curY + pillH / 2 + 2);
+          ctx.restore();
+
+          curY += pillH + 58;
+        }
+
+        // 3. Brand / Headline Title
+        const titleFont = '700 108px ' + th.titleFont;
+        const titleLines = wrapLines(state.bizName || 'YOUR BRAND NAME', contentW, titleFont, 3);
+        ctx.save();
+        ctx.font = titleFont;
+        ctx.fillStyle = th.textPrimary;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i < titleLines.length; i++) {
+          ctx.fillText(titleLines[i], w / 2, curY + i * 120);
+        }
+        ctx.restore();
+
+        curY += titleLines.length * 120 + 28;
+
+        // 4. Tagline
+        const tagFont = '600 42px "Inter", sans-serif';
+        const tagLines = wrapLines(state.tagline || '', contentW * 0.92, tagFont, 2);
+        ctx.save();
+        ctx.font = tagFont;
+        ctx.fillStyle = th.accent;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        for (let i = 0; i < tagLines.length; i++) {
+          ctx.fillText(tagLines[i], w / 2, curY + i * 54);
+        }
+        ctx.restore();
+
+        curY += tagLines.length * 54 + 48;
+
+        // Accent center bar
+        ctx.save();
+        ctx.fillStyle = th.accent;
+        ctx.beginPath();
+        ctx.roundRect((w - 220) / 2, curY, 220, 9, 999);
+        ctx.fill();
+        ctx.restore();
+
+        curY += 66;
+
+        // 5. Services / Offer Highlight Box
+        const rawLines = String(state.services || '')
+          .split('\n')
+          .map(function (l) { return l.trim(); })
+          .filter(Boolean)
+          .slice(0, 6);
+
+        const footerTop = h - 460;
+        const boxH = Math.max(320, Math.min(footerTop - curY - 54, rawLines.length * 108 + 120));
+
+        if (rawLines.length > 0) {
+          ctx.save();
+          ctx.fillStyle = th.panelBg;
+          ctx.strokeStyle = th.frame;
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.roundRect(pad, curY, contentW, boxH, 30);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.font = '800 28px "Inter", sans-serif';
+          ctx.fillStyle = th.accent;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillText('SERVICES & SPECIAL HIGHLIGHTS', w / 2, curY + 42);
+
+          const itemFont = '600 40px "Inter", sans-serif';
+          ctx.font = itemFont;
+          ctx.fillStyle = th.textPrimary;
+          ctx.textAlign = 'left';
+          const listX = pad + 78;
+          const startItemY = curY + 114;
+          const stepY = Math.min(102, (boxH - 146) / Math.max(1, rawLines.length));
+
+          for (let i = 0; i < rawLines.length; i++) {
+            const iy = startItemY + i * stepY;
+            // Bullet dot
+            ctx.fillStyle = th.accent;
+            ctx.beginPath();
+            ctx.arc(listX - 28, iy + 22, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = th.textPrimary;
+            const wrapped = wrapLines(rawLines[i], contentW - 140, itemFont, 1);
+            ctx.fillText(wrapped[0] || '', listX, iy);
+          }
+          ctx.restore();
+        }
+
+        // 6. Contact Footer Panel
+        const fY = footerTop;
+        const fH = 315;
+        ctx.save();
+        ctx.fillStyle = th.panelBg;
+        ctx.strokeStyle = th.frame;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(pad, fY, contentW, fH, 26);
+        ctx.fill();
+        ctx.stroke();
+
+        const contacts = [
+          { icon: '📞', text: state.phone },
+          { icon: '✉️', text: state.email },
+          { icon: '🌐', text: state.website },
+          { icon: '📍', text: state.address }
+        ].filter(function (c) { return (c.text || '').trim().length > 0; });
+
+        const colW = (contentW - 90) / 2;
+        ctx.font = '600 34px "Inter", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i < contacts.length; i++) {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          const cx = pad + 48 + col * (colW + 30);
+          const cy = fY + 95 + row * 120;
+          ctx.fillStyle = th.textPrimary;
+          const line = wrapLines(contacts[i].icon + '  ' + contacts[i].text, colW, '600 34px "Inter", sans-serif', 1);
+          ctx.fillText(line[0] || '', cx, cy);
+        }
+        ctx.restore();
+
+        drawWatermark(w, h, th, true);
+      }
+
+      function draw() {
+        const th = THEMES[state.theme] || THEMES['luxury-gold'];
+        if (state.mode === 'flyer') {
+          drawPromoFlyer(th);
+        } else {
+          drawBusinessCard(th);
+        }
+      }
+
+      // Build SVG crop marks for A4 Business Card sheet (10 cards: 2x5 of 85x55mm, offset left=20mm top=11mm)
+      function buildCardCropMarksSvg() {
+        const xs = [20, 105, 190];
+        const ys = [11, 66, 121, 176, 231, 286];
+        const lines = [];
+        // Top & bottom vertical tick marks
+        for (let i = 0; i < xs.length; i++) {
+          const x = xs[i];
+          lines.push('<line x1="' + x + '" y1="3" x2="' + x + '" y2="9" />');
+          lines.push('<line x1="' + x + '" y1="288" x2="' + x + '" y2="294" />');
+        }
+        // Left & right horizontal tick marks
+        for (let j = 0; j < ys.length; j++) {
+          const y = ys[j];
+          lines.push('<line x1="12" y1="' + y + '" x2="18" y2="' + y + '" />');
+          lines.push('<line x1="192" y1="' + y + '" x2="198" y2="' + y + '" />');
+        }
+        return (
+          '<svg class="sheet-crop-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg">' +
+          '<g stroke="#334155" stroke-width="0.25" stroke-linecap="square">' +
+          lines.join('') +
+          '</g></svg>'
+        );
+      }
+
+      // Build SVG crop marks for A5 Flyer centered on A4 (left=31mm, top=43.5mm, w=148mm, h=210mm)
+      function buildA5CropMarksSvg() {
+        const x1 = 31, x2 = 179, y1 = 43.5, y2 = 253.5;
+        const lines = [
+          // Top-left
+          '<line x1="' + x1 + '" y1="' + (y1 - 8) + '" x2="' + x1 + '" y2="' + (y1 - 2) + '" />',
+          '<line x1="' + (x1 - 8) + '" y1="' + y1 + '" x2="' + (x1 - 2) + '" y2="' + y1 + '" />',
+          // Top-right
+          '<line x1="' + x2 + '" y1="' + (y1 - 8) + '" x2="' + x2 + '" y2="' + (y1 - 2) + '" />',
+          '<line x1="' + (x2 + 2) + '" y1="' + y1 + '" x2="' + (x2 + 8) + '" y2="' + y1 + '" />',
+          // Bottom-left
+          '<line x1="' + x1 + '" y1="' + (y2 + 2) + '" x2="' + x1 + '" y2="' + (y2 + 8) + '" />',
+          '<line x1="' + (x1 - 8) + '" y1="' + y2 + '" x2="' + (x1 - 2) + '" y2="' + y2 + '" />',
+          // Bottom-right
+          '<line x1="' + x2 + '" y1="' + (y2 + 2) + '" x2="' + x2 + '" y2="' + (y2 + 8) + '" />',
+          '<line x1="' + (x2 + 2) + '" y1="' + y2 + '" x2="' + (x2 + 8) + '" y2="' + y2 + '" />'
+        ];
+        return (
+          '<svg class="sheet-crop-svg" viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg">' +
+          '<g stroke="#334155" stroke-width="0.3" stroke-linecap="square">' +
+          lines.join('') +
+          '</g></svg>'
+        );
+      }
+
+      // Mode switchers
+      document.querySelectorAll('[data-mode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-mode]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.mode = btn.getAttribute('data-mode');
+          if (state.mode === 'flyer') {
+            document.body.classList.add('mode-flyer');
+            canvas.width = 1748;
+            canvas.height = 2480;
+            formatMeta.textContent = 'Promo Flyer · A5 Vertical (148 × 210 mm) · 1748 × 2480 px';
+            printHint.innerHTML = '📄 Print / PDF outputs your crisp <strong>A5 Flyer with crop marks on A4</strong> (or Full-Page A4). Enable "Background graphics" in print settings.';
+          } else {
+            document.body.classList.remove('mode-flyer');
+            canvas.width = 1004;
+            canvas.height = 650;
+            formatMeta.textContent = 'Business Card · 85 × 55 mm (EU) · 1004 × 650 px';
+            printHint.innerHTML = '📄 Print / PDF outputs an exact <strong>A4 sheet with 10 Business Cards (2×5) + cut crop marks</strong>. Enable "Background graphics" in your print dialog.';
+          }
+          draw();
+        });
+      });
+
+      // Theme switchers
+      document.querySelectorAll('[data-theme]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('[data-theme]').forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          state.theme = btn.getAttribute('data-theme');
+          draw();
+        });
+      });
+
+      // Logo upload
+      logoInput.addEventListener('change', function (e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            state.logo = img;
+            logoName.textContent = file.name;
+            clearLogoBtn.style.display = 'inline';
+            draw();
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      clearLogoBtn.addEventListener('click', function () {
+        state.logo = null;
+        logoInput.value = '';
+        logoName.textContent = 'Upload PNG, SVG, JPG or WebP…';
+        clearLogoBtn.style.display = 'none';
+        draw();
+      });
+
+      // Live input bindings
+      bizNameInput.addEventListener('input', function () { state.bizName = bizNameInput.value; draw(); });
+      bizTaglineInput.addEventListener('input', function () { state.tagline = bizTaglineInput.value; draw(); });
+      promoBadgeInput.addEventListener('input', function () { state.promoBadge = promoBadgeInput.value; draw(); });
+      bizServicesInput.addEventListener('input', function () { state.services = bizServicesInput.value; draw(); });
+      bizPhoneInput.addEventListener('input', function () { state.phone = bizPhoneInput.value; draw(); });
+      bizEmailInput.addEventListener('input', function () { state.email = bizEmailInput.value; draw(); });
+      bizWebsiteInput.addEventListener('input', function () { state.website = bizWebsiteInput.value; draw(); });
+      bizAddressInput.addEventListener('input', function () { state.address = bizAddressInput.value; draw(); });
+
+      // Pro Pass Unlock (shared key & localStorage with visualizer.html)
+      const VALID_KEYS = ['MIA-PRO-2026-VIZ', 'MIA-PRO-2026', 'L81-STUDIO-PRO'];
+      function applyProUnlock(unlocked, message) {
+        state.proUnlocked = unlocked;
+        if (unlocked) {
+          proBadgePill.textContent = 'PRO UNLOCKED ✓';
+          proBadgePill.style.color = '#34d399';
+          proStatus.innerHTML = '<span style="color:#6ee7b7;font-weight:600;">✓ Pro Pass active!</span> 100% watermark-free 300 DPI PNG &amp; Print-Ready PDF unlocked.';
+        } else {
+          proBadgePill.textContent = 'FREE MODE';
+          proBadgePill.style.color = '#94a3b8';
+          if (message) {
+            proStatus.innerHTML = message;
+          }
+        }
+        draw();
+      }
+
+      try {
+        if (localStorage.getItem('mia_viz_pro_unlocked') === '1') {
+          applyProUnlock(true);
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted environments
+      }
+
+      proUnlockBtn.addEventListener('click', function () {
+        const val = (proKeyInput.value || '').trim().toUpperCase();
+        if (VALID_KEYS.indexOf(val) !== -1 || /^MIA-PRO-\d{4}-[A-Z0-9]{3,}$/.test(val)) {
+          try {
+            localStorage.setItem('mia_viz_pro_unlocked', '1');
+          } catch (err) {
+            // Ignore storage errors
+          }
+          applyProUnlock(true);
+        } else {
+          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Try demo key <code>MIA-PRO-2026-VIZ</code> or <a class="pro-link" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
+        }
+      });
+
+      // 1-Click High-Res PNG Download
+      downloadPngBtn.addEventListener('click', function () {
+        draw();
+        const link = document.createElement('a');
+        const slug = (state.bizName || 'mia-print')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '')
+          .slice(0, 40);
+        const suffix = state.mode === 'flyer' ? 'flyer-a5-300dpi' : 'business-card-85x55mm-300dpi';
+        link.download = (slug || 'mia-print') + '-' + suffix + '.png';
+        link.href = canvas.toDataURL('image/png', 1.0);
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+      // 1-Click Print / Save Print-Ready PDF
+      printPdfBtn.addEventListener('click', function () {
+        draw();
+        const dataUrl = canvas.toDataURL('image/png', 1.0);
+        let html = '';
+
+        if (state.mode === 'card') {
+          let cells = '';
+          for (let i = 0; i < 10; i++) {
+            cells += '<div class="sheet-card-cell"><img src="' + dataUrl + '" alt="Business Card" /></div>';
+          }
+          html = '<div class="sheet-cards-grid">' + cells + '</div>' + buildCardCropMarksSvg();
+        } else {
+          const scaleMode = flyerPrintScale.value;
+          if (scaleMode === 'a4-full') {
+            html = '<div class="sheet-flyer-a4"><img src="' + dataUrl + '" alt="Promo Flyer A4" /></div>';
+          } else {
+            html = '<div class="sheet-flyer-a5"><img src="' + dataUrl + '" alt="Promo Flyer A5" /></div>' + buildA5CropMarksSvg();
+          }
+        }
+
+        printSheet.innerHTML = html;
+
+        const imgs = Array.prototype.slice.call(printSheet.querySelectorAll('img'));
+        Promise.all(imgs.map(function (im) {
+          if (im.decode) {
+            return im.decode().catch(function () {});
+          }
+          return Promise.resolve();
+        })).then(function () {
+          window.print();
+        });
+      });
+
+      // Wait for Google Fonts before crisp initial render
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(draw);
+      }
+      draw();
+    })();
+  </script>
+</body>
+</html>
