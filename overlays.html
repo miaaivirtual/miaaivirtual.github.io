@@ -3,233 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Overlays &amp; LUTs — Mia's Corner | OBS Streamer Packs &amp; Cinema Presets</title>
-  <meta name="description" content="Animated Cyber-Neon &amp; OLED OBS Streamer Overlay Packs + 12 Cinema .cube LUTs and Lightroom .xmp Presets. Live interactive preview &amp; Before/After slider." />
-  <link rel="icon" href="assets/mia-avatar.jpg" />
+  <title>Twitch &amp; OBS Streamer Overlays (4 Themes + Bundle) · Mia's Corner</title>
+  <meta name="description" content="4 animated 60fps HTML5 OBS Streamer Overlay Packs for Twitch, YouTube Live & Kick: Cyber-Neon OLED, Cozy Lo-Fi Cafe, Tactical FPS Esports & Sakura Anime." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
   <style>
-    :root { --bg:#070b14; --card:#0f172a; --line:rgba(148,163,184,.18); --txt:#f8fafc; --muted:#94a3b8; --cyan:#22d3ee; --pink:#ec4899; --purple:#a855f7; --gold:#fbbf24; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 15% 10%, rgba(34,211,238,.12), transparent 40%), radial-gradient(circle at 85% 20%, rgba(236,72,153,.10), transparent 40%), var(--bg); color:var(--txt); line-height:1.6; min-height:100vh; }
-    header { position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:rgba(7,11,20,.84); border-bottom:1px solid var(--line); }
-    .nav { max-width:1160px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; font-weight:800; font-size:16px; }
-    .brand img { width:34px; height:34px; border-radius:50%; border:2px solid var(--cyan); object-fit:cover; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tabs a { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px; border:1px solid transparent; transition:.2s; }
-    .tabs a:hover { color:#fff; border-color:var(--line); }
-    .tabs a.active { color:#070b14; background:linear-gradient(135deg,var(--cyan),#38bdf8); font-weight:800; }
-    main { max-width:1120px; margin:0 auto; padding:42px 20px 80px; }
-    .hero { text-align:center; max-width:780px; margin:0 auto 48px; }
-    .pill { display:inline-block; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--cyan); border:1px solid rgba(34,211,238,.35); background:rgba(34,211,238,.08); margin-bottom:14px; }
-    h1 { font-size:clamp(30px,5vw,48px); font-weight:900; line-height:1.12; margin-bottom:14px; }
-    .hero p { color:var(--muted); font-size:16px; }
-    .panel { background:rgba(15,23,42,.82); border:1px solid var(--line); border-radius:22px; padding:28px; margin-bottom:36px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
-    .panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:22px; }
-    .panel-head h2 { font-size:26px; font-weight:800; }
-    .price-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-    .price { font-size:26px; font-weight:900; color:var(--gold); }
-    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:12px; font-weight:800; font-size:14px; text-decoration:none; border:none; cursor:pointer; transition:.2s; }
-    .btn-primary { background:linear-gradient(135deg,var(--cyan),var(--purple)); color:#06101f; }
-    .btn-primary:hover { transform:translateY(-2px); filter:brightness(1.08); }
-    .btn-ghost { background:rgba(255,255,255,.06); color:#e2e8f0; border:1px solid var(--line); }
-    .btn-ghost.active, .btn-ghost:hover { border-color:var(--cyan); color:#fff; background:rgba(34,211,238,.14); }
-    /* Interactive OBS Preview */
-    .obs-controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
-    .obs-stage { position:relative; width:100%; aspect-ratio:16/9; border-radius:16px; overflow:hidden; border:1px solid rgba(34,211,238,.35); background:#05070f; }
-    #obs-canvas { position:absolute; inset:0; width:100%; height:100%; }
-    .obs-content { position:relative; z-index:2; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px; }
-    .obs-badge { display:inline-flex; align-items:center; gap:8px; padding:6px 16px; border-radius:999px; font-size:12px; font-weight:800; letter-spacing:.2em; border:1.5px solid var(--cyan); color:var(--cyan); background:rgba(5,7,15,.75); margin-bottom:14px; }
-    .obs-title { font-size:clamp(24px,4.5vw,52px); font-weight:900; letter-spacing:-.02em; text-transform:uppercase; }
-    .obs-sub { color:#cbd5e1; font-size:clamp(13px,1.8vw,18px); margin-top:6px; }
-    .obs-webcam { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; z-index:3; }
-    .obs-webcam-bg { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; display:none; z-index:2; }
-    .grid-specs { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:20px; }
-    .spec { background:rgba(7,11,20,.7); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:13px; color:#cbd5e1; }
-    .spec b { display:block; color:#fff; margin-bottom:4px; font-size:14px; }
-    /* Before / After LUT Slider */
-    .ba-wrap { position:relative; width:100%; max-width:860px; margin:0 auto; aspect-ratio:3/2; border-radius:16px; overflow:hidden; border:1px solid var(--line); user-select:none; }
-    .ba-wrap img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; pointer-events:none; }
-    .ba-after { clip-path:inset(0 0 0 50%); }
-    .ba-divider { position:absolute; top:0; bottom:0; left:50%; width:3px; background:#fff; box-shadow:0 0 14px rgba(34,211,238,.9); pointer-events:none; }
-    .ba-label { position:absolute; top:14px; padding:5px 12px; border-radius:999px; font-size:11px; font-weight:800; letter-spacing:.1em; background:rgba(7,11,20,.78); border:1px solid var(--line); }
-    .ba-label.left { left:14px; color:#cbd5e1; }
-    .ba-label.right { right:14px; color:var(--cyan); border-color:rgba(34,211,238,.5); }
-    .ba-range { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; z-index:5; }
-    .tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:16px; justify-content:center; }
-    .tag { font-size:12px; padding:5px 11px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid var(--line); color:#cbd5e1; }
-    footer { text-align:center; padding:32px 20px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
-    footer a { color:var(--cyan); text-decoration:none; }
+    .sim-stage {
+      position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border-hi); background: #030612; margin-top: 16px;
+    }
+    .sim-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .sim-overlay {
+      position: relative; z-index: 2; width: 100%; height: 100%;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; padding: 24px;
+    }
+    .sim-badge {
+      padding: 7px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      letter-spacing: .16em; text-transform: uppercase; border: 1.5px solid var(--cyan); color: var(--cyan);
+      background: rgba(5, 8, 20, 0.72);
+    }
+    .sim-title {
+      font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 4.5vw, 56px);
+      font-weight: 700; margin-top: 14px; letter-spacing: .04em;
+    }
+    .sim-sub { color: #cbd5e1; font-size: clamp(13px, 1.6vw, 18px); margin-top: 8px; }
   </style>
 </head>
 <body>
-  <header>
-    <nav class="nav">
-      <a class="brand" href="index.html"><img src="assets/mia-avatar.jpg" alt="Mia's Corner" /><span>Mia's Corner</span></a>
-      <div class="tabs">
-        <a href="index.html#apps">Studio Apps</a>
-        <a href="overlays.html" class="active">Overlays &amp; LUTs</a>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia" />
+        <span>Mia's Corner</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="apps.html">Studio Apps</a>
+        <a class="active" href="overlays.html">Overlays</a>
+        <a href="luts.html">LUTs</a>
         <a href="audio.html">Audio &amp; SFX</a>
-        <a href="gaming.html">Gaming &amp; Gear</a>
-        <a href="index.html#kits">Templates &amp; Kits</a>
-        <a href="index.html#ask-mia">Ask Mia</a>
-      </div>
-    </nav>
+        <a href="kits.html">Kits</a>
+        <a href="gaming.html">Gaming</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 21:45</a>
+    </div>
   </header>
 
-  <main>
-    <div class="hero">
-      <span class="pill">Creator Visual Assets</span>
-      <h1>Streamer Overlays &amp; Cinema Color LUTs</h1>
-      <p>Plug-and-play animated OBS scenes, transparent webcam frames, and 33×33×33 <code>.cube</code> LUTs + Lightroom <code>.xmp</code> presets. Test every pack live below before you grab it.</p>
-    </div>
-
-    <!-- PACK 1: STREAMER OVERLAYS -->
-    <section class="panel" id="streamer-pack">
-      <div class="panel-head">
-        <div>
-          <h2>Cyber-Neon &amp; OLED Streamer Overlay Pack</h2>
-          <p style="color:var(--muted);font-size:14px;">Built for OBS Studio, Streamlabs, Twitch &amp; YouTube Live — 60fps HTML5 scenes, zero heavy video files.</p>
-        </div>
-        <div class="price-row">
-          <span class="price">€9.99</span>
-          <a id="cta-overlays" class="btn btn-primary" href="https://miaaivirtual.gumroad.com/l/lbaxsu" target="_blank" rel="noopener">Get Full Pack on Gumroad &rarr;</a>
+  <main class="v3-wrap">
+    <!-- MEGA BUNDLE HERO -->
+    <section class="v3-banner">
+      <div>
+        <div class="v3-kicker" style="color:var(--amber);">All 4 Themes · Save 50%</div>
+        <h1 class="v3-h1" style="font-size:clamp(28px,3.8vw,44px);">Pro Twitch &amp; OBS <span class="v3-grad">Streamer Overlays</span></h1>
+        <p class="v3-sub" style="margin-top:10px;">
+          60fps HTML5 Browser Source scenes, transparent 1920×1080 PNG webcam frames, matching channel panels &amp; WAV alert SFX. Zero heavy video bloat — works in OBS, Streamlabs, Twitch, YouTube &amp; Kick.
+        </p>
+        <div class="v3-actions">
+          <a class="v3-btn v3-btn-amber" href="https://miaaivirtual.gumroad.com/l/gasahy" target="_blank" rel="noopener">Get All-4-Themes Mega Bundle (€19.99) &rarr;</a>
+          <a class="v3-btn v3-btn-ghost" href="#live-sim">Test Live Preview &darr;</a>
         </div>
       </div>
-
-      <div class="obs-controls">
-        <button class="btn btn-ghost active" data-scene="start">Starting Soon (Cyber)</button>
-        <button class="btn btn-ghost" data-scene="brb">Be Right Back</button>
-        <button class="btn btn-ghost" data-scene="end">Stream Ending</button>
-        <button class="btn btn-ghost" data-scene="oled">Minimal True-Black OLED</button>
-        <button class="btn btn-ghost" data-scene="cam">Transparent Webcam Frame</button>
-      </div>
-
-      <div class="obs-stage">
-        <canvas id="obs-canvas"></canvas>
-        <div class="obs-content" id="obs-text">
-          <div class="obs-badge" id="obs-badge">● LIVE SOON</div>
-          <div class="obs-title" id="obs-title">STARTING SOON</div>
-          <div class="obs-sub" id="obs-sub">Grab a coffee — stream begins in a moment</div>
-        </div>
-        <img class="obs-webcam-bg" id="obs-cam-bg" src="assets/packs/lut_after_cyber.jpg" alt="Webcam sample" />
-        <img class="obs-webcam" id="obs-cam-frame" src="assets/packs/webcam_cyber_preview.png" alt="Cyber-Neon transparent webcam frame" />
-      </div>
-
-      <div class="grid-specs">
-        <div class="spec"><b>4 Animated HTML5 OBS Scenes</b>Starting Soon, BRB, Ending + True-Black OLED (customizable via URL params).</div>
-        <div class="spec"><b>4 Transparent PNG Cam Frames</b>Cyber Cyan, Neon Magenta, Minimal OLED White &amp; Warm Gold (1920×1080).</div>
-        <div class="spec"><b>6 Channel Info Panels</b>Matching About, Schedule, Rules, Specs, Socials &amp; Support banners.</div>
-        <div class="spec"><b>6 Stream Alert SFX (WAV)</b>Follow, Sub, Raid, Donation, Chat Ping &amp; Cyber Whoosh — 100% Royalty-Free.</div>
+      <div class="v3-banner-media">
+        <img src="assets/v3/overlay_mega_bundle.jpg" alt="All 4 Streamer Overlay Themes Mega Bundle" />
       </div>
     </section>
 
-    <!-- PACK 2: 12 LUTs + 12 LIGHTROOM PRESETS -->
-    <section class="panel" id="luts-pack">
-      <div class="panel-head">
+    <!-- 4 INDIVIDUAL PACKS -->
+    <section class="v3-sec">
+      <div class="v3-sec-head">
         <div>
-          <h2>12 Pro Cinema &amp; Cyber LUTs (.cube) + Lightroom Presets (.xmp)</h2>
-          <p style="color:var(--muted);font-size:14px;">Drag the slider below to compare real ungraded vs graded frames. Works in CapCut, Premiere, DaVinci, OBS &amp; Lightroom.</p>
+          <div class="v3-kicker">4 Distinct Aesthetics</div>
+          <h2 class="v3-h2">Choose Your Stream Identity</h2>
         </div>
-        <div class="price-row">
-          <span class="price">€7.99</span>
-          <a id="cta-luts" class="btn btn-primary" href="https://miaaivirtual.gumroad.com/l/vkcyk" target="_blank" rel="noopener">Get 24 Presets on Gumroad &rarr;</a>
+        <p class="v3-sub">Every pack is a complete instant ZIP with commercial license and 2-minute OBS setup guide.</p>
+      </div>
+
+      <div class="v3-grid-2">
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/overlay_cyber_neon.jpg" alt="Cyber-Neon & OLED Streamer Overlay Pack" />
+            <span class="v3-tag">Best Seller</span>
+            <span class="v3-price-tag">€9.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>Cyber-Neon &amp; OLED Streamer Pack</h3>
+            <p>True-black OLED &amp; glowing cyan/magenta futuristic HUD. Includes 4 animated HTML5 OBS scenes, 4 transparent PNG webcam frames, 6 Twitch panels &amp; 6 WAV alert SFX.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/lbaxsu" target="_blank" rel="noopener">Get Cyber-Neon Pack — €9.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/overlay_cozy_lofi.jpg" alt="Cozy Lo-Fi & Warm Cafe Streamer Overlay Pack" />
+            <span class="v3-tag">Just Chatting · Cozy</span>
+            <span class="v3-price-tag">€9.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>Cozy Lo-Fi &amp; Warm Café Pack</h3>
+            <p>Warm amber, cream &amp; rainy-night café vibe for Just Chatting, Study &amp; Cozy Gaming. 4 animated OBS scenes, 2 rounded cam frames, 6 panels &amp; 5 warm chime WAV SFX.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/eegsgp" target="_blank" rel="noopener">Get Cozy Lo-Fi Pack — €9.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/overlay_tactical_fps.jpg" alt="Tactical FPS & Esports Carbon Streamer Pack" />
+            <span class="v3-tag">Valorant · CS2 · FPS</span>
+            <span class="v3-price-tag">€9.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>Tactical FPS &amp; Esports Carbon Pack</h3>
+            <p>Zero-clutter dark carbon &amp; crimson competitive HUD built for FPS streamers. 4 animated OBS scenes, 2 angular tactical cam frames, 6 panels &amp; 5 crisp WAV SFX.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/ilwqws" target="_blank" rel="noopener">Get Tactical FPS Pack — €9.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/overlay_sakura_anime.jpg" alt="Sakura & Pastel Anime Streamer Overlay Pack" />
+            <span class="v3-tag">VTuber · Anime</span>
+            <span class="v3-price-tag">€9.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>Sakura &amp; Pastel Anime Pack</h3>
+            <p>Dreamy cherry-blossom petals &amp; lavender glassmorphic UI for VTubers, Anime &amp; Art streams. 4 animated OBS scenes, 2 pastel cam frames, 6 panels &amp; 5 bell SFX.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/pcvchp" target="_blank" rel="noopener">Get Sakura Anime Pack — €9.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE 4-THEME LIVE OBS SIMULATOR -->
+    <section class="v3-sec" id="live-sim">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Interactive Live Preview</div>
+          <h2 class="v3-h2">Test All 4 OBS Themes in Real Time</h2>
         </div>
       </div>
-
-      <div class="obs-controls" style="justify-content:center;">
-        <button class="btn btn-ghost active" data-lut="assets/packs/lut_after_cyber.jpg" data-lut-name="01 · Cyber Neon Teal-Magenta">Cyber Neon</button>
-        <button class="btn btn-ghost" data-lut="assets/packs/lut_after_mono.jpg" data-lut-name="02 · OLED Pure Monochrome">OLED Monochrome</button>
-        <button class="btn btn-ghost" data-lut="assets/packs/lut_after_golden.jpg" data-lut-name="05 · Golden Hour Film">Golden Hour Film</button>
+      <div class="v3-pills" id="sim-tabs">
+        <button class="v3-pill active" data-t="cyber">Cyber-Neon OLED</button>
+        <button class="v3-pill" data-t="cozy">Cozy Lo-Fi Café</button>
+        <button class="v3-pill" data-t="fps">Tactical FPS</button>
+        <button class="v3-pill" data-t="sakura">Sakura Anime</button>
       </div>
-
-      <div class="ba-wrap">
-        <img src="assets/packs/lut_before.jpg" alt="Before color grade" />
-        <img class="ba-after" id="ba-after" src="assets/packs/lut_after_cyber.jpg" alt="After LUT grade" />
-        <div class="ba-divider" id="ba-divider"></div>
-        <span class="ba-label left">ORIGINAL</span>
-        <span class="ba-label right" id="ba-lut-label">01 · Cyber Neon Teal-Magenta</span>
-        <input class="ba-range" id="ba-range" type="range" min="5" max="95" value="50" aria-label="Before and after LUT comparison" />
-      </div>
-
-      <div class="tags">
-        <span class="tag">12× 33-Point 3D .CUBE LUTs</span>
-        <span class="tag">12× Lightroom .XMP Presets</span>
-        <span class="tag">CapCut · Premiere · DaVinci · OBS</span>
-        <span class="tag">Lightroom · Photoshop Camera Raw</span>
-        <span class="tag">Instant Commercial License</span>
+      <div class="sim-stage">
+        <canvas id="sim-canvas" width="1280" height="720"></canvas>
+        <div class="sim-overlay">
+          <div class="sim-badge" id="sim-badge">● LIVE SOON</div>
+          <div class="sim-title" id="sim-title">STARTING SOON</div>
+          <div class="sim-sub" id="sim-sub">Grab a coffee — stream begins in a moment</div>
+        </div>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Mia's Corner &middot; <a href="index.html">Back to Home</a> &middot; <a href="audio.html">Audio &amp; SFX Packs &rarr;</a></p>
+  <footer class="v3-footer">
+    <p>Mia's Corner &middot; Streamer Overlays &middot; 100% Commercial Royalty-Free License for Twitch, YouTube &amp; Kick</p>
   </footer>
-
   <script>
-    // Live animated OBS canvas preview
-    const canvas = document.getElementById('obs-canvas');
-    const ctx = canvas.getContext('2d');
-    const SCENES = {
-      start: { bg:'#05070f', l1:'rgba(34,211,238,.28)', l2:'rgba(236,72,153,.20)', col:'#22d3ee', badge:'● LIVE SOON', title:'STARTING SOON', sub:'Grab a coffee — stream begins in a moment' },
-      brb:   { bg:'#05070f', l1:'rgba(236,72,153,.28)', l2:'rgba(168,85,247,.20)', col:'#ec4899', badge:'● INTERMISSION', title:'BE RIGHT BACK', sub:"Quick break — don't go anywhere!" },
-      end:   { bg:'#05070f', l1:'rgba(168,85,247,.28)', l2:'rgba(34,211,238,.20)', col:'#a855f7', badge:'● OFFLINE', title:'THANKS FOR WATCHING', sub:'See you on the next live stream!' },
-      oled:  { bg:'#000000', l1:'rgba(255,255,255,.20)', l2:'rgba(148,163,184,.12)', col:'#f8fafc', badge:'● OLED MINIMAL', title:'STARTING SOON', sub:'Pure true-black minimalist stream scene' }
+    const THEMES = {
+      cyber:  { bg:'rgba(4,7,18,0.28)', p:'rgba(56,189,248,0.65)', acc:'#38bdf8', vy:-0.7, badge:'● LIVE SOON', title:'STARTING SOON', sub:'Cyber-Neon & True-Black OLED · 60fps HTML5' },
+      cozy:   { bg:'rgba(24,18,15,0.28)', p:'rgba(253,230,138,0.6)', acc:'#f59e0b', vy:-0.45, badge:'☕ COZY LIVE', title:'WARM CAFE', sub:'Rainy night lo-fi stream · Grab a warm drink' },
+      fps:    { bg:'rgba(9,10,13,0.34)', p:'rgba(239,68,68,0.6)', acc:'#ef4444', vy:1.5, badge:'🎯 MATCH LIVE', title:'TACTICAL HUD', sub:'Queueing ranked · Zero clutter esports overlay' },
+      sakura: { bg:'rgba(28,17,36,0.28)', p:'rgba(251,207,232,0.75)', acc:'#f472b6', vy:0.9, badge:'🌸 SAKURA LIVE', title:'STARTING SOON', sub:'Floating cherry blossoms · Pastel glassmorphic UI' }
     };
-    let cur = SCENES.start, t = 0;
-    function resize() { canvas.width = canvas.clientWidth || 960; canvas.height = canvas.clientHeight || 540; }
-    resize(); window.addEventListener('resize', resize);
-    function draw() {
-      const W = canvas.width, H = canvas.height;
-      ctx.fillStyle = cur.bg; ctx.fillRect(0,0,W,H);
-      ctx.lineWidth = 1.8;
-      for (let k=0; k<9; k++) {
-        ctx.beginPath();
-        const y0 = H * (0.16 + k * 0.085);
-        ctx.strokeStyle = k % 2 === 0 ? cur.l1 : cur.l2;
-        for (let x=0; x<=W; x+=16) {
-          const y = y0 + Math.sin(x*0.005 + t + k*0.5)*24 + Math.cos(x*0.01 - t*1.4 + k)*10;
-          if (x===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
-        }
-        ctx.stroke();
+    let cur = THEMES.cyber;
+    const c = document.getElementById('sim-canvas'), ctx = c.getContext('2d');
+    const pts = Array.from({length:60}, ()=>({x:Math.random()*1280,y:Math.random()*720,r:2+Math.random()*5,vx:(Math.random()-.5)*1.1}));
+    function tick() {
+      ctx.fillStyle = cur.bg; ctx.fillRect(0,0,1280,720);
+      for (const o of pts) {
+        o.x += o.vx; o.y += cur.vy;
+        if (o.y > 730) o.y = -10; if (o.y < -10) o.y = 730;
+        if (o.x > 1290) o.x = -10; if (o.x < -10) o.x = 1290;
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI*2);
+        ctx.fillStyle = cur.p; ctx.fill();
       }
-      t += 0.018; requestAnimationFrame(draw);
+      requestAnimationFrame(tick);
     }
-    draw();
-
-    document.querySelectorAll('[data-scene]').forEach(btn => {
+    tick();
+    document.querySelectorAll('#sim-tabs .v3-pill').forEach(btn => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-scene]').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('#sim-tabs .v3-pill').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        const id = btn.dataset.scene;
-        const isCam = id === 'cam';
-        document.getElementById('obs-cam-bg').style.display = isCam ? 'block' : 'none';
-        document.getElementById('obs-cam-frame').style.display = isCam ? 'block' : 'none';
-        document.getElementById('obs-text').style.display = isCam ? 'none' : 'flex';
-        if (!isCam) {
-          cur = SCENES[id];
-          const b = document.getElementById('obs-badge');
-          b.textContent = cur.badge; b.style.color = cur.col; b.style.borderColor = cur.col;
-          document.getElementById('obs-title').textContent = cur.title;
-          document.getElementById('obs-sub').textContent = cur.sub;
-        }
-      });
-    });
-
-    // Before/After LUT slider
-    const range = document.getElementById('ba-range');
-    const after = document.getElementById('ba-after');
-    const div = document.getElementById('ba-divider');
-    range.addEventListener('input', () => {
-      const v = range.value;
-      after.style.clipPath = `inset(0 0 0 ${v}%)`;
-      div.style.left = `${v}%`;
-    });
-    document.querySelectorAll('[data-lut]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('[data-lut]').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        after.src = btn.dataset.lut;
-        document.getElementById('ba-lut-label').textContent = btn.dataset.lutName;
+        cur = THEMES[btn.dataset.t];
+        const b = document.getElementById('sim-badge');
+        b.textContent = cur.badge; b.style.borderColor = cur.acc; b.style.color = cur.acc;
+        document.getElementById('sim-title').textContent = cur.title;
+        document.getElementById('sim-sub').textContent = cur.sub;
       });
     });
   </script>

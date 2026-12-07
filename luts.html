@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cinema &amp; Film 3D LUTs + Lightroom Presets · Mia's Corner</title>
+  <meta name="description" content="24 real 33x33x33 .cube 3D Video LUTs + 24 Lightroom .xmp presets for CapCut, Premiere Pro, DaVinci Resolve, OBS & Lightroom. Interactive Before/After comparison." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
+  <style>
+    .ba-stage {
+      position: relative; max-width: 920px; margin: 22px auto 0; aspect-ratio: 16 / 9;
+      border-radius: 18px; overflow: hidden; border: 1px solid var(--border-hi);
+      user-select: none; cursor: ew-resize; background: #040712;
+    }
+    .ba-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .ba-after { clip-path: inset(0 0 0 50%); }
+    .ba-line { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); z-index: 4; }
+    .ba-knob {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+      width: 42px; height: 42px; border-radius: 50%; background: var(--cyan); color: #050814;
+      display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px;
+      box-shadow: 0 0 22px rgba(56,189,248,0.65); z-index: 5;
+    }
+    .ba-lbl {
+      position: absolute; top: 14px; z-index: 6; padding: 5px 12px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 800; background: rgba(5,8,20,0.82); border: 1px solid rgba(255,255,255,0.18);
+    }
+    .ba-lbl.left { left: 14px; }
+    .ba-lbl.right { right: 14px; color: var(--cyan); border-color: rgba(56,189,248,0.5); }
+  </style>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia" />
+        <span>Mia's Corner</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="apps.html">Studio Apps</a>
+        <a href="overlays.html">Overlays</a>
+        <a class="active" href="luts.html">LUTs</a>
+        <a href="audio.html">Audio &amp; SFX</a>
+        <a href="kits.html">Kits</a>
+        <a href="gaming.html">Gaming</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 21:45</a>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <section class="v3-banner">
+      <div>
+        <div class="v3-kicker">CapCut · Premiere · DaVinci · OBS · Lightroom</div>
+        <h1 class="v3-h1" style="font-size:clamp(28px,3.8vw,44px);">Cinema &amp; Film <span class="v3-grad">3D LUTs + Presets</span></h1>
+        <p class="v3-sub" style="margin-top:10px;">
+          Real mathematical 33×33×33 <code>.cube</code> video LUTs paired with matching Adobe Lightroom <code>.xmp</code> presets. One-click studio color for Reels, YouTube, Streams &amp; Photography.
+        </p>
+      </div>
+      <div class="v3-banner-media">
+        <img src="assets/v3/dept_luts_cinema.jpg" alt="Before and After 3D LUT Color Grading" />
+      </div>
+    </section>
+
+    <!-- 2 LUT PACKS -->
+    <section class="v3-sec">
+      <div class="v3-grid-2">
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/packs/lut_after_cyber.jpg" alt="12 Pro Cinema & Cyber LUTs" />
+            <span class="v3-tag">12 .CUBE + 12 .XMP</span>
+            <span class="v3-price-tag">€7.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>12 Pro Cinema &amp; Cyber LUTs + Presets</h3>
+            <p>Teal-magenta cyber glow, OLED pure monochrome, midnight neon, golden hour film &amp; crisp studio skin tones — built for tech videos, gaming, reels &amp; OBS webcams.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/vkcyk" target="_blank" rel="noopener">Get Cyber Cinema Pack — €7.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/luts_film_base.jpg" onerror="this.src='assets/packs/lut_after_golden.jpg'" alt="12 Moody Film & Cozy Travel LUTs" />
+            <span class="v3-tag">NEW · 12 .CUBE + 12 .XMP</span>
+            <span class="v3-price-tag">€7.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>12 Moody Film &amp; Cozy Travel LUTs + Presets</h3>
+            <p>Kodak 35mm warm grain feel, Mediterranean sun, Tokyo rain teal, Nordic fade, espresso café &amp; matte noir — crafted for travel vlogs, lifestyle reels &amp; photography.</p>
+            <div class="v3-card-foot">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/aajuuf" target="_blank" rel="noopener">Get Moody Film Pack — €7.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- INTERACTIVE BEFORE / AFTER SLIDER -->
+    <section class="v3-sec">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Interactive Comparison</div>
+          <h2 class="v3-h2">Drag to Compare Ungraded vs Graded</h2>
+        </div>
+      </div>
+      <div class="v3-pills" id="lut-pills">
+        <button class="v3-pill active" data-img="assets/packs/lut_after_cyber.jpg" data-lbl="AFTER · Cyber Neon">Cyber Neon</button>
+        <button class="v3-pill" data-img="assets/packs/lut_after_mono.jpg" data-lbl="AFTER · OLED Mono">OLED Monochrome</button>
+        <button class="v3-pill" data-img="assets/packs/lut_after_golden.jpg" data-lbl="AFTER · Golden Film">Golden Hour Film</button>
+      </div>
+      <div class="ba-stage" id="ba-stage">
+        <img src="assets/packs/lut_before.jpg" alt="Ungraded original frame" />
+        <img class="ba-after" id="ba-after" src="assets/packs/lut_after_cyber.jpg" alt="LUT graded frame" />
+        <span class="ba-lbl left">BEFORE · RAW</span>
+        <span class="ba-lbl right" id="ba-right-lbl">AFTER · Cyber Neon</span>
+        <div class="ba-line" id="ba-line"></div>
+        <div class="ba-knob" id="ba-knob">&harr;</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <p>Mia's Corner &middot; 3D LUTs &amp; Lightroom Presets &middot; Instant ZIP Download</p>
+  </footer>
+  <script>
+    const stage = document.getElementById('ba-stage');
+    const after = document.getElementById('ba-after');
+    const line = document.getElementById('ba-line');
+    const knob = document.getElementById('ba-knob');
+    let drag = false;
+    function setPos(clientX) {
+      const r = stage.getBoundingClientRect();
+      const pct = Math.max(4, Math.min(96, ((clientX - r.left) / r.width) * 100));
+      after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      line.style.left = pct + '%';
+      knob.style.left = pct + '%';
+    }
+    stage.addEventListener('pointerdown', e => { drag = true; setPos(e.clientX); });
+    window.addEventListener('pointermove', e => { if (drag) setPos(e.clientX); });
+    window.addEventListener('pointerup', () => drag = false);
+    document.querySelectorAll('#lut-pills .v3-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lut-pills .v3-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        after.src = btn.dataset.img;
+        document.getElementById('ba-right-lbl').textContent = btn.dataset.lbl;
+      });
+    });
+  </script>
+</body>
+</html>

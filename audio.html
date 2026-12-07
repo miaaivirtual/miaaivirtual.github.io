@@ -3,130 +3,132 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Audio &amp; SFX — Mia's Corner | Royalty-Free Loops &amp; Creator Sound Effects</title>
-  <meta name="description" content="100% Royalty-Free Creator Audio Pack: 25 crisp Stream &amp; Reel SFX + 6 seamless Lo-Fi &amp; Ambient Focus Loops (0% Content ID). Preview every sound live in your browser." />
-  <link rel="icon" href="assets/mia-avatar.jpg" />
+  <title>Creator Audio, Music &amp; 25 SFX Vault · Mia's Corner</title>
+  <meta name="description" content="100% DMCA-Safe royalty-free creator audio packs: 25 stream/reel WAV SFX + 10 mastered Lo-Fi & Synthwave background tracks with live interactive players." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
   <style>
-    :root { --bg:#070b14; --card:#0f172a; --line:rgba(148,163,184,.18); --txt:#f8fafc; --muted:#94a3b8; --cyan:#22d3ee; --pink:#ec4899; --purple:#a855f7; --gold:#fbbf24; --green:#10b981; }
-    * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:Inter,system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 20% 10%, rgba(168,85,247,.12), transparent 40%), radial-gradient(circle at 80% 20%, rgba(34,211,238,.10), transparent 40%), var(--bg); color:var(--txt); line-height:1.6; min-height:100vh; }
-    header { position:sticky; top:0; z-index:40; backdrop-filter:blur(14px); background:rgba(7,11,20,.84); border-bottom:1px solid var(--line); }
-    .nav { max-width:1160px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
-    .brand { display:flex; align-items:center; gap:10px; text-decoration:none; color:#fff; font-weight:800; font-size:16px; }
-    .brand img { width:34px; height:34px; border-radius:50%; border:2px solid var(--cyan); object-fit:cover; }
-    .tabs { display:flex; gap:8px; flex-wrap:wrap; }
-    .tabs a { text-decoration:none; color:var(--muted); font-size:13px; font-weight:600; padding:7px 14px; border-radius:999px; border:1px solid transparent; transition:.2s; }
-    .tabs a:hover { color:#fff; border-color:var(--line); }
-    .tabs a.active { color:#070b14; background:linear-gradient(135deg,var(--cyan),#38bdf8); font-weight:800; }
-    main { max-width:1080px; margin:0 auto; padding:42px 20px 80px; }
-    .hero { text-align:center; max-width:760px; margin:0 auto 44px; }
-    .pill { display:inline-block; padding:6px 14px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; color:var(--green); border:1px solid rgba(16,185,129,.35); background:rgba(16,185,129,.08); margin-bottom:14px; }
-    h1 { font-size:clamp(30px,5vw,46px); font-weight:900; line-height:1.12; margin-bottom:14px; }
-    .hero p { color:var(--muted); font-size:16px; }
-    .panel { background:rgba(15,23,42,.82); border:1px solid var(--line); border-radius:22px; padding:28px; margin-bottom:32px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
-    .panel-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; flex-wrap:wrap; margin-bottom:24px; }
-    .price-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-    .price { font-size:28px; font-weight:900; color:var(--gold); }
-    .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 22px; border-radius:12px; font-weight:800; font-size:14px; text-decoration:none; border:none; cursor:pointer; transition:.2s; }
-    .btn-primary { background:linear-gradient(135deg,var(--cyan),var(--purple)); color:#06101f; }
-    .btn-primary:hover { transform:translateY(-2px); filter:brightness(1.08); }
-    .sec-title { font-size:14px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--cyan); margin:20px 0 12px; }
-    .sfx-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; }
-    .sfx-pad { background:rgba(7,11,20,.78); border:1px solid var(--line); border-radius:14px; padding:16px; text-align:left; color:#fff; cursor:pointer; transition:.18s; display:flex; flex-direction:column; gap:6px; }
-    .sfx-pad:hover, .sfx-pad.playing { border-color:var(--cyan); background:rgba(34,211,238,.12); transform:translateY(-2px); }
-    .sfx-pad span { font-size:12px; color:var(--muted); }
-    .loop-list { display:grid; gap:12px; }
-    .loop-row { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; background:rgba(7,11,20,.75); border:1px solid var(--line); border-radius:14px; padding:14px 18px; }
-    .loop-row audio { height:36px; max-width:340px; width:100%; }
-    .grid-specs { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:12px; margin-top:24px; }
-    .spec { background:rgba(7,11,20,.7); border:1px solid var(--line); border-radius:14px; padding:14px; font-size:13px; color:#cbd5e1; }
-    .spec b { display:block; color:#fff; margin-bottom:4px; font-size:14px; }
-    footer { text-align:center; padding:32px 20px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); }
-    footer a { color:var(--cyan); text-decoration:none; }
+    .sfx-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-top: 16px; }
+    .sfx-pad {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; text-align: left; color: var(--text); cursor: pointer; transition: all .15s ease;
+    }
+    .sfx-pad:hover, .sfx-pad.playing { border-color: var(--cyan); background: rgba(56,189,248,0.12); transform: translateY(-2px); }
+    .sfx-pad b { display: block; font-size: 14px; }
+    .sfx-pad span { font-size: 12px; color: var(--muted); }
+    .track-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px; padding: 12px 16px; margin-top: 10px;
+    }
+    .track-row audio { height: 34px; max-width: 280px; }
   </style>
 </head>
 <body>
-  <header>
-    <nav class="nav">
-      <a class="brand" href="index.html"><img src="assets/mia-avatar.jpg" alt="Mia's Corner" /><span>Mia's Corner</span></a>
-      <div class="tabs">
-        <a href="index.html#apps">Studio Apps</a>
-        <a href="overlays.html">Overlays &amp; LUTs</a>
-        <a href="audio.html" class="active">Audio &amp; SFX</a>
-        <a href="gaming.html">Gaming &amp; Gear</a>
-        <a href="index.html#kits">Templates &amp; Kits</a>
-        <a href="index.html#ask-mia">Ask Mia</a>
-      </div>
-    </nav>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia" />
+        <span>Mia's Corner</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="apps.html">Studio Apps</a>
+        <a href="overlays.html">Overlays</a>
+        <a href="luts.html">LUTs</a>
+        <a class="active" href="audio.html">Audio &amp; SFX</a>
+        <a href="kits.html">Kits</a>
+        <a href="gaming.html">Gaming</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 21:45</a>
+    </div>
   </header>
 
-  <main>
-    <div class="hero">
-      <span class="pill">100% Royalty-Free · 0 Content ID</span>
-      <h1>Creator Audio Loops &amp; 25 Stream/Reel SFX</h1>
-      <p>Clean 44.1 kHz Stereo WAV sound effects for Reels, Shorts, TikTok &amp; OBS alerts — plus 6 seamless ambient focus loops. Click any pad below to preview live.</p>
-    </div>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 style="font-size:26px;font-weight:800;">Mia's Creator Audio &amp; 25 SFX Vault</h2>
-          <p style="color:var(--muted);font-size:14px;">Instant ZIP download (44.1 kHz WAV) + Commercial Royalty-Free License included.</p>
-        </div>
-        <div class="price-row">
-          <span class="price">€7.99</span>
-          <a id="cta-audio" class="btn btn-primary" href="https://miaaivirtual.gumroad.com/l/kflkyg" target="_blank" rel="noopener">Get Audio Pack on Gumroad &rarr;</a>
-        </div>
+  <main class="v3-wrap">
+    <section class="v3-banner">
+      <div>
+        <div class="v3-kicker">100% DMCA-Safe · Commercial License Included</div>
+        <h1 class="v3-h1" style="font-size:clamp(28px,3.8vw,44px);">Creator <span class="v3-grad">Audio, Music &amp; SFX Vault</span></h1>
+        <p class="v3-sub" style="margin-top:10px;">
+          Studio-mastered 44.1 kHz WAV sound effects and 320 kbps Lo-Fi / Synthwave background tracks. Zero copyright strikes on Twitch, YouTube, TikTok &amp; Instagram Reels.
+        </p>
       </div>
-
-      <div class="sec-title">Interactive SFX Soundboard (5 of 25 Included Sounds)</div>
-      <div class="sfx-grid">
-        <button class="sfx-pad" data-src="assets/packs/sample_whoosh_cyber.mp3"><b>▶ Cyber Whoosh</b><span>Transitions &amp; Hook Cuts</span></button>
-        <button class="sfx-pad" data-src="assets/packs/sample_chime_angel.mp3"><b>▶ Angel Chime</b><span>Tips, Reveal &amp; Positive Pop</span></button>
-        <button class="sfx-pad" data-src="assets/packs/sample_alert_sub.mp3"><b>▶ Stream Sub Alert</b><span>Twitch / YouTube Live Alerts</span></button>
-        <button class="sfx-pad" data-src="assets/packs/sample_devil_bloop.mp3"><b>▶ Cheeky Bloop</b><span>Humor &amp; Plot Twist Cuts</span></button>
-        <button class="sfx-pad" data-src="assets/packs/sample_pop_ui.mp3"><b>▶ Clean UI Pop</b><span>Captions &amp; Badge Pop-ins</span></button>
+      <div class="v3-banner-media">
+        <img src="assets/v3/audio_synth_studio.jpg" onerror="this.src='assets/guide-voice.jpg'" alt="Creator Audio & Synthwave Studio" />
       </div>
+    </section>
 
-      <div class="sec-title" style="margin-top:28px;">Seamless Ambient &amp; Focus Loops (3 of 6 Included Loops)</div>
-      <div class="loop-list">
-        <div class="loop-row">
-          <div><b>01 · Midnight Focus Drone</b><div style="font-size:12px;color:var(--muted);">Warm deep ambient bed for talking-head videos &amp; study streams</div></div>
-          <audio controls preload="none" src="assets/packs/loop_1.mp3"></audio>
-        </div>
-        <div class="loop-row">
-          <div><b>02 · OLED Deep Space Pad</b><div style="font-size:12px;color:var(--muted);">Minimalist atmospheric background for tech tutorials &amp; coding</div></div>
-          <audio controls preload="none" src="assets/packs/loop_2.mp3"></audio>
-        </div>
-        <div class="loop-row">
-          <div><b>03 · Cozy Lo-Fi Drift</b><div style="font-size:12px;color:var(--muted);">Soft stereo texture built to sit cleanly at -18 dB under voice</div></div>
-          <audio controls preload="none" src="assets/packs/loop_3.mp3"></audio>
-        </div>
-      </div>
+    <!-- 2 AUDIO PACKS -->
+    <section class="v3-sec">
+      <div class="v3-grid-2">
+        <!-- PACK 1: 25 SFX + 6 LOOPS -->
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/guide-voice.jpg" alt="Mia Creator Audio & 25 SFX Vault" />
+            <span class="v3-tag">25 WAV SFX + 6 Loops</span>
+            <span class="v3-price-tag">€7.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>Creator Audio Loops &amp; 25 Stream/Reel SFX Vault</h3>
+            <p>Crisp whooshes, UI pops, angel chimes, cheeky bloops, Twitch/YouTube sub alerts &amp; 6 background loops. Tap any pad below to audition live:</p>
+            <div class="sfx-grid">
+              <button class="sfx-pad" data-src="assets/packs/sample_whoosh_cyber.mp3"><b>▶ Cyber Whoosh</b><span>Transitions</span></button>
+              <button class="sfx-pad" data-src="assets/packs/sample_chime_angel.mp3"><b>▶ Angel Chime</b><span>Reveal / Tips</span></button>
+              <button class="sfx-pad" data-src="assets/packs/sample_alert_sub.mp3"><b>▶ Sub Alert</b><span>Twitch / YT</span></button>
+              <button class="sfx-pad" data-src="assets/packs/sample_devil_bloop.mp3"><b>▶ Cheeky Bloop</b><span>Humor Cuts</span></button>
+              <button class="sfx-pad" data-src="assets/packs/sample_pop_ui.mp3"><b>▶ Clean UI Pop</b><span>Captions</span></button>
+            </div>
+            <div class="v3-card-foot" style="padding-top:18px;">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/kflkyg" target="_blank" rel="noopener">Get 25 SFX + Loops Pack — €7.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
 
-      <div class="grid-specs">
-        <div class="spec"><b>25 Crisp WAV SFX</b>Whooshes, Risers, Pops, Clicks, Glitches, Bass Drops &amp; Stream Alerts.</div>
-        <div class="spec"><b>6 Seamless Stereo Loops</b>Ready for YouTube, Shorts, Reels, TikTok, Podcasts &amp; Live Streams.</div>
-        <div class="spec"><b>100% Content ID Safe</b>Original audio — zero copyright strikes or demonetization claims.</div>
-        <div class="spec"><b>Commercial License Included</b>Use across unlimited personal &amp; client videos forever.</div>
+        <!-- PACK 2: 10 STREAM-SAFE LO-FI & SYNTHWAVE TRACKS -->
+        <article class="v3-card">
+          <div class="v3-card-media">
+            <img src="assets/v3/audio_synth_studio.jpg" onerror="this.src='assets/guide-voice.jpg'" alt="10 Stream-Safe Lo-Fi & Synthwave Tracks" />
+            <span class="v3-tag">NEW · 10 Full Tracks · 320 kbps</span>
+            <span class="v3-price-tag">€9.99</span>
+          </div>
+          <div class="v3-card-body">
+            <h3>10 Stream-Safe Lo-Fi &amp; Synthwave Tracks</h3>
+            <p>5 warm Lo-Fi chill tracks + 5 cyber Synthwave tracks mastered for streams, study lobbies, YouTube vlogs &amp; podcasts. Listen to 3 live previews:</p>
+            <div class="track-row">
+              <div><strong style="font-size:13.5px;">01 · Midnight Lo-Fi Study</strong><div style="font-size:12px;color:var(--muted);">82 BPM · Warm Chill</div></div>
+              <audio controls preload="none" src="assets/packs/music_preview_1.mp3"></audio>
+            </div>
+            <div class="track-row">
+              <div><strong style="font-size:13.5px;">02 · Rainy Café Window</strong><div style="font-size:12px;color:var(--muted);">78 BPM · Cozy Lo-Fi</div></div>
+              <audio controls preload="none" src="assets/packs/music_preview_2.mp3"></audio>
+            </div>
+            <div class="track-row">
+              <div><strong style="font-size:13.5px;">03 · Neon Tokyo Drive</strong><div style="font-size:12px;color:var(--muted);">108 BPM · Synthwave</div></div>
+              <audio controls preload="none" src="assets/packs/music_preview_3.mp3"></audio>
+            </div>
+            <div class="v3-card-foot" style="padding-top:18px;">
+              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/cfhfi" target="_blank" rel="noopener">Get 10 Music Tracks — €9.99 &rarr;</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
   </main>
 
-  <footer>
-    <p>&copy; 2026 Mia's Corner &middot; <a href="index.html">Back to Home</a> &middot; <a href="overlays.html">&larr; Overlays &amp; LUTs</a></p>
+  <footer class="v3-footer">
+    <p>Mia's Corner &middot; Royalty-Free Creator Audio &middot; 100% DMCA-Safe</p>
   </footer>
-
   <script>
     let curAudio = null;
     document.querySelectorAll('.sfx-pad').forEach(btn => {
       btn.addEventListener('click', () => {
         if (curAudio) { curAudio.pause(); curAudio.currentTime = 0; }
         document.querySelectorAll('.sfx-pad').forEach(b => b.classList.remove('playing'));
-        btn.classList.add('playing');
         curAudio = new Audio(btn.dataset.src);
-        curAudio.play().catch(() => {});
+        btn.classList.add('playing');
         curAudio.onended = () => btn.classList.remove('playing');
+        curAudio.play();
       });
     });
   </script>
