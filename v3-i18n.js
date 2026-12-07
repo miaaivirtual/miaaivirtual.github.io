@@ -1,0 +1,459 @@
+/* Mia's Corner v3 — Seamless EN / PT / ES Internationalization */
+(function () {
+  'use strict';
+
+  const DICT = {
+    pt: {
+      // Top Nav
+      'Home': 'Início',
+      'Studio Apps': 'Apps Studio',
+      'Overlays': 'Overlays',
+      'LUTs': 'LUTs',
+      'Audio & SFX': 'Áudio & SFX',
+      'Kits': 'Kits',
+      'Gaming': 'Gaming',
+      'Live · 21:45': 'Direto · 21:45',
+
+      // Home Hero
+      "Mia's Corner · Creator Studio & Store": "Mia's Corner · Estúdio & Loja de Criadores",
+      'Everything You Need to ': 'Tudo o Que Precisas Para ',
+      'Stream, Edit & Create': 'Fazer Stream, Editar & Criar',
+      '15 free browser design tools, animated OBS overlay packs, 3D cinema LUTs, DMCA-safe audio vaults, and curated OLED setups — built for modern creators.':
+        '15 ferramentas gratuitas no browser, packs de overlays animados para OBS, LUTs 3D de cinema, áudio sem direitos de autor e setups OLED — feitos para criadores modernos.',
+      'Explore Streamer Overlays →': 'Explorar Overlays de Stream →',
+      'Open 15 Free Apps': 'Abrir 15 Apps Grátis',
+      "Mia's Digital Studio": 'Estúdio Digital da Mia',
+      '6 Independent Departments · Instant Access': '6 Secções Independentes · Acesso Imediato',
+      'Browse All →': 'Ver Tudo →',
+
+      // Home Departments
+      'Browse by Department': 'Explorar por Secção',
+      'Pick Your Creative Workspace': 'Escolhe a Tua Área Criativa',
+      'Every category has its own dedicated page with live visual previews and instant downloads.':
+        'Cada categoria tem a sua página dedicada com pré-visualizações ao vivo e download imediato.',
+      '4 Themes + Bundle': '4 Temas + Bundle',
+      'From €9.99': 'Desde €9.99',
+      'Twitch & OBS Overlays': 'Overlays Twitch & OBS',
+      'Cyber-Neon, Cozy Lo-Fi, Tactical FPS & Sakura Anime — 60fps HTML5 scenes, cam frames & alert SFX.':
+        'Cyber-Neon, Cozy Lo-Fi, Tactical FPS e Sakura Anime — cenas HTML5 a 60fps, molduras de câmara e alertas WAV.',
+      'Open Overlays Store →': 'Abrir Loja de Overlays →',
+
+      '100% Browser · No Sign-Up': '100% Browser · Sem Registo',
+      'FREE': 'GRÁTIS',
+      '15 Free Studio Apps': '15 Apps Studio Grátis',
+      'Audio Visualizer, Print Studio, QR Designer, Invoice PDF, Thumbnail Maker, Logo & CV builders.':
+        'Visualizador de Música, Print Studio, QR Code, Faturas PDF, Capas/Thumbnails, Logótipos e Currículos.',
+      'Launch Free Apps →': 'Abrir Apps Grátis →',
+
+      '24 LUTs + 24 Presets': '24 LUTs + 24 Presets',
+      'LUTs & Photo Presets': 'LUTs & Presets de Foto',
+      'Real 33×33×33 .cube LUTs & Lightroom .xmp packs with interactive Before/After sliders.':
+        'LUTs 3D .cube 33×33×33 reais e presets Lightroom .xmp com comparador interativo Antes/Depois.',
+      'Compare Before / After →': 'Comparar Antes / Depois →',
+
+      'DMCA-Safe · WAV + MP3': 'Sem Copyright · WAV + MP3',
+      'From €7.99': 'Desde €7.99',
+      'Audio, Music & SFX Vault': 'Cofre de Áudio, Música & SFX',
+      '25 stream/reel WAV sound effects + 10 stream-safe Lo-Fi & Synthwave background tracks.':
+        '25 efeitos sonoros WAV para streams/reels + 10 faixas Lo-Fi & Synthwave 100% livres de direitos.',
+      'Listen to Previews →': 'Ouvir Amostras →',
+
+      '10 Digital Kits': '10 Kits Digitais',
+      'From €2.99': 'Desde €2.99',
+      'Courses & Creator Kits': 'Cursos & Kits de Criador',
+      'Local JARVIS A-Z, AI Content Factory, Website Templates, Flux Prompt Bible & Pinterest SEO.':
+        'JARVIS Local A-Z, Fábrica de Conteúdo IA, Templates de Sites, Bíblia de Prompts Flux e Pinterest SEO.',
+      'View All 10 Kits →': 'Ver Todos os 10 Kits →',
+
+      'PS5 · Xbox · OLED PC': 'PS5 · Xbox · PC OLED',
+      'Curated': 'Selecionado',
+      'Gaming & Desk Gear': 'Gaming & Setup de Secretária',
+      'Hand-picked PlayStation 5, Xbox Series X, 4K OLED monitors, stream mics & minimalist desk gear.':
+        'Seleção de PlayStation 5, Xbox Series X, monitores 4K OLED, microfones de estúdio e equipamento minimalista.',
+      'Explore Gear Picks →': 'Explorar Equipamento →',
+
+      // Home Mega Bundle & Pro Pass
+      'Best Value · Save 50%': 'Melhor Valor · Poupa 50%',
+      'All-4-Themes Streamer Overlay Mega Bundle': 'Mega Bundle 4 Temas de Overlays de Stream',
+      'Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports & Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels & 21 WAV alert SFX.':
+        'Muda o estilo da tua live quando quiseres: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports e Sakura Anime — 16 cenas OBS 60fps, 10 molduras PNG, 24 painéis e 21 alertas WAV.',
+      'Get All 4 Packs — €19.99 →': 'Obter os 4 Packs — €19.99 →',
+      'Live Interactive Preview': 'Pré-Visualização ao Vivo',
+      'Mia Studio Pro Pass · €2.99/mo': 'Mia Studio Pro Pass · €2.99/mês',
+      'Remove watermarks & unlock 4K/300 DPI across all 15 Browser Apps':
+        'Remove marcas de água e desbloqueia 4K/300 DPI em todas as 15 Apps',
+      'Instant unique license key · Works on up to 3 devices · Cancel anytime.':
+        'Chave de licença única instantânea · Funciona até 3 dispositivos · Cancela quando quiseres.',
+      'Get Pro Pass →': 'Obter Pro Pass →',
+      'Try Apps Free First': 'Experimentar Grátis Primeiro',
+
+      // Apps page
+      '100% Browser · Private · Zero Sign-Up': '100% no Browser · Privado · Sem Registo',
+      '15 Free ': '15 ',
+      'Creator Studio Apps': 'Apps Studio Grátis',
+      'Every tool runs locally in your browser — your files never leave your device. Use all 15 free, or unlock watermark-free 4K/300 DPI exports with one Pro Pass.':
+        'Todas as ferramentas correm localmente no teu browser — os teus ficheiros nunca saem do teu dispositivo. Usa as 15 grátis ou desbloqueia exportação 4K/300 DPI sem marca de água com o Pro Pass.',
+      'Unlock Pro Pass (€2.99/mo) →': 'Desbloquear Pro Pass (€2.99/mês) →',
+      'All 15 Apps': 'Todas as 15 Apps',
+      'Social & Music': 'Redes Sociais & Música',
+      'Business & Print': 'Negócios & Impressão',
+      'Career & Everyday': 'Carreira & Dia-a-Dia',
+      'Launch Free →': 'Abrir Grátis →',
+      'Music Video Visualizer': 'Visualizador de Vídeo Musical',
+      'Print Studio (300 DPI)': 'Estúdio de Impressão (300 DPI)',
+      'Branded QR Code Studio': 'Estúdio de QR Code',
+      'Instant Invoice PDF Studio': 'Gerador de Faturas PDF',
+      'Pin & Thumbnail Studio': 'Estúdio de Pins & Thumbnails',
+      'Carousel Post Studio': 'Estúdio de Carrosséis',
+      'Social Banner Studio': 'Estúdio de Banners Sociais',
+      'Minimalist Logo Studio': 'Estúdio de Logótipos',
+      'Device Mockup Studio': 'Estúdio de Mockups',
+      'Café & Restaurant Menu': 'Menus de Café & Restaurante',
+      'ATS-Clean CV Studio': 'Criador de Currículo (CV)',
+      'Link-in-Bio Builder': 'Criador de Link-in-Bio',
+      'Email Signature Studio': 'Assinatura de Email HTML',
+      'Certificate Studio': 'Criador de Certificados',
+      'Event Invite Studio': 'Criador de Convites',
+
+      // Overlays page
+      'All 4 Themes · Save 50%': 'Todos os 4 Temas · Poupa 50%',
+      'Pro Twitch & OBS ': 'Overlays Pro ',
+      'Streamer Overlays': 'Twitch & OBS',
+      '60fps HTML5 Browser Source scenes, transparent 1920×1080 PNG webcam frames, matching channel panels & WAV alert SFX. Zero heavy video bloat — works in OBS, Streamlabs, Twitch, YouTube & Kick.':
+        'Cenas HTML5 a 60fps para OBS, molduras PNG transparentes 1920×1080, painéis de canal e alertas sonoros WAV. Sem ficheiros pesados — compatível com OBS, Streamlabs, Twitch, YouTube e Kick.',
+      'Get All-4-Themes Mega Bundle (€19.99) →': 'Obter Mega Bundle 4 Temas (€19.99) →',
+      'Test Live Preview ↓': 'Testar ao Vivo ↓',
+      '4 Distinct Aesthetics': '4 Estilos Distintos',
+      'Choose Your Stream Identity': 'Escolhe a Identidade do Teu Canal',
+      'Every pack is a complete instant ZIP with commercial license and 2-minute OBS setup guide.':
+        'Cada pack é um ZIP completo com licença comercial e guia de instalação no OBS em 2 minutos.',
+      'Best Seller': 'Mais Vendido',
+      'Get Cyber-Neon Pack — €9.99 →': 'Obter Pack Cyber-Neon — €9.99 →',
+      'Get Cozy Lo-Fi Pack — €9.99 →': 'Obter Pack Cozy Lo-Fi — €9.99 →',
+      'Get Tactical FPS Pack — €9.99 →': 'Obter Pack Tactical FPS — €9.99 →',
+      'Get Sakura Anime Pack — €9.99 →': 'Obter Pack Sakura Anime — €9.99 →',
+      'Interactive Live Preview': 'Pré-Visualização Interativa',
+      'Test All 4 OBS Themes in Real Time': 'Testa os 4 Temas OBS em Tempo Real',
+
+      // LUTs page
+      'Cinema & Film ': 'LUTs 3D de Cinema ',
+      '3D LUTs + Presets': '& Presets Lightroom',
+      'Get Cyber Cinema Pack — €7.99 →': 'Obter Pack Cyber Cinema — €7.99 →',
+      'Get Moody Film Pack — €7.99 →': 'Obter Pack Moody Film — €7.99 →',
+      'Interactive Comparison': 'Comparação Interativa',
+      'Drag to Compare Ungraded vs Graded': 'Arrasta Para Comparar Original vs Com LUT',
+
+      // Audio page
+      '100% DMCA-Safe · Commercial License Included': '100% Livre de Copyright · Licença Comercial Incluída',
+      'Creator ': 'Áudio, Música ',
+      'Audio, Music & SFX Vault': '& Cofre de SFX',
+      'Studio-mastered 44.1 kHz WAV sound effects and 320 kbps Lo-Fi / Synthwave background tracks. Zero copyright strikes on Twitch, YouTube, TikTok & Instagram Reels.':
+        'Efeitos sonoros WAV 44.1 kHz e faixas Lo-Fi / Synthwave a 320 kbps masterizadas em estúdio. Zero avisos de copyright no Twitch, YouTube, TikTok e Reels.',
+      'Get 25 SFX + Loops Pack — €7.99 →': 'Obter Pack 25 SFX + Loops — €7.99 →',
+      'Get 10 Music Tracks — €9.99 →': 'Obter 10 Faixas Musicais — €9.99 →',
+
+      // Kits page
+      '10 Digital Kits & Bilingual Courses (EN + PT)': '10 Kits Digitais & Cursos Bilingues (EN + PT)',
+      'Courses, Templates & ': 'Cursos, Templates & ',
+      'Creator Kits': 'Kits de Criador',
+      'Step-by-step blueprints, prompt bibles, and zero-hosting website templates — instant PDF & ZIP download.':
+        'Guias passo a passo, bíblias de prompts e templates de sites sem custos de alojamento — download imediato.',
+      'Get Course — €7.99 →': 'Obter Curso — €7.99 →',
+      'Get Course — €4.99 →': 'Obter Curso — €4.99 →',
+      'Get Templates — €4.99 →': 'Obter Templates — €4.99 →',
+      'Get Kit — €3.99 →': 'Obter Kit — €3.99 →',
+      'Get Mini-Course — €2.99 →': 'Obter Mini-Curso — €2.99 →',
+      'Get Bible — €2.99 →': 'Obter Bíblia — €2.99 →',
+      'Get Kit — €2.99 →': 'Obter Kit — €2.99 →',
+      'Get Blueprint — €2.99 →': 'Obter Guia — €2.99 →',
+
+      // Gaming page
+      'Curated Hardware · PlayStation · Xbox · OLED PC': 'Hardware Selecionado · PlayStation · Xbox · PC OLED',
+      'Gaming & ': 'Gaming & ',
+      'OLED Creator Gear': 'Setup OLED',
+      'Hand-picked consoles, true-black OLED displays, capture cards, and broadcast microphones — tested for zero-clutter gaming and streaming desks.':
+        'Consolas, monitores OLED de preto verdadeiro, placas de captura e microfones broadcast selecionados para setups limpos de gaming e stream.',
+      'PlayStation 5 Essentials': 'Essenciais PlayStation 5',
+      'Xbox Series X|S & Game Pass': 'Xbox Series X|S & Game Pass',
+      'OLED Monitors & Minimalist Desk': 'Monitores OLED & Secretária Minimalista',
+      'Streaming Mics, Lights & Capture': 'Microfones, Luzes & Placas de Captura',
+      'PS5 Consoles →': 'Consolas PS5 →',
+      'OLED Monitors →': 'Monitores OLED →',
+      'Desk Lighting →': 'Iluminação →',
+      'Capture & Deck →': 'Captura & Deck →',
+      'Studio Mics →': 'Microfones →'
+    },
+
+    es: {
+      // Top Nav
+      'Home': 'Inicio',
+      'Studio Apps': 'Apps Studio',
+      'Overlays': 'Overlays',
+      'LUTs': 'LUTs',
+      'Audio & SFX': 'Audio & SFX',
+      'Kits': 'Kits',
+      'Gaming': 'Gaming',
+      'Live · 21:45': 'Directo · 21:45',
+
+      // Home Hero
+      "Mia's Corner · Creator Studio & Store": "Mia's Corner · Estudio & Tienda de Creadores",
+      'Everything You Need to ': 'Todo Lo Que Necesitas Para ',
+      'Stream, Edit & Create': 'Hacer Stream, Editar & Crear',
+      '15 free browser design tools, animated OBS overlay packs, 3D cinema LUTs, DMCA-safe audio vaults, and curated OLED setups — built for modern creators.':
+        '15 herramientas gratuitas en el navegador, packs de overlays animados para OBS, LUTs 3D de cine, audio sin copyright y setups OLED — hechos para creadores modernos.',
+      'Explore Streamer Overlays →': 'Explorar Overlays de Stream →',
+      'Open 15 Free Apps': 'Abrir 15 Apps Gratis',
+      "Mia's Digital Studio": 'Estudio Digital de Mia',
+      '6 Independent Departments · Instant Access': '6 Secciones Independientes · Acceso Inmediato',
+      'Browse All →': 'Ver Todo →',
+
+      // Home Departments
+      'Browse by Department': 'Explorar por Sección',
+      'Pick Your Creative Workspace': 'Elige Tu Espacio Creativo',
+      'Every category has its own dedicated page with live visual previews and instant downloads.':
+        'Cada categoría tiene su propia página con vistas previas en vivo y descarga inmediata.',
+      '4 Themes + Bundle': '4 Temas + Bundle',
+      'From €9.99': 'Desde €9.99',
+      'Twitch & OBS Overlays': 'Overlays Twitch & OBS',
+      'Cyber-Neon, Cozy Lo-Fi, Tactical FPS & Sakura Anime — 60fps HTML5 scenes, cam frames & alert SFX.':
+        'Cyber-Neon, Cozy Lo-Fi, Tactical FPS y Sakura Anime — escenas HTML5 a 60fps, marcos de cámara y alertas WAV.',
+      'Open Overlays Store →': 'Abrir Tienda de Overlays →',
+
+      '100% Browser · No Sign-Up': '100% Navegador · Sin Registro',
+      'FREE': 'GRATIS',
+      '15 Free Studio Apps': '15 Apps Studio Gratis',
+      'Audio Visualizer, Print Studio, QR Designer, Invoice PDF, Thumbnail Maker, Logo & CV builders.':
+        'Visualizador Musical, Print Studio, Códigos QR, Facturas PDF, Miniaturas, Logos y Currículums.',
+      'Launch Free Apps →': 'Abrir Apps Gratis →',
+
+      '24 LUTs + 24 Presets': '24 LUTs + 24 Presets',
+      'LUTs & Photo Presets': 'LUTs & Presets de Foto',
+      'Real 33×33×33 .cube LUTs & Lightroom .xmp packs with interactive Before/After sliders.':
+        'LUTs 3D .cube 33×33×33 reales y presets Lightroom .xmp con comparador interactivo Antes/Después.',
+      'Compare Before / After →': 'Comparar Antes / Después →',
+
+      'DMCA-Safe · WAV + MP3': 'Sin Copyright · WAV + MP3',
+      'From €7.99': 'Desde €7.99',
+      'Audio, Music & SFX Vault': 'Bóveda de Audio, Música & SFX',
+      '25 stream/reel WAV sound effects + 10 stream-safe Lo-Fi & Synthwave background tracks.':
+        '25 efectos de sonido WAV para streams/reels + 10 pistas Lo-Fi y Synthwave 100% libres de derechos.',
+      'Listen to Previews →': 'Escuchar Muestras →',
+
+      '10 Digital Kits': '10 Kits Digitales',
+      'From €2.99': 'Desde €2.99',
+      'Courses & Creator Kits': 'Cursos & Kits de Creador',
+      'Local JARVIS A-Z, AI Content Factory, Website Templates, Flux Prompt Bible & Pinterest SEO.':
+        'JARVIS Local A-Z, Fábrica de Contenido IA, Plantillas Web, Biblia de Prompts Flux y Pinterest SEO.',
+      'View All 10 Kits →': 'Ver Los 10 Kits →',
+
+      'PS5 · Xbox · OLED PC': 'PS5 · Xbox · PC OLED',
+      'Curated': 'Seleccionado',
+      'Gaming & Desk Gear': 'Gaming & Setup de Escritorio',
+      'Hand-picked PlayStation 5, Xbox Series X, 4K OLED monitors, stream mics & minimalist desk gear.':
+        'Selección de PlayStation 5, Xbox Series X, monitores 4K OLED, micrófonos de estudio y equipo minimalista.',
+      'Explore Gear Picks →': 'Explorar Equipamiento →',
+
+      // Home Mega Bundle & Pro Pass
+      'Best Value · Save 50%': 'Mejor Valor · Ahorra 50%',
+      'All-4-Themes Streamer Overlay Mega Bundle': 'Mega Bundle 4 Temas de Overlays de Stream',
+      'Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports & Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels & 21 WAV alert SFX.':
+        'Cambia el estilo de tu directo cuando quieras: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports y Sakura Anime — 16 escenas OBS 60fps, 10 marcos PNG, 24 paneles y 21 alertas WAV.',
+      'Get All 4 Packs — €19.99 →': 'Obtener Los 4 Packs — €19.99 →',
+      'Live Interactive Preview': 'Vista Previa Interactiva',
+      'Mia Studio Pro Pass · €2.99/mo': 'Mia Studio Pro Pass · €2.99/mes',
+      'Remove watermarks & unlock 4K/300 DPI across all 15 Browser Apps':
+        'Elimina marcas de agua y desbloquea 4K/300 DPI en las 15 Apps',
+      'Instant unique license key · Works on up to 3 devices · Cancel anytime.':
+        'Clave de licencia única al instante · Funciona hasta en 3 dispositivos · Cancela cuando quieras.',
+      'Get Pro Pass →': 'Obtener Pro Pass →',
+      'Try Apps Free First': 'Probar Gratis Primero',
+
+      // Apps page
+      '100% Browser · Private · Zero Sign-Up': '100% Navegador · Privado · Sin Registro',
+      '15 Free ': '15 ',
+      'Creator Studio Apps': 'Apps Studio Gratis',
+      'Every tool runs locally in your browser — your files never leave your device. Use all 15 free, or unlock watermark-free 4K/300 DPI exports with one Pro Pass.':
+        'Todas las herramientas funcionan localmente en tu navegador — tus archivos nunca salen de tu dispositivo. Usa las 15 gratis o desbloquea exportación 4K/300 DPI sin marca de agua.',
+      'Unlock Pro Pass (€2.99/mo) →': 'Desbloquear Pro Pass (€2.99/mes) →',
+      'All 15 Apps': 'Todas las 15 Apps',
+      'Social & Music': 'Redes Sociales & Música',
+      'Business & Print': 'Negocios & Impresión',
+      'Career & Everyday': 'Carrera & Día a Día',
+      'Launch Free →': 'Abrir Gratis →',
+      'Music Video Visualizer': 'Visualizador de Video Musical',
+      'Print Studio (300 DPI)': 'Estudio de Impresión (300 DPI)',
+      'Branded QR Code Studio': 'Estudio de Códigos QR',
+      'Instant Invoice PDF Studio': 'Generador de Facturas PDF',
+      'Pin & Thumbnail Studio': 'Estudio de Pins & Miniaturas',
+      'Carousel Post Studio': 'Estudio de Carruseles',
+      'Social Banner Studio': 'Estudio de Banners Sociales',
+      'Minimalist Logo Studio': 'Estudio de Logotipos',
+      'Device Mockup Studio': 'Estudio de Mockups',
+      'Café & Restaurant Menu': 'Menús de Café & Restaurante',
+      'ATS-Clean CV Studio': 'Creador de Currículum (CV)',
+      'Link-in-Bio Builder': 'Creador de Link-in-Bio',
+      'Email Signature Studio': 'Firma de Email HTML',
+      'Certificate Studio': 'Creador de Certificados',
+      'Event Invite Studio': 'Creador de Invitaciones',
+
+      // Overlays page
+      'All 4 Themes · Save 50%': 'Los 4 Temas · Ahorra 50%',
+      'Pro Twitch & OBS ': 'Overlays Pro ',
+      'Streamer Overlays': 'Twitch & OBS',
+      '60fps HTML5 Browser Source scenes, transparent 1920×1080 PNG webcam frames, matching channel panels & WAV alert SFX. Zero heavy video bloat — works in OBS, Streamlabs, Twitch, YouTube & Kick.':
+        'Escenas HTML5 a 60fps para OBS, marcos PNG transparentes 1920×1080, paneles de canal y alertas WAV. Sin archivos pesados — compatible con OBS, Streamlabs, Twitch, YouTube y Kick.',
+      'Get All-4-Themes Mega Bundle (€19.99) →': 'Obtener Mega Bundle 4 Temas (€19.99) →',
+      'Test Live Preview ↓': 'Probar en Vivo ↓',
+      '4 Distinct Aesthetics': '4 Estilos Distintos',
+      'Choose Your Stream Identity': 'Elige La Identidad de Tu Canal',
+      'Every pack is a complete instant ZIP with commercial license and 2-minute OBS setup guide.':
+        'Cada pack es un ZIP completo con licencia comercial y guía de instalación en OBS en 2 minutos.',
+      'Best Seller': 'Más Vendido',
+      'Get Cyber-Neon Pack — €9.99 →': 'Obtener Pack Cyber-Neon — €9.99 →',
+      'Get Cozy Lo-Fi Pack — €9.99 →': 'Obtener Pack Cozy Lo-Fi — €9.99 →',
+      'Get Tactical FPS Pack — €9.99 →': 'Obtener Pack Tactical FPS — €9.99 →',
+      'Get Sakura Anime Pack — €9.99 →': 'Obtener Pack Sakura Anime — €9.99 →',
+      'Interactive Live Preview': 'Vista Previa Interactiva',
+      'Test All 4 OBS Themes in Real Time': 'Prueba Los 4 Temas OBS en Tiempo Real',
+
+      // LUTs page
+      'Cinema & Film ': 'LUTs 3D de Cine ',
+      '3D LUTs + Presets': '& Presets Lightroom',
+      'Get Cyber Cinema Pack — €7.99 →': 'Obtener Pack Cyber Cinema — €7.99 →',
+      'Get Moody Film Pack — €7.99 →': 'Obtener Pack Moody Film — €7.99 →',
+      'Interactive Comparison': 'Comparación Interactiva',
+      'Drag to Compare Ungraded vs Graded': 'Arrastra Para Comparar Original vs Con LUT',
+
+      // Audio page
+      '100% DMCA-Safe · Commercial License Included': '100% Libre de Copyright · Licencia Comercial Incluida',
+      'Creator ': 'Audio, Música ',
+      'Audio, Music & SFX Vault': '& Bóveda de SFX',
+      'Studio-mastered 44.1 kHz WAV sound effects and 320 kbps Lo-Fi / Synthwave background tracks. Zero copyright strikes on Twitch, YouTube, TikTok & Instagram Reels.':
+        'Efectos de sonido WAV 44.1 kHz y pistas Lo-Fi / Synthwave a 320 kbps masterizadas en estudio. Cero reclamos de copyright en Twitch, YouTube, TikTok y Reels.',
+      'Get 25 SFX + Loops Pack — €7.99 →': 'Obtener Pack 25 SFX + Loops — €7.99 →',
+      'Get 10 Music Tracks — €9.99 →': 'Obtener 10 Pistas Musicales — €9.99 →',
+
+      // Kits page
+      '10 Digital Kits & Bilingual Courses (EN + PT)': '10 Kits Digitales & Cursos Bilingües (EN + PT)',
+      'Courses, Templates & ': 'Cursos, Plantillas & ',
+      'Creator Kits': 'Kits de Creador',
+      'Step-by-step blueprints, prompt bibles, and zero-hosting website templates — instant PDF & ZIP download.':
+        'Guías paso a paso, biblias de prompts y plantillas web sin costos de hosting — descarga inmediata.',
+      'Get Course — €7.99 →': 'Obtener Curso — €7.99 →',
+      'Get Course — €4.99 →': 'Obtener Curso — €4.99 →',
+      'Get Templates — €4.99 →': 'Obtener Plantillas — €4.99 →',
+      'Get Kit — €3.99 →': 'Obtener Kit — €3.99 →',
+      'Get Mini-Course — €2.99 →': 'Obtener Mini-Curso — €2.99 →',
+      'Get Bible — €2.99 →': 'Obtener Biblia — €2.99 →',
+      'Get Kit — €2.99 →': 'Obtener Kit — €2.99 →',
+      'Get Blueprint — €2.99 →': 'Obtener Guía — €2.99 →',
+
+      // Gaming page
+      'Curated Hardware · PlayStation · Xbox · OLED PC': 'Hardware Seleccionado · PlayStation · Xbox · PC OLED',
+      'Gaming & ': 'Gaming & ',
+      'OLED Creator Gear': 'Setup OLED',
+      'Hand-picked consoles, true-black OLED displays, capture cards, and broadcast microphones — tested for zero-clutter gaming and streaming desks.':
+        'Consolas, monitores OLED de negro puro, capturadoras y micrófonos profesionales seleccionados para setups limpios de gaming y streaming.',
+      'PlayStation 5 Essentials': 'Esenciales PlayStation 5',
+      'Xbox Series X|S & Game Pass': 'Xbox Series X|S & Game Pass',
+      'OLED Monitors & Minimalist Desk': 'Monitores OLED & Escritorio Minimalista',
+      'Streaming Mics, Lights & Capture': 'Micrófonos, Luces & Capturadoras',
+      'PS5 Consoles →': 'Consolas PS5 →',
+      'OLED Monitors →': 'Monitores OLED →',
+      'Desk Lighting →': 'Iluminación →',
+      'Capture & Deck →': 'Captura & Deck →',
+      'Studio Mics →': 'Micrófonos →'
+    }
+  };
+
+  // Store original English text nodes once
+  const ORIG = new Map();
+  function collectTextNodes() {
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      const parent = node.parentElement;
+      if (!parent || ['SCRIPT', 'STYLE', 'CODE', 'NOSCRIPT'].includes(parent.tagName)) continue;
+      if (parent.closest('.v3-lang-switch')) continue;
+      const raw = node.nodeValue;
+      const trimmed = raw.replace(/\s+/g, ' ').trim();
+      if (!trimmed) continue;
+      if (!ORIG.has(node)) {
+        ORIG.set(node, { raw, trimmed, lead: raw.match(/^\s*/)[0], trail: raw.match(/\s*$/)[0] });
+      }
+    }
+  }
+
+  function applyLang(lang) {
+    if (!['en', 'pt', 'es'].includes(lang)) lang = 'en';
+    localStorage.setItem('mia_lang', lang);
+    document.documentElement.lang = lang;
+    collectTextNodes();
+    const map = DICT[lang] || {};
+    ORIG.forEach((info, node) => {
+      if (lang === 'en') {
+        node.nodeValue = info.raw;
+      } else {
+        const hit = map[info.raw] || map[info.trimmed];
+        if (hit) {
+          node.nodeValue = info.lead + hit + info.trail;
+        } else {
+          node.nodeValue = info.raw;
+        }
+      }
+    });
+    document.querySelectorAll('.v3-lang-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.lang === lang);
+    });
+  }
+
+  function mountSwitcher() {
+    const navInner = document.querySelector('.v3-nav-inner');
+    if (!navInner || navInner.querySelector('.v3-lang-switch')) return;
+    const style = document.createElement('style');
+    style.textContent = `
+      .v3-nav-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+      .v3-lang-switch{display:inline-flex;background:rgba(255,255,255,0.05);border:1px solid rgba(148,163,184,0.2);border-radius:999px;padding:2px}
+      .v3-lang-btn{background:transparent;border:0;color:#94a3b8;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;cursor:pointer;transition:all .15s ease}
+      .v3-lang-btn:hover{color:#f8fafc}
+      .v3-lang-btn.active{background:#38bdf8;color:#050814}
+    `;
+    document.head.appendChild(style);
+
+    const wrap = document.createElement('div');
+    wrap.className = 'v3-nav-right';
+    const live = navInner.querySelector('.v3-live');
+    const sw = document.createElement('div');
+    sw.className = 'v3-lang-switch';
+    sw.setAttribute('aria-label', 'Language Selector');
+    ['en', 'pt', 'es'].forEach(code => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'v3-lang-btn';
+      btn.dataset.lang = code;
+      btn.textContent = code.toUpperCase();
+      btn.addEventListener('click', () => applyLang(code));
+      sw.appendChild(btn);
+    });
+    wrap.appendChild(sw);
+    if (live) wrap.appendChild(live);
+    navInner.appendChild(wrap);
+  }
+
+  function init() {
+    mountSwitcher();
+    const saved = localStorage.getItem('mia_lang');
+    const urlLang = new URLSearchParams(location.search).get('lang');
+    let initial = urlLang || saved;
+    if (!initial) {
+      const nav = (navigator.language || 'en').toLowerCase();
+      if (nav.startsWith('pt')) initial = 'pt';
+      else if (nav.startsWith('es')) initial = 'es';
+      else initial = 'en';
+    }
+    applyLang(initial);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
