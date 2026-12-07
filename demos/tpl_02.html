@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- EDIT HERE: Business Name & Description (Works for Barbershop, Café, Clinic, Salon or Workshop!) -->
+  <title>Atelier Sol — Modern Barber &amp; Grooming Lounge</title>
+  <meta name="description" content="Precision cuts, hot-towel shaves &amp; specialty espresso in downtown Lisbon. Book in 10 seconds via WhatsApp." />
+  <style>
+    /* =====================================================================
+       EDIT HERE: Warm Light & Dark Theme Colors
+       ===================================================================== */
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --surface-alt: #f3ede3;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --border: #e7e0d6;
+      --accent: #c2410c;
+      --accent-hover: #9a3412;
+      --accent-soft: #ffedd5;
+      --whatsapp: #25d366;
+      --whatsapp-dark: #16a34a;
+      --radius: 16px;
+      --shadow: 0 10px 28px rgba(28, 25, 23, 0.06);
+    }
+
+    body.dark {
+      --bg: #141210;
+      --surface: #1e1b18;
+      --surface-alt: #282420;
+      --ink: #f5f0e6;
+      --muted: #a8a29e;
+      --border: #332e29;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --accent-soft: rgba(234, 88, 12, 0.16);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Sticky Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+    .logo-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+    .menu-btn { display: none; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-wa {
+      background: var(--whatsapp);
+      color: #052e16;
+    }
+    .btn-wa:hover { background: var(--whatsapp-dark); color: #fff; transform: translateY(-1px); }
+    .btn-outline {
+      background: var(--surface);
+      border-color: var(--border);
+      color: var(--ink);
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; border-radius: 10px; }
+
+    /* Hero */
+    .hero {
+      padding: 56px 0 48px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .open-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+    .hero p {
+      font-size: 1.04rem;
+      color: var(--muted);
+      margin-bottom: 24px;
+      max-width: 520px;
+    }
+    .hero-ctas {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 28px;
+      flex-wrap: wrap;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+    .stat strong { display: block; font-size: 1.25rem; }
+    .stat span { font-size: 0.82rem; color: var(--muted); }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+    .hero-visual {
+      height: 220px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #292524, #7c2d12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffedd5;
+      text-align: center;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .hero-visual span { font-size: 0.82rem; opacity: 0.85; margin-top: 8px; }
+    .mini-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section.block { padding: 56px 0; }
+    .block-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 26px;
+    }
+    .eyebrow {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .block-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      letter-spacing: -0.02em;
+    }
+
+    /* Category Tabs */
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Services Grid */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .service-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease;
+    }
+    .service-card:hover { transform: translateY(-3px); }
+    .service-card.hidden { display: none; }
+    .srv-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .srv-price {
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+    .srv-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: 4px 0 8px;
+    }
+    .service-card p { font-size: 0.88rem; color: var(--muted); }
+
+    /* Hours & Map Split */
+    .split-2 {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 24px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .hours-list { list-style: none; margin-top: 12px; }
+    .hours-list li {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .hours-list li:last-child { border-bottom: none; }
+    .hours-list li.today {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .map-box {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      margin-top: 12px;
+    }
+    .map-box p { font-size: 0.88rem; color: var(--muted); max-width: 340px; margin: 8px 0 14px; }
+
+    /* Reviews */
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .stars { color: #f59e0b; letter-spacing: 2px; margin-bottom: 8px; }
+    .review-card p { font-size: 0.9rem; color: var(--muted); margin-bottom: 12px; }
+    .reviewer { font-weight: 700; font-size: 0.86rem; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 32px 0 90px;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    /* Floating WhatsApp Button */
+    .wa-float {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 18px;
+      border-radius: 999px;
+      background: var(--whatsapp);
+      color: #052e16;
+      font-weight: 800;
+      font-size: 0.9rem;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(37, 211, 102, 0.38);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .wa-float:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 16px 34px rgba(37, 211, 102, 0.48);
+    }
+
+    /* Mobile Menu */
+    .mobile-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 20px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .mobile-drawer.open { display: flex; }
+    .mobile-drawer a {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .split-2 { grid-template-columns: 1fr; }
+      .services-grid, .reviews-grid { grid-template-columns: 1fr; }
+      .nav-links, .nav-book-desktop { display: none; }
+      .menu-btn { display: inline-flex; }
+      .wa-float span { display: none; }
+      .wa-float { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <!-- EDIT HERE: Business Name -->
+      <a href="#" class="logo">
+        <span class="logo-mark">S</span>
+        <span>Atelier Sol</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#services">Services &amp; Prices</a>
+        <a href="#hours">Hours &amp; Location</a>
+        <a href="#reviews">Reviews</a>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle Dark Mode" title="Toggle Light/Dark">🌓</button>
+        <!-- EDIT HERE: WhatsApp Number (country code + number, no + or spaces) -->
+        <a class="btn btn-wa btn-sm nav-book-desktop" href="https://wa.me/351912345678?text=Hello!%20I%27d%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener">
+          Book via WhatsApp
+        </a>
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="Open Menu">☰</button>
+      </div>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#services">Services &amp; Prices</a>
+      <a href="#hours">Hours &amp; Location</a>
+      <a href="#reviews">Reviews</a>
+      <a class="btn btn-wa btn-sm" href="https://wa.me/351912345678?text=Hello!%20I%27d%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener">Book via WhatsApp</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div>
+        <div class="open-badge" id="openStatus">● Open Today • 09:00 – 19:30</div>
+        <!-- EDIT HERE: Hero Headline & Subheadline -->
+        <h1>Craft Grooming &amp; Warm Espresso, Right in Your Neighborhood.</h1>
+        <p>Precision haircuts, classic hot-towel shaves, and relaxed service with zero waiting. Reserve your chair in 10 seconds directly on WhatsApp.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-wa" href="https://wa.me/351912345678?text=Hello!%20I%27d%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener">
+            Book Now on WhatsApp
+          </a>
+          <a class="btn btn-outline" href="#services">View Services &amp; Prices</a>
+        </div>
+        <div class="stats-row">
+          <div class="stat"><strong>4.9 ★</strong><span>320+ Google Reviews</span></div>
+          <div class="stat"><strong>10 min</strong><span>Instant WhatsApp Reply</span></div>
+          <div class="stat"><strong>Walk-ins</strong><span>Welcome Daily</span></div>
+        </div>
+      </div>
+
+      <div class="hero-card">
+        <!-- EDIT HERE: Replace this block with <img src="shop.jpg" alt="Atelier Sol" style="width:100%;height:220px;object-fit:cover;border-radius:14px;margin-bottom:16px;"> -->
+        <div class="hero-visual">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+          <strong style="margin-top:10px;">Your Shop / Studio Photo Here</strong>
+          <span>Swap in a real photo in 10 seconds (see EDIT HERE comment)</span>
+        </div>
+        <div class="mini-info">
+          <span>📍 Rua das Flores 42, Lisbon</span>
+          <span>☕ Free Espresso</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services & Prices -->
+    <section class="block" id="services">
+      <div class="block-head">
+        <div>
+          <div class="eyebrow">Transparent Pricing</div>
+          <h2>Services &amp; Prices</h2>
+        </div>
+        <div class="tabs">
+          <button type="button" class="tab-btn active" data-cat="all">All</button>
+          <button type="button" class="tab-btn" data-cat="signature">Signature</button>
+          <button type="button" class="tab-btn" data-cat="packages">Packages</button>
+          <button type="button" class="tab-btn" data-cat="addons">Add-ons</button>
+        </div>
+      </div>
+
+      <!-- EDIT HERE: Your Services, Prices & WhatsApp Pre-filled Links -->
+      <div class="services-grid">
+        <article class="service-card" data-cat="signature">
+          <div>
+            <div class="srv-top">
+              <h3>Signature Haircut</h3>
+              <span class="srv-price">€22</span>
+            </div>
+            <div class="srv-meta">40 min • Wash &amp; Style included</div>
+            <p>Tailored scissor &amp; fade cut finished with natural matte clay and espresso.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20book%20a%20Signature%20Haircut%20(%E2%82%AC22)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+
+        <article class="service-card" data-cat="signature">
+          <div>
+            <div class="srv-top">
+              <h3>Beard Sculpt &amp; Hot Towel</h3>
+              <span class="srv-price">€15</span>
+            </div>
+            <div class="srv-meta">25 min • Essential oils</div>
+            <p>Sharp razor line-up, eucalyptus steam towel, and soothing cedarwood balm.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20book%20Beard%20Sculpt%20(%E2%82%AC15)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+
+        <article class="service-card" data-cat="packages">
+          <div>
+            <div class="srv-top">
+              <h3>The Full Sol Ritual</h3>
+              <span class="srv-price">€34</span>
+            </div>
+            <div class="srv-meta">65 min • Most Popular</div>
+            <p>Signature haircut + hot-towel beard sculpt + scalp massage. Save €3.</p>
+          </div>
+          <a class="btn btn-wa btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20book%20The%20Full%20Sol%20Ritual%20(%E2%82%AC34)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+
+        <article class="service-card" data-cat="packages">
+          <div>
+            <div class="srv-top">
+              <h3>Father &amp; Son Combo</h3>
+              <span class="srv-price">€35</span>
+            </div>
+            <div class="srv-meta">60 min • Side-by-side chairs</div>
+            <p>Two classic cuts back-to-back in a relaxed, family-friendly setting.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20book%20the%20Father%20%26%20Son%20Combo%20(%E2%82%AC35)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+
+        <article class="service-card" data-cat="addons">
+          <div>
+            <div class="srv-top">
+              <h3>Express Buzz &amp; Line-Up</h3>
+              <span class="srv-price">€14</span>
+            </div>
+            <div class="srv-meta">20 min • Clean &amp; fast</div>
+            <p>Single-guard buzz cut with crisp neck taper and hot towel finish.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20book%20Express%20Buzz%20(%E2%82%AC14)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+
+        <article class="service-card" data-cat="addons">
+          <div>
+            <div class="srv-top">
+              <h3>Detox Clay Facial</h3>
+              <span class="srv-price">€12</span>
+            </div>
+            <div class="srv-meta">15 min • Add to any cut</div>
+            <p>Purifying volcanic clay mask + chilled eye compress for instant refresh.</p>
+          </div>
+          <a class="btn btn-outline btn-sm" href="https://wa.me/351912345678?text=Hi!%20I%27d%20like%20to%20add%20a%20Detox%20Clay%20Facial%20(%E2%82%AC12)." target="_blank" rel="noopener">Book on WhatsApp →</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Hours & Google Maps -->
+    <section class="block" id="hours">
+      <div class="split-2">
+        <div class="panel">
+          <div class="eyebrow">Schedule</div>
+          <h3>Opening Hours</h3>
+          <!-- EDIT HERE: Weekly Opening Hours -->
+          <ul class="hours-list" id="hoursList">
+            <li data-day="1"><span>Monday</span><span>09:00 – 19:30</span></li>
+            <li data-day="2"><span>Tuesday</span><span>09:00 – 19:30</span></li>
+            <li data-day="3"><span>Wednesday</span><span>09:00 – 19:30</span></li>
+            <li data-day="4"><span>Thursday</span><span>09:00 – 20:00</span></li>
+            <li data-day="5"><span>Friday</span><span>09:00 – 20:00</span></li>
+            <li data-day="6"><span>Saturday</span><span>09:30 – 18:00</span></li>
+            <li data-day="0"><span>Sunday</span><span>Closed</span></li>
+          </ul>
+        </div>
+
+        <div class="panel">
+          <div class="eyebrow">Visit Us</div>
+          <h3>Location &amp; Directions</h3>
+          <!-- EDIT HERE: Address + Replace .map-box with your Google Maps <iframe> embed from Google Maps -> Share -> Embed a map -->
+          <div class="map-box">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            <strong style="margin-top:8px;">Rua das Flores 42, 1200-195 Lisbon</strong>
+            <p>2 minutes from Baixa-Chiado Metro. Street parking available right around the corner.</p>
+            <a class="btn btn-outline btn-sm" href="https://maps.google.com/?q=Rua+das+Flores+Lisbon" target="_blank" rel="noopener">Open in Google Maps ↗</a>
+          </div>
+          <!--
+            GOOGLE MAPS EMBED EXAMPLE (uncomment and paste your own src):
+            <iframe src="https://www.google.com/maps/embed?pb=YOUR_EMBED_CODE" width="100%" height="260" style="border:0;border-radius:12px;margin-top:12px;" allowfullscreen="" loading="lazy"></iframe>
+          -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews -->
+    <section class="block" id="reviews">
+      <div class="block-head">
+        <div>
+          <div class="eyebrow">Community Love</div>
+          <h2>What Our Clients Say</h2>
+        </div>
+      </div>
+      <!-- EDIT HERE: Real Customer Reviews -->
+      <div class="reviews-grid">
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Best fade in town and zero waiting. Booked on WhatsApp at 10am and was in the chair by noon with a great espresso."</p>
+          <div class="reviewer">— Miguel S.</div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Super welcoming vibe, clean tools, and attention to detail. The hot-towel ritual is worth every euro."</p>
+          <div class="reviewer">— Daniel R.</div>
+        </div>
+        <div class="review-card">
+          <div class="stars">★★★★★</div>
+          <p>"Brought my 8-year-old for the Father &amp; Son combo. Patient team, fair prices, and we both walked out smiling."</p>
+          <div class="reviewer">— Tomás A.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <!-- EDIT HERE: Footer Contact Details -->
+      <div>© <span id="yr"></span> Atelier Sol • Rua das Flores 42, Lisbon</div>
+      <div>Phone / WhatsApp: +351 912 345 678 • hello@ateliersol.pt</div>
+    </div>
+  </footer>
+
+  <!-- EDIT HERE: Floating Green WhatsApp Booking Button -->
+  <a class="wa-float" href="https://wa.me/351912345678?text=Hello!%20I%27d%20like%20to%20book%20an%20appointment." target="_blank" rel="noopener" aria-label="Book via WhatsApp">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.8 14.02c-.24.68-1.41 1.3-1.95 1.38-.5.07-1.14.1-1.84-.12-.43-.14-.98-.32-1.69-.63-2.97-1.28-4.91-4.27-5.06-4.47-.15-.2-1.21-1.61-1.21-3.07 0-1.46.77-2.18 1.04-2.48.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.24.59.84 2.05.91 2.2.07.15.12.32.02.52-.1.2-.15.32-.3.5-.15.17-.31.39-.44.52-.15.15-.3.31-.13.61.17.3.77 1.27 1.66 2.06 1.14 1.02 2.1 1.34 2.4 1.49.3.15.47.12.64-.07.17-.2.74-.86.94-1.16.2-.3.4-.25.67-.15.27.1 1.73.82 2.03.97.3.15.5.22.57.34.07.12.07.72-.17 1.4z"/></svg>
+    <span>Book on WhatsApp</span>
+  </a>
+
+  <script>
+    (function () {
+      document.getElementById("yr").textContent = new Date().getFullYear();
+
+      // Light / Dark theme toggle
+      var themeToggle = document.getElementById("themeToggle");
+      try {
+        if (localStorage.getItem("ateliersol_theme") === "dark") {
+          document.body.classList.add("dark");
+        }
+      } catch (e) {}
+      themeToggle.addEventListener("click", function () {
+        document.body.classList.toggle("dark");
+        try {
+          localStorage.setItem("ateliersol_theme", document.body.classList.contains("dark") ? "dark" : "light");
+        } catch (e) {}
+      });
+
+      // Mobile drawer
+      var menuBtn = document.getElementById("menuBtn");
+      var drawer = document.getElementById("mobileDrawer");
+      menuBtn.addEventListener("click", function () {
+        drawer.classList.toggle("open");
+      });
+      drawer.querySelectorAll("a").forEach(function (a) {
+        a.addEventListener("click", function () { drawer.classList.remove("open"); });
+      });
+
+      // Highlight today's opening hours
+      var today = new Date().getDay();
+      var rows = document.querySelectorAll("#hoursList li");
+      for (var i = 0; i < rows.length; i++) {
+        if (Number(rows[i].getAttribute("data-day")) === today) {
+          rows[i].classList.add("today");
+          var hoursText = rows[i].children[1].textContent;
+          var badge = document.getElementById("openStatus");
+          badge.textContent = hoursText.toLowerCase() === "closed"
+            ? "● Closed Today • Book Ahead on WhatsApp"
+            : "● Open Today • " + hoursText;
+        }
+      }
+
+      // Service category filter
+      var tabs = document.querySelectorAll(".tab-btn");
+      var cards = document.querySelectorAll(".service-card");
+      for (var t = 0; t < tabs.length; t++) {
+        tabs[t].addEventListener("click", function () {
+          var cat = this.getAttribute("data-cat");
+          for (var j = 0; j < tabs.length; j++) tabs[j].classList.remove("active");
+          this.classList.add("active");
+          for (var k = 0; k < cards.length; k++) {
+            var itemCat = cards[k].getAttribute("data-cat");
+            cards[k].classList.toggle("hidden", !(cat === "all" || itemCat === cat));
+          }
+        });
+      }
+    })();
+  </script>
+
+<style>
+  body { user-select: none; -webkit-user-select: none; }
+  .mia-demo-ribbon {
+    position: fixed; bottom: 14px; right: 14px; z-index: 99999;
+    background: rgba(5, 8, 20, 0.88); color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 999px;
+    padding: 8px 16px; font: 700 12px/1 system-ui, sans-serif;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    pointer-events: none;
+  }
+</style>
+<div class="mia-demo-ribbon">LIVE DEMO PREVIEW · MIA'S CORNER</div>
+<script>document.addEventListener('contextmenu', e => e.preventDefault());</script>
+</body>
+</html>

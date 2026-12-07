@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Course Sample Reader · Mia's Corner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../v3-store.css" />
+  <style>
+    .reader{max-width:860px;margin:32px auto;background:#0b1121;border:1px solid rgba(56,189,248,0.35);border-radius:22px;overflow:hidden}
+    .reader-hero{width:100%;aspect-ratio:16/9;object-fit:cover;border-bottom:1px solid rgba(148,163,184,0.2)}
+    .reader-body{padding:28px 32px}
+    .toc{list-style:none;display:grid;gap:8px;margin:16px 0 26px}
+    .toc li{padding:10px 14px;border-radius:12px;background:#111930;border:1px solid rgba(148,163,184,0.16);display:flex;justify-content:space-between;font-size:14px}
+    .toc li.free{border-color:rgba(56,189,248,0.45)}
+    .excerpt p{color:#cbd5e1;font-size:15.5px;line-height:1.7;margin-bottom:14px}
+    .lock-box{margin-top:24px;padding:24px;border-radius:16px;text-align:center;background:linear-gradient(135deg,rgba(56,189,248,0.12),rgba(168,85,247,0.14));border:1px solid rgba(56,189,248,0.4)}
+  </style>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="../kits.html">&larr; Back to All Kits</a>
+      <a id="top-buy" class="v3-btn v3-btn-primary" href="#" target="_blank" rel="noopener">Unlock Full Course &rarr;</a>
+    </div>
+  </header>
+  <main class="v3-wrap" style="padding-top:12px;">
+    <article class="reader">
+      <img id="c-img" class="reader-hero" src="" alt="Course cover" />
+      <div class="reader-body">
+        <div class="v3-kicker">Interactive Course Sample · EN + PT Included</div>
+        <h1 id="c-title" class="v3-h2" style="margin-bottom:14px;"></h1>
+        <h3 style="font-size:15px;color:#38bdf8;margin-top:18px;">Full Course Chapters</h3>
+        <ul class="toc" id="c-toc"></ul>
+        <h3 style="font-size:15px;color:#38bdf8;margin-bottom:12px;">Free Chapter 1 Excerpt (Real Course Content)</h3>
+        <div class="excerpt" id="c-excerpt"></div>
+        <div class="lock-box">
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:21px;">Unlock All Remaining Chapters, Runnable Scripts &amp; Prompts</h3>
+          <p style="color:#94a3b8;font-size:14px;margin:8px 0 18px;">Instant ZIP download via Gumroad · Offline HTML + PDF + Source Scripts · Bilingual EN + PT.</p>
+          <a id="bot-buy" class="v3-btn v3-btn-primary" href="#" target="_blank" rel="noopener">Get Full Course &rarr;</a>
+        </div>
+      </div>
+    </article>
+  </main>
+  <script>
+    const DATA = {"local-jarvis-a-to-z": {"title": "Build Your Own Local JARVIS (A to Z)", "price": "€7.99", "buy": "https://miaaivirtual.gumroad.com/l/local-jarvis-a-to-z", "cover": "../assets/covers/08_cover.jpg", "toc": ["WSL2 Ubuntu + Drivers NVIDIA CUDA no Windows\n          WSL2 Ubuntu + NVIDIA CUDA Drivers on Windows", "Cérebro Local Gratuito com Ollama (0 € / Mês)\n          Free Local Brain with Ollama (€0 / Month)"], "excerpt": ["Abre o PowerShell como Administrador (botão direito no menu Iniciar → Terminal Admin), corre o comando abaixo e reinicia o PC quando pedido. Depois cria um nome de utilizador e password simples para o Ubuntu.Open PowerShell as Administrator (right-click Start menu → Terminal Admin), run the command below, and reboot when prompted. After reboot, choose a simple Ubuntu username and password.", "Abre a app \"Ubuntu\" no menu Iniciar e corre estes comandos para confirmar que a tua placa gráfica aparece no Linux e criar a pasta limpa ~/jarvis.Open the \"Ubuntu\" app from your Start menu and run these commands to confirm your GPU is visible inside Linux and prepare a clean ~/jarvis workspace.", "Agora testa a API REST local que a nossa app mobile do Capítulo 4 vai usar. Se receberes uma resposta JSON limpa, o cérebro do teu JARVIS está operacional!\n      Now test the local REST API that our Chapter 4 mobile app will talk to. If you get a clean JSON reply back, your JARVIS brain is officially live!", "1. Cria conta grátis em tailscale.com (Google/GitHub/Apple).1. Create a free account at tailscale.com."]}, "vjqkxi": {"title": "AI Content Factory: Reels, Shorts & Multi-Platform Posts", "price": "€4.99", "buy": "https://miaaivirtual.gumroad.com/l/vjqkxi", "cover": "../assets/covers/09_cover.jpg", "toc": ["1. A Fábrica 1 Ideia → 5 Formatos (Sem Esgotamento)", "1. The 1-Idea-to-5-Formats Content Factory", "2. Guiões de Alta Retenção: O Método Arquiteto em 2 Fases", "2. High-Retention Scriptwriting: The 2-Phase Architect Method", "3. Visuais Consistentes &amp; Clips de Vídeo IA (5–8 Segundos)", "3. Consistent Visuals &amp; AI Video Clips (5–8 Seconds)", "4. Voz de Estúdio, Auto-Ducking &amp; Montagem Vertical 9:16", "4. Studio Voice, Auto-Ducking &amp; 9:16 Vertical Assembly", "5. Portão de Qualidade Automático &amp; Regras Multi-Plataforma", "5. Automated Quality Gate &amp; Multi-Platform Publishing"], "excerpt": ["Transforma 1 única ideia por semana em 1 Reel/Short vertical 9:16 com som de estúdio, 1 Carrossel, 3 Pins SEO no Pinterest, 1 Post no Facebook/LinkedIn e 1 Guia de Blog — passo a passo, com scripts Python + FFmpeg prontos a correr e um prompt de delegação ao teu Agente IA (Antigravity / Claude) em cada capítulo.", "Turn 1 single idea per week into 1 studio-mixed 9:16 Reel/Short, 1 Carousel, 3 SEO Pinterest Pins, 1 Facebook/LinkedIn Post, and 1 Blog/Guide Link — step by step, with runnable Python + FFmpeg scripts and a copy-paste \"Ask Your AI Agent\" prompt box in every single chapter.", "A maioria dos criadores desiste na 3.ª semana porque tenta inventar uma ideia nova todos os dias para cada rede social. Uma Fábrica de Conteúdo faz o oposto: escolhes 1 único problema concreto por semana, crias o ativo mestre uma vez e multiplicas esse trabalho por 5 formatos nativos em menos de 90 minutos.", "Most solo creators burn out by week three because they try to invent a brand-new idea every day for every platform. A Content Factory flips the model: pick 1 concrete problem per week, build the master asset once, and multiply it into 5 platform-native formats in under 90 minutes."]}, "ai-agents-advanced-course": {"title": "Build Anything With AI Agents — Level 2 Advanced", "price": "€4.99", "buy": "https://miaaivirtual.gumroad.com/l/ai-agents-advanced-course", "cover": "../assets/covers/07_cover.jpg", "toc": [], "excerpt": ["Um criador solo hoje produz como uma equipa de 5 pessoas quando deixa de usar \"um chat no browser\" e monta uma bancada local com agentes: tu és o Diretor, e os agentes têm mãos (editam ficheiros, correm comandos, abrem o browser e testam).", "A solo builder produces like a 5-person studio once you move beyond a single browser chat and set up a local agent workbench: you act as the Director, while specialized agents edit files, run terminal commands, inspect the browser, and verify results.", "Antes de instalar qualquer agente CLI, abre o PowerShell (Windows: tecla Windows → escreve PowerShell) ou o Terminal (Mac: Cmd+Space → Terminal) e corre estes comandos:", "Before installing any CLI agent, open PowerShell (Windows: press Win key → type PowerShell) or Terminal (Mac: Cmd+Space → Terminal) and run:"]}, "ai-zero-to-pro-course": {"title": "AI From Zero to Pro: Complete Bilingual Mini-Course", "price": "€2.99", "buy": "https://miaaivirtual.gumroad.com/l/ai-zero-to-pro-course", "cover": "../assets/covers/06_cover.jpg", "toc": ["1. Como Configurar Grátis as 4 Grandes IAs (Clique a Clique!)\n      1. Click-by-Click Free Setup for the Big 4 AIs"], "excerpt": ["A maioria das pessoas cria conta e usa a IA \"de fábrica\" — por isso recebe respostas genéricas. Em 5 minutos vais configurar as 4 melhores IAs gratuitas do mundo como um profissional:", "Most beginners sign up and leave everything on factory defaults — getting generic, robotic replies. In 5 minutes you'll configure all 4 free AIs like a power user:", "Todos os 4 sites são quase iguais por dentro! Se souberes estes 5 botões, já dominas 95% da interface:", "All 4 browser AIs look almost identical inside! Once you know these 5 buttons, you've mastered 95% of the interface:"]}};
+    const slug = new URLSearchParams(location.search).get('kit') || 'local-jarvis-a-to-z';
+    const c = DATA[slug] || DATA['local-jarvis-a-to-z'];
+    document.title = c.title + ' — Sample Demo';
+    document.getElementById('c-img').src = c.cover;
+    document.getElementById('c-title').textContent = c.title;
+    document.getElementById('top-buy').href = c.buy;
+    document.getElementById('top-buy').textContent = 'Unlock Full Course (' + c.price + ') →';
+    document.getElementById('bot-buy').href = c.buy;
+    document.getElementById('bot-buy').textContent = 'Get Full Course (' + c.price + ') →';
+    document.getElementById('c-toc').innerHTML = c.toc.map((h, i) =>
+      '<li class="' + (i === 0 ? 'free' : '') + '"><span>' + h + '</span><span style="color:' + (i === 0 ? '#38bdf8' : '#94a3b8') + ';font-weight:700;">' + (i === 0 ? '✓ FREE PREVIEW' : '🔒 Full ZIP') + '</span></li>'
+    ).join('');
+    document.getElementById('c-excerpt').innerHTML = c.excerpt.map(p => '<p>' + p + '</p>').join('');
+  </script>
+</body>
+</html>

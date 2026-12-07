@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- EDIT HERE: Your Name & Role -->
+  <title>Jordan Vance — Product Designer, Video Editor &amp; AI Consultant</title>
+  <meta name="description" content="Minimalist portfolio of Jordan Vance — high-converting interfaces, retention-driven video edits, and AI workflow systems." />
+  <style>
+    /* =====================================================================
+       EDIT HERE: Minimalist Palette
+       ===================================================================== */
+    :root {
+      --bg: #ffffff;
+      --surface: #f8fafc;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 80;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+    }
+    .wordmark {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+    }
+    .wordmark span { color: var(--accent); }
+    .nav-links { display: flex; gap: 26px; align-items: center; }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: var(--accent); transform: translateY(-1px); }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-ghost { background: var(--bg); border-color: var(--border); color: var(--ink); }
+    .btn-ghost:hover { border-color: var(--ink); }
+    .btn-sm { padding: 8px 14px; font-size: 0.84rem; }
+
+    /* Hero */
+    .hero {
+      padding: 76px 0 60px;
+      border-bottom: 1px solid var(--border);
+    }
+    .avail {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+    .avail-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 5vw, 3.6rem);
+      line-height: 1.08;
+      letter-spacing: -0.035em;
+      max-width: 820px;
+      margin-bottom: 20px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin-bottom: 28px;
+    }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Sections */
+    section.block { padding: 68px 0; border-bottom: 1px solid var(--border); }
+    .sec-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+    .eyebrow {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.15rem);
+      letter-spacing: -0.025em;
+    }
+
+    /* Filters */
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+
+    /* Project Gallery */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .proj-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .proj-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 36px rgba(15, 23, 42, 0.08);
+    }
+    .proj-card.hidden { display: none; }
+    .proj-thumb {
+      height: 175px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .proj-metric {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--ink);
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .proj-body { padding: 18px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .proj-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .proj-body h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .proj-body p { font-size: 0.86rem; color: var(--muted); margin-bottom: 12px; }
+    .proj-more { font-size: 0.82rem; font-weight: 700; color: var(--ink); }
+
+    /* Testimonials */
+    .testi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .testi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .testi-card p { font-size: 0.92rem; color: var(--ink); }
+    .author { display: flex; align-items: center; gap: 10px; }
+    .author-av {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .author strong { display: block; font-size: 0.86rem; }
+    .author span { font-size: 0.78rem; color: var(--muted); }
+
+    /* Pricing Packages */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      align-items: stretch;
+    }
+    .price-card {
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .price-card.featured {
+      border: 2px solid var(--accent);
+      background: var(--accent-soft);
+      position: relative;
+    }
+    .pop-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--accent);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .price-amt {
+      font-size: 2.1rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      margin: 8px 0 4px;
+    }
+    .price-amt span { font-size: 0.88rem; font-weight: 500; color: var(--muted); }
+    .feat-list { list-style: none; margin-top: 16px; }
+    .feat-list li {
+      padding: 6px 0;
+      font-size: 0.88rem;
+      color: var(--ink);
+      display: flex;
+      gap: 8px;
+    }
+    .feat-list li::before { content: "✓"; color: var(--accent); font-weight: 800; }
+
+    /* Direct Email CTA */
+    .cta-box {
+      background: var(--ink);
+      color: #fff;
+      border-radius: 24px;
+      padding: 46px 32px;
+      text-align: center;
+      margin: 64px 0 24px;
+    }
+    .cta-box h2 {
+      font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+      letter-spacing: -0.025em;
+      margin-bottom: 12px;
+    }
+    .cta-box p {
+      color: #cbd5e1;
+      max-width: 520px;
+      margin: 0 auto 24px;
+    }
+    .cta-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-light { background: #fff; color: var(--ink); }
+    .btn-light:hover { background: var(--accent); color: #fff; }
+    .btn-dark-outline {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #fff;
+    }
+    .btn-dark-outline:hover { border-color: #fff; }
+
+    footer {
+      padding: 28px 0 48px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--muted); text-decoration: none; margin-left: 16px; }
+    footer a:hover { color: var(--ink); }
+
+    /* Case Study Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 20px;
+      max-width: 540px;
+      width: 100%;
+      padding: 26px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .modal-close {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .modal p { color: var(--muted); font-size: 0.94rem; margin-bottom: 14px; }
+
+    @media (max-width: 860px) {
+      .projects-grid, .testi-grid, .pricing-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .hero { padding: 48px 0 42px; }
+      .cta-box { padding: 34px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <!-- EDIT HERE: Your Name / Studio Wordmark -->
+      <a href="#" class="wordmark">Jordan Vance<span>.</span></a>
+      <nav class="nav-links" aria-label="Main Navigation">
+        <a href="#work">Work</a>
+        <a href="#testimonials">Testimonials</a>
+        <a href="#pricing">Pricing</a>
+      </nav>
+      <!-- EDIT HERE: Direct Email -->
+      <a class="btn btn-primary btn-sm" href="mailto:jordan@vance.studio?subject=Project%20Inquiry">Book a Project</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="avail">
+        <span class="avail-dot"></span>
+        <!-- EDIT HERE: Availability -->
+        <span>Available for 2 new client slots next month</span>
+      </div>
+      <!-- EDIT HERE: Positioning Statement -->
+      <h1>I craft <em>high-converting</em> design, video &amp; AI workflows for modern brands.</h1>
+      <p>Independent product designer, retention video editor, and AI systems consultant helping founders launch faster and stand out with clarity.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="mailto:jordan@vance.studio?subject=New%20Project%20Brief">Start a Conversation →</a>
+        <a class="btn btn-ghost" href="#work">View Selected Work</a>
+      </div>
+    </section>
+
+    <!-- Project Gallery -->
+    <section class="block" id="work">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Selected Work</div>
+          <h2>Recent Client Projects</h2>
+        </div>
+        <div class="filters">
+          <button type="button" class="filter-btn active" data-filter="all">All</button>
+          <button type="button" class="filter-btn" data-filter="design">Design</button>
+          <button type="button" class="filter-btn" data-filter="video">Video</button>
+          <button type="button" class="filter-btn" data-filter="ai">AI Systems</button>
+        </div>
+      </div>
+
+      <!-- EDIT HERE: Replace project titles, metrics, descriptions & modal summaries -->
+      <div class="projects-grid">
+        <article class="proj-card" data-cat="design" data-title="Kova Fintech Landing Redesign" data-summary="Redesigned the entire onboarding funnel and pricing page for a European B2B fintech. Shipped in 10 days, lifting demo bookings by 42% in the first month.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#0f172a,#2563eb);">
+            <span class="proj-metric">+42% Leads</span>
+            <svg width="84" height="54" viewBox="0 0 84 54" fill="none"><rect x="4" y="4" width="76" height="46" rx="8" stroke="rgba(255,255,255,0.4)" stroke-width="2"/><rect x="14" y="16" width="28" height="6" rx="3" fill="#fff"/><rect x="14" y="28" width="46" height="4" rx="2" fill="rgba(255,255,255,0.5)"/><circle cx="64" cy="20" r="6" fill="#38bdf8"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">Design</div>
+              <h3>Kova Fintech Redesign</h3>
+              <p>High-contrast SaaS landing page &amp; interactive pricing calculator.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="video" data-title="Pulse Creator Launch Documentary" data-summary="Edited a 12-minute launch film + 15 vertical cutdowns with custom motion graphics and sound design. Achieved 68% average view duration and 1.4M organic views.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#1e1b4b,#7c3aed);">
+            <span class="proj-metric">1.4M Views</span>
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><circle cx="32" cy="32" r="24" stroke="rgba(255,255,255,0.45)" stroke-width="2"/><polygon points="27,22 45,32 27,42" fill="#fff"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">Video</div>
+              <h3>Pulse Launch Film</h3>
+              <p>Story-first YouTube documentary + 15 Shorts/Reels cutdowns.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="ai" data-title="Automated Content Ops Pipeline" data-summary="Built a local AI workflow that turns one weekly podcast into show notes, newsletter drafts, and 10 social posts — saving the team 14 hours every single week.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#064e3b,#059669);">
+            <span class="proj-metric">14h/wk Saved</span>
+            <svg width="72" height="52" viewBox="0 0 72 52" fill="none"><circle cx="14" cy="26" r="8" fill="#6ee7b7"/><circle cx="58" cy="12" r="7" fill="#fff"/><circle cx="58" cy="40" r="7" fill="#fff"/><line x1="22" y1="24" x2="51" y2="14" stroke="#fff" stroke-width="2"/><line x1="22" y1="28" x2="51" y2="38" stroke="#fff" stroke-width="2"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">AI Systems</div>
+              <h3>Podcast-to-Social AI Ops</h3>
+              <p>Custom agent workflow repurposing 1 recording into 12 weekly assets.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="design" data-title="Nordic Roast E-Commerce Store" data-summary="Crafted a minimal subscription checkout experience for a specialty coffee roaster, increasing recurring box sign-ups by 31%.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#292524,#b45309);">
+            <span class="proj-metric">+31% Subs</span>
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="14" y="14" width="36" height="36" rx="10" stroke="#fde68a" stroke-width="2.5"/><circle cx="32" cy="32" r="8" fill="#fff"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">Design</div>
+              <h3>Nordic Roast Storefront</h3>
+              <p>Clean editorial brand refresh and 2-step subscription flow.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="video" data-title="Founder Personal Brand Reels" data-summary="Produced 20 high-retention talking-head reels with crisp kinetic captions and custom b-roll, growing the founder's audience by 28,000 followers in 60 days.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#312e81,#ec4899);">
+            <span class="proj-metric">+28K Followers</span>
+            <svg width="64" height="64" viewBox="0 0 64 64" fill="none"><rect x="20" y="8" width="24" height="48" rx="6" stroke="#fff" stroke-width="2.2"/><line x1="28" y1="48" x2="36" y2="48" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">Video</div>
+              <h3>Founder Short-Form Engine</h3>
+              <p>20 kinetic-caption reels engineered for watch time &amp; saves.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+
+        <article class="proj-card" data-cat="ai" data-title="Support Triage Copilot" data-summary="Designed a human-in-the-loop AI triage assistant for a 15-person software company, cutting first-response times from 6 hours to 18 minutes.">
+          <div class="proj-thumb" style="background:linear-gradient(135deg,#0f172a,#0284c7);">
+            <span class="proj-metric">18m Response</span>
+            <svg width="68" height="52" viewBox="0 0 68 52" fill="none"><rect x="6" y="8" width="56" height="36" rx="10" stroke="#7dd3fc" stroke-width="2.2"/><path d="M22 26h24M34 18v16" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></svg>
+          </div>
+          <div class="proj-body">
+            <div>
+              <div class="proj-tag">AI Systems</div>
+              <h3>Support Triage Copilot</h3>
+              <p>Drafts accurate customer replies grounded in product docs.</p>
+            </div>
+            <span class="proj-more">Read Case Study →</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="block" id="testimonials">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Client Feedback</div>
+          <h2>Trusted by Founders &amp; Creators</h2>
+        </div>
+      </div>
+      <!-- EDIT HERE: Client Testimonials -->
+      <div class="testi-grid">
+        <div class="testi-card">
+          <p>"Jordan delivered our new landing page in 9 days flat. Clean code, zero bloat, and conversions jumped the very next week."</p>
+          <div class="author">
+            <div class="author-av">EL</div>
+            <div><strong>Elena Lindholm</strong><span>Co-Founder, Kova</span></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <p>"Rare mix of taste and speed. Our launch film outperformed every previous video we've published by 4x."</p>
+          <div class="author">
+            <div class="author-av">MC</div>
+            <div><strong>Marcus Chen</strong><span>Head of Growth, Pulse</span></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <p>"The AI content pipeline paid for itself in the first two weeks. Clear documentation and zero ongoing complexity."</p>
+          <div class="author">
+            <div class="author-av">SR</div>
+            <div><strong>Sofia Ribeiro</strong><span>Podcast Host &amp; Educator</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Packages -->
+    <section class="block" id="pricing">
+      <div class="sec-head">
+        <div>
+          <div class="eyebrow">Simple Packages</div>
+          <h2>Transparent Pricing</h2>
+        </div>
+      </div>
+      <!-- EDIT HERE: Your 3 Pricing Packages & Email Subjects -->
+      <div class="pricing-grid">
+        <div class="price-card">
+          <div>
+            <h3>Starter Sprint</h3>
+            <div class="price-amt">€750 <span>/ one-time</span></div>
+            <p style="font-size:0.86rem; color:var(--muted);">Ideal for a focused landing page, audit, or 5 short-form edits.</p>
+            <ul class="feat-list">
+              <li>1 core deliverable in 5–7 days</li>
+              <li>2 rounds of revisions</li>
+              <li>Direct async Loom updates</li>
+              <li>Full source files included</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="mailto:jordan@vance.studio?subject=Starter%20Sprint%20(%E2%82%AC750)">Select Starter Sprint</a>
+        </div>
+
+        <div class="price-card featured">
+          <div>
+            <span class="pop-badge">Most Popular</span>
+            <h3>Growth Partner</h3>
+            <div class="price-amt">€1,850 <span>/ project</span></div>
+            <p style="font-size:0.86rem; color:var(--muted);">Complete website + brand visuals or full AI workflow build.</p>
+            <ul class="feat-list">
+              <li>Strategy call + roadmap</li>
+              <li>End-to-end design &amp; build</li>
+              <li>Mobile &amp; speed optimization</li>
+              <li>14 days post-launch support</li>
+            </ul>
+          </div>
+          <a class="btn btn-accent" href="mailto:jordan@vance.studio?subject=Growth%20Partner%20(%E2%82%AC1%2C850)">Book Growth Partner →</a>
+        </div>
+
+        <div class="price-card">
+          <div>
+            <h3>Monthly Retainer</h3>
+            <div class="price-amt">€3,200 <span>/ month</span></div>
+            <p style="font-size:0.86rem; color:var(--muted);">Dedicated creative &amp; AI partner for ongoing launches.</p>
+            <ul class="feat-list">
+              <li>Priority 48h turnaround</li>
+              <li>Unlimited queued requests</li>
+              <li>Weekly strategy sync</li>
+              <li>Pause or cancel anytime</li>
+            </ul>
+          </div>
+          <a class="btn btn-ghost" href="mailto:jordan@vance.studio?subject=Monthly%20Retainer%20Inquiry">Apply for Retainer</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Direct Email Booking CTA -->
+    <section class="cta-box" id="contact">
+      <h2>Have a project in mind?</h2>
+      <p>Send a 3-sentence brief and I'll reply within 24 hours with a clear timeline, approach, and fixed quote.</p>
+      <div class="cta-actions">
+        <!-- EDIT HERE: Your Email Address -->
+        <a class="btn btn-light" href="mailto:jordan@vance.studio?subject=Project%20Brief%20for%20Jordan">Email jordan@vance.studio</a>
+        <button type="button" class="btn btn-dark-outline" id="copyEmailBtn" data-email="jordan@vance.studio">Copy Email Address</button>
+      </div>
+    </section>
+
+    <footer>
+      <div>© <span id="yr"></span> Jordan Vance. Crafted with zero bloat.</div>
+      <div>
+        <a href="https://x.com" target="_blank" rel="noopener">X / Twitter</a>
+        <a href="https://linkedin.com" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Case Study Lightbox Modal -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Project Title</h3>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <p id="modalSummary"></p>
+      <a class="btn btn-primary btn-sm" id="modalCta" href="mailto:jordan@vance.studio?subject=Similar%20Project%20Inquiry">Request Something Similar →</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      document.getElementById("yr").textContent = new Date().getFullYear();
+
+      // Project category filter
+      var btns = document.querySelectorAll(".filter-btn");
+      var cards = document.querySelectorAll(".proj-card");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", function () {
+          var f = this.getAttribute("data-filter");
+          for (var j = 0; j < btns.length; j++) btns[j].classList.remove("active");
+          this.classList.add("active");
+          for (var k = 0; k < cards.length; k++) {
+            var cat = cards[k].getAttribute("data-cat");
+            cards[k].classList.toggle("hidden", !(f === "all" || cat === f));
+          }
+        });
+      }
+
+      // Case Study Modal
+      var backdrop = document.getElementById("modalBackdrop");
+      var modalTitle = document.getElementById("modalTitle");
+      var modalSummary = document.getElementById("modalSummary");
+      var modalClose = document.getElementById("modalClose");
+
+      for (var c = 0; c < cards.length; c++) {
+        cards[c].addEventListener("click", function () {
+          modalTitle.textContent = this.getAttribute("data-title");
+          modalSummary.textContent = this.getAttribute("data-summary");
+          backdrop.classList.add("open");
+        });
+      }
+
+      function closeModal() { backdrop.classList.remove("open"); }
+      modalClose.addEventListener("click", closeModal);
+      backdrop.addEventListener("click", function (e) {
+        if (e.target === backdrop) closeModal();
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+
+      // Copy Email Button
+      var copyBtn = document.getElementById("copyEmailBtn");
+      copyBtn.addEventListener("click", function () {
+        var email = this.getAttribute("data-email");
+        var self = this;
+        function done() {
+          self.textContent = "✓ Copied: " + email;
+          setTimeout(function () { self.textContent = "Copy Email Address"; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(email).then(done).catch(done);
+        } else {
+          var ta = document.createElement("textarea");
+          ta.value = email;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          document.body.removeChild(ta);
+          done();
+        }
+      });
+    })();
+  </script>
+
+<style>
+  body { user-select: none; -webkit-user-select: none; }
+  .mia-demo-ribbon {
+    position: fixed; bottom: 14px; right: 14px; z-index: 99999;
+    background: rgba(5, 8, 20, 0.88); color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 999px;
+    padding: 8px 16px; font: 700 12px/1 system-ui, sans-serif;
+    backdrop-filter: blur(8px); box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    pointer-events: none;
+  }
+</style>
+<div class="mia-demo-ribbon">LIVE DEMO PREVIEW · MIA'S CORNER</div>
+<script>document.addEventListener('contextmenu', e => e.preventDefault());</script>
+</body>
+</html>
