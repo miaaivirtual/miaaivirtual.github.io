@@ -1,122 +1,153 @@
-/* Mia's Corner — Shared Monthly Rotating Pro Pass (0 EUR server, FNV-1a hashed) */
+/* Mia's Corner — Per-Buyer Gumroad License Key Pro Pass (Max 3 Devices, Live Subscription Check) */
 (function (global) {
   'use strict';
-  const STORAGE_EXP_KEY = 'mia_pro_valid_until_v2';
-  const LEGACY_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
+
+  const STORAGE_KEY = 'mia_pro_license_key_v3';
+  const STORAGE_OK_UNTIL = 'mia_pro_recheck_until_v3';
+  const LEGACY_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1', 'mia_pro_valid_until_v2'];
   const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass';
-  const KEY_HASHES = {
-  "c89a4c71": "2027-01-15",
-  "752a5d49": "2027-01-15",
-  "e7e393a3": "2027-02-15",
-  "13e1f357": "2027-03-15",
-  "9380d345": "2027-04-15",
-  "f7b5a5f3": "2027-05-15",
-  "e06e555": "2027-06-15",
-  "2b72fcc2": "2027-07-15",
-  "bba69793": "2027-08-15",
-  "614ea475": "2027-09-15",
-  "603afe59": "2027-10-15",
-  "a805a80b": "2027-11-15",
-  "3c1dff44": "2027-12-15",
-  "30b11780": "2028-01-15",
-  "6b2f97b8": "2028-02-15",
-  "bb87884e": "2028-03-15",
-  "248e767a": "2028-04-15",
-  "f4772dc7": "2028-05-15",
-  "3f87f635": "2028-06-15",
-  "4da554cf": "2028-07-15",
-  "21d9c406": "2028-08-15",
-  "540cae6d": "2028-09-15",
-  "1fdafb32": "2028-10-15",
-  "b7f1a2fe": "2028-11-15",
-  "1a257f65": "2028-12-15"
-};
+  const VERIFY_API_URL = 'https://mia-pro-pass-verify.miniai-pb7.workers.dev';
+  const RECHECK_MS = 24 * 60 * 60 * 1000; // Silent subscription check every 24h
 
-  function hashKey(s) {
-    let x = 2166136261;
-    for (let i = 0; i < s.length; i++) {
-      x ^= s.charCodeAt(i);
-      x = Math.imul(x, 16777619);
-    }
-    return (x >>> 0).toString(16);
-  }
-
-  function todayISO() {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  function getValidUntil() {
+  function clearUnlock() {
     try {
-      const exp = localStorage.getItem(STORAGE_EXP_KEY);
-      if (exp && exp >= todayISO()) return exp;
-      if (exp && exp < todayISO()) {
-        localStorage.removeItem(STORAGE_EXP_KEY);
-        LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); });
-        return null;
-      }
-      if (LEGACY_KEYS.some(function (k) { return localStorage.getItem(k) === '1'; })) {
-        if ('2027-01-15' >= todayISO()) {
-          localStorage.setItem(STORAGE_EXP_KEY, '2027-01-15');
-          return '2027-01-15';
-        }
-        LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); });
-      }
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_OK_UNTIL);
+      LEGACY_KEYS.forEach(function (k) { localStorage.removeItem(k); });
     } catch (e) {}
-    return null;
+  }
+
+  function saveUnlock(licenseKey) {
+    try {
+      const nextCheck = String(Date.now() + RECHECK_MS);
+      localStorage.setItem(STORAGE_KEY, licenseKey);
+      localStorage.setItem(STORAGE_OK_UNTIL, nextCheck);
+      localStorage.setItem('mia_viz_pro_unlocked', '1');
+      localStorage.setItem('mia_viz_pro_v1', '1');
+    } catch (e) {}
   }
 
   function isUnlocked() {
-    return !!getValidUntil();
-  }
-
-  function unlock(rawInput) {
-    const clean = String(rawInput || '').trim().toUpperCase();
-    const h = hashKey(clean);
-    const exp = KEY_HASHES[h];
-    if (!exp) return { ok: false, reason: 'invalid', url: GUMROAD_PRO_URL };
-    if (exp < todayISO()) return { ok: false, reason: 'expired', expiredOn: exp, url: GUMROAD_PRO_URL };
     try {
-      localStorage.setItem(STORAGE_EXP_KEY, exp);
-      LEGACY_KEYS.forEach(function (k) { localStorage.setItem(k, '1'); });
-    } catch (e) {}
-    return { ok: true, validUntil: exp, url: GUMROAD_PRO_URL };
+      return !!(localStorage.getItem(STORAGE_KEY) && localStorage.getItem('mia_viz_pro_unlocked') === '1');
+    } catch (e) {
+      return false;
+    }
   }
 
+  async function verifyRemote(rawKey, isRecheck) {
+    const clean = String(rawKey || '').trim();
+    if (!clean || clean.length < 8) {
+      return { ok: false, reason: 'invalid_format', message: 'Please paste your Gumroad License Key.' };
+    }
+    try {
+      const res = await fetch(VERIFY_API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ license_key: clean, recheck: !!isRecheck }),
+      });
+      const data = await res.json().catch(function () { return {}; });
+      if (data && data.ok) {
+        saveUnlock(clean);
+        return {
+          ok: true,
+          uses: data.uses || 1,
+          maxDevices: data.max_devices || 3,
+          renews: data.renews !== false,
+          url: GUMROAD_PRO_URL,
+        };
+      }
+      return {
+        ok: false,
+        reason: (data && data.reason) || 'invalid_key',
+        message: (data && data.message) || 'Invalid License Key. Check your Gumroad receipt.',
+        url: GUMROAD_PRO_URL,
+      };
+    } catch (e) {
+      return {
+        ok: false,
+        reason: 'network_error',
+        message: 'Could not reach license server. Please check your connection and try again.',
+        url: GUMROAD_PRO_URL,
+      };
+    }
+  }
 
-  // AUTO-HOOK: enforce monthly expiry immediately on script load (before inline app scripts run!)
-  getValidUntil();
+  // Silent 24h subscription re-check (revokes Pro automatically if cancelled/refunded on Gumroad)
+  (function silentRecheck() {
+    try {
+      const key = localStorage.getItem(STORAGE_KEY);
+      if (!key) {
+        // Clear any old unverified legacy flags so shared/legacy keys can't bypass verification
+        if (localStorage.getItem('mia_viz_pro_unlocked') === '1') {
+          clearUnlock();
+        }
+        return;
+      }
+      const until = Number(localStorage.getItem(STORAGE_OK_UNTIL) || '0');
+      if (Date.now() < until) return;
+      verifyRemote(key, true).then(function (r) {
+        if (!r.ok && r.reason !== 'network_error' && r.reason !== 'server_error') {
+          clearUnlock();
+          location.reload();
+        }
+      });
+    } catch (e) {}
+  })();
 
-  // Sync Gumroad Pro Pass CTA links & support all 24 monthly rotating keys across all 12 studio apps
+  function setFeedback(el, html) {
+    if (!el) return;
+    el.innerHTML = html;
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
-    // Keep all Pro Pass Gumroad links synced to the single GUMROAD_PRO_URL
+    // Keep all Pro Pass Gumroad links synced
     document.querySelectorAll('a[href*="miaaivirtual.gumroad.com/l/adgswa"], a[href*="mia-studio-pro-pass"]').forEach(function (a) {
       a.href = GUMROAD_PRO_URL;
     });
 
-    // Capture-phase listener so any of the 24 monthly rotating keys unlocks any studio app cleanly
+    // Update placeholder to clearly ask for Gumroad License Key
+    document.querySelectorAll('#pro-key-input, input[placeholder*="Pro Pass"]').forEach(function (inp) {
+      inp.placeholder = 'Paste your Gumroad License Key...';
+    });
+
+    // Capture-phase intercept on Unlock button across all 15 Studio apps
     document.addEventListener('click', function (ev) {
       const btn = ev.target && ev.target.closest ? ev.target.closest('#pro-unlock-btn, [data-pro-unlock]') : null;
       if (!btn) return;
-      const inp = document.getElementById('pro-key-input') || document.querySelector('input[placeholder*="Pro Pass"]');
+      const inp = document.getElementById('pro-key-input') || document.querySelector('input[placeholder*="License Key"], input[placeholder*="Pro Pass"]');
       if (!inp) return;
-      const res = unlock(inp.value);
-      if (res.ok) {
-        // Reload cleanly or let inline handler run if it also accepts it; reload ensures 100% consistent state for monthly keys
-        setTimeout(function () {
-          if (localStorage.getItem('mia_viz_pro_unlocked') === '1') {
-            const pill = document.getElementById('pro-pill') || document.getElementById('pro-badge-pill');
-            if (pill && /FREE/i.test(pill.textContent || '')) location.reload();
-          }
-        }, 80);
-      }
+
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+
+      const msgEl = document.getElementById('pro-key-msg') || document.getElementById('pro-msg') || document.querySelector('.pro-msg, .pro-status');
+      const oldText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      setFeedback(msgEl, '<span style="color:#93c5fd;">Verifying your Gumroad License Key...</span>');
+
+      verifyRemote(inp.value, false).then(function (r) {
+        btn.disabled = false;
+        btn.textContent = oldText;
+        if (r.ok) {
+          setFeedback(msgEl, '<span style="color:#6ee7b7;font-weight:700;">Pro Pass unlocked! (Device ' + r.uses + ' of ' + r.maxDevices + ')</span>');
+          setTimeout(function () { location.reload(); }, 600);
+        } else {
+          setFeedback(
+            msgEl,
+            '<span style="color:#fda4af;">' + r.message + '</span> ' +
+            '<a href="' + GUMROAD_PRO_URL + '" target="_blank" rel="noopener" style="color:#fcd34d;font-weight:700;">Get your Pro Pass on Gumroad &rarr;</a>'
+          );
+        }
+      });
     }, true);
   });
 
   global.MiaProPass = {
     isUnlocked: isUnlocked,
-    getValidUntil: getValidUntil,
-    unlock: unlock,
-    hashKey: hashKey,
-    GUMROAD_PRO_URL: GUMROAD_PRO_URL
+    verify: verifyRemote,
+    clear: clearUnlock,
+    GUMROAD_PRO_URL: GUMROAD_PRO_URL,
   };
 })(window);
