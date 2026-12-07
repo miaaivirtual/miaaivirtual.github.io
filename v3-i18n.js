@@ -405,6 +405,22 @@
     document.querySelectorAll('.v3-lang-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.lang === lang);
     });
+    // Auto-route Amazon Affiliate links: PT/ES -> amazon.es (miaaivirtual-21), EN -> amazon.com (miaaivirtual-20)
+    const useES = (lang === 'pt' || lang === 'es');
+    document.querySelectorAll('a[href*="amazon."]').forEach(a => {
+      let href = a.getAttribute('href') || '';
+      if (useES) {
+        href = href.replace('https://www.amazon.com/', 'https://www.amazon.es/').replace('tag=miaaivirtual-20', 'tag=miaaivirtual-21');
+      } else {
+        href = href.replace('https://www.amazon.es/', 'https://www.amazon.com/').replace('tag=miaaivirtual-21', 'tag=miaaivirtual-20');
+      }
+      a.setAttribute('href', href);
+    });
+    document.querySelectorAll('code').forEach(c => {
+      if (/^miaaivirtual-2[01]/.test(c.textContent)) {
+        c.textContent = useES ? 'miaaivirtual-21 (Amazon.es)' : 'miaaivirtual-20 (Amazon.com)';
+      }
+    });
   }
 
   function mountSwitcher() {
