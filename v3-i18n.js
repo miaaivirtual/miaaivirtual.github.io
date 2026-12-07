@@ -166,6 +166,16 @@
       'Get Bible — €2.99 →': 'Obter Bíblia — €2.99 →',
       'Get Kit — €2.99 →': 'Obter Kit — €2.99 →',
       'Get Blueprint — €2.99 →': 'Obter Guia — €2.99 →',
+      'Click "Preview Demo" on any kit to inspect the exact files, chapters & sample excerpts before buying.':
+        'Clica em "Ver Demo" em qualquer kit para veres os ficheiros exatos, capítulos e exemplos antes de comprar.',
+      '👁 Preview Demo': '👁 Ver Demo',
+      '▶ Live Demo': '▶ Demo ao Vivo',
+      '👁 Live Demo': '👁 Ver Demo',
+      'Buy €9.99 →': 'Comprar €9.99 →',
+      'Buy €7.99 →': 'Comprar €7.99 →',
+      'Buy €4.99 →': 'Comprar €4.99 →',
+      'Buy €3.99 →': 'Comprar €3.99 →',
+      'Buy €2.99 →': 'Comprar €2.99 →',
 
       // Gaming page
       'Curated Hardware · PlayStation · Xbox · OLED PC': 'Hardware Selecionado · PlayStation · Xbox · PC OLED',
@@ -347,6 +357,16 @@
       'Get Bible — €2.99 →': 'Obtener Biblia — €2.99 →',
       'Get Kit — €2.99 →': 'Obtener Kit — €2.99 →',
       'Get Blueprint — €2.99 →': 'Obtener Guía — €2.99 →',
+      'Click "Preview Demo" on any kit to inspect the exact files, chapters & sample excerpts before buying.':
+        'Haz clic en "Ver Demo" en cualquier kit para ver los archivos exactos, capítulos y ejemplos antes de comprar.',
+      '👁 Preview Demo': '👁 Ver Demo',
+      '▶ Live Demo': '▶ Demo en Vivo',
+      '👁 Live Demo': '👁 Ver Demo',
+      'Buy €9.99 →': 'Comprar €9.99 →',
+      'Buy €7.99 →': 'Comprar €7.99 →',
+      'Buy €4.99 →': 'Comprar €4.99 →',
+      'Buy €3.99 →': 'Comprar €3.99 →',
+      'Buy €2.99 →': 'Comprar €2.99 →',
 
       // Gaming page
       'Curated Hardware · PlayStation · Xbox · OLED PC': 'Hardware Seleccionado · PlayStation · Xbox · PC OLED',

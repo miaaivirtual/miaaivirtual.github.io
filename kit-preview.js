@@ -4,7 +4,7 @@
     "local-jarvis-a-to-z": {
       title: "Build Your Own Local JARVIS (A to Z) — €7.99",
       badge: "Flagship Course · EN + PT · 258 KB",
-      img: "assets/kit-jarvis.jpg",
+      img: "assets/covers/08_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/local-jarvis-a-to-z",
       files: [
         "Build_Your_Own_Local_JARVIS_EN_PT.html (215 KB · Interactive Course + 2 Real Studio Photos + PDF Export)",
@@ -19,7 +19,7 @@
     "vjqkxi": {
       title: "AI Content Factory: Reels, Shorts & Posts — €4.99",
       badge: "Creator Pro · EN + PT · 180 KB",
-      img: "assets/kit-factory.jpg",
+      img: "assets/covers/09_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/vjqkxi",
       files: [
         "AI_Content_Factory_Course_EN_PT.html (141 KB · Interactive Handbook + Studio Photo + 60s Reel Generator)",
@@ -33,7 +33,7 @@
     "adgswa": {
       title: "3-in-1 €0-Hosting Website Templates Pack + Pro Pass — €4.99",
       badge: "Templates + Bonus Pro Pass · EN + PT",
-      img: "assets/mia-hero.jpg",
+      img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/adgswa",
       files: [
         "01_Creator_Hub_LinkInBio.html (Standalone mobile-first Creator Link-in-Bio & media hub)",
@@ -47,7 +47,7 @@
     "ai-zero-to-pro-course": {
       title: "AI From Zero to Pro (Beginner Course) — €2.99",
       badge: "Level 1 · EN + PT · 84 KB",
-      img: "assets/mia-hero.jpg",
+      img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/ai-zero-to-pro-course",
       files: [
         "AI_Zero_to_Pro_Interactive_Course.html (71 KB · Visual Screen Maps + Prompt Builder + 6-Q Quiz)",
@@ -111,7 +111,7 @@
     "consistent-character-flux-bible": {
       title: "Consistent Character & Flux Prompt Bible — €2.99",
       badge: "Pro Kit · EN + PT · 65 KB",
-      img: "assets/mia-hero.jpg",
+      img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/consistent-character-flux-bible",
       files: [
         "Consistent_Character_Flux_Handbook_EN_PT.html (33 KB · Interactive Character DNA Builder)",
@@ -178,7 +178,16 @@
     m.style.display = "flex";
   }
 
+  window.openKitPreview = openPreview;
+
   document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll("[data-preview]").forEach((el) => {
+      el.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openPreview(el.getAttribute("data-preview"));
+      });
+    });
     const kits = document.querySelector("#kits");
     if (!kits) return;
     kits.querySelectorAll("a.card[href*='gumroad.com/l/']").forEach((card) => {

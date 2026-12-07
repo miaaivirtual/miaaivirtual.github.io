@@ -79,7 +79,8 @@
             <h3>12 Pro Cinema &amp; Cyber LUTs + Presets</h3>
             <p>Teal-magenta cyber glow, OLED pure monochrome, midnight neon, golden hour film &amp; crisp studio skin tones — built for tech videos, gaming, reels &amp; OBS webcams.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/vkcyk" target="_blank" rel="noopener">Get Cyber Cinema Pack — €7.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpLut('assets/packs/lut_after_cyber.jpg','AFTER · Cyber Neon')">👁 Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/vkcyk" target="_blank" rel="noopener">Buy €7.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -94,7 +95,8 @@
             <h3>12 Moody Film &amp; Cozy Travel LUTs + Presets</h3>
             <p>Kodak 35mm warm grain feel, Mediterranean sun, Tokyo rain teal, Nordic fade, espresso café &amp; matte noir — crafted for travel vlogs, lifestyle reels &amp; photography.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/aajuuf" target="_blank" rel="noopener">Get Moody Film Pack — €7.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpLut('assets/packs/lut_after_golden.jpg','AFTER · Golden Film')">👁 Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/aajuuf" target="_blank" rel="noopener">Buy €7.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -144,6 +146,11 @@
     stage.addEventListener('pointerdown', e => { drag = true; setPos(e.clientX); });
     window.addEventListener('pointermove', e => { if (drag) setPos(e.clientX); });
     window.addEventListener('pointerup', () => drag = false);
+    window.jumpLut = function(img, lbl) {
+      after.src = img;
+      document.getElementById('ba-right-lbl').textContent = lbl;
+      stage.scrollIntoView({behavior:'smooth'});
+    };
     document.querySelectorAll('#lut-pills .v3-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#lut-pills .v3-pill').forEach(b => b.classList.remove('active'));

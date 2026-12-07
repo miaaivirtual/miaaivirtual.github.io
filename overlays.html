@@ -92,7 +92,8 @@
             <h3>Cyber-Neon &amp; OLED Streamer Pack</h3>
             <p>True-black OLED &amp; glowing cyan/magenta futuristic HUD. Includes 4 animated HTML5 OBS scenes, 4 transparent PNG webcam frames, 6 Twitch panels &amp; 6 WAV alert SFX.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/lbaxsu" target="_blank" rel="noopener">Get Cyber-Neon Pack — €9.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('cyber')">▶ Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/lbaxsu" target="_blank" rel="noopener">Buy €9.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -107,7 +108,8 @@
             <h3>Cozy Lo-Fi &amp; Warm Café Pack</h3>
             <p>Warm amber, cream &amp; rainy-night café vibe for Just Chatting, Study &amp; Cozy Gaming. 4 animated OBS scenes, 2 rounded cam frames, 6 panels &amp; 5 warm chime WAV SFX.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/eegsgp" target="_blank" rel="noopener">Get Cozy Lo-Fi Pack — €9.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('cozy')">▶ Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/eegsgp" target="_blank" rel="noopener">Buy €9.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -122,7 +124,8 @@
             <h3>Tactical FPS &amp; Esports Carbon Pack</h3>
             <p>Zero-clutter dark carbon &amp; crimson competitive HUD built for FPS streamers. 4 animated OBS scenes, 2 angular tactical cam frames, 6 panels &amp; 5 crisp WAV SFX.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/ilwqws" target="_blank" rel="noopener">Get Tactical FPS Pack — €9.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('fps')">▶ Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/ilwqws" target="_blank" rel="noopener">Buy €9.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -137,7 +140,8 @@
             <h3>Sakura &amp; Pastel Anime Pack</h3>
             <p>Dreamy cherry-blossom petals &amp; lavender glassmorphic UI for VTubers, Anime &amp; Art streams. 4 animated OBS scenes, 2 pastel cam frames, 6 panels &amp; 5 bell SFX.</p>
             <div class="v3-card-foot">
-              <a class="v3-btn v3-btn-primary" style="width:100%;" href="https://miaaivirtual.gumroad.com/l/pcvchp" target="_blank" rel="noopener">Get Sakura Anime Pack — €9.99 &rarr;</a>
+              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('sakura')">▶ Live Demo</button>
+              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/pcvchp" target="_blank" rel="noopener">Buy €9.99 &rarr;</a>
             </div>
           </div>
         </article>
@@ -194,6 +198,11 @@
       requestAnimationFrame(tick);
     }
     tick();
+    window.jumpDemo = function(themeKey) {
+      const btn = document.querySelector(`#sim-tabs .v3-pill[data-t="${themeKey}"]`);
+      if (btn) btn.click();
+      document.getElementById('live-sim')?.scrollIntoView({behavior:'smooth'});
+    };
     document.querySelectorAll('#sim-tabs .v3-pill').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#sim-tabs .v3-pill').forEach(b => b.classList.remove('active'));
