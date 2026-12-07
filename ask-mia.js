@@ -17,10 +17,11 @@
       cat: "local-ai",
       catLabel: "Local AI & PC",
       q: "Can I use AI and design tools if I don't have an expensive GPU?",
-      a: "100% yes. All 15 of our Browser Studio Apps run directly inside your browser (0% GPU, no installs, no accounts needed), and our AI Directory filters free cloud tiers for voice, video, and writing so you can create on any laptop or phone.",
+      a: "100% yes. All 15 of our Browser Studio Apps run directly inside your browser (0% GPU, no installs, no accounts needed). And when you want cloud GPU power for ComfyUI workflows, AI video, or studio voices, ComfyUI Cloud, Higgsfield, and ElevenLabs run cleanly in any browser.",
       links: [
         { label: "Explore 15 Free Studio Apps →", href: "#apps", primary: true },
-        { label: "Browse Zero-GPU Directory", href: "#directory" }
+        { label: "Try ComfyUI Cloud (Affiliate) →", href: "https://www.comfy.org?via=mia-ai" },
+        { label: "Try ElevenLabs Voices (Affiliate)", href: "https://try.elevenlabs.io/u1p0xesps2eb" }
       ]
     },
     {
@@ -30,8 +31,8 @@
       q: "What is the best-value GPU for local AI in 2026 without overspending?",
       a: "VRAM matters far more than raw gaming FPS. Look for 16 GB VRAM minimum: an RTX 5060 Ti 16 GB or RTX 4060 Ti 16 GB gives the best price-to-VRAM ratio for quiet home setups, while a used RTX 3090 (24 GB) is still the budget king if you want bigger LLMs and local video.",
       links: [
-        { label: "Check Mia's Gear & Setup →", href: "#gear", primary: true },
-        { label: "Try Stack Finder", href: "#finder" }
+        { label: "Compare 16 GB RTX GPUs on Amazon (Affiliate) →", href: "https://www.amazon.com/s?k=RTX+4060+Ti+16GB+GPU&tag=miaaivirtual-20", primary: true },
+        { label: "Try Cloud Video on Higgsfield (Affiliate)", href: "https://higgsfield.ai?fpr=pedro-9f5ec1" }
       ]
     },
     {
