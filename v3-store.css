@@ -1,12 +1,12 @@
 /* ============================================================================
- * MIAFUTURE — Obsidian Editorial Luxury Design System
- * Inspired by Glide & Orbital Dawn: #06070a obsidian ground, Inter Tight +
- * Instrument Serif editorial typography, 1px architectural hairlines,
- * Apple-grade clarity & 100% WCAG AA/AAA readability across all pages.
+ * MIA FUTURE — 2035+++ Optical Glass & Dual Atmosphere Design System
+ * Obsidian (#05060a) & Porcelain (#eef1f6) themes, Inter Tight + Instrument
+ * Serif editorial typography, 1px architectural hairlines, ambient optical
+ * caustics, global A+ large text & WCAG AA/AAA readability across all pages.
  * ============================================================================ */
 
 :root {
-  --bg: #06070a;
+  --bg: #05060a;
   --bg-deep: #040508;
   --surface: rgba(14, 16, 22, 0.72);
   --surface-solid: #0e1016;
@@ -1408,4 +1408,525 @@ body.mia-cmd-open { overflow: hidden; }
   .v3-card-media img {
     transition: none !important;
   }
+  .mia-ambient-caustics {
+    animation: none !important;
+  }
+}
+
+/* ============================================================================
+ * MIA FUTURE 2035+++ AMBIENT OPTICAL CAUSTIC GLOW
+ * ============================================================================ */
+@keyframes miaCausticDrift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); opacity: 0.82; }
+  50%      { transform: translate3d(1.5%, -1.5%, 0) scale(1.04); opacity: 1; }
+}
+
+.mia-ambient-caustics {
+  position: fixed;
+  inset: -8%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 46% 36% at 18% 12%, rgba(56, 189, 248, 0.085) 0%, transparent 66%),
+    radial-gradient(ellipse 42% 34% at 84% 18%, rgba(167, 139, 250, 0.07) 0%, transparent 64%),
+    radial-gradient(ellipse 52% 38% at 52% 94%, rgba(251, 191, 36, 0.055) 0%, transparent 68%);
+  filter: blur(24px);
+  animation: miaCausticDrift 22s ease-in-out infinite;
+  transition: opacity 0.45s var(--ease-editorial), background 0.45s var(--ease-editorial);
+}
+
+/* ============================================================================
+ * GLOBAL NAVBAR UTILITY PILLS (A+ LARGE TEXT & DUAL ATMOSPHERE TOGGLE)
+ * ============================================================================ */
+.mia-global-ctrls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.mia-global-ctrl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--text-soft);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease-editorial),
+    color 0.2s var(--ease-editorial),
+    background 0.2s var(--ease-editorial),
+    border-color 0.2s var(--ease-editorial),
+    box-shadow 0.2s var(--ease-editorial);
+}
+
+.mia-global-ctrl:hover {
+  transform: translateY(-1px);
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.mia-global-ctrl.is-active {
+  background: #f4f6f8;
+  color: #05060a;
+  border-color: #f4f6f8;
+  box-shadow: 0 6px 18px rgba(255, 255, 255, 0.14);
+}
+
+@media (max-width: 520px) {
+  .mia-global-ctrl .mia-ctrl-label {
+    display: none;
+  }
+  .mia-global-ctrl {
+    padding: 6px 9px;
+  }
+}
+
+/* ============================================================================
+ * DUAL ATMOSPHERE THEME — PORCELAIN OPTICAL GLASS (html[data-theme="porcelain"])
+ * ============================================================================ */
+html[data-theme="porcelain"] {
+  --bg: #eef1f6;
+  --bg-deep: #e4e9f2;
+  --surface: rgba(255, 255, 255, 0.84);
+  --surface-solid: #ffffff;
+  --surface-2: rgba(245, 247, 252, 0.94);
+  --text: #10131c;
+  --text-soft: #262e42;
+  --muted: #4b556b;
+  --border: rgba(16, 19, 28, 0.11);
+  --border-hi: rgba(16, 19, 28, 0.24);
+  --cyan: #0284c7;
+  --cyan-bright: #0369a1;
+  --violet: #6d28d9;
+  --gold: #b45309;
+  --amber: #b45309;
+  --green: #059669;
+  --pink: #be185d;
+  color-scheme: light;
+}
+
+html[data-theme="porcelain"] body::before {
+  background:
+    radial-gradient(ellipse 90% 55% at 50% -10%, rgba(56, 189, 248, 0.12) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 45% at 85% 100%, rgba(251, 191, 36, 0.10) 0%, transparent 60%);
+}
+
+html[data-theme="porcelain"] body::after {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(238, 241, 246, 0) 28%, rgba(228, 233, 242, 0.65) 100%);
+}
+
+html[data-theme="porcelain"] .mia-ambient-caustics {
+  background:
+    radial-gradient(ellipse 48% 38% at 16% 12%, rgba(56, 189, 248, 0.14) 0%, transparent 66%),
+    radial-gradient(ellipse 44% 36% at 84% 18%, rgba(167, 139, 250, 0.11) 0%, transparent 64%),
+    radial-gradient(ellipse 54% 40% at 52% 94%, rgba(251, 191, 36, 0.10) 0%, transparent 68%);
+}
+
+html[data-theme="porcelain"] .hero-orbital-stage {
+  opacity: 0.08;
+  transition: opacity 0.45s var(--ease-editorial);
+}
+
+html[data-theme="porcelain"] .hero-orbital-stage::after {
+  background: radial-gradient(ellipse 100% 70% at 50% 35%, transparent 25%, rgba(238, 241, 246, 0.85) 100%);
+}
+
+html[data-theme="porcelain"] #mia-aurora-canvas {
+  opacity: 0.06 !important;
+}
+
+html[data-theme="porcelain"] :focus-visible {
+  outline: 1.5px solid rgba(16, 19, 28, 0.85);
+}
+
+/* Porcelain Navigation */
+html[data-theme="porcelain"] .v3-nav {
+  background: rgba(238, 241, 246, 0.84);
+  border-bottom: 1px solid rgba(16, 19, 28, 0.10);
+  box-shadow: 0 4px 20px rgba(16, 19, 28, 0.04);
+}
+
+html[data-theme="porcelain"] .v3-brand img {
+  border-color: rgba(16, 19, 28, 0.22);
+  box-shadow: 0 0 0 3px rgba(16, 19, 28, 0.04);
+}
+
+html[data-theme="porcelain"] .v3-links a:hover {
+  color: #10131c;
+  background: rgba(16, 19, 28, 0.06);
+  border-color: rgba(16, 19, 28, 0.12);
+}
+
+html[data-theme="porcelain"] .v3-links a.active {
+  color: #ffffff;
+  background: #10131c;
+  border-color: #10131c;
+}
+
+html[data-theme="porcelain"] .v3-live,
+html[data-theme="porcelain"] .mia-cmd-pill,
+html[data-theme="porcelain"] .mia-global-ctrl {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: rgba(16, 19, 28, 0.13);
+  color: #10131c;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-theme="porcelain"] .v3-live:hover,
+html[data-theme="porcelain"] .mia-cmd-pill:hover,
+html[data-theme="porcelain"] .mia-global-ctrl:hover {
+  color: #10131c;
+  background: #ffffff;
+  border-color: rgba(16, 19, 28, 0.28);
+  box-shadow: 0 6px 16px rgba(16, 19, 28, 0.08);
+}
+
+html[data-theme="porcelain"] .mia-global-ctrl.is-active {
+  background: #10131c;
+  color: #ffffff;
+  border-color: #10131c;
+  box-shadow: 0 6px 18px rgba(16, 19, 28, 0.18);
+}
+
+html[data-theme="porcelain"] .mia-cmd-kbd {
+  background: rgba(16, 19, 28, 0.06);
+  border-color: rgba(16, 19, 28, 0.14);
+  color: #262e42;
+}
+
+/* Porcelain HUD, Typography & Buttons */
+html[data-theme="porcelain"] .mia-hud-bar {
+  background: rgba(255, 255, 255, 0.78);
+  border-color: var(--border);
+  box-shadow: 0 8px 24px rgba(16, 19, 28, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+html[data-theme="porcelain"] .mia-hud-sep {
+  color: rgba(16, 19, 28, 0.24);
+}
+
+html[data-theme="porcelain"] .editorial-em {
+  color: #10131c;
+  text-shadow: none;
+}
+
+html[data-theme="porcelain"] .v3-grad {
+  background: linear-gradient(96deg, #10131c 0%, #1d4ed8 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+html[data-theme="porcelain"] .v3-btn-primary {
+  background: #10131c;
+  color: #ffffff;
+  border-color: #10131c;
+  box-shadow: 0 10px 26px rgba(16, 19, 28, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+html[data-theme="porcelain"] .v3-btn-primary:hover {
+  background: #1d2333;
+  border-color: #1d2333;
+  box-shadow: 0 14px 32px rgba(16, 19, 28, 0.26);
+}
+
+html[data-theme="porcelain"] .v3-btn-ghost {
+  background: rgba(255, 255, 255, 0.80);
+  color: #10131c;
+  border-color: rgba(16, 19, 28, 0.16);
+}
+
+html[data-theme="porcelain"] .v3-btn-ghost:hover {
+  background: #ffffff;
+  border-color: rgba(16, 19, 28, 0.30);
+  box-shadow: 0 10px 26px rgba(16, 19, 28, 0.10);
+}
+
+html[data-theme="porcelain"] .v3-socials a {
+  background: rgba(255, 255, 255, 0.76);
+  border-color: var(--border);
+  color: var(--text-soft);
+}
+
+html[data-theme="porcelain"] .v3-socials a:hover {
+  background: #ffffff;
+  color: #10131c;
+  border-color: var(--border-hi);
+}
+
+html[data-theme="porcelain"] .hero-scroll-cue span {
+  color: rgba(16, 19, 28, 0.56);
+}
+
+html[data-theme="porcelain"] .hero-scroll-line {
+  background: rgba(16, 19, 28, 0.16);
+}
+
+html[data-theme="porcelain"] .hero-scroll-line::after {
+  background: linear-gradient(180deg, transparent, #10131c);
+}
+
+/* Porcelain Hero Frame, Cards, Banners & Surfaces */
+html[data-theme="porcelain"] .mia-hero-frame::after {
+  border-color: rgba(16, 19, 28, 0.14);
+}
+
+html[data-theme="porcelain"] .v3-hero-img {
+  border-color: rgba(16, 19, 28, 0.12);
+  box-shadow: 0 28px 68px rgba(16, 19, 28, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html[data-theme="porcelain"] .mia-hero-hud-chip,
+html[data-theme="porcelain"] .v3-hero-badge {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(16, 19, 28, 0.14);
+  color: #10131c;
+}
+
+html[data-theme="porcelain"] .v3-card,
+html[data-theme="porcelain"] .pillar-card,
+html[data-theme="porcelain"] .forum-card,
+html[data-theme="porcelain"] .tut-card,
+html[data-theme="porcelain"] .mia-stat-pill,
+html[data-theme="porcelain"] .mia-echo-card,
+html[data-theme="porcelain"] .v3-prose {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92), 0 12px 32px rgba(16, 19, 28, 0.07);
+}
+
+html[data-theme="porcelain"] .v3-card:hover,
+html[data-theme="porcelain"] .pillar-card:hover,
+html[data-theme="porcelain"] .forum-card:hover,
+html[data-theme="porcelain"] .tut-card:hover,
+html[data-theme="porcelain"] .mia-stat-pill:hover,
+html[data-theme="porcelain"] .mia-echo-card:hover {
+  box-shadow: inset 0 1px 0 #ffffff, 0 22px 48px rgba(16, 19, 28, 0.12);
+}
+
+html[data-theme="porcelain"] .v3-card::before,
+html[data-theme="porcelain"] .pillar-card::before,
+html[data-theme="porcelain"] .forum-card::before,
+html[data-theme="porcelain"] .tut-card::before,
+html[data-theme="porcelain"] .v3-banner::before,
+html[data-theme="porcelain"] .mia-echo-card::before {
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.55),
+    rgba(56, 189, 248, 0.08) 42%,
+    transparent 74%
+  );
+}
+
+html[data-theme="porcelain"] .v3-card::after,
+html[data-theme="porcelain"] .pillar-card::after,
+html[data-theme="porcelain"] .forum-card::after,
+html[data-theme="porcelain"] .tut-card::after {
+  background: radial-gradient(
+    280px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(16, 19, 28, 0.28),
+    rgba(16, 19, 28, 0.06) 55%,
+    transparent 80%
+  );
+}
+
+html[data-theme="porcelain"] .v3-card-media {
+  background: #dde3ee;
+}
+
+html[data-theme="porcelain"] .v3-card-foot {
+  border-top-color: rgba(16, 19, 28, 0.08);
+}
+
+html[data-theme="porcelain"] .v3-card:hover .v3-link-arrow {
+  color: #10131c;
+}
+
+html[data-theme="porcelain"] .v3-tag,
+html[data-theme="porcelain"] .v3-price-tag {
+  background: rgba(255, 255, 255, 0.90);
+  border-color: rgba(16, 19, 28, 0.14);
+  color: #10131c;
+}
+
+html[data-theme="porcelain"] .v3-price-tag.amber {
+  background: rgba(254, 243, 199, 0.94);
+  border-color: rgba(180, 83, 9, 0.30);
+  color: #92400e;
+}
+
+html[data-theme="porcelain"] .v3-price-tag.free {
+  background: rgba(209, 250, 229, 0.94);
+  border-color: rgba(5, 150, 105, 0.30);
+  color: #065f46;
+}
+
+html[data-theme="porcelain"] .v3-price-tag.cyan {
+  background: rgba(224, 242, 254, 0.94);
+  border-color: rgba(2, 132, 199, 0.30);
+  color: #075985;
+}
+
+html[data-theme="porcelain"] .mia-echo-card.devil {
+  background: linear-gradient(150deg, rgba(236, 72, 153, 0.10), rgba(255, 255, 255, 0.88));
+  border-color: rgba(190, 24, 93, 0.24);
+}
+
+html[data-theme="porcelain"] .mia-echo-card.angel {
+  background: linear-gradient(150deg, rgba(56, 189, 248, 0.12), rgba(255, 255, 255, 0.88));
+  border-color: rgba(2, 132, 199, 0.26);
+}
+
+html[data-theme="porcelain"] .v3-banner {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.90), rgba(242, 245, 252, 0.88));
+  border-color: var(--border);
+  box-shadow: inset 0 1px 0 #ffffff, 0 22px 54px rgba(16, 19, 28, 0.08);
+}
+
+html[data-theme="porcelain"] .v3-banner-media {
+  border-color: rgba(16, 19, 28, 0.10);
+}
+
+html[data-theme="porcelain"] .v3-pro-strip {
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(255, 255, 255, 0.88));
+  border-color: rgba(180, 83, 9, 0.26);
+}
+
+html[data-theme="porcelain"] .v3-pill.active,
+html[data-theme="porcelain"] .v3-pill:hover,
+html[data-theme="porcelain"] .v3-vault-nav a:hover,
+html[data-theme="porcelain"] .v3-vault-nav a.active {
+  background: #10131c;
+  color: #ffffff;
+  border-color: #10131c;
+}
+
+html[data-theme="porcelain"] .v3-footer {
+  background: rgba(238, 241, 246, 0.86);
+  border-top-color: rgba(16, 19, 28, 0.10);
+}
+
+html[data-theme="porcelain"] .v3-footer-links a:hover {
+  color: #10131c;
+}
+
+/* Porcelain Command Palette */
+html[data-theme="porcelain"] .mia-cmd-overlay {
+  background: rgba(16, 19, 28, 0.36);
+}
+
+html[data-theme="porcelain"] .mia-cmd-modal {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(16, 19, 28, 0.14);
+  box-shadow: 0 32px 84px rgba(16, 19, 28, 0.22), inset 0 1px 0 #ffffff;
+}
+
+html[data-theme="porcelain"] .mia-cmd-head {
+  border-bottom-color: rgba(16, 19, 28, 0.09);
+}
+
+html[data-theme="porcelain"] .mia-cmd-close {
+  background: rgba(16, 19, 28, 0.05);
+  border-color: rgba(16, 19, 28, 0.14);
+  color: #4b556b;
+}
+
+html[data-theme="porcelain"] .mia-cmd-close:hover {
+  color: #10131c;
+  border-color: rgba(16, 19, 28, 0.28);
+}
+
+html[data-theme="porcelain"] .mia-cmd-item.is-selected,
+html[data-theme="porcelain"] .mia-cmd-item:hover {
+  background: rgba(16, 19, 28, 0.06);
+  border-color: rgba(16, 19, 28, 0.12);
+}
+
+html[data-theme="porcelain"] .mia-cmd-item-icon,
+html[data-theme="porcelain"] .mia-cmd-item-badge {
+  background: rgba(16, 19, 28, 0.05);
+  border-color: rgba(16, 19, 28, 0.11);
+  color: #262e42;
+}
+
+html[data-theme="porcelain"] .mia-cmd-foot {
+  background: rgba(238, 241, 246, 0.84);
+  border-top-color: rgba(16, 19, 28, 0.09);
+}
+
+html[data-theme="porcelain"] .mia-cmd-foot kbd {
+  background: #ffffff;
+  border-color: rgba(16, 19, 28, 0.14);
+  color: #10131c;
+}
+
+/* ============================================================================
+ * GLOBAL LARGE TEXT ACCESSIBILITY MODE (body.large-text)
+ * ============================================================================ */
+body.large-text {
+  font-size: 19.5px;
+  line-height: 1.72;
+}
+
+body.large-text .v3-sub {
+  font-size: 19.5px;
+  line-height: 1.72;
+}
+
+body.large-text .v3-card-body h3 {
+  font-size: 22px;
+}
+
+body.large-text .v3-card-body p,
+body.large-text .v3-prose p,
+body.large-text .v3-prose li {
+  font-size: 17.5px;
+  line-height: 1.78;
+}
+
+body.large-text .v3-btn,
+body.large-text .v3-pill,
+body.large-text .v3-vault-nav a,
+body.large-text .v3-link-arrow {
+  font-size: 16px;
+}
+
+body.large-text .v3-links a {
+  font-size: 14.5px;
+}
+
+body.large-text .mia-stat-label {
+  font-size: 15.5px;
+}
+
+body.large-text .mia-stat-sub,
+body.large-text .v3-footer {
+  font-size: 15px;
+}
+
+body.large-text input,
+body.large-text textarea,
+body.large-text select,
+body.large-text .mia-cmd-input {
+  font-size: 18px;
+}
+
+body.large-text .mia-cmd-item-title {
+  font-size: 17px;
+}
+
+body.large-text .mia-cmd-item-desc {
+  font-size: 15px;
 }

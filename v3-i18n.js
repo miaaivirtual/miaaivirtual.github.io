@@ -6,6 +6,7 @@
     pt: {
       // Top Nav
       'Home': 'Início',
+      'Optical Lens': 'A Lente',
       'Academy': 'Academia',
       'Prompt Vault': 'Cofre de Prompts',
       'Scam Shield': 'Escudo Anti-Burla',
@@ -35,12 +36,14 @@
       'Terms': 'Termos',
       'Live · 22:00': 'Direto · 22:00',
 
-      // Homepage Hero, Quick Scam Shield & 3 Clear Doors
+      // Homepage Hero, Quick Scam Shield, Optical Lens Showcase & 3 Clear Doors
       'ZERO WATERMARKS': 'ZERO MARCAS DE ÁGUA',
       'SCAM SHIELD ACTIVE': 'ESCUDO ANTI-BURLA ATIVO',
       'DAILY LIVE': 'DIRETO DIÁRIO',
-      'Mia AI · Everyday Tech & Safety Hub': 'Mia AI · Tecnologia & Segurança no Dia a Dia',
-      'Mia AI · Everyday Tech & Safety Hub · 100% Free': 'Mia AI · Tecnologia & Segurança no Dia a Dia · 100% Grátis',
+      'MIA FUTURE · Everyday Tech & Safety Hub': 'MIA FUTURE · Tecnologia & Segurança no Dia a Dia',
+      'MIA FUTURE · Everyday Tech & Safety Hub · 100% Free': 'MIA FUTURE · Tecnologia & Segurança no Dia a Dia · 100% Grátis',
+      'Mia AI · Everyday Tech & Safety Hub': 'MIA FUTURE · Tecnologia & Segurança no Dia a Dia',
+      'Mia AI · Everyday Tech & Safety Hub · 100% Free': 'MIA FUTURE · Tecnologia & Segurança no Dia a Dia · 100% Grátis',
       'Technology made simple.': 'Tecnologia simples.',
       'Life made safer.': 'Vida digital mais segura.',
       'Your everyday companion to spot scams, learn AI without jargon, and use free tools.':
@@ -52,15 +55,24 @@
       'Check Now →': 'Analisar Agora →',
       '100% private · runs in your browser · nothing uploaded':
         '100% privado · corre no teu browser · nada é enviado',
+      "Mia's Optical Lens · 2035 Optical X-Ray": 'A Lente da Mia · Raio-X Ótico 2035',
+      'Drag optical glass over any SMS and see the lie unmasked in real time — with easy reading and Portuguese voice!':
+        'Arrasta vidro ótico sobre qualquer SMS e vê a mentira desmascarada em tempo real — com leitura fácil e voz em Português!',
+      "✨ Open Mia's Optical Lens (WebGL 60fps) →": '✨ Abrir A Lente da Mia (WebGL 60fps) →',
       '15 Free Browser Apps': '15 Apps Grátis no Browser',
-      'Mia AI · 100% Free': 'Mia AI · 100% Grátis',
-      'Mia AI Academy & Community Hub · 100% Free': 'Mia AI Academy & Comunidade · 100% Grátis',
+      'MIA FUTURE · 100% Free': 'MIA FUTURE · 100% Grátis',
+      'Mia AI · 100% Free': 'MIA FUTURE · 100% Grátis',
+      'MIA FUTURE Academy': 'MIA FUTURE Academy',
+      'Mia AI Academy': 'MIA FUTURE Academy',
+      'MIA FUTURE Academy & Community Hub · 100% Free': 'MIA FUTURE Academy & Comunidade · 100% Grátis',
+      'Mia AI Academy & Community Hub · 100% Free': 'MIA FUTURE Academy & Comunidade · 100% Grátis',
       'Learn AI, Stay Safe Online & Use ': 'Aprende IA, Protege-te Online & Usa ',
       '15+ Free Tools': '15+ Ferramentas Grátis',
       ' — 100% Free': ' — 100% Grátis',
       'Practical step-by-step AI guides for everyday people, Scam Shield to protect your family from phishing and deepfakes (EN & PT), 15 private browser studio apps with zero watermarks, and a welcoming community forum.':
         'Guias práticos passo a passo de IA para o dia a dia, Escudo Anti-Burla para proteger a tua família de burlas e deepfakes (EN & PT), 15 apps privadas no browser sem marcas de água e um fórum de entreajuda.',
-      'Mia AI Academy & Hub': 'Mia AI Academy & Hub',
+      'MIA FUTURE Academy & Hub': 'MIA FUTURE Academy & Hub',
+      'Mia AI Academy & Hub': 'MIA FUTURE Academy & Hub',
       'Zero Paywalls · Zero Watermarks · Built for Everyone': 'Sem Paywalls · Sem Marcas de Água · Feito para Todos',
       'Start Free →': 'Começar Grátis →',
 
@@ -141,11 +153,15 @@
         'Entra com o Google para tirar dúvidas de IA, partilhar alertas de burlas, trocar dicas e aprender em comunidade.',
       'Join the Forum →': 'Entrar no Fórum →',
 
-      // Meet Mia AI — Angel Mia vs Devil Mia
-      "Mia AI's Two Sides · Live & Reels": 'Os Dois Lados da Mia AI · Diretos & Reels',
-      'Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a Mia AI — Anjo Mia 😇 vs Diabo Mia 😈',
+      // Meet MIA FUTURE — Angel Mia vs Devil Mia
+      "MIA FUTURE's Two Sides · Live & Reels": 'Os Dois Lados da MIA FUTURE · Diretos & Reels',
+      "Mia AI's Two Sides · Live & Reels": 'Os Dois Lados da MIA FUTURE · Diretos & Reels',
+      'Meet MIA FUTURE — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a MIA FUTURE — Anjo Mia 😇 vs Diabo Mia 😈',
+      'Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a MIA FUTURE — Anjo Mia 😇 vs Diabo Mia 😈',
+      'Every night on Live & across Shorts, MIA FUTURE settles the clash between tempting shortcuts and real AI strategy.':
+        'Todas as noites em Direto e nos Shorts, a MIA FUTURE decide o duelo entre atalhos tentadores e estratégias reais de IA.',
       'Every night on Live & across Shorts, Mia AI settles the clash between tempting shortcuts and real AI strategy.':
-        'Todas as noites em Direto e nos Shorts, a Mia AI decide o duelo entre atalhos tentadores e estratégias reais de IA.',
+        'Todas as noites em Direto e nos Shorts, a MIA FUTURE decide o duelo entre atalhos tentadores e estratégias reais de IA.',
       'Team Devil · Chaos Mode': 'Equipa Diabo · Modo Caos',
       'Devil Mia 😈': 'Diabo Mia 😈',
       'Sarcastic, skeptical, and always tempting you with lazy shortcuts, viral hype, and zero-effort myths.':
@@ -155,14 +171,18 @@
       'Sharp, honest, and practical — cutting through the noise with real AI workflows, free tools, and steps that work.':
         'Direta, honesta e prática — corta o ruído com factos reais, ferramentas gratuitas e passos que funcionam.',
 
-      // Mia Creator Lab (Bonus Resources for Creators)
+      // MIA FUTURE Creator Lab (Bonus Resources for Creators)
       'Bonus Resources · €0 Free': 'Recursos Bónus · 0 € Grátis',
-      '🎨 Mia Creator Lab (Bonus Resources for Creators)': '🎨 Mia Creator Lab (Recursos Bónus para Criadores)',
+      '🎨 MIA FUTURE Creator Lab (Bonus Resources for Creators)': '🎨 MIA FUTURE Creator Lab (Recursos Bónus para Criadores)',
+      '🎨 Mia Creator Lab (Bonus Resources for Creators)': '🎨 MIA FUTURE Creator Lab (Recursos Bónus para Criadores)',
       'Streaming, editing videos, or building a channel? Every overlay pack, 3D LUT, DMCA-safe audio track, and creator kit below is 100% free.':
         'A fazer streams, editar vídeos ou criar um canal? Todos os packs de overlays, LUTs 3D, faixas de áudio sem direitos e kits de criador abaixo são 100% grátis.',
-      'Mia Creator Lab · 100% Free': 'Mia Creator Lab · 100% Grátis',
+      'MIA FUTURE Creator Lab · 100% Free': 'MIA FUTURE Creator Lab · 100% Grátis',
+      'Mia Creator Lab · 100% Free': 'MIA FUTURE Creator Lab · 100% Grátis',
+      'Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports & Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels & 21 WAV alert SFX. Now 100% free in MIA FUTURE Creator Lab.':
+        'Muda o estilo da tua live quando quiseres: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports e Sakura Anime — 16 cenas OBS 60fps, 10 molduras PNG, 24 painéis e 21 alertas WAV. Agora 100% grátis no MIA FUTURE Creator Lab.',
       'Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports & Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels & 21 WAV alert SFX. Now 100% free in Mia Creator Lab.':
-        'Muda o estilo da tua live quando quiseres: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports e Sakura Anime — 16 cenas OBS 60fps, 10 molduras PNG, 24 painéis e 21 alertas WAV. Agora 100% grátis no Mia Creator Lab.',
+        'Muda o estilo da tua live quando quiseres: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports e Sakura Anime — 16 cenas OBS 60fps, 10 molduras PNG, 24 painéis e 21 alertas WAV. Agora 100% grátis no MIA FUTURE Creator Lab.',
       'Free Community Vault · €0': 'Biblioteca Gratuita da Comunidade · 0 €',
       'Free Creative Vault for Creators & Learners': 'Biblioteca Criativa Grátis para Criadores & Estudantes',
       'Every overlay pack, 3D LUT, DMCA-safe audio track, and creator course in our vault is 100% free to download for the community.':
@@ -176,13 +196,18 @@
       'Free Community Vault · 100% Free': 'Biblioteca da Comunidade · 100% Grátis',
       'All-4-Themes Streamer Overlay Mega Bundle': 'Mega Pack de Overlays para Stream (4 Temas)',
       'Live Interactive Preview': 'Pré-Visualização Interativa',
+      'MIA FUTURE · Technology Made Simple, Life Made Safer · 100% Free':
+        'MIA FUTURE · Tecnologia Simples, Vida Digital Mais Segura · 100% Grátis',
       'Mia AI · Technology Made Simple, Life Made Safer · 100% Free':
-        'Mia AI · Tecnologia Simples, Vida Digital Mais Segura · 100% Grátis',
+        'MIA FUTURE · Tecnologia Simples, Vida Digital Mais Segura · 100% Grátis',
+      'MIA FUTURE Academy & Community Hub · 100% Free · Learn AI, Stay Safe Online & Create Without Limits':
+        'MIA FUTURE Academy & Comunidade · 100% Grátis · Aprende IA, Protege-te Online & Cria Sem Limites',
       'Mia AI Academy & Community Hub · 100% Free · Learn AI, Stay Safe Online & Create Without Limits':
-        'Mia AI Academy & Comunidade · 100% Grátis · Aprende IA, Protege-te Online & Cria Sem Limites',
+        'MIA FUTURE Academy & Comunidade · 100% Grátis · Aprende IA, Protege-te Online & Cria Sem Limites',
 
       // Sponsor Page
-      'Sponsor Mia AI Academy': 'Patrocinar a Mia AI Academy',
+      'Sponsor MIA FUTURE': 'Patrocinar a MIA FUTURE',
+      'Sponsor Mia AI Academy': 'Patrocinar a MIA FUTURE',
       'Put Your Brand in Front of a ': 'Coloca a Tua Marca Perante um Público de ',
       'High-Trust Tech & Safety': 'Tecnologia & Segurança Digital',
       ' Audience': ' de Alta Confiança',

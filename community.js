@@ -1,5 +1,5 @@
 /* ============================================================================
- * Mia AI Academy & Community Hub — Community Forum Controller (community.js)
+ * MIA FUTURE — Community Forum Controller (community.js)
  * Supports:
  *  1) Live Supabase + 1-Click Google OAuth when SUPABASE_URL & KEY are set
  *  2) Smart Showcase + Local Interactive Mode (localStorage) out of the box
@@ -28,11 +28,12 @@ const I18N = {
     navHome: 'Home',
     navAcademy: 'Academy',
     navScamShield: 'Scam Shield',
+    navLens: 'Optical Lens',
     navApps: 'Free Apps',
     navCommunity: 'Community',
     navVault: 'Free Vault',
     liveBadge: 'Live · 21:45',
-    heroKicker: 'Mia AI Academy · Community Hub',
+    heroKicker: 'MIA FUTURE · Community Hub',
     heroTitlePrefix: 'Ask, Share & Stay Safe ',
     heroTitleGrad: 'Together',
     heroSub: 'A friendly, zero-jargon forum for scam alerts, practical AI prompts, everyday tech help, free tool ideas, and Angel vs Devil debates.',
@@ -111,7 +112,7 @@ const I18N = {
     toastSignInRequired: 'Please sign in with Google first.',
     toastPreviewAuth: 'Preview Mode active — you can post & upvote locally right now! Add Supabase keys in community.js for real Google Sign-In.',
     toastError: 'Something went wrong. Please try again.',
-    footerCopy: '© 2026 Mia AI Academy & Community Hub · Built for everyday clarity & digital safety.',
+    footerCopy: '© 2026 MIA FUTURE · miafuture.com · Built for everyday clarity & digital safety.',
     footerPrivacy: 'Privacy Policy',
     footerTerms: 'Terms of Use',
     footerAbout: 'About',
@@ -121,11 +122,12 @@ const I18N = {
     navHome: 'Início',
     navAcademy: 'Academia',
     navScamShield: 'Escudo Anti-Burlas',
+    navLens: 'A Lente',
     navApps: 'Apps Grátis',
     navCommunity: 'Comunidade',
     navVault: 'Cofre Grátis',
     liveBadge: 'Direto · 21:45',
-    heroKicker: 'Academia Mia AI · Centro Comunitário',
+    heroKicker: 'MIA FUTURE · Centro Comunitário',
     heroTitlePrefix: 'Pergunta, Partilha e Protege-te ',
     heroTitleGrad: 'Em Conjunto',
     heroSub: 'Um fórum amigável e sem jargão técnico para alertas de burlas, prompts úteis de IA, ajuda tecnológica do dia a dia, ideias de ferramentas grátis e debates Anjo vs Diabo.',
@@ -204,7 +206,7 @@ const I18N = {
     toastSignInRequired: 'Por favor, inicia sessão com Google primeiro.',
     toastPreviewAuth: 'Modo de Pré-visualização ativo — podes publicar e votar localmente já! Adiciona as chaves Supabase em community.js para Login Google real.',
     toastError: 'Ocorreu um erro. Por favor, tenta novamente.',
-    footerCopy: '© 2026 Academia Mia AI & Centro Comunitário · Clareza no dia a dia e segurança digital.',
+    footerCopy: '© 2026 MIA FUTURE · miafuture.com · Clareza no dia a dia e segurança digital.',
     footerPrivacy: 'Política de Privacidade',
     footerTerms: 'Termos de Utilização',
     footerAbout: 'Sobre',
@@ -227,7 +229,7 @@ const STARTER_THREADS = [
   {
     id: 'starter-1',
     author_id: 'mia-official',
-    author_name: 'Mia AI · Official',
+    author_name: 'MIA FUTURE · Official',
     author_avatar: 'assets/mia-avatar.jpg',
     author_badge: 'Official',
     category: 'scam-alerts',
@@ -261,7 +263,7 @@ const STARTER_THREADS = [
       {
         id: 'rep-103',
         thread_id: 'starter-1',
-        author_name: 'Mia AI · Official',
+        author_name: 'MIA FUTURE · Official',
         author_avatar: 'assets/mia-avatar.jpg',
         author_badge: 'Official',
         body: 'Excelente ideia, Rui! A palavra-chave de família também funciona contra clonagem de voz por IA. Vou adicionar essa dica à nossa aula do Escudo Anti-Burlas.',
@@ -273,7 +275,7 @@ const STARTER_THREADS = [
   {
     id: 'starter-2',
     author_id: 'mia-official',
-    author_name: 'Mia AI · Official',
+    author_name: 'MIA FUTURE · Official',
     author_avatar: 'assets/mia-avatar.jpg',
     author_badge: 'Official',
     category: 'scam-alerts',
@@ -324,7 +326,7 @@ const STARTER_THREADS = [
       {
         id: 'rep-301',
         thread_id: 'starter-3',
-        author_name: 'Mia AI · Official',
+        author_name: 'MIA FUTURE · Official',
         author_avatar: 'assets/mia-avatar.jpg',
         author_badge: 'Official',
         body: 'Line #5 ("ask me 2 short questions first") is absolute gold! I also love adding: "Give me a contrarian critique of your own answer in 2 bullet points" when making big decisions.',
@@ -465,7 +467,7 @@ const STARTER_THREADS = [
       {
         id: 'rep-701',
         thread_id: 'starter-7',
-        author_name: 'Mia AI · Official',
+        author_name: 'MIA FUTURE · Official',
         author_avatar: 'assets/mia-avatar.jpg',
         author_badge: 'Official',
         body: 'Love this idea, Clara! Stripping GPS EXIF data before posting photos on marketplaces or forums is a huge privacy win, and doing it 100% client-side via Canvas/Blob keeps your photos completely private. Adding it to our Free Apps roadmap!',
@@ -486,7 +488,7 @@ const STARTER_THREADS = [
   {
     id: 'starter-8',
     author_id: 'mia-official',
-    author_name: 'Mia AI · Official',
+    author_name: 'MIA FUTURE · Official',
     author_avatar: 'assets/mia-avatar.jpg',
     author_badge: 'Official',
     category: 'angel-devil',
@@ -1350,7 +1352,7 @@ function renderFeed() {
             <div class="cm-author-row">
               ${renderAvatar(th.author_name, th.author_avatar, 22)}
               <span class="cm-author-name">${escapeHtml(th.author_name)}</span>
-              ${th.author_badge === 'Official' ? '<span class="cm-official-tag">Mia AI</span>' : ''}
+              ${th.author_badge === 'Official' ? '<span class="cm-official-tag">MIA FUTURE</span>' : ''}
               <span class="cm-dot">·</span>
               <span>${escapeHtml(formatRelativeTime(th.created_at))}</span>
             </div>
@@ -1462,7 +1464,7 @@ function renderThreadModal(thread) {
         <div class="cm-author-row">
           ${renderAvatar(thread.author_name, thread.author_avatar, 28)}
           <span>${escapeHtml(t('postedBy'))} <strong>${escapeHtml(thread.author_name)}</strong></span>
-          ${thread.author_badge === 'Official' ? '<span class="cm-official-tag">Mia AI</span>' : ''}
+          ${thread.author_badge === 'Official' ? '<span class="cm-official-tag">MIA FUTURE</span>' : ''}
           ${isCurrentUserAdmin(thread.author_id) && thread.author_badge !== 'Official' ? '<span class="cm-admin-badge">👑 Admin</span>' : ''}
           <span class="cm-dot">·</span>
           <span>${escapeHtml(formatRelativeTime(thread.created_at))}</span>
@@ -1513,7 +1515,7 @@ function renderThreadModal(thread) {
               <div class="cm-author-row">
                 ${renderAvatar(rep.author_name, rep.author_avatar, 24)}
                 <strong>${escapeHtml(rep.author_name)}</strong>
-                ${rep.author_badge === 'Official' ? '<span class="cm-official-tag">Mia AI</span>' : ''}
+                ${rep.author_badge === 'Official' ? '<span class="cm-official-tag">MIA FUTURE</span>' : ''}
                 ${isCurrentUserAdmin(rep.author_id) && rep.author_badge !== 'Official' ? '<span class="cm-admin-badge">👑 Admin</span>' : ''}
                 <span class="cm-dot">·</span>
                 <span>${escapeHtml(formatRelativeTime(rep.created_at))}</span>

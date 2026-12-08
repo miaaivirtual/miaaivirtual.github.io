@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mia AI · Technology Made Simple, Life Made Safer · 45+ Free Guides &amp; Tools</title>
-  <meta name="description" content="Mia AI — Technology made simple. Life made safer. Your everyday companion to spot scams with Scam Shield (EN &amp; PT), learn AI without jargon with 45+ free step-by-step guides, and use 15 free browser tools with zero watermarks." />
+  <title>MIA FUTURE · Technology Made Simple, Life Made Safer · 45+ Free Guides &amp; Tools</title>
+  <meta name="description" content="MIA FUTURE — Technology made simple. Life made safer. Your everyday companion to spot scams with Optical Lens &amp; Scam Shield (EN &amp; PT), learn AI without jargon with 45+ free step-by-step guides, and use 15 free browser tools with zero watermarks." />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
   <link rel="canonical" href="https://miafuture.com/" />
   <meta property="og:url" content="https://miafuture.com/" />
-  <meta property="og:title" content="Mia AI · Technology Made Simple. Life Made Safer." />
-  <meta property="og:description" content="Your everyday companion to spot scams, learn AI without jargon (45+ free guides), and use 15 free browser tools — 100% Free." />
+  <meta property="og:title" content="MIA FUTURE · Technology Made Simple. Life Made Safer." />
+  <meta property="og:description" content="Your everyday companion to spot scams with Optical Lens &amp; Scam Shield, learn AI without jargon (45+ free guides), and use 15 free browser tools — 100% Free." />
   <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="v3-store.css" />
   <style>
     /* Instant Quick Scam Shield Bar inside Hero (Obsidian Glass) */
@@ -85,6 +86,100 @@
         width: 100%;
         justify-content: center;
       }
+    }
+
+    /* 2035 Optical Lens Interactive Showcase Banner inside Hero */
+    .hero-lens-showcase {
+      position: relative;
+      margin-top: 16px;
+      padding: 18px 20px;
+      border-radius: 20px;
+      background:
+        radial-gradient(120% 140% at 0% 0%, rgba(255, 46, 99, 0.16), transparent 52%),
+        radial-gradient(110% 140% at 100% 100%, rgba(255, 201, 102, 0.14), transparent 54%),
+        rgba(12, 14, 21, 0.84);
+      border: 1px solid rgba(255, 46, 99, 0.34);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.10),
+        0 18px 42px rgba(0, 0, 0, 0.50);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      overflow: hidden;
+      transition: border-color 0.28s ease, transform 0.28s ease, box-shadow 0.28s ease;
+    }
+    .hero-lens-showcase:hover {
+      border-color: rgba(255, 201, 102, 0.52);
+      transform: translateY(-2px);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.14),
+        0 24px 54px rgba(255, 46, 99, 0.18);
+    }
+    .hero-lens-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .hero-lens-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: 'Bricolage Grotesque', 'Inter Tight', sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: #ffc966;
+    }
+    .hero-lens-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #ff2e63;
+      box-shadow: 0 0 12px #ff2e63;
+      flex-shrink: 0;
+    }
+    .hero-lens-pill {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 46, 99, 0.16);
+      border: 1px solid rgba(255, 46, 99, 0.36);
+      color: #ff85a3;
+    }
+    .hero-lens-desc {
+      font-family: 'Atkinson Hyperlegible Next', 'Inter Tight', sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      color: rgba(244, 246, 250, 0.86);
+      margin: 0 0 14px;
+    }
+    .hero-lens-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #ff2e63 0%, #f59e0b 100%);
+      color: #ffffff;
+      font-family: 'Bricolage Grotesque', 'Inter Tight', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      box-shadow: 0 10px 28px rgba(255, 46, 99, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, filter 0.2s ease;
+    }
+    .hero-lens-cta:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+      box-shadow: 0 14px 34px rgba(255, 46, 99, 0.44);
     }
 
     /* 3 Clear Doors (Protect · Learn · Create) — Architectural Obsidian Hairlines */
@@ -258,11 +353,12 @@
   <header class="v3-nav">
     <div class="v3-nav-inner">
       <a class="v3-brand" href="index.html">
-        <img src="assets/mia-avatar.jpg" alt="Mia AI" />
-        <span>MIAFUTURE</span>
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <span>MIA FUTURE</span>
       </a>
       <nav class="v3-links" aria-label="Primary Navigation">
         <a class="active" href="index.html">Home</a>
+        <a href="lens.html">Optical Lens</a>
         <a href="scam-shield.html">Scam Shield</a>
         <a href="academy.html">Academy</a>
         <a href="prompts.html">Prompt Vault</a>
@@ -278,10 +374,10 @@
     <!-- FULL-VIEWPORT ORBITAL DAWN HERO SHELL -->
     <div class="hero-viewport-shell">
       <!-- TOP STATUS BAR -->
-      <div class="mia-hud-bar" role="status" aria-label="Mia AI Hub Status">
+      <div class="mia-hud-bar" role="status" aria-label="MIA FUTURE Hub Status">
         <div class="mia-hud-left">
           <span class="mia-hud-dot" aria-hidden="true"></span>
-          <span class="mia-hud-os">Mia AI · Everyday Tech &amp; Safety Hub</span>
+          <span class="mia-hud-os">MIA FUTURE · Everyday Tech &amp; Safety Hub</span>
           <span class="mia-hud-sep" aria-hidden="true">·</span>
           <span>100% FREE</span>
           <span class="mia-hud-sep" aria-hidden="true">·</span>
@@ -298,7 +394,7 @@
       <!-- MISSION HERO -->
       <section class="v3-hero">
         <div>
-          <div class="v3-kicker">Mia AI · Everyday Tech &amp; Safety Hub · 100% Free</div>
+          <div class="v3-kicker">MIA FUTURE · Everyday Tech &amp; Safety Hub · 100% Free</div>
           <h1 class="v3-h1">
             Technology made simple.<br />
             <em class="editorial-em">Life made safer.</em>
@@ -328,6 +424,21 @@
             </div>
           </form>
 
+          <!-- 2035 OPTICAL LENS INTERACTIVE SHOWCASE BANNER -->
+          <div class="hero-lens-showcase" aria-label="Mia's Optical Lens 2035 Showcase">
+            <div class="hero-lens-top">
+              <span class="hero-lens-badge">
+                <span class="hero-lens-dot" aria-hidden="true"></span>
+                <span>Mia's Optical Lens · 2035 Optical X-Ray</span>
+              </span>
+              <span class="hero-lens-pill">WEBGL 60FPS</span>
+            </div>
+            <p class="hero-lens-desc">
+              Drag optical glass over any SMS and see the lie unmasked in real time — with easy reading and Portuguese voice!
+            </p>
+            <a class="hero-lens-cta" href="lens.html">✨ Open Mia's Optical Lens (WebGL 60fps) &rarr;</a>
+          </div>
+
           <div class="v3-actions">
             <a class="v3-btn v3-btn-primary" href="academy.html">Explore 45+ Free Guides &rarr;</a>
             <a class="v3-btn v3-btn-ghost" href="apps.html">15 Free Browser Apps</a>
@@ -346,12 +457,12 @@
           <div class="v3-hero-img">
             <span class="mia-hero-hud-chip">
               <span class="mia-hud-dot" aria-hidden="true"></span>
-              Mia AI · Everyday Tech &amp; Safety Hub
+              MIA FUTURE · Everyday Tech &amp; Safety Hub
             </span>
-            <img src="assets/mia-hero.jpg" alt="Mia AI — Everyday Tech &amp; Safety Hub" />
+            <img src="assets/mia-hero.jpg" alt="MIA FUTURE — Everyday Tech &amp; Safety Hub" />
             <div class="v3-hero-badge">
               <div>
-                <strong style="font-size:15px;font-weight:600;color:var(--text);">Mia AI · 100% Free</strong>
+                <strong style="font-size:15px;font-weight:600;color:var(--text);">MIA FUTURE · 100% Free</strong>
                 <div style="font-size:12.5px;color:var(--muted);">Zero Paywalls · Zero Watermarks · Built for Everyone</div>
               </div>
               <a class="v3-btn v3-btn-primary" style="padding:8px 16px;font-size:13px;" href="academy.html">Start Free &rarr;</a>
@@ -429,7 +540,7 @@
     </section>
 
     <!-- INTERACTIVE LIVE STATS & CAPABILITIES STRIP -->
-    <section class="mia-stats-strip" aria-label="Mia AI Platform Highlights">
+    <section class="mia-stats-strip" aria-label="MIA FUTURE Platform Highlights">
       <a class="mia-stat-pill" href="scam-shield.html">
         <span class="mia-stat-val green">EN &amp; PT Shield</span>
         <span class="mia-stat-label">Scam &amp; Deepfake Check</span>
@@ -437,7 +548,7 @@
       </a>
       <a class="mia-stat-pill" href="academy.html">
         <span class="mia-stat-val">45+ Guides</span>
-        <span class="mia-stat-label">Mia AI Academy</span>
+        <span class="mia-stat-label">MIA FUTURE Academy</span>
         <span class="mia-stat-sub">Step-by-step tutorials for all ages</span>
       </a>
       <a class="mia-stat-pill" href="apps.html">
@@ -514,14 +625,14 @@
       <!-- AdSense Slot Ready -->
     </section>
 
-    <!-- MEET MIA AI: ANGEL MIA VS DEVIL MIA -->
+    <!-- MEET MIA FUTURE: ANGEL MIA VS DEVIL MIA -->
     <section class="v3-sec" id="team-mia">
       <div class="v3-sec-head">
         <div>
-          <div class="v3-kicker">Mia AI's Two Sides · Live &amp; Reels</div>
-          <h2 class="v3-h2">Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈</h2>
+          <div class="v3-kicker">MIA FUTURE's Two Sides · Live &amp; Reels</div>
+          <h2 class="v3-h2">Meet MIA FUTURE — Angel Mia 😇 vs Devil Mia 😈</h2>
         </div>
-        <p class="v3-sub">Every night on Live &amp; across Shorts, Mia AI settles the clash between tempting shortcuts and real AI strategy.</p>
+        <p class="v3-sub">Every night on Live &amp; across Shorts, MIA FUTURE settles the clash between tempting shortcuts and real AI strategy.</p>
       </div>
       <div class="mia-echo-grid">
         <div class="mia-echo-card devil">
@@ -547,12 +658,12 @@
       </div>
     </section>
 
-    <!-- SECONDARY BONUS SECTION: MIA CREATOR LAB -->
+    <!-- SECONDARY BONUS SECTION: MIA FUTURE CREATOR LAB -->
     <section class="v3-sec creator-lab-sec" id="creator-lab">
       <div class="v3-sec-head">
         <div>
           <span class="creator-lab-badge">Bonus Resources · €0 Free</span>
-          <h2 class="v3-h2">🎨 Mia Creator Lab (Bonus Resources for Creators)</h2>
+          <h2 class="v3-h2">🎨 MIA FUTURE Creator Lab (Bonus Resources for Creators)</h2>
         </div>
         <p class="v3-sub">Streaming, editing videos, or building a channel? Every overlay pack, 3D LUT, DMCA-safe audio track, and creator kit below is 100% free.</p>
       </div>
@@ -614,10 +725,10 @@
       <!-- FEATURED CREATOR LAB MEGA BUNDLE BANNER -->
       <div class="v3-banner" style="margin-top:28px;">
         <div>
-          <div class="v3-kicker" style="color:var(--green);">Mia Creator Lab · 100% Free</div>
+          <div class="v3-kicker" style="color:var(--green);">MIA FUTURE Creator Lab · 100% Free</div>
           <h3 class="v3-h2" style="font-size:clamp(22px,2.8vw,32px);">All-4-Themes Streamer Overlay Mega Bundle</h3>
           <p class="v3-sub" style="margin-top:10px;">
-            Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports &amp; Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels &amp; 21 WAV alert SFX. Now 100% free in Mia Creator Lab.
+            Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports &amp; Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels &amp; 21 WAV alert SFX. Now 100% free in MIA FUTURE Creator Lab.
           </p>
           <div class="v3-actions">
             <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/gasahy" target="_blank" rel="noopener">Download Free (€0) &rarr;</a>
@@ -633,6 +744,7 @@
 
   <footer class="v3-footer">
     <div class="v3-footer-links">
+      <a href="lens.html">Optical Lens</a>
       <a href="scam-shield.html">Scam Shield</a>
       <a href="academy.html">Academy</a>
       <a href="prompts.html">Prompt Vault</a>
@@ -645,7 +757,7 @@
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Use</a>
     </div>
-    <p>Mia AI · Technology Made Simple, Life Made Safer · 100% Free</p>
+    <p>MIA FUTURE · Technology Made Simple, Life Made Safer · 100% Free</p>
   </footer>
   <script>
     (function () {

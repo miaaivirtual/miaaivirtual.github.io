@@ -1,5 +1,7 @@
-/* MIAFUTURE — Obsidian Editorial & Orbital Dawn Runtime (60fps Vanilla JS)
+/* MIA FUTURE — 2035+++ Optical Glass, Dual Atmosphere & Orbital Dawn Runtime (60fps Vanilla JS)
  * Features:
+ * 0. Global Dual Atmosphere Theme (Obsidian / Porcelain) + A+ Large Text persistence
+ *    & automatic navbar utility pills (.mia-global-ctrl) + ambient optical caustics
  * 1. Live 60fps "Orbital Dawn — Earth at Night" Interactive Hero Canvas
  *    (260 twinkling stars w/ mouse parallax, curved Earth horizon w/ procedural
  *    golden-amber night city-light clusters, sapphire->cyan->white-gold Fresnel
@@ -18,6 +20,144 @@
   const REDUCED_MOTION =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* =========================================================================
+   * 0. GLOBAL DUAL ATMOSPHERE THEME (OBSIDIAN / PORCELAIN) & A+ LARGE TEXT
+   * ========================================================================= */
+  const THEME_STORAGE_KEY = 'mia_lens_theme';
+  const LARGE_STORAGE_KEY = 'mia_lens_large';
+
+  function getSavedTheme() {
+    try {
+      const val = localStorage.getItem(THEME_STORAGE_KEY);
+      return val === 'porcelain' ? 'porcelain' : 'obsidian';
+    } catch (e) {
+      return 'obsidian';
+    }
+  }
+
+  function getSavedLargeText() {
+    try {
+      return localStorage.getItem(LARGE_STORAGE_KEY) === '1';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function syncGlobalControlButtons(theme, isLarge) {
+    document.querySelectorAll('.mia-global-ctrl[data-mia-ctrl="large"]').forEach(function (btn) {
+      btn.classList.toggle('is-active', isLarge);
+      btn.setAttribute('aria-pressed', isLarge ? 'true' : 'false');
+      btn.title = isLarge ? 'Desativar texto grande (A+)' : 'Ativar texto grande (A+)';
+    });
+
+    const isPorcelain = theme === 'porcelain';
+    document.querySelectorAll('.mia-global-ctrl[data-mia-ctrl="theme"]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', isPorcelain ? 'true' : 'false');
+      btn.innerHTML = isPorcelain
+        ? '<span aria-hidden="true">🌑</span><span class="mia-ctrl-label">Obsidiana</span>'
+        : '<span aria-hidden="true">☀️</span><span class="mia-ctrl-label">Porcelana</span>';
+      btn.title = isPorcelain
+        ? 'Mudar para atmosfera Obsidiana'
+        : 'Mudar para atmosfera Porcelana';
+    });
+  }
+
+  function applyGlobalAtmosphere(theme, isLarge) {
+    const resolvedTheme = theme === 'porcelain' ? 'porcelain' : 'obsidian';
+    const resolvedLarge = Boolean(isLarge);
+
+    document.documentElement.setAttribute('data-theme', resolvedTheme);
+    if (document.body) {
+      document.body.classList.toggle('large-text', resolvedLarge);
+    }
+    syncGlobalControlButtons(resolvedTheme, resolvedLarge);
+  }
+
+  function setGlobalTheme(theme) {
+    const next = theme === 'porcelain' ? 'porcelain' : 'obsidian';
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, next);
+    } catch (e) {}
+    applyGlobalAtmosphere(next, getSavedLargeText());
+  }
+
+  function setGlobalLargeText(enabled) {
+    const next = Boolean(enabled);
+    try {
+      localStorage.setItem(LARGE_STORAGE_KEY, next ? '1' : '0');
+    } catch (e) {}
+    applyGlobalAtmosphere(getSavedTheme(), next);
+  }
+
+  // Apply immediately on script load to prevent theme flash
+  applyGlobalAtmosphere(getSavedTheme(), getSavedLargeText());
+
+  function initAmbientCaustics() {
+    if (!document.body) return;
+    if (document.querySelector('.mia-ambient-caustics') || document.getElementById('lens-canvas')) {
+      return;
+    }
+    const caustics = document.createElement('div');
+    caustics.className = 'mia-ambient-caustics';
+    caustics.setAttribute('aria-hidden', 'true');
+    document.body.insertBefore(caustics, document.body.firstChild);
+  }
+
+  function mountGlobalControls() {
+    const navInner = document.querySelector('.v3-nav-inner');
+    if (!navInner || navInner.querySelector('.mia-global-ctrl')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'mia-global-ctrls';
+
+    const textBtn = document.createElement('button');
+    textBtn.type = 'button';
+    textBtn.className = 'mia-global-ctrl';
+    textBtn.setAttribute('data-mia-ctrl', 'large');
+    textBtn.setAttribute('aria-label', 'Alternar texto grande');
+    textBtn.textContent = 'A+';
+    textBtn.addEventListener('click', function () {
+      setGlobalLargeText(!getSavedLargeText());
+    });
+
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'mia-global-ctrl';
+    themeBtn.setAttribute('data-mia-ctrl', 'theme');
+    themeBtn.setAttribute('aria-label', 'Alternar tema Obsidiana e Porcelana');
+    themeBtn.addEventListener('click', function () {
+      setGlobalTheme(getSavedTheme() === 'porcelain' ? 'obsidian' : 'porcelain');
+    });
+
+    wrap.appendChild(textBtn);
+    wrap.appendChild(themeBtn);
+
+    const navRight = navInner.querySelector('.v3-nav-right');
+    if (navRight) {
+      const cmdPill = navRight.querySelector('.mia-cmd-pill');
+      if (cmdPill && cmdPill.nextSibling) {
+        navRight.insertBefore(wrap, cmdPill.nextSibling);
+      } else {
+        navRight.appendChild(wrap);
+      }
+    } else {
+      const live = navInner.querySelector('.v3-live');
+      if (live && live.parentNode === navInner) {
+        navInner.insertBefore(wrap, live);
+      } else {
+        navInner.appendChild(wrap);
+      }
+    }
+
+    syncGlobalControlButtons(getSavedTheme(), getSavedLargeText());
+  }
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === THEME_STORAGE_KEY || e.key === LARGE_STORAGE_KEY) {
+      applyGlobalAtmosphere(getSavedTheme(), getSavedLargeText());
+    }
+  });
 
   /* =========================================================================
    * 1. LIVE 60FPS "ORBITAL DAWN — EARTH AT NIGHT" HERO CANVAS
@@ -624,12 +764,20 @@
    * ========================================================================= */
   const COMMANDS = [
     {
-      title: 'Mia AI Academy — 45+ Free Guides',
+      title: 'A Lente da Mia (WebGL Optical Lens)',
+      desc: 'Experiência interativa 2035+++ em vidro ótico WebGL — explora a MIA FUTURE em Obsidiana ou Porcelana',
+      url: 'lens.html',
+      icon: '🔮',
+      badge: 'LENS 2035',
+      keywords: 'lens lente webgl optical glass 2035 mia future obsidian porcelain 3d shader'
+    },
+    {
+      title: 'MIA FUTURE Academy — 45+ Free Guides',
       desc: 'Step-by-step AI & everyday tech guides: ChatGPT, Gemini, phone/PC basics & anti-scam safety',
       url: 'academy.html',
       icon: '🎓',
       badge: 'ACADEMY',
-      keywords: 'academy tutorials courses guides learn ai chatgpt claude gemini prompts beginners'
+      keywords: 'academy tutorials courses guides learn ai chatgpt claude gemini prompts beginners mia future'
     },
     {
       title: 'Scam Shield — Instant Safety Checker (EN & PT)',
@@ -664,12 +812,12 @@
       keywords: 'community forum chat discussion google login questions help'
     },
     {
-      title: 'Mia Creator Lab — Courses & Creator Kits',
+      title: 'MIA FUTURE Creator Lab — Courses & Creator Kits',
       desc: '10 free digital kits: Local JARVIS A-Z, Content Factory, Prompt Bible & Templates',
       url: 'kits.html',
       icon: '📦',
       badge: 'CREATOR LAB',
-      keywords: 'vault kits courses downloads free templates jarvis flux creator lab'
+      keywords: 'vault kits courses downloads free templates jarvis flux creator lab mia future'
     },
     {
       title: 'Twitch & OBS Streamer Overlays (4 Themes)',
@@ -744,20 +892,20 @@
       keywords: 'logo brand vector icon maker'
     },
     {
-      title: 'Home — Mia AI Everyday Tech & Safety Hub',
-      desc: 'Return to the MIAFUTURE main hub',
+      title: 'Home — MIA FUTURE Everyday Tech & Safety Hub',
+      desc: 'Return to the MIA FUTURE main hub',
       url: 'index.html',
       icon: '🏠',
       badge: 'HOME',
-      keywords: 'home index start main hub mia miafuture'
+      keywords: 'home index start main hub mia mia future miafuture'
     },
     {
-      title: 'About Mia AI',
+      title: 'About MIA FUTURE',
       desc: 'Our mission, 100% Free promise & creator story',
       url: 'about.html',
       icon: '💫',
       badge: 'INFO',
-      keywords: 'about mission story mia'
+      keywords: 'about mission story mia future'
     },
     {
       title: 'Contact & Support',
@@ -792,7 +940,9 @@
     const style = document.createElement('style');
     style.id = 'mia-cmd-fallback-css';
     style.textContent =
-      '.mia-cmd-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.16);color:#f4f6f8;cursor:pointer}' +
+      '.mia-cmd-pill,.mia-global-ctrl{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12px;font-weight:600;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.16);color:#f4f6f8;cursor:pointer}' +
+      '.mia-global-ctrls{display:inline-flex;align-items:center;gap:6px}' +
+      '.mia-global-ctrl.is-active{background:#f4f6f8;color:#05060a;border-color:#f4f6f8}' +
       '.mia-cmd-overlay{position:fixed;inset:0;z-index:9999;background:rgba(4,5,8,0.78);backdrop-filter:blur(18px);display:none;align-items:flex-start;justify-content:center;padding:10vh 16px 24px}' +
       '.mia-cmd-overlay.is-open{display:flex}' +
       '.mia-cmd-modal{width:100%;max-width:620px;background:rgba(12,14,20,0.96);border:1px solid rgba(255,255,255,0.16);border-radius:22px;overflow:hidden;color:#f4f6f8;box-shadow:0 32px 90px rgba(0,0,0,0.8)}' +
@@ -841,18 +991,18 @@
     overlay.className = 'mia-cmd-overlay';
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-label', 'MIAFUTURE Quick Command Palette');
+    overlay.setAttribute('aria-label', 'MIA FUTURE Quick Command Palette');
 
     overlay.innerHTML =
       '<div class="mia-cmd-modal">' +
       '  <div class="mia-cmd-head">' +
       '    <span class="mia-cmd-search-icon" aria-hidden="true">⌘</span>' +
-      '    <input type="text" class="mia-cmd-input" id="mia-cmd-input" placeholder="Jump to Scam Shield, 45+ Guides, Prompt Vault, 15 Free Apps, Community..." autocomplete="off" spellcheck="false" />' +
+      '    <input type="text" class="mia-cmd-input" id="mia-cmd-input" placeholder="Jump to A Lente da Mia, Scam Shield, 45+ Guides, Prompt Vault, 15 Free Apps..." autocomplete="off" spellcheck="false" />' +
       '    <button type="button" class="mia-cmd-close" aria-label="Close search">ESC</button>' +
       '  </div>' +
       '  <div class="mia-cmd-list" id="mia-cmd-list" role="listbox"></div>' +
       '  <div class="mia-cmd-foot">' +
-      '    <span><strong>MIAFUTURE</strong> · Quick Navigation</span>' +
+      '    <span><strong>MIA FUTURE</strong> · Quick Navigation</span>' +
       '    <span><kbd>↑</kbd><kbd>↓</kbd> Move &nbsp; <kbd>↵</kbd> Open &nbsp; <kbd>Esc</kbd> Close</span>' +
       '  </div>' +
       '</div>';
@@ -1101,10 +1251,14 @@
    * BOOTSTRAP
    * ========================================================================= */
   function boot() {
+    applyGlobalAtmosphere(getSavedTheme(), getSavedLargeText());
+    initAmbientCaustics();
     initOrbitalDawnCanvas();
     initEditorialReveals();
     initGlassSpotlight();
     initCommandPalette();
+    mountGlobalControls();
+    window.setTimeout(mountGlobalControls, 250);
     updateLiveTimezones();
     window.setTimeout(updateLiveTimezones, 300);
   }

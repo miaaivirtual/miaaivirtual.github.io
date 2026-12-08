@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Mia AI Academy — Static SEO Guide Generator
+ * MIA FUTURE — Static SEO Guide Generator
  * Reads academy-data.js (45 bilingual tutorials) and generates:
  *   - 45 PT-PT static pages: pt/guias/<slug>/index.html
  *   - 45 EN static pages:    en/guides/<slug>/index.html
- *   - Updates sitemap.xml with all 90 static guide URLs (idempotent)
+ *   - Updates sitemap.xml with lens.html + all 90 static guide URLs (idempotent)
  */
 
 import fs from 'node:fs';
@@ -101,8 +101,8 @@ function renderScamShieldBlock(guide, lang, canonicalUrl) {
   const title = guide.title[lang];
   const shareText =
     lang === 'pt'
-      ? `🛡️ Alerta útil para a família: ${title} — Leia este guia gratuito na Academia Mia AI: ${canonicalUrl}`
-      : `🛡️ Helpful family safety guide: ${title} — Read this free guide on Mia AI Academy: ${canonicalUrl}`;
+      ? `🛡️ Alerta útil para a família: ${title} — Leia este guia gratuito na MIA FUTURE: ${canonicalUrl}`
+      : `🛡️ Helpful family safety guide: ${title} — Read this free guide on MIA FUTURE: ${canonicalUrl}`;
   const waHref = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
 
   if (lang === 'pt') {
@@ -171,7 +171,7 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
   const canonicalUrl = isPt ? ptUrl : enUrl;
   const altRelUrl = isPt ? `../../../en/guides/${slug}/` : `../../../pt/guias/${slug}/`;
 
-  const siteBrand = isPt ? 'Academia Mia AI' : 'Mia AI Academy';
+  const siteBrand = 'MIA FUTURE';
   const pageTitle = `${title} · ${siteBrand}`;
   const metaDesc = makeMetaDescription(summary, miaRule);
   const related = getRelatedGuides(guide, allTutorials);
@@ -181,13 +181,14 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
         navHome: 'Início',
         navAcademy: 'Academia',
         navScam: 'Escudo Anti-Burlas',
+        navLens: 'A Lente',
         navPrompts: 'Cofre de Prompts',
         navApps: 'Apps Grátis',
         navCommunity: 'Comunidade',
         langSwitchTitle: 'Ler este guia em Inglês',
         langSwitchLabel: '🇬🇧 EN',
         langCurrentLabel: '🇵🇹 PT-PT',
-        breadcrumbHome: 'Academia Mia AI',
+        breadcrumbHome: 'MIA FUTURE',
         readTime: `${guide.readMin} min de leitura`,
         updated: `Atualizado em ${UPDATED_PT}`,
         devilHeading: '😈 Diabo Mia — A Armadilha',
@@ -198,25 +199,26 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
         checklistSub: 'Marque cada ponto à medida que conclui os passos:',
         relatedHeading: 'Guias Relacionados nesta Categoria',
         readFull: 'Ler guia →',
-        backToAcademy: '← Voltar a todos os 45 guias na Academia',
+        backToAcademy: '← Voltar a todos os 45 guias na MIA FUTURE',
         footerAbout: 'Sobre',
         footerPrivacy: 'Privacidade',
         footerTerms: 'Termos',
         footerContact: 'Contacto',
         footerSponsor: 'Patrocinar',
-        footerCopy: '© 2026 Academia Mia AI · Educação Digital Prática 100% Gratuita'
+        footerCopy: '© 2026 MIA FUTURE · miafuture.com · Educação Digital Prática 100% Gratuita'
       }
     : {
         navHome: 'Home',
         navAcademy: 'Academy',
         navScam: 'Scam Shield',
+        navLens: 'Optical Lens',
         navPrompts: 'Prompt Vault',
         navApps: 'Free Apps',
         navCommunity: 'Community',
         langSwitchTitle: 'Read this guide in European Portuguese',
         langSwitchLabel: '🇵🇹 PT-PT',
         langCurrentLabel: '🇬🇧 EN',
-        breadcrumbHome: 'Mia AI Academy',
+        breadcrumbHome: 'MIA FUTURE',
         readTime: `${guide.readMin} min read`,
         updated: `Updated: ${UPDATED_ISO}`,
         devilHeading: '😈 Devil Mia — The Trap',
@@ -227,13 +229,13 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
         checklistSub: 'Tick off each item as you complete the steps:',
         relatedHeading: 'Related Guides in This Category',
         readFull: 'Read guide →',
-        backToAcademy: '← Back to all 45 guides in Mia AI Academy',
+        backToAcademy: '← Back to all 45 guides on MIA FUTURE',
         footerAbout: 'About',
         footerPrivacy: 'Privacy',
         footerTerms: 'Terms',
         footerContact: 'Contact',
         footerSponsor: 'Sponsor',
-        footerCopy: '© 2026 Mia AI Academy · 100% Free Practical Tech, AI & Digital Safety Education'
+        footerCopy: '© 2026 MIA FUTURE · miafuture.com · 100% Free Practical Tech, AI & Digital Safety Education'
       };
 
   const jsonLd = {
@@ -250,12 +252,12 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
         image: [OG_IMAGE],
         author: {
           '@type': 'Organization',
-          name: 'Mia AI Academy',
+          name: 'MIA FUTURE',
           url: `${SITE_ORIGIN}/`
         },
         publisher: {
           '@type': 'Organization',
-          name: 'Mia AI Academy',
+          name: 'MIA FUTURE',
           url: `${SITE_ORIGIN}/`,
           logo: {
             '@type': 'ImageObject',
@@ -355,10 +357,12 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
   <meta name="twitter:description" content="${escHtml(metaDesc)}" />
   <meta name="twitter:image" content="${escHtml(OG_IMAGE)}" />
 
+  <link rel="icon" type="image/jpeg" href="../../../assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../../../v3-store.css" />
+  <script src="../../../mia-future-fx.js" defer></script>
 
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}
@@ -460,7 +464,7 @@ ${safeJsonLd(jsonLd)}
     }
 
     .guide-title {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: clamp(26px, 4vw, 38px);
       line-height: 1.16;
       letter-spacing: -0.02em;
@@ -485,7 +489,7 @@ ${safeJsonLd(jsonLd)}
       border: 1px solid var(--border);
     }
     .callout-box h2 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 14.5px;
       letter-spacing: .04em;
       text-transform: uppercase;
@@ -514,7 +518,7 @@ ${safeJsonLd(jsonLd)}
     .callout-mia h2 { color: var(--cyan-bright); }
 
     .section-heading {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 22px;
       color: var(--text);
       margin-bottom: 16px;
@@ -541,7 +545,7 @@ ${safeJsonLd(jsonLd)}
       border-radius: 12px;
       background: linear-gradient(135deg, var(--cyan), var(--violet));
       color: #fff;
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-weight: 700;
       font-size: 16px;
       display: flex;
@@ -550,7 +554,7 @@ ${safeJsonLd(jsonLd)}
       flex-shrink: 0;
     }
     .step-content h3 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 17.5px;
       color: var(--text);
       margin-bottom: 6px;
@@ -576,7 +580,7 @@ ${safeJsonLd(jsonLd)}
       margin-bottom: 32px;
     }
     .check-box-card h2 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 19px;
       color: var(--green);
       margin-bottom: 6px;
@@ -631,7 +635,7 @@ ${safeJsonLd(jsonLd)}
       margin-bottom: 6px;
     }
     .scam-cta-top h2 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 21px;
       margin-bottom: 8px;
       color: var(--text);
@@ -662,7 +666,7 @@ ${safeJsonLd(jsonLd)}
       padding-top: 16px;
     }
     .official-resources h3 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 15.5px;
       color: var(--text);
       margin-bottom: 10px;
@@ -708,7 +712,7 @@ ${safeJsonLd(jsonLd)}
       border-color: var(--border-hi);
     }
     .related-card h3 {
-      font-family: 'Space Grotesk', sans-serif;
+      font-family: 'Bricolage Grotesque', var(--font-display, sans-serif);
       font-size: 16px;
       line-height: 1.3;
       color: var(--text);
@@ -768,6 +772,7 @@ ${safeJsonLd(jsonLd)}
         <a href="../../../index.html">${escHtml(labels.navHome)}</a>
         <a class="active" href="../../../academy.html">${escHtml(labels.navAcademy)}</a>
         <a href="../../../scam-shield.html">${escHtml(labels.navScam)}</a>
+        <a href="../../../lens.html">${escHtml(labels.navLens)}</a>
         <a href="../../../prompts.html">${escHtml(labels.navPrompts)}</a>
         <a href="../../../apps.html">${escHtml(labels.navApps)}</a>
         <a href="../../../community.html">${escHtml(labels.navCommunity)}</a>
@@ -860,13 +865,20 @@ function updateSitemap(tutorials) {
   const sitemapPath = path.join(__dirname, 'sitemap.xml');
   const existing = fs.readFileSync(sitemapPath, 'utf8');
 
-  // Remove any previously generated /pt/guias/ or /en/guides/ <url> blocks to keep updates idempotent
-  const cleaned = existing.replace(
-    /\s*<url>\s*<loc>https:\/\/miafuture\.com\/(?:pt\/guias|en\/guides)\/[^<]+<\/loc>[\s\S]*?<\/url>/g,
-    ''
-  );
+  // Remove any previously generated lens.html, /pt/guias/ or /en/guides/ <url> blocks to keep updates idempotent
+  const cleaned = existing
+    .replace(
+      /\s*<url>\s*<loc>https:\/\/miafuture\.com\/lens\.html<\/loc>[\s\S]*?<\/url>/g,
+      ''
+    )
+    .replace(
+      /\s*<url>\s*<loc>https:\/\/miafuture\.com\/(?:pt\/guias|en\/guides)\/[^<]+<\/loc>[\s\S]*?<\/url>/g,
+      ''
+    );
 
-  const guideEntries = [];
+  const guideEntries = [
+    `  <url>\n    <loc>${SITE_ORIGIN}/lens.html</loc>\n    <lastmod>${UPDATED_ISO}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.95</priority>\n  </url>`
+  ];
   for (const t of tutorials) {
     guideEntries.push(
       `  <url>\n    <loc>${SITE_ORIGIN}/pt/guias/${t.id}/</loc>\n    <lastmod>${UPDATED_ISO}</lastmod>\n    <changefreq>monthly</changefreq>\n    <priority>0.85</priority>\n  </url>`
