@@ -1,15 +1,14 @@
-/* MIA FUTURE — 2035+++ Optical Glass, Dual Atmosphere & Orbital Dawn Runtime (60fps Vanilla JS)
+/* MIA FUTURE — 2035+++ Optical Glass, Dual Atmosphere, Caustics & Duo Runtime (60fps Vanilla JS)
  * Features:
  * 0. Global Dual Atmosphere Theme (Obsidian / Porcelain) + A+ Large Text persistence
- *    & automatic navbar utility pills (.mia-global-ctrl) + ambient optical caustics
- * 1. Live 60fps "Orbital Dawn — Earth at Night" Interactive Hero Canvas
- *    (260 twinkling stars w/ mouse parallax, curved Earth horizon w/ procedural
- *    golden-amber night city-light clusters, sapphire->cyan->white-gold Fresnel
- *    limb, and scroll-driven volumetric sunrise over the planetary horizon)
+ *    & ultra-compact navbar utility pills (.mia-global-ctrls) + ambient optical caustics
+ * 1. Live 60fps "Orbital Dawn — Earth at Night" Hero Canvas (index) OR Interactive
+ *    Optical Caustic Light Field Canvas (#mia-caustic-canvas) on every subpage
  * 2. Smooth IntersectionObserver Editorial Reveal Animations
- * 3. Mouse-Tracking Specular Spotlight (--mx / --my on architectural cards)
- * 4. Universal Cmd+K / Ctrl+K Command Palette + Navbar Trigger Pill
+ * 3. Mouse-Tracking Specular Spotlight (--mx / --my) + Subtle 3D Optical Glass Tilt
+ * 4. Universal Cmd+K / Ctrl+K Command Palette + Ultra-Compact Navbar Trigger
  * 5. Automatic 22:00 Europe/Lisbon -> Visitor Local Timezone updater (.v3-live)
+ * 6. Interactive Holographic Angel Mia & Devil Mia Companion Widget (Orb + Debate Dock)
  */
 (function () {
   'use strict';
@@ -55,8 +54,8 @@
     document.querySelectorAll('.mia-global-ctrl[data-mia-ctrl="theme"]').forEach(function (btn) {
       btn.setAttribute('aria-pressed', isPorcelain ? 'true' : 'false');
       btn.innerHTML = isPorcelain
-        ? '<span aria-hidden="true">🌑</span><span class="mia-ctrl-label">Obsidiana</span>'
-        : '<span aria-hidden="true">☀️</span><span class="mia-ctrl-label">Porcelana</span>';
+        ? '<span aria-hidden="true">🌑</span>'
+        : '<span aria-hidden="true">☀️</span>';
       btn.title = isPorcelain
         ? 'Mudar para atmosfera Obsidiana'
         : 'Mudar para atmosfera Porcelana';
@@ -95,7 +94,11 @@
 
   function initAmbientCaustics() {
     if (!document.body) return;
-    if (document.querySelector('.mia-ambient-caustics') || document.getElementById('lens-canvas')) {
+    if (
+      document.querySelector('.mia-ambient-caustics') ||
+      document.getElementById('lens-canvas') ||
+      document.getElementById('lens-webgl')
+    ) {
       return;
     }
     const caustics = document.createElement('div');
@@ -165,7 +168,9 @@
   function initOrbitalDawnCanvas() {
     const canvas = document.getElementById('orbital-dawn-canvas');
     if (!canvas) {
-      initSubpageStarfield();
+      if (!document.getElementById('lens-webgl')) {
+        initOpticalCausticCanvas();
+      }
       return;
     }
 
@@ -606,14 +611,22 @@
     }
   }
 
-  /* Subtle Obsidian Starfield for secondary pages without #orbital-dawn-canvas */
-  function initSubpageStarfield() {
-    if (document.getElementById('mia-aurora-canvas')) return;
+  /* 2035+++ Interactive Optical Caustic Light Field Canvas for all subpages */
+  function initOpticalCausticCanvas() {
+    if (
+      !document.body ||
+      document.getElementById('mia-caustic-canvas') ||
+      document.getElementById('orbital-dawn-canvas') ||
+      document.getElementById('lens-webgl')
+    ) {
+      return;
+    }
+
     const canvas = document.createElement('canvas');
-    canvas.id = 'mia-aurora-canvas';
+    canvas.id = 'mia-caustic-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     canvas.style.cssText =
-      'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.55;';
+      'position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;';
     document.body.insertBefore(canvas, document.body.firstChild);
 
     const ctx = canvas.getContext('2d');
@@ -622,8 +635,36 @@
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let stars = [];
     let rafId = 0;
+    let particles = [];
+    const pointer = { tx: 0, ty: 0, x: 0, y: 0 };
+
+    const RIBBONS = [
+      { yFrac: 0.22, amp: 58, freq: 0.0021, speed: 0.26, phase: 0.4, thickness: 110, depth: 1.0, hue: 0 },
+      { yFrac: 0.48, amp: 74, freq: 0.0017, speed: -0.21, phase: 2.1, thickness: 135, depth: 0.72, hue: 1 },
+      { yFrac: 0.76, amp: 52, freq: 0.0025, speed: 0.19, phase: 4.0, thickness: 105, depth: 0.55, hue: 2 },
+      { yFrac: 0.36, amp: 44, freq: 0.0030, speed: 0.31, phase: 5.2, thickness: 68, depth: 1.15, hue: 3 }
+    ];
+
+    function buildParticles() {
+      const count = width < 640 ? 34 : 64;
+      particles = [];
+      for (let i = 0; i < count; i++) {
+        const depth = 0.25 + Math.random() * 0.75;
+        particles.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          r: 0.7 + depth * 1.45,
+          vx: (Math.random() - 0.5) * 0.14,
+          vy: -0.06 - Math.random() * 0.16,
+          baseAlpha: 0.14 + depth * 0.34,
+          phase: Math.random() * Math.PI * 2,
+          twinkleSpeed: 0.7 + Math.random() * 1.6,
+          depth: depth,
+          tintIdx: i % 3
+        });
+      }
+    }
 
     function resize() {
       width = window.innerWidth || 1280;
@@ -632,31 +673,132 @@
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      const count = width < 640 ? 48 : 95;
-      stars = [];
-      for (let i = 0; i < count; i++) {
-        stars.push({
-          x: Math.random() * width,
-          y: Math.random() * height,
-          r: 0.55 + Math.random() * 1.05,
-          a: 0.18 + Math.random() * 0.45,
-          phase: Math.random() * Math.PI * 2,
-          speed: 0.6 + Math.random() * 1.4
-        });
-      }
+      buildParticles();
       render(0);
     }
 
     function render(ts) {
-      ctx.clearRect(0, 0, width, height);
       const t = ts * 0.001;
-      for (let i = 0; i < stars.length; i++) {
-        const s = stars[i];
-        const pulse = REDUCED_MOTION ? 0.85 : 0.65 + 0.35 * Math.sin(t * s.speed + s.phase);
-        ctx.fillStyle = 'rgba(226, 232, 240, ' + (s.a * pulse).toFixed(3) + ')';
+      const isPorcelain = document.documentElement.getAttribute('data-theme') === 'porcelain';
+
+      if (!REDUCED_MOTION) {
+        pointer.x += (pointer.tx - pointer.x) * 0.045;
+        pointer.y += (pointer.ty - pointer.y) * 0.045;
+      }
+
+      ctx.clearRect(0, 0, width, height);
+
+      const pxMax = width < 640 ? 12 : 28;
+      const pyMax = width < 640 ? 8 : 20;
+
+      // 1. Slow-drifting translucent optical caustic light ribbons
+      ctx.save();
+      ctx.globalCompositeOperation = isPorcelain ? 'source-over' : 'screen';
+
+      const darkRibbonColors = [
+        ['rgba(56, 189, 248, 0)', 'rgba(56, 189, 248, 0.095)', 'rgba(186, 230, 253, 0.06)', 'rgba(56, 189, 248, 0)'],
+        ['rgba(167, 139, 250, 0)', 'rgba(167, 139, 250, 0.08)', 'rgba(125, 211, 252, 0.055)', 'rgba(167, 139, 250, 0)'],
+        ['rgba(251, 191, 36, 0)', 'rgba(251, 191, 36, 0.065)', 'rgba(254, 243, 199, 0.045)', 'rgba(251, 191, 36, 0)'],
+        ['rgba(226, 232, 240, 0)', 'rgba(241, 245, 249, 0.055)', 'rgba(125, 211, 252, 0.04)', 'rgba(226, 232, 240, 0)']
+      ];
+
+      const lightRibbonColors = [
+        ['rgba(14, 165, 233, 0)', 'rgba(14, 165, 233, 0.095)', 'rgba(255, 255, 255, 0.24)', 'rgba(14, 165, 233, 0)'],
+        ['rgba(124, 58, 237, 0)', 'rgba(124, 58, 237, 0.065)', 'rgba(56, 189, 248, 0.08)', 'rgba(124, 58, 237, 0)'],
+        ['rgba(217, 119, 6, 0)', 'rgba(245, 158, 11, 0.07)', 'rgba(255, 255, 255, 0.20)', 'rgba(217, 119, 6, 0)'],
+        ['rgba(255, 255, 255, 0)', 'rgba(255, 255, 255, 0.28)', 'rgba(14, 165, 233, 0.055)', 'rgba(255, 255, 255, 0)']
+      ];
+
+      const palette = isPorcelain ? lightRibbonColors : darkRibbonColors;
+      const step = Math.max(48, Math.floor(width / 16));
+
+      for (let r = 0; r < RIBBONS.length; r++) {
+        const rb = RIBBONS[r];
+        const cols = palette[rb.hue];
+        const baseY = rb.yFrac * height + pointer.y * pyMax * rb.depth;
+        const shiftX = pointer.x * pxMax * rb.depth;
+        const drift = REDUCED_MOTION ? 0 : t * rb.speed;
+
+        const grad = ctx.createLinearGradient(0, baseY - rb.thickness, 0, baseY + rb.thickness);
+        grad.addColorStop(0, cols[0]);
+        grad.addColorStop(0.38, cols[1]);
+        grad.addColorStop(0.62, cols[2]);
+        grad.addColorStop(1, cols[3]);
+
         ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        for (let x = -step; x <= width + step; x += step) {
+          const wave =
+            Math.sin((x + shiftX) * rb.freq + drift + rb.phase) * rb.amp +
+            Math.cos((x - shiftX) * rb.freq * 0.55 - drift * 0.8) * (rb.amp * 0.42);
+          const y = baseY + wave;
+          if (x === -step) ctx.moveTo(x, y - rb.thickness * 0.5);
+          else ctx.lineTo(x, y - rb.thickness * 0.5);
+        }
+        for (let x = width + step; x >= -step; x -= step) {
+          const wave =
+            Math.sin((x + shiftX) * rb.freq + drift + rb.phase) * rb.amp +
+            Math.cos((x - shiftX) * rb.freq * 0.55 - drift * 0.8) * (rb.amp * 0.42);
+          const y = baseY + wave;
+          ctx.lineTo(x, y + rb.thickness * 0.5);
+        }
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // Soft pointer-reactive caustic focal pool
+      const focusX = width * (0.5 + pointer.x * 0.18);
+      const focusY = height * (0.38 + pointer.y * 0.16);
+      const focusR = Math.max(width, height) * 0.34;
+      const focusGrad = ctx.createRadialGradient(focusX, focusY, 8, focusX, focusY, focusR);
+      if (isPorcelain) {
+        focusGrad.addColorStop(0, 'rgba(255, 255, 255, 0.22)');
+        focusGrad.addColorStop(0.45, 'rgba(56, 189, 248, 0.055)');
+        focusGrad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+      } else {
+        focusGrad.addColorStop(0, 'rgba(125, 211, 252, 0.075)');
+        focusGrad.addColorStop(0.45, 'rgba(167, 139, 250, 0.035)');
+        focusGrad.addColorStop(1, 'rgba(4, 5, 8, 0)');
+      }
+      ctx.fillStyle = focusGrad;
+      ctx.fillRect(0, 0, width, height);
+      ctx.restore();
+
+      // 2. Subtle floating luminous dust particles with pointer parallax
+      const darkDust = [
+        [226, 232, 240],
+        [125, 211, 252],
+        [253, 230, 138]
+      ];
+      const lightDust = [
+        [14, 165, 233],
+        [109, 40, 217],
+        [180, 83, 9]
+      ];
+      const dustPalette = isPorcelain ? lightDust : darkDust;
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        if (!REDUCED_MOTION) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -12) {
+            p.y = height + 12;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -12) p.x = width + 12;
+          else if (p.x > width + 12) p.x = -12;
+        }
+        const drawX = p.x + pointer.x * pxMax * 0.85 * p.depth;
+        const drawY = p.y + pointer.y * pyMax * 0.85 * p.depth;
+        const pulse = REDUCED_MOTION
+          ? 0.85
+          : 0.55 + 0.45 * Math.sin(t * p.twinkleSpeed + p.phase);
+        const alpha = p.baseAlpha * pulse * (isPorcelain ? 0.65 : 1);
+        const c = dustPalette[p.tintIdx];
+        ctx.fillStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + alpha.toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -666,7 +808,55 @@
       rafId = window.requestAnimationFrame(loop);
     }
 
-    window.addEventListener('resize', resize, { passive: true });
+    let resizeTimer = 0;
+    window.addEventListener(
+      'resize',
+      function () {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(resize, 140);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pointermove',
+      function (e) {
+        if (!width || !height) return;
+        pointer.tx = (e.clientX / width - 0.5) * 2;
+        pointer.ty = (e.clientY / height - 0.5) * 2;
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      'pointerleave',
+      function () {
+        pointer.tx = 0;
+        pointer.ty = 0;
+      },
+      { passive: true }
+    );
+
+    document.addEventListener('visibilitychange', function () {
+      if (REDUCED_MOTION) return;
+      if (document.hidden && rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      } else if (!document.hidden && !rafId) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    });
+
+    if (typeof window.MutationObserver === 'function') {
+      const themeObs = new MutationObserver(function () {
+        if (REDUCED_MOTION) render(0);
+      });
+      themeObs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme']
+      });
+    }
+
     resize();
     if (!REDUCED_MOTION) {
       rafId = window.requestAnimationFrame(loop);
@@ -719,31 +909,57 @@
   }
 
   /* =========================================================================
-   * 3. MOUSE-TRACKING SPECULAR GLASS SPOTLIGHT (--mx / --my)
+   * 3. MOUSE-TRACKING SPECULAR GLASS SPOTLIGHT (--mx / --my) & SUBTLE 3D TILT
    * ========================================================================= */
   function initGlassSpotlight() {
     const SELECTOR =
-      '.v3-card, .v3-hero, .v3-hero-img, .v3-banner, .pillar-card, .forum-card, .tut-card, .mia-echo-card, .mia-stat-pill';
+      '.v3-card, .door-card, .ac-card, .pv-card, .cm-thread-card, .ss-card, .v3-hero, .v3-hero-img, .v3-banner, .pillar-card, .forum-card, .tut-card, .mia-echo-card, .mia-stat-pill';
+    const TILT_SELECTOR =
+      '.v3-card, .door-card, .ac-card, .pv-card, .cm-thread-card, .ss-card';
 
     let activeEl = null;
+    let tiltedEl = null;
     let pendingEvent = null;
     let frameScheduled = false;
+
+    function clearTilt(el) {
+      if (!el) return;
+      el.classList.remove('mia-tilt-active');
+      el.style.removeProperty('--rx');
+      el.style.removeProperty('--ry');
+    }
 
     function updateSpotlight() {
       frameScheduled = false;
       const e = pendingEvent;
       if (!e || !activeEl) return;
       const rect = activeEl.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       activeEl.style.setProperty('--mx', x.toFixed(1) + 'px');
       activeEl.style.setProperty('--my', y.toFixed(1) + 'px');
+
+      if (!REDUCED_MOTION && e.pointerType !== 'touch' && activeEl.matches(TILT_SELECTOR)) {
+        const nx = Math.max(-0.5, Math.min(0.5, x / rect.width - 0.5));
+        const ny = Math.max(-0.5, Math.min(0.5, y / rect.height - 0.5));
+        const rx = (-ny * 4.8).toFixed(2) + 'deg';
+        const ry = (nx * 5.2).toFixed(2) + 'deg';
+        activeEl.style.setProperty('--rx', rx);
+        activeEl.style.setProperty('--ry', ry);
+        activeEl.classList.add('mia-tilt-active');
+        tiltedEl = activeEl;
+      }
     }
 
     document.addEventListener(
       'pointermove',
       function (e) {
         const target = e.target && e.target.closest ? e.target.closest(SELECTOR) : null;
+        if (tiltedEl && tiltedEl !== target) {
+          clearTilt(tiltedEl);
+          tiltedEl = null;
+        }
         if (!target) {
           activeEl = null;
           return;
@@ -754,6 +970,16 @@
           frameScheduled = true;
           window.requestAnimationFrame(updateSpotlight);
         }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerleave',
+      function () {
+        clearTilt(tiltedEl);
+        tiltedEl = null;
+        activeEl = null;
       },
       { passive: true }
     );
@@ -966,11 +1192,9 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'mia-cmd-pill';
-      btn.setAttribute('aria-label', 'Open Quick Command Search');
-      btn.innerHTML =
-        '<span class="mia-cmd-pill-icon" aria-hidden="true">⌕</span>' +
-        '<span>Search</span>' +
-        '<kbd class="mia-cmd-kbd">' + shortcutLabel + '</kbd>';
+      btn.setAttribute('aria-label', 'Open Quick Command Search (' + shortcutLabel + ')');
+      btn.title = 'Pesquisa rápida (' + shortcutLabel + ')';
+      btn.innerHTML = '<span class="mia-cmd-pill-icon" aria-hidden="true">🔍</span>';
       btn.addEventListener('click', openPalette);
 
       const navRight = navInner.querySelector('.v3-nav-right');
@@ -1248,6 +1472,780 @@
   }
 
   /* =========================================================================
+   * 6. INTERACTIVE HOLOGRAPHIC ANGEL MIA & DEVIL MIA COMPANION WIDGET
+   * ========================================================================= */
+  function resolveAssetPrefix() {
+    try {
+      const scripts = document.querySelectorAll('script[src]');
+      for (let i = 0; i < scripts.length; i++) {
+        const src = scripts[i].getAttribute('src') || '';
+        const m = src.match(/^(.*?)mia-future-fx\.js/i);
+        if (m) return m[1] === './' ? '' : m[1];
+      }
+      const links = document.querySelectorAll('link[href]');
+      for (let i = 0; i < links.length; i++) {
+        const href = links[i].getAttribute('href') || '';
+        const m = href.match(/^(.*?)v3-store\.css/i);
+        if (m) return m[1] === './' ? '' : m[1];
+      }
+    } catch (e) {}
+
+    const path = (window.location.pathname || '').toLowerCase();
+    if (/\/(pt\/guias|en\/guides)\/[^/]+/.test(path)) return '../../../';
+    if (/\/(pt|en)\//.test(path)) return '../../';
+    return '';
+  }
+
+  function getDuoLang() {
+    const path = (window.location.pathname || '').toLowerCase();
+    if (path.indexOf('/pt/') !== -1) return 'pt';
+    if (path.indexOf('/en/') !== -1) return 'en';
+    try {
+      const saved = (localStorage.getItem('mia_lang') || localStorage.getItem('mia_lens_lang') || '').toLowerCase();
+      if (saved.indexOf('pt') === 0) return 'pt';
+      if (saved.indexOf('en') === 0) return 'en';
+    } catch (e) {}
+    const docLang = (document.documentElement.lang || '').toLowerCase();
+    if (docLang.indexOf('pt') === 0) return 'pt';
+    return 'en';
+  }
+
+  function detectDuoPageType() {
+    const path = (window.location.pathname || '').toLowerCase();
+    if (path.indexOf('scam-shield') !== -1) return 'scam';
+    if (path.indexOf('lens') !== -1) return 'lens';
+    if (
+      path.indexOf('academy') !== -1 ||
+      path.indexOf('/guias/') !== -1 ||
+      path.indexOf('/guides/') !== -1
+    ) {
+      return 'academy';
+    }
+    if (path.indexOf('prompts') !== -1) return 'prompts';
+    if (
+      path.indexOf('apps') !== -1 ||
+      path.indexOf('-studio') !== -1 ||
+      path.indexOf('visualizer') !== -1
+    ) {
+      return 'apps';
+    }
+    if (path.indexOf('community') !== -1) return 'community';
+    return 'home';
+  }
+
+  const DUO_SCRIPTS = {
+    pt: {
+      home: {
+        angel: [
+          'Bem-vindo à MIA FUTURE! Tudo aqui é 100% gratuito e privado — usa Ctrl+K para saltar para qualquer guia ou app num segundo.',
+          'Dica de ouro: podes alternar entre Obsidiana e Porcelana ou ativar texto grande (A+) lá em cima na barra.',
+          'Recebeste uma mensagem estranha hoje? O nosso Escudo Anti-Burlas verifica SMS, MB WAY e WhatsApp em 5 segundos.'
+        ],
+        devil: [
+          'Pssst… para quê ler guias quando podes clicar em links suspeitos e viver a vida no limite? (Brincadeira… ou será que não?)',
+          'Subscrições de 25€/mês são o meu cardio favorito — por favor não vás à página de Prompts ver as alternativas grátis!',
+          'A Anjo Mia quer que aprendas IA em 5 minutos. Eu prefiro ver-te a discutir com a impressora às 3 da manhã.'
+        ],
+        debates: [
+          {
+            devil: 'Esquece a Academia! Carrega em todos os botões ao acaso e vê o que explode primeiro!',
+            angel: 'Nem penses nisso! Começa pelos nossos guias passo-a-passo e domina a IA em 5 minutos sem dores de cabeça.'
+          },
+          {
+            devil: 'Quem precisa de ferramentas grátis no browser quando podes pagar 4 subscrições que nunca usas?',
+            angel: 'Podes poupar mais de 300€/ano! Abre o Cofre de Prompts ou as 15 Apps Grátis — zero marcas de água.'
+          }
+        ]
+      },
+      scam: {
+        angel: [
+          'Cola aqui qualquer SMS de CTT, Finanças, banco ou MB WAY. A análise corre localmente no teu browser — nunca guardamos dados.',
+          'Regra de ouro: nenhum banco ou familiar verdadeiro pede códigos MB WAY à pressa por mensagem.',
+          'Se uma voz ao telefone pedir dinheiro urgente, desliga e liga de volta para o número real da pessoa.'
+        ],
+        devil: [
+          'Aquele SMS a dizer que ganhaste um iPhone sem participar em nada parece 100% legítimo… confia em mim!',
+          'Um príncipe misterioso precisa só do teu código MB WAY de 6 dígitos. O que poderia correr mal?',
+          'Urgência extrema + link estranho = a minha combinação favorita de caos digital!'
+        ],
+        debates: [
+          {
+            devil: 'Carrega já nesse link "ctt-encomenda-urgente-99.xyz"! A tua encomenda invisível vai expirar!',
+            angel: 'ALTO AÍ! Nunca cliques em links de SMS desconhecidos. Cola o texto no Escudo Anti-Burlas primeiro!'
+          },
+          {
+            devil: 'O teu "filho" mudou de número e precisa de 850€ agora mesmo. Envia já sem ligar!',
+            angel: 'Burla clássica do "Olá Mãe/Pai"! Liga sempre para o número habitual antes de transferir um cêntimo.'
+          }
+        ]
+      },
+      lens: {
+        angel: [
+          'Estás dentro da Lente da Mia em WebGL 2035! Move o cursor para refratar a luz e explora cada porta do ecossistema.',
+          'Experimenta alternar o modo Porcelana e Obsidiana — a física ótica do vidro adapta-se em tempo real.',
+          'Podes usar a Lente como bússola rápida para a Academia, Escudo Anti-Burlas, Prompts e Apps Grátis.'
+        ],
+        devil: [
+          'Cuidado a mexer no vidro ótico… se abanares demais o rato ainda abres um portal para 2099!',
+          'Admito: até eu fico bem refletida neste vidro líquido 2035. Pena a Anjo estar aqui a estragar o ambiente.',
+          'Fica aqui só a hipnotizar-te com as cáusticas de luz e esquece o trabalho que tinhas para hoje.'
+        ],
+        debates: [
+          {
+            devil: 'Deixa-te hipnotizar pelo brilho da lente e não cliques em mais nada o dia inteiro!',
+            angel: 'Admira a vista um segundo, mas depois escolhe uma porta — há 45+ guias e 15 apps prontas a ajudar-te.'
+          },
+          {
+            devil: 'Modo Obsidiana é claramente superior — as trevas têm muito mais estilo!',
+            angel: 'Ambos são lindos! E o modo Porcelana foi feito para leitura cristalina à luz do dia.'
+          }
+        ]
+      },
+      academy: {
+        angel: [
+          'Cada guia foi escrito sem jargão técnico — podes aplicar o que aprendes hoje mesmo no telemóvel ou PC.',
+          'Dica de leitura: ativa o botão A+ no topo se quiseres letras maiores e mais confortáveis.',
+          'Guarda este guia nos favoritos ou partilha com um familiar que precise desta ajuda prática.'
+        ],
+        devil: [
+          'Ler instruções passo-a-passo? Que aborrecido… os verdadeiros heróis carregam em "Aceitar Tudo" sem olhar!',
+          'Se aprenderes isto tudo grátis na Academia, como é que os "gurus" de cursos de 997€ vão comprar o próximo Lamborghini?',
+          'Pára de aprender truques úteis de IA — ainda vais acabar o trabalho 2 horas mais cedo!'
+        ],
+        debates: [
+          {
+            devil: 'Salta os passos todos e finge que já sabes! Ninguém vai notar… até o PC reiniciar sozinho.',
+            angel: 'São só 3 minutos de leitura! Segue o passo-a-passo com calma e nunca mais voltas a ter esse problema.'
+          },
+          {
+            devil: 'Compra antes um curso misterioso de 500€ que promete riqueza até sexta-feira!',
+            angel: 'Aqui tens 45+ guias reais e gratuitos — conhecimento verdadeiro não precisa de promessas falsas.'
+          }
+        ]
+      },
+      prompts: {
+        angel: [
+          'Clica para copiar qualquer prompt e cola direto no ChatGPT, Gemini ou Claude — substitui apenas o que está entre [parênteses].',
+          'Vê também a secção de Alternativas Grátis para substituir subscrições caras sem perder qualidade.',
+          'Quanto mais contexto deres entre parênteses, mais impressionante será a resposta da IA.'
+        ],
+        devil: [
+          'Para quê copiar prompts testados quando podes escrever só "faz aí uma cena fixe" e esperar um milagre?',
+          'Não troques as tuas 6 subscrições mensais pelas alternativas grátis — as grandes empresas sentem a tua falta!',
+          'Dá à IA instruções vagas e contraditórias… adoro ver um chatbot a entrar em crise existencial.'
+        ],
+        debates: [
+          {
+            devil: 'Escreve apenas "ajuda" no ChatGPT e exige um plano de negócios perfeito em 2 segundos!',
+            angel: 'Com os prompts estruturados desta página, a IA entende exatamente o papel, o tom e o formato que precisas.'
+          },
+          {
+            devil: 'Continua a pagar 20€ por mês por cada app quando existe uma versão grátis excelente aqui ao lado!',
+            angel: 'Espreita a tabela de trocas grátis — muitos leitores poupam centenas de euros logo no primeiro dia.'
+          }
+        ]
+      },
+      apps: {
+        angel: [
+          'Todas as 15+ apps correm 100% no teu navegador — os teus ficheiros nunca saem do teu dispositivo.',
+          'Zero contas, zero marcas de água e exportação imediata em PNG, SVG, PDF ou vídeo.',
+          'Precisas de um CV, fatura, QR Code ou visualizador de áudio? Abre o estúdio e usa já sem registo.'
+        ],
+        devil: [
+          'Espera… grátis, sem registo e SEM marca de água gigante no meio? Isso é contra as regras da internet moderna!',
+          'Preferia uma app que te pede cartão de crédito só para descarregar um QR Code de 10 KB.',
+          'Se estas ferramentas funcionam localmente sem enviar dados para a nuvem, onde está o drama?'
+        ],
+        debates: [
+          {
+            devil: 'Instala 9 programas pesados cheios de anúncios em vez de usares estas apps leves no browser!',
+            angel: 'Nada disso! Tudo aqui abre instantaneamente, respeita a tua privacidade e não ocupa espaço no disco.'
+          },
+          {
+            devil: 'Adiciona uma marca de água gigante a dizer "VERSÃO GRÁTIS" só para estragar o design!',
+            angel: 'Jamais! Tudo o que exportas nos estúdios MIA FUTURE sai limpo e pronto a usar.'
+          }
+        ]
+      },
+      community: {
+        angel: [
+          'Tens uma dúvida de IA ou recebeste uma burla nova? Partilha no fórum — a tua pergunta ajuda dezenas de pessoas.',
+          'Podes entrar com Google num clique para responder, trocar dicas e alertar a comunidade.',
+          'Lembra-te: nunca publiques números de telemóvel, IBAN ou códigos privados nos comentários.'
+        ],
+        devil: [
+          'Começa já uma discussão acesa: "A IA vai roubar o emprego dos gatos?" — eu trago as pipocas!',
+          'Escreve tudo em MAIÚSCULAS para parecer ainda mais dramático no fórum.',
+          'Faz uma pergunta técnica super difícil só para ver a Anjo Mia a suar!'
+        ],
+        debates: [
+          {
+            devil: 'Nunca faças perguntas! Sofre em silêncio durante 4 horas à frente do ecrã!',
+            angel: 'Não há perguntas simples demais aqui! Partilha a tua dúvida e a comunidade ajuda-te num instante.'
+          },
+          {
+            devil: 'Publica já a tua password no fórum para ver quem é mais rápido!',
+            angel: 'Nunca partilhes dados pessoais ou passwords! Mantém a tua conta sempre segura enquanto participas.'
+          }
+        ]
+      }
+    },
+    en: {
+      home: {
+        angel: [
+          'Welcome to MIA FUTURE! Everything here is 100% free and private — press Ctrl+K anytime to jump anywhere fast.',
+          'Quick tip: switch between Obsidian & Porcelain themes or toggle Large Text (A+) right in the top bar.',
+          'Got a sketchy message today? Our Scam Shield checks SMS, WhatsApp & phishing links locally in seconds.'
+        ],
+        devil: [
+          'Pssst… why read helpful guides when you can click random links and live dangerously? (Kidding… mostly.)',
+          'Paying $25/month for subscriptions you forgot about is my favorite sport — please do NOT check our free swaps!',
+          'Angel Mia wants you to master AI in 5 minutes. I would rather watch you argue with your printer at 2 AM.'
+        ],
+        debates: [
+          {
+            devil: 'Skip the Academy! Mash every button at random and see what breaks first!',
+            angel: 'Ignore her! Start with one 3-minute guide and you will feel completely confident with AI today.'
+          },
+          {
+            devil: 'Why use 15 free local browser apps when you could pay for 4 bloated subscriptions?',
+            angel: 'Keep your money! Our studio apps have zero watermarks, zero sign-ups, and 100% local privacy.'
+          }
+        ]
+      },
+      scam: {
+        angel: [
+          'Paste any suspicious SMS, WhatsApp message, or link here. Everything runs locally in your browser — zero data saved.',
+          'Golden rule: real banks and family members never demand instant money transfers via urgent texts.',
+          'If a voice call sounds urgent and asks for cash, hang up and call their real number back.'
+        ],
+        devil: [
+          'That text saying you won a free phone without entering anything looks totally legit… trust me!',
+          'Urgent panic + weird misspelled link = my absolute favorite recipe for digital chaos!',
+          'Sure, send that 6-digit verification code to a total stranger. What could possibly go wrong?'
+        ],
+        debates: [
+          {
+            devil: 'Click "delivery-urgent-fee-99.xyz" right now! Your mystery package is about to vanish!',
+            angel: 'STOP! Never tap unknown delivery links. Paste the message into Scam Shield first!'
+          },
+          {
+            devil: 'Your "kid" got a new number and needs $900 in 3 minutes. Wire it without calling!',
+            angel: 'Classic impersonation scam! Always call their usual number before sending a single cent.'
+          }
+        ]
+      },
+      lens: {
+        angel: [
+          'Welcome inside Mia Lens 2035 WebGL! Move your pointer to refract the optical glass and explore each portal.',
+          'Try toggling Porcelain and Obsidian atmospheres — the optical light physics adapts in real time.',
+          'Use the Lens as your visual launchpad to Academy, Scam Shield, Prompt Vault, and 15 Free Apps.'
+        ],
+        devil: [
+          'Careful swirling the optical glass… move your mouse too fast and you might open a wormhole to 2099!',
+          'Okay fine, even I look amazing refracted in 2035 liquid glass. Shame Angel Mia is hogging the glow.',
+          'Just stay here staring at the caustic light ribbons and forget your to-do list completely.'
+        ],
+        debates: [
+          {
+            devil: 'Stay hypnotized by the glass reflections and get zero work done today!',
+            angel: 'Enjoy the view for a moment, then pick a portal — 45+ free guides and 15 studio apps are waiting.'
+          },
+          {
+            devil: 'Obsidian mode wins easily — the dark side clearly has better lighting!',
+            angel: 'Both shine! Porcelain mode was crafted for effortless daylight clarity.'
+          }
+        ]
+      },
+      academy: {
+        angel: [
+          'Every guide is written in plain human language — zero jargon, ready to use on your phone or PC right now.',
+          'Reading tip: tap A+ in the top bar anytime for larger, ultra-comfortable typography.',
+          'Bookmark this guide or share it with a friend or family member who would love a clear walkthrough.'
+        ],
+        devil: [
+          'Reading step-by-step instructions? Boring… real legends click "Accept All" without looking!',
+          'If you learn all this for free here, how will $997 "AI gurus" afford their rented sports cars?',
+          'Stop learning practical AI shortcuts — you might accidentally finish work two hours early!'
+        ],
+        debates: [
+          {
+            devil: 'Skip every step and wing it! Nobody will notice… until your laptop fans sound like a jet engine.',
+            angel: 'It only takes 3 minutes! Follow the steps calmly and you will master it for good.'
+          },
+          {
+            devil: 'Buy a shady $499 secret course instead of reading free, verified guides!',
+            angel: 'Real tech literacy should be free for everyone — that is the whole MIA FUTURE promise.'
+          }
+        ]
+      },
+      prompts: {
+        angel: [
+          'Click to copy any prompt and paste straight into ChatGPT, Gemini, or Claude — just swap the [bracketed] parts.',
+          'Check out the Free Alternatives section too — it can replace pricey monthly subscriptions instantly.',
+          'Adding two extra details inside the brackets turns a good AI answer into an extraordinary one.'
+        ],
+        devil: [
+          'Why use battle-tested prompts when you can type "make it good" and pray for a miracle?',
+          'Do NOT switch to free alternatives — giant subscription companies will miss your monthly donations!',
+          'Give the AI vague, contradictory instructions… I love watching chatbots have an existential crisis.'
+        ],
+        debates: [
+          {
+            devil: 'Just type "help" into ChatGPT and demand a Pulitzer-worthy masterpiece in 2 seconds!',
+            angel: 'Structured prompts give AI the exact role, tone, and format — copy one here and see the difference.'
+          },
+          {
+            devil: 'Keep paying $20/month for apps you open twice a year!',
+            angel: 'Check the free swaps below — most readers save hundreds a year in five minutes.'
+          }
+        ]
+      },
+      apps: {
+        angel: [
+          'All 15+ studio apps run 100% locally in your browser — your files never leave your device.',
+          'Zero sign-ups, zero watermarks, and instant exports to PNG, SVG, PDF, or video.',
+          'Need a CV, invoice, QR code, or audio visualizer? Open any studio and create immediately.'
+        ],
+        devil: [
+          'Wait… free, no login, and NO giant watermark across the middle? That violates modern internet law!',
+          'I prefer sketchy websites that demand a credit card just to download a 10 KB QR code.',
+          'If everything stays private on your own device, where is the corporate drama?'
+        ],
+        debates: [
+          {
+            devil: 'Download 7 shady installers full of pop-ups instead of using these instant browser studios!',
+            angel: 'Never! Everything here launches in one click, stays local, and leaves your computer spotless.'
+          },
+          {
+            devil: 'Slap a huge "FREE TRIAL" watermark across every export just for chaos!',
+            angel: 'Not on my watch! Every export from MIA FUTURE studios is 100% clean and yours to keep.'
+          }
+        ]
+      },
+      community: {
+        angel: [
+          'Have an AI question or spotted a new scam? Post it here — your question helps dozens of others too.',
+          'Sign in with Google in one click to join threads, share tips, and protect the community.',
+          'Quick safety reminder: never post personal phone numbers, bank info, or private codes in public threads.'
+        ],
+        devil: [
+          'Start a spicy debate right now: "Will AI ever figure out what cats actually want?" I will bring popcorn!',
+          'Type your entire post in ALL CAPS so everyone knows it is maximum dramatic!',
+          'Ask the trickiest tech riddle you know just to make Angel Mia sweat!'
+        ],
+        debates: [
+          {
+            devil: 'Never ask for help! Stare angrily at your screen for 4 hours instead!',
+            angel: 'No question is too basic here! Ask away and the community will happily help you out.'
+          },
+          {
+            devil: 'Drop your password in the forum to test everyone’s willpower!',
+            angel: 'Never share passwords or private details! Keep your account locked down while chatting.'
+          }
+        ]
+      }
+    }
+  };
+
+  function initMiaDuoCompanion() {
+    if (!document.body || document.getElementById('mia-duo-companion')) return;
+
+    const MIN_KEY = 'mia_duo_minimized';
+    const prefix = resolveAssetPrefix();
+    const angelSrc = prefix + 'assets/v3/echo_angel_3d.png';
+    const devilSrc = prefix + 'assets/v3/echo_devil_3d.png';
+    const pageType = detectDuoPageType();
+
+    let lang = getDuoLang();
+    let activeSpeaker = 'angel'; // 'angel' | 'devil'
+    let angelIdx = 0;
+    let devilIdx = 0;
+    let debateIdx = 0;
+    let currentText = '';
+    let isDockOpen = false;
+    let debateTimer = 0;
+    let autoPopupTimer = 0;
+    let isSpeaking = false;
+
+    function isMinimized() {
+      try {
+        return sessionStorage.getItem(MIN_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function setMinimized(val) {
+      try {
+        if (val) sessionStorage.setItem(MIN_KEY, '1');
+        else sessionStorage.removeItem(MIN_KEY);
+      } catch (e) {}
+    }
+
+    function getPack() {
+      const langPack = DUO_SCRIPTS[lang] || DUO_SCRIPTS.en;
+      return langPack[pageType] || langPack.home;
+    }
+
+    function uiStrings() {
+      if (lang === 'pt') {
+        return {
+          title: 'Anjo Mia vs Diabo Mia',
+          angelName: 'Anjo Mia',
+          devilName: 'Diabo Mia',
+          angelBtn: '😇 Anjo',
+          devilBtn: '😈 Diabo',
+          debateBtn: '⚔️ Debate',
+          listenBtn: '🗣️ Ouvir',
+          stopBtn: '⏹️ Parar',
+          closeLabel: 'Minimizar companheira Mia',
+          openLabel: 'Abrir Anjo Mia e Diabo Mia',
+          tapHint: 'Clica para abrir o debate →'
+        };
+      }
+      return {
+        title: 'Angel Mia vs Devil Mia',
+        angelName: 'Angel Mia',
+        devilName: 'Devil Mia',
+        angelBtn: '😇 Angel',
+        devilBtn: '😈 Devil',
+        debateBtn: '⚔️ Debate',
+        listenBtn: '🗣️ Listen',
+        stopBtn: '⏹️ Stop',
+        closeLabel: 'Minimize Mia companion',
+        openLabel: 'Open Angel Mia & Devil Mia',
+        tapHint: 'Click to open debate →'
+      };
+    }
+
+    const root = document.createElement('div');
+    root.id = 'mia-duo-companion';
+    root.className = 'mia-duo-companion is-angel';
+    root.setAttribute('aria-live', 'polite');
+
+    root.innerHTML =
+      '<div class="mia-duo-bubble" role="status" aria-hidden="true">' +
+      '  <button type="button" class="mia-duo-bubble-close" aria-label="Close">×</button>' +
+      '  <div class="mia-duo-bubble-meta">' +
+      '    <span class="mia-duo-bubble-badge">😇 Angel Mia</span>' +
+      '  </div>' +
+      '  <p class="mia-duo-bubble-text"></p>' +
+      '  <span class="mia-duo-bubble-cta"></span>' +
+      '</div>' +
+      '<div class="mia-duo-dock" role="dialog" aria-label="Angel Mia vs Devil Mia" aria-hidden="true">' +
+      '  <div class="mia-duo-dock-head">' +
+      '    <span class="mia-duo-dock-title"></span>' +
+      '    <button type="button" class="mia-duo-dock-close" aria-label="Close">×</button>' +
+      '  </div>' +
+      '  <div class="mia-duo-stage">' +
+      '    <div class="mia-duo-avatar-card is-angel-card" data-persona="angel">' +
+      '      <div class="mia-duo-halo"></div>' +
+      '      <img src="' + angelSrc + '" alt="Angel Mia" loading="lazy" decoding="async" />' +
+      '      <span class="mia-duo-avatar-label"></span>' +
+      '    </div>' +
+      '    <div class="mia-duo-vs" aria-hidden="true">VS</div>' +
+      '    <div class="mia-duo-avatar-card is-devil-card" data-persona="devil">' +
+      '      <div class="mia-duo-halo"></div>' +
+      '      <img src="' + devilSrc + '" alt="Devil Mia" loading="lazy" decoding="async" />' +
+      '      <span class="mia-duo-avatar-label"></span>' +
+      '    </div>' +
+      '  </div>' +
+      '  <div class="mia-duo-dialog">' +
+      '    <div class="mia-duo-dialog-who"></div>' +
+      '    <p class="mia-duo-dialog-text"></p>' +
+      '  </div>' +
+      '  <div class="mia-duo-actions">' +
+      '    <button type="button" class="mia-duo-btn is-angel-btn" data-action="angel"></button>' +
+      '    <button type="button" class="mia-duo-btn is-devil-btn" data-action="devil"></button>' +
+      '    <button type="button" class="mia-duo-btn is-debate-btn" data-action="debate"></button>' +
+      '    <button type="button" class="mia-duo-btn is-listen-btn" data-action="listen"></button>' +
+      '  </div>' +
+      '</div>' +
+      '<button type="button" class="mia-duo-orb" aria-expanded="false">' +
+      '  <span class="mia-duo-orb-ring" aria-hidden="true"></span>' +
+      '  <img class="mia-duo-orb-img" src="' + angelSrc + '" alt="Mia Companion" decoding="async" />' +
+      '  <span class="mia-duo-orb-badge" aria-hidden="true">😇</span>' +
+      '</button>';
+
+    document.body.appendChild(root);
+
+    const bubbleEl = root.querySelector('.mia-duo-bubble');
+    const bubbleClose = root.querySelector('.mia-duo-bubble-close');
+    const bubbleBadge = root.querySelector('.mia-duo-bubble-badge');
+    const bubbleText = root.querySelector('.mia-duo-bubble-text');
+    const bubbleCta = root.querySelector('.mia-duo-bubble-cta');
+
+    const dockEl = root.querySelector('.mia-duo-dock');
+    const dockTitle = root.querySelector('.mia-duo-dock-title');
+    const dockClose = root.querySelector('.mia-duo-dock-close');
+    const angelCard = root.querySelector('.is-angel-card');
+    const devilCard = root.querySelector('.is-devil-card');
+    const angelLabel = angelCard.querySelector('.mia-duo-avatar-label');
+    const devilLabel = devilCard.querySelector('.mia-duo-avatar-label');
+    const dialogWho = root.querySelector('.mia-duo-dialog-who');
+    const dialogText = root.querySelector('.mia-duo-dialog-text');
+
+    const btnAngel = root.querySelector('[data-action="angel"]');
+    const btnDevil = root.querySelector('[data-action="devil"]');
+    const btnDebate = root.querySelector('[data-action="debate"]');
+    const btnListen = root.querySelector('[data-action="listen"]');
+
+    const orbBtn = root.querySelector('.mia-duo-orb');
+    const orbImg = root.querySelector('.mia-duo-orb-img');
+    const orbBadge = root.querySelector('.mia-duo-orb-badge');
+
+    function stopSpeech() {
+      isSpeaking = false;
+      root.classList.remove('is-speaking');
+      if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+        try {
+          window.speechSynthesis.cancel();
+        } catch (e) {}
+      }
+      refreshLabels();
+    }
+
+    function refreshLabels() {
+      const s = uiStrings();
+      dockTitle.textContent = s.title;
+      angelLabel.textContent = '😇 ' + s.angelName;
+      devilLabel.textContent = '😈 ' + s.devilName;
+      btnAngel.textContent = s.angelBtn;
+      btnDevil.textContent = s.devilBtn;
+      btnDebate.textContent = s.debateBtn;
+      btnListen.textContent = isSpeaking ? s.stopBtn : s.listenBtn;
+      bubbleClose.setAttribute('aria-label', s.closeLabel);
+      dockClose.setAttribute('aria-label', s.closeLabel);
+      orbBtn.setAttribute('aria-label', s.openLabel);
+      bubbleCta.textContent = s.tapHint;
+
+      const whoStr = activeSpeaker === 'devil' ? '😈 ' + s.devilName : '😇 ' + s.angelName;
+      bubbleBadge.textContent = whoStr;
+      dialogWho.textContent = whoStr;
+    }
+
+    function pulseGlow() {
+      root.classList.remove('is-pulsing');
+      void root.offsetWidth;
+      root.classList.add('is-pulsing');
+      window.setTimeout(function () {
+        root.classList.remove('is-pulsing');
+      }, 650);
+    }
+
+    function setLine(persona, text) {
+      activeSpeaker = persona === 'devil' ? 'devil' : 'angel';
+      currentText = text;
+      root.classList.toggle('is-angel', activeSpeaker === 'angel');
+      root.classList.toggle('is-devil', activeSpeaker === 'devil');
+      angelCard.classList.toggle('is-active', activeSpeaker === 'angel');
+      devilCard.classList.toggle('is-active', activeSpeaker === 'devil');
+
+      orbImg.src = activeSpeaker === 'devil' ? devilSrc : angelSrc;
+      orbBadge.textContent = activeSpeaker === 'devil' ? '😈' : '😇';
+
+      bubbleText.textContent = text;
+      dialogText.textContent = text;
+      refreshLabels();
+      pulseGlow();
+    }
+
+    function speakAngel() {
+      window.clearTimeout(debateTimer);
+      stopSpeech();
+      const pack = getPack();
+      const line = pack.angel[angelIdx % pack.angel.length];
+      angelIdx++;
+      setLine('angel', line);
+    }
+
+    function speakDevil() {
+      window.clearTimeout(debateTimer);
+      stopSpeech();
+      const pack = getPack();
+      const line = pack.devil[devilIdx % pack.devil.length];
+      devilIdx++;
+      setLine('devil', line);
+    }
+
+    function runDebate() {
+      window.clearTimeout(debateTimer);
+      stopSpeech();
+      const pack = getPack();
+      const pair = pack.debates[debateIdx % pack.debates.length];
+      debateIdx++;
+      setLine('devil', pair.devil);
+      debateTimer = window.setTimeout(function () {
+        setLine('angel', pair.angel);
+      }, 1800);
+    }
+
+    function toggleListen() {
+      if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') {
+        return;
+      }
+      if (isSpeaking) {
+        stopSpeech();
+        return;
+      }
+      const clean = (currentText || '').replace(/[\u{1F300}-\u{1FAFF}]/gu, '').trim();
+      if (!clean) return;
+
+      stopSpeech();
+      try {
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = lang === 'pt' ? 'pt-PT' : 'en-US';
+        utt.pitch = activeSpeaker === 'devil' ? 0.88 : 1.12;
+        utt.rate = activeSpeaker === 'devil' ? 1.05 : 1.0;
+
+        const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+        if (voices && voices.length) {
+          const targetPrefix = lang === 'pt' ? 'pt' : 'en';
+          const exact = voices.find(function (v) {
+            return (v.lang || '').toLowerCase() === (lang === 'pt' ? 'pt-pt' : 'en-us');
+          });
+          const match =
+            exact ||
+            voices.find(function (v) {
+              return (v.lang || '').toLowerCase().indexOf(targetPrefix) === 0;
+            });
+          if (match) utt.voice = match;
+        }
+
+        utt.onstart = function () {
+          isSpeaking = true;
+          root.classList.add('is-speaking');
+          refreshLabels();
+        };
+        utt.onend = function () {
+          isSpeaking = false;
+          root.classList.remove('is-speaking');
+          refreshLabels();
+        };
+        utt.onerror = function () {
+          isSpeaking = false;
+          root.classList.remove('is-speaking');
+          refreshLabels();
+        };
+
+        isSpeaking = true;
+        root.classList.add('is-speaking');
+        refreshLabels();
+        window.speechSynthesis.speak(utt);
+      } catch (e) {
+        stopSpeech();
+      }
+    }
+
+    function hideBubble() {
+      bubbleEl.classList.remove('is-visible');
+      bubbleEl.setAttribute('aria-hidden', 'true');
+    }
+
+    function showBubble() {
+      if (isDockOpen || isMinimized()) return;
+      bubbleEl.classList.add('is-visible');
+      bubbleEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function openDock() {
+      window.clearTimeout(autoPopupTimer);
+      isDockOpen = true;
+      setMinimized(false);
+      hideBubble();
+      dockEl.classList.add('is-open');
+      dockEl.setAttribute('aria-hidden', 'false');
+      orbBtn.setAttribute('aria-expanded', 'true');
+      root.classList.add('is-dock-open');
+    }
+
+    function closeDock(rememberMinimized) {
+      window.clearTimeout(debateTimer);
+      stopSpeech();
+      isDockOpen = false;
+      dockEl.classList.remove('is-open');
+      dockEl.setAttribute('aria-hidden', 'true');
+      orbBtn.setAttribute('aria-expanded', 'false');
+      root.classList.remove('is-dock-open');
+      if (rememberMinimized) setMinimized(true);
+    }
+
+    // Initialize first helpful Angel line
+    const initialPack = getPack();
+    setLine('angel', initialPack.angel[0]);
+    angelIdx = 1;
+
+    // Events
+    orbBtn.addEventListener('click', function () {
+      if (isDockOpen) closeDock(false);
+      else openDock();
+    });
+
+    bubbleEl.addEventListener('click', function (e) {
+      if (e.target === bubbleClose || (e.target && e.target.closest && e.target.closest('.mia-duo-bubble-close'))) {
+        return;
+      }
+      openDock();
+    });
+
+    bubbleClose.addEventListener('click', function (e) {
+      e.stopPropagation();
+      hideBubble();
+      setMinimized(true);
+    });
+
+    dockClose.addEventListener('click', function () {
+      closeDock(true);
+    });
+
+    angelCard.addEventListener('click', speakAngel);
+    devilCard.addEventListener('click', speakDevil);
+    btnAngel.addEventListener('click', speakAngel);
+    btnDevil.addEventListener('click', speakDevil);
+    btnDebate.addEventListener('click', runDebate);
+    btnListen.addEventListener('click', toggleListen);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && isDockOpen) {
+        closeDock(false);
+      }
+    });
+
+    // React dynamically if page language changes
+    if (typeof window.MutationObserver === 'function') {
+      const langObs = new MutationObserver(function () {
+        const nextLang = getDuoLang();
+        if (nextLang !== lang) {
+          lang = nextLang;
+          const pack = getPack();
+          setLine(activeSpeaker, activeSpeaker === 'devil' ? pack.devil[0] : pack.angel[0]);
+        }
+      });
+      langObs.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['lang']
+      });
+    }
+
+    window.addEventListener('storage', function (e) {
+      if (e.key === 'mia_lang' || e.key === 'mia_lens_lang') {
+        const nextLang = getDuoLang();
+        if (nextLang !== lang) {
+          lang = nextLang;
+          const pack = getPack();
+          setLine(activeSpeaker, activeSpeaker === 'devil' ? pack.devil[0] : pack.angel[0]);
+        }
+      }
+    });
+
+    // Auto-appear context-aware speech bubble gently after 3.5s
+    if (!isMinimized()) {
+      autoPopupTimer = window.setTimeout(showBubble, 3500);
+    }
+  }
+
+  /* =========================================================================
    * BOOTSTRAP
    * ========================================================================= */
   function boot() {
@@ -1261,6 +2259,7 @@
     window.setTimeout(mountGlobalControls, 250);
     updateLiveTimezones();
     window.setTimeout(updateLiveTimezones, 300);
+    initMiaDuoCompanion();
   }
 
   if (document.readyState === 'loading') {

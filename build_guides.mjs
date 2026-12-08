@@ -179,11 +179,11 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
   const labels = isPt
     ? {
         navHome: 'Início',
-        navAcademy: 'Academia',
-        navScam: 'Escudo Anti-Burlas',
         navLens: 'A Lente',
-        navPrompts: 'Cofre de Prompts',
-        navApps: 'Apps Grátis',
+        navScam: 'Escudo',
+        navAcademy: 'Academia',
+        navPrompts: 'Prompts',
+        navApps: 'Apps',
         navCommunity: 'Comunidade',
         langSwitchTitle: 'Ler este guia em Inglês',
         langSwitchLabel: '🇬🇧 EN',
@@ -209,11 +209,11 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
       }
     : {
         navHome: 'Home',
-        navAcademy: 'Academy',
-        navScam: 'Scam Shield',
         navLens: 'Optical Lens',
-        navPrompts: 'Prompt Vault',
-        navApps: 'Free Apps',
+        navScam: 'Scam Shield',
+        navAcademy: 'Academy',
+        navPrompts: 'Prompts',
+        navApps: 'Apps',
         navCommunity: 'Community',
         langSwitchTitle: 'Read this guide in European Portuguese',
         langSwitchLabel: '🇵🇹 PT-PT',
@@ -770,9 +770,9 @@ ${safeJsonLd(jsonLd)}
       </a>
       <nav class="v3-links" aria-label="Primary Navigation">
         <a href="../../../index.html">${escHtml(labels.navHome)}</a>
-        <a class="active" href="../../../academy.html">${escHtml(labels.navAcademy)}</a>
-        <a href="../../../scam-shield.html">${escHtml(labels.navScam)}</a>
         <a href="../../../lens.html">${escHtml(labels.navLens)}</a>
+        <a href="../../../scam-shield.html">${escHtml(labels.navScam)}</a>
+        <a class="active" href="../../../academy.html">${escHtml(labels.navAcademy)}</a>
         <a href="../../../prompts.html">${escHtml(labels.navPrompts)}</a>
         <a href="../../../apps.html">${escHtml(labels.navApps)}</a>
         <a href="../../../community.html">${escHtml(labels.navCommunity)}</a>
