@@ -211,8 +211,8 @@ const CMD_ITEMS = [
   { label: '📘 5-Minute ElevenLabs Voice Guide', url: 'guides/elevenlabs-voice-guide.html', tag: 'Guide' },
   { label: '📘 7 Minimalist Desk Upgrades Under $40', url: 'guides/minimalist-desk-setup.html', tag: 'Guide' },
   { label: '📘 Smart Travel Tech & Digital Privacy Checklist', url: 'guides/smart-travel-tech.html', tag: 'Guide' },
-  { label: '🔥 The Men Of Black Water — Spotify', url: 'https://open.spotify.com/artist/6Fj7FgMA9iIGenOKMStvSg', tag: 'Music' },
-  { label: '✨ Lumi — Animated Stories & Bedtime Tales', url: 'https://www.youtube.com/@LumiColorCrew', tag: 'Stories' },
+  { label: '🎓 Mia AI Academy — 100% Free Practical AI Courses', url: 'academy.html', tag: 'Academy' },
+  { label: '🛡️ Scam Shield — Spot & Block Online Scams', url: 'scam-shield.html', tag: 'Safety' },
 ];
 function renderCmd(filter = '') {
   if (!cmdList) return;

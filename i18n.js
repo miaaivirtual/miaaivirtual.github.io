@@ -61,7 +61,7 @@
       "Top AI Creator Tools": "Melhores Ferramentas de IA",
       "Step-by-Step Tutorials": "Tutoriais Passo a Passo",
       "Mia's Vlog & Tech Dispatches": "Vlog & Notas Técnicas da Mia",
-      "Mia's Pro Starter Kits & Courses (€2.99–€7.99)": "Cursos & Kits Pro da Mia (€2,99–€7,99)",
+      "Mia's Free Starter Kits & Courses": "Cursos & Kits Grátis da Mia",
       "Custom Reels, Visualizers & AI Setup Packs": "Packs de Reels, Visualizers & Setup IA",
       "Desk, Travel & Smart Home Picks": "Escolhas de Secretária, Viagem & Casa",
       "Our Music & Creative Worlds": "Os Nossos Mundos Musicais & Criativos",
@@ -86,7 +86,7 @@
       "Skip weeks of trial and error — bilingual visual courses with real photography (EN + PT), ComfyUI JSON workflows, FFmpeg mastering scripts & Pinterest SEO systems. Secure instant checkout via Gumroad.": "Poupa semanas de tentativa e erro — cursos visuais bilingues com fotografia real (PT + EN), fluxos ComfyUI JSON, scripts FFmpeg e sistemas Pinterest SEO. Download imediato e seguro via Gumroad.",
       "Prefer us to build it for you? Fast, clean creator production & AI automation setups — request by email and get a reply within 24h. (PT: Preferes que façamos por ti? Packs rápidos de Reels/Visualizers e configuração de IA/Sites — pede por email!)": "Preferes que façamos por ti? Produção rápida de Reels/Visualizers e configuração de automações IA ou sites — pede por email e recebe resposta em 24h.",
       "Clean, practical gear categories handpicked for creators, travelers, and cozy home offices.": "Categorias práticas de equipamento selecionadas para criadores, viajantes e escritórios minimalistas.",
-      "From late-night Outlaw Country and Viking epics to Afro House, Latin Urban & Lumi bedtime stories.": "Do Outlaw Country noturno e épicos Vikings ao Afro House, Latin Urban e histórias infantis da Lumi.",
+      "Practical AI lessons, Scam Shield safety guides, and 15+ free browser studios.": "Aulas práticas de IA, guias anti-burlas Scam Shield e 15+ estúdios grátis no browser.",
 
       // Stack Finder
       "What do you want to build or upgrade today?": "O que queres criar ou melhorar hoje?",
@@ -114,7 +114,7 @@
       "Cafés · Salons · Print PDF": "Cafés · Salões · PDF Impressão",
       "Phone & Laptop Frames": "Molduras Telemóvel & Portátil",
       "Courses · Awards · Print PDF": "Cursos · Prémios · PDF Impressão",
-      "Free Forever · Mobile Ready": "Grátis Para Sempre · Mobile",
+      "100% Free · Mobile Ready": "100% Grátis · Mobile",
       "Job-Ready · Clean A4 PDF": "Pronto a Enviar · PDF A4 Limpo",
       "Logos · Icons · Transparent PNG": "Logótipos · Ícones · PNG Transparente",
       "WhatsApp Story & Printable Card": "Story WhatsApp & Cartão Imprimível",
@@ -227,7 +227,7 @@
       "Workspace": "Secretária",
       "Smart Travel": "Viagem Inteligente",
       "AI From Zero to Pro: ChatGPT, Claude, Gemini & Grok to AI Agents": "IA do Zero ao Pro: ChatGPT, Claude, Gemini & Grok até Agentes IA",
-      "Start free in your browser in 5 minutes (EN & PT), learn the 4-Part Prompt Formula, and unlock our symbolic €2.99 complete bilingual mini-course.": "Começa grátis no browser em 5 minutos (PT & EN), aprende a Fórmula de Prompt em 4 Partes e descobre o nosso mini-curso bilingue completo por 2,99 €.",
+      "Start free in your browser in 5 minutes (EN & PT), learn the 4-Part Prompt Formula, and access our free complete bilingual mini-course.": "Começa grátis no browser em 5 minutos (PT & EN), aprende a Fórmula de Prompt em 4 Partes e acede ao nosso mini-curso bilingue completo grátis.",
       "2026 Masterclass: Local AI Video (Wan 2.2 vs LTX-Video vs Hunyuan)": "Masterclass 2026: Vídeo IA Local (Wan 2.2 vs LTX-Video vs Hunyuan)",
       "Full VRAM table (8–24 GB), exact ComfyUI GGUF node chain, SageAttention + TeaCache speedups, and Cloud GPU fallback.": "Tabela completa de VRAM (8–24 GB), cadeia exata de nós ComfyUI GGUF, aceleração SageAttention + TeaCache e alternativa Cloud GPU.",
       "How to Create Studio-Grade AI Voices & Narration in 5 Minutes": "Como Criar Vozes & Narrações IA de Estúdio em 5 Minutos",
@@ -256,19 +256,19 @@
       "Read Guide →": "Ler Guia →",
 
       // Gumroad Kits & Services (#kits & #services)
-      "€7.99 · Flagship (EN + PT)": "7,99 € · Curso Principal (PT + EN)",
-      "€4.99 · Creator Pro (EN + PT)": "4,99 € · Criador Pro (PT + EN)",
-      "€4.99 · 3 Templates + Pro Pass": "4,99 € · 3 Templates + Pro Pass",
-      "€2.99 · Level 1 (EN + PT)": "2,99 € · Nível 1 (PT + EN)",
-      "€4.99 · Level 2 (EN + PT)": "4,99 € · Nível 2 (PT + EN)",
-      "€3.99 · Best Seller": "3,99 € · Mais Vendido",
-      "€2.99 · Instant ZIP": "2,99 € · ZIP Imediato",
+      "FREE · Flagship (EN + PT)": "GRÁTIS · Curso Principal (PT + EN)",
+      "FREE · Creator Guide (EN + PT)": "GRÁTIS · Guia Criador (PT + EN)",
+      "FREE · 3 Templates Pack": "GRÁTIS · Pack 3 Templates",
+      "FREE · Level 1 (EN + PT)": "GRÁTIS · Nível 1 (PT + EN)",
+      "FREE · Level 2 (EN + PT)": "GRÁTIS · Nível 2 (PT + EN)",
+      "FREE · Most Popular": "GRÁTIS · Mais Popular",
+      "FREE · Instant ZIP": "GRÁTIS · ZIP Imediato",
       "Build Your Own Local JARVIS (A to Z)": "Constrói o Teu Próprio JARVIS Local (de A a Z)",
       "WSL2 Ubuntu + NVIDIA CUDA + Ollama + €0 Tailscale mobile VPN + Android ADB + Mobile PWA app + Skills & Video Quality Judge (0% coding needed — agent prompts included).": "WSL2 Ubuntu + NVIDIA CUDA + Ollama + VPN móvel Tailscale 0 € + Android ADB + App PWA + Skills & Juiz de Qualidade de Vídeo (0% código — prompts de agente incluídos).",
       "AI Content Factory: Reels, Shorts & Posts": "Fábrica de Conteúdo IA: Reels, Shorts & Posts",
       "1 Idea → 5 Formats: 2-phase scripts, consistent visuals, 9:16 FFmpeg auto-assembler, pre-publish quality gate, 30-day calendar & 60s Reel Generator.": "1 Ideia → 5 Formatos: guiões em 2 fases, visuais consistentes, montador FFmpeg 9:16 automático, controlo de qualidade, calendário 30 dias & Gerador de Reels 60s.",
       "3-in-1 €0-Hosting Website Templates Pack": "Pack 3-em-1 Templates de Sites (Alojamento 0 €)",
-      "3 mobile-first HTML sites (Creator Hub, Local Business + WhatsApp, Freelancer Portfolio) + EN/PT publish guide + Bonus 1-Month All-Apps Pro Pass!": "3 sites HTML mobile-first (Hub de Criador, Negócio Local + WhatsApp, Portfólio Freelancer) + guia de publicação PT/EN + Bónus 1 Mês Pro Pass para todas as 15 Apps!",
+      "3 mobile-first HTML sites (Creator Hub, Local Business + WhatsApp, Freelancer Portfolio) + EN/PT publish guide — 100% Free!": "3 sites HTML mobile-first (Hub de Criador, Negócio Local + WhatsApp, Portfólio Freelancer) + guia de publicação PT/EN — 100% Grátis!",
       "AI From Zero to Pro (Beginner Course)": "IA do Zero ao Pro (Curso Iniciante)",
       "Start from scratch: annotated screen maps (ChatGPT, Claude, Gemini, Grok), Before/After chats, 6 worked everyday guides, interactive Prompt Builder & Quiz.": "Começa do zero: mapas visuais anotados (ChatGPT, Claude, Gemini, Grok), conversas Antes/Depois, 6 guias do dia a dia, Construtor de Prompts & Quiz.",
       "Build Anything With AI Agents (Advanced)": "Constrói Tudo com Agentes IA (Avançado)",
@@ -294,7 +294,7 @@
       "12 Reels / Visualizers + Thumbnails Pack": "Pack 12 Reels / Visualizers + Thumbnails",
       "Full month of short-form video content (12 custom 9:16/16:9 clips), matching high-CTR thumbnails, mastered audio & ready-to-post captions (EN or PT).": "Mês completo de conteúdo em vídeo curto (12 clips 9:16/16:9 à medida), thumbnails de alto CTR, áudio masterizado e legendas prontas a publicar (PT ou EN).",
       "Custom AI Automation & €0-Hosting Website": "Automação IA ou Site Personalizado (0 €/mês)",
-      "We build your fast modern 1-page website (€0 hosting forever) OR set up your personal/business AI workflow (custom prompts, Telegram bot, or local AI assistant).": "Criamos o teu site moderno de 1 página (alojamento 0 € para sempre) OU configuramos o teu fluxo de IA pessoal/empresarial (prompts, bot Telegram ou assistente local).",
+      "We build your fast modern 1-page website (€0 hosting) OR set up your personal/business AI workflow (custom prompts, Telegram bot, or local AI assistant).": "Criamos o teu site moderno de 1 página (alojamento 0 €) OU configuramos o teu fluxo de IA pessoal/empresarial (prompts, bot Telegram ou assistente local).",
       "👁️ Want to preview our real work first?": "👁️ Queres ver primeiro exemplos reais do nosso trabalho?",
       "▶ Watch Mia AI Videos & Reels ↗": "▶ Ver Vídeos & Reels da Mia AI ↗",
       "🎵 Watch Studio Visualizers ↗": "🎵 Ver Visualizers de Estúdio ↗",
@@ -327,7 +327,7 @@
       "The full official artist roster including Nexus Ambientum & VXID LAB.": "O catálogo oficial completo de artistas, incluindo Nexus Ambientum & VXID LAB.",
       "Listen on Spotify": "Ouvir no Spotify",
       "Watch on YouTube": "Ver no YouTube",
-      "Watch Lumi": "Ver Lumi",
+      "Open Academy": "Abrir Academia",
       "Explore Roster": "Explorar Artistas",
 
       // Footer, Command Palette & Ask Mia
@@ -351,7 +351,7 @@
       "👁️ Preview Inside": "👁️ Ver Por Dentro",
       "Get Flagship Course (EN + PT)": "Obter Curso JARVIS (PT + EN)",
       "Get Content Factory (EN + PT)": "Obter Content Factory (PT + EN)",
-      "Get Templates + Pro Pass": "Obter Templates + Pro Pass",
+      "Download Free Templates": "Descarregar Templates Grátis",
       "Get Level 1 Course (EN + PT)": "Obter Curso Nível 1 (PT + EN)",
       "Get Level 2 Course (EN + PT)": "Obter Curso Nível 2 (PT + EN)",
       "Get Instant ZIP": "Descarregar ZIP",
@@ -362,8 +362,8 @@
       "Unlock": "Desbloquear",
       "FREE MODE": "MODO GRÁTIS",
       "PRO UNLOCKED ✓": "PRO ATIVO ✓",
-      "Get Pro Pass on Gumroad →": "Obter Pro Pass no Gumroad →",
-      "Get Pro Pass (Included w/ Kit) →": "Obter Pro Pass (Incluído no Kit) →",
+      "Explore Mia AI Academy →": "Explorar Mia AI Academy →",
+      "Explore Free Kits →": "Explorar Kits Grátis →",
 
       // In-App Studio UI Labels, Buttons & Controls (60+ strings)
       "Download PNG": "Descarregar PNG",
@@ -418,10 +418,10 @@
       "+ Add Education": "+ Adicionar Formação",
       "Remove": "Remover",
       "✕ Remove": "✕ Remover",
-      "Unlock Pro": "Desbloquear Pro",
-      "⚡ Pro Pass · Remove Watermark": "⚡ Pro Pass · Remover Marca de Água",
-      "⚡ Pro Pass · Remove Footer Credit": "⚡ Pro Pass · Remover Crédito Rodapé",
-      "Enter your Pro Pass key...": "Insere a tua chave Pro Pass...",
+      "100% Free": "100% Grátis",
+      "✓ 100% Free · Clean Export": "✓ 100% Grátis · Exportação Limpa",
+      "✓ 100% Free · No Branding": "✓ 100% Grátis · Sem Marca",
+      "100% Free — no key needed": "100% Grátis — sem chave",
       "Email": "Email",
       "Website": "Website",
       "Phone": "Telefone",
@@ -501,7 +501,7 @@
       "Top AI Creator Tools": "Mejores Herramientas de IA",
       "Step-by-Step Tutorials": "Tutoriales Paso a Paso",
       "Mia's Vlog & Tech Dispatches": "Vlog y Notas Técnicas de Mia",
-      "Mia's Pro Starter Kits & Courses (€2.99–€7.99)": "Cursos y Kits Pro de Mia (€2,99–€7,99)",
+      "Mia's Free Starter Kits & Courses": "Cursos y Kits Gratis de Mia",
       "Custom Reels, Visualizers & AI Setup Packs": "Packs de Reels, Visualizers y Setup IA",
       "Desk, Travel & Smart Home Picks": "Selección de Escritorio, Viaje y Hogar",
       "Our Music & Creative Worlds": "Nuestros Mundos Musicales y Creativos",
@@ -526,7 +526,7 @@
       "Skip weeks of trial and error — bilingual visual courses with real photography (EN + PT), ComfyUI JSON workflows, FFmpeg mastering scripts & Pinterest SEO systems. Secure instant checkout via Gumroad.": "Ahorra semanas de prueba y error — cursos visuales bilingües con fotografía real (EN + PT), flujos ComfyUI JSON, scripts FFmpeg y sistemas Pinterest SEO. Descarga inmediata vía Gumroad.",
       "Prefer us to build it for you? Fast, clean creator production & AI automation setups — request by email and get a reply within 24h. (PT: Preferes que façamos por ti? Packs rápidos de Reels/Visualizers e configuração de IA/Sites — pede por email!)": "¿Prefieres que lo hagamos por ti? Producción rápida de Reels/Visualizers y configuración de automatizaciones IA o webs — escríbenos y respondemos en 24h.",
       "Clean, practical gear categories handpicked for creators, travelers, and cozy home offices.": "Categorías prácticas de equipo seleccionadas para creadores, viajeros y escritorios minimalistas.",
-      "From late-night Outlaw Country and Viking epics to Afro House, Latin Urban & Lumi bedtime stories.": "Desde Outlaw Country nocturno y épicas vikingas hasta Afro House, Latin Urban e historias infantiles de Lumi.",
+      "Practical AI lessons, Scam Shield safety guides, and 15+ free browser studios.": "Lecciones prácticas de IA, guías anti-estafas Scam Shield y 15+ estudios gratis en el navegador.",
 
       // Stack Finder
       "What do you want to build or upgrade today?": "¿Qué quieres crear o mejorar hoy?",
@@ -554,7 +554,7 @@
       "Cafés · Salons · Print PDF": "Cafés · Salones · PDF Impresión",
       "Phone & Laptop Frames": "Marcos Móvil y Portátil",
       "Courses · Awards · Print PDF": "Cursos · Premios · PDF Impresión",
-      "Free Forever · Mobile Ready": "Gratis Para Siempre · Móvil",
+      "100% Free · Mobile Ready": "100% Gratis · Móvil",
       "Job-Ready · Clean A4 PDF": "Listo para Enviar · PDF A4 Limpio",
       "Logos · Icons · Transparent PNG": "Logos · Iconos · PNG Transparente",
       "WhatsApp Story & Printable Card": "Story WhatsApp y Tarjeta Imprimible",
@@ -667,7 +667,7 @@
       "Workspace": "Escritorio",
       "Smart Travel": "Viaje Inteligente",
       "AI From Zero to Pro: ChatGPT, Claude, Gemini & Grok to AI Agents": "IA de Cero a Pro: ChatGPT, Claude, Gemini y Grok hasta Agentes IA",
-      "Start free in your browser in 5 minutes (EN & PT), learn the 4-Part Prompt Formula, and unlock our symbolic €2.99 complete bilingual mini-course.": "Empieza gratis en tu navegador en 5 minutos, aprende la Fórmula de Prompt en 4 Partes y accede a nuestro minicurso bilingüe completo por €2,99.",
+      "Start free in your browser in 5 minutes (EN & PT), learn the 4-Part Prompt Formula, and access our free complete bilingual mini-course.": "Empieza gratis en tu navegador en 5 minutos, aprende la Fórmula de Prompt en 4 Partes y accede a nuestro minicurso bilingüe completo gratis.",
       "2026 Masterclass: Local AI Video (Wan 2.2 vs LTX-Video vs Hunyuan)": "Masterclass 2026: Video IA Local (Wan 2.2 vs LTX-Video vs Hunyuan)",
       "Full VRAM table (8–24 GB), exact ComfyUI GGUF node chain, SageAttention + TeaCache speedups, and Cloud GPU fallback.": "Tabla completa de VRAM (8–24 GB), cadena exacta de nodos ComfyUI GGUF, aceleración SageAttention + TeaCache y opción Cloud GPU.",
       "How to Create Studio-Grade AI Voices & Narration in 5 Minutes": "Cómo Crear Voces y Narraciones IA de Estudio en 5 Minutos",
@@ -696,19 +696,19 @@
       "Read Guide →": "Leer Guía →",
 
       // Gumroad Kits & Services (#kits & #services)
-      "€7.99 · Flagship (EN + PT)": "€7,99 · Curso Principal (EN + PT)",
-      "€4.99 · Creator Pro (EN + PT)": "€4,99 · Creador Pro (EN + PT)",
-      "€4.99 · 3 Templates + Pro Pass": "€4,99 · 3 Plantillas + Pro Pass",
-      "€2.99 · Level 1 (EN + PT)": "€2,99 · Nivel 1 (EN + PT)",
-      "€4.99 · Level 2 (EN + PT)": "€4,99 · Nivel 2 (EN + PT)",
-      "€3.99 · Best Seller": "€3,99 · Más Vendido",
-      "€2.99 · Instant ZIP": "€2,99 · ZIP Inmediato",
+      "FREE · Flagship (EN + PT)": "GRATIS · Curso Principal (EN + PT)",
+      "FREE · Creator Guide (EN + PT)": "GRATIS · Guía Creador (EN + PT)",
+      "FREE · 3 Templates Pack": "GRATIS · Pack 3 Plantillas",
+      "FREE · Level 1 (EN + PT)": "GRATIS · Nivel 1 (EN + PT)",
+      "FREE · Level 2 (EN + PT)": "GRATIS · Nivel 2 (EN + PT)",
+      "FREE · Most Popular": "GRATIS · Más Popular",
+      "FREE · Instant ZIP": "GRATIS · ZIP Inmediato",
       "Build Your Own Local JARVIS (A to Z)": "Construye Tu Propio JARVIS Local (de la A a la Z)",
       "WSL2 Ubuntu + NVIDIA CUDA + Ollama + €0 Tailscale mobile VPN + Android ADB + Mobile PWA app + Skills & Video Quality Judge (0% coding needed — agent prompts included).": "WSL2 Ubuntu + NVIDIA CUDA + Ollama + VPN móvil Tailscale €0 + Android ADB + App PWA + Skills y Juez de Calidad de Video (0% código — prompts de agente incluidos).",
       "AI Content Factory: Reels, Shorts & Posts": "Fábrica de Contenido IA: Reels, Shorts y Posts",
       "1 Idea → 5 Formats: 2-phase scripts, consistent visuals, 9:16 FFmpeg auto-assembler, pre-publish quality gate, 30-day calendar & 60s Reel Generator.": "1 Idea → 5 Formatos: guiones en 2 fases, visuales consistentes, ensamblador FFmpeg 9:16 automático, control de calidad, calendario de 30 días y Generador de Reels 60s.",
       "3-in-1 €0-Hosting Website Templates Pack": "Pack 3-en-1 Plantillas Web (Hosting 0 €)",
-      "3 mobile-first HTML sites (Creator Hub, Local Business + WhatsApp, Freelancer Portfolio) + EN/PT publish guide + Bonus 1-Month All-Apps Pro Pass!": "3 sitios HTML mobile-first (Hub Creador, Negocio Local + WhatsApp, Portafolio Freelancer) + guía de publicación + ¡Bono de 1 Mes Pro Pass para las 15 Apps!",
+      "3 mobile-first HTML sites (Creator Hub, Local Business + WhatsApp, Freelancer Portfolio) + EN/PT publish guide — 100% Free!": "3 sitios HTML mobile-first (Hub Creador, Negocio Local + WhatsApp, Portafolio Freelancer) + guía de publicación — ¡100% Gratis!",
       "AI From Zero to Pro (Beginner Course)": "IA de Cero a Pro (Curso Principiante)",
       "Start from scratch: annotated screen maps (ChatGPT, Claude, Gemini, Grok), Before/After chats, 6 worked everyday guides, interactive Prompt Builder & Quiz.": "Empieza desde cero: mapas visuales anotados (ChatGPT, Claude, Gemini, Grok), chats Antes/Después, 6 guías prácticas, Constructor de Prompts y Quiz.",
       "Build Anything With AI Agents (Advanced)": "Construye Todo con Agentes IA (Avanzado)",
@@ -734,7 +734,7 @@
       "12 Reels / Visualizers + Thumbnails Pack": "Pack 12 Reels / Visualizers + Miniaturas",
       "Full month of short-form video content (12 custom 9:16/16:9 clips), matching high-CTR thumbnails, mastered audio & ready-to-post captions (EN or PT).": "Un mes completo de video corto (12 clips 9:16/16:9 a medida), miniaturas de alto CTR, audio masterizado y textos listos para publicar.",
       "Custom AI Automation & €0-Hosting Website": "Automatización IA o Web a Medida (0 €/mes)",
-      "We build your fast modern 1-page website (€0 hosting forever) OR set up your personal/business AI workflow (custom prompts, Telegram bot, or local AI assistant).": "Creamos tu web moderna de 1 página (hosting €0 para siempre) O configuramos tu flujo de IA personal/empresarial (prompts, bot de Telegram o asistente local).",
+      "We build your fast modern 1-page website (€0 hosting) OR set up your personal/business AI workflow (custom prompts, Telegram bot, or local AI assistant).": "Creamos tu web moderna de 1 página (hosting €0) O configuramos tu flujo de IA personal/empresarial (prompts, bot de Telegram o asistente local).",
       "👁️ Want to preview our real work first?": "👁️ ¿Quieres ver primero ejemplos reales de nuestro trabajo?",
       "▶ Watch Mia AI Videos & Reels ↗": "▶ Ver Videos y Reels de Mia AI ↗",
       "🎵 Watch Studio Visualizers ↗": "🎵 Ver Visualizers de Estudio ↗",
@@ -767,7 +767,7 @@
       "The full official artist roster including Nexus Ambientum & VXID LAB.": "El catálogo oficial completo de artistas, incluyendo Nexus Ambientum y VXID LAB.",
       "Listen on Spotify": "Escuchar en Spotify",
       "Watch on YouTube": "Ver en YouTube",
-      "Watch Lumi": "Ver Lumi",
+      "Open Academy": "Abrir Academia",
       "Explore Roster": "Explorar Artistas",
 
       // Footer, Command Palette & Ask Mia
@@ -791,7 +791,7 @@
       "👁️ Preview Inside": "👁️ Ver Por Dentro",
       "Get Flagship Course (EN + PT)": "Obtener Curso JARVIS",
       "Get Content Factory (EN + PT)": "Obtener Content Factory",
-      "Get Templates + Pro Pass": "Obtener Plantillas + Pro Pass",
+      "Download Free Templates": "Descargar Plantillas Gratis",
       "Get Level 1 Course (EN + PT)": "Obtener Curso Nivel 1",
       "Get Level 2 Course (EN + PT)": "Obtener Curso Nivel 2",
       "Get Instant ZIP": "Descargar ZIP",
@@ -802,8 +802,8 @@
       "Unlock": "Desbloquear",
       "FREE MODE": "MODO GRATIS",
       "PRO UNLOCKED ✓": "PRO ACTIVO ✓",
-      "Get Pro Pass on Gumroad →": "Obtener Pro Pass en Gumroad →",
-      "Get Pro Pass (Included w/ Kit) →": "Obtener Pro Pass (Incluido en el Kit) →",
+      "Explore Mia AI Academy →": "Explorar Mia AI Academy →",
+      "Explore Free Kits →": "Explorar Kits Gratis →",
 
       // In-App Studio UI Labels, Buttons & Controls (60+ strings)
       "Download PNG": "Descargar PNG",
@@ -858,10 +858,10 @@
       "+ Add Education": "+ Añadir Formación",
       "Remove": "Eliminar",
       "✕ Remove": "✕ Eliminar",
-      "Unlock Pro": "Desbloquear Pro",
-      "⚡ Pro Pass · Remove Watermark": "⚡ Pro Pass · Quitar Marca de Agua",
-      "⚡ Pro Pass · Remove Footer Credit": "⚡ Pro Pass · Quitar Crédito del Pie",
-      "Enter your Pro Pass key...": "Introduce tu clave Pro Pass...",
+      "100% Free": "100% Grátis",
+      "✓ 100% Free · Clean Export": "✓ 100% Gratis · Exportación Limpia",
+      "✓ 100% Free · No Branding": "✓ 100% Gratis · Sin Marca",
+      "100% Free — no key needed": "100% Gratis — sin clave",
       "Email": "Correo",
       "Website": "Sitio Web",
       "Phone": "Teléfono",
@@ -887,32 +887,32 @@
   // Rich-HTML translations for paragraphs containing inline links/strong tags so links remain clickable
   const HTML_MAP = {
     pt: {
-      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools free, or remove the small watermark across every tool with one Pro Pass →":
-        'Tudo funciona diretamente no teu browser — sem conta, sem downloads, e os teus ficheiros ficam no teu dispositivo. Usa as 15 ferramentas grátis, ou remove a pequena marca de água em todas com um único <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
-      "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. Free with watermark, or unlock all 15 apps watermark-free with one shared Pro Pass →":
-        'Apps criativas e de negócio sem instalação, a correr 100% localmente no teu browser — sem registo nem uploads para servidor. Grátis com marca de água, ou desbloqueia as 15 apps sem marca de água com um único <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
+      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools 100% free with zero watermarks →":
+        'Tudo funciona diretamente no teu browser — sem conta, sem downloads, e os teus ficheiros ficam no teu dispositivo. Usa as 15 ferramentas 100% grátis e sem marca de água.',
+      "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. 100% free and watermark-free across all 15 apps →":
+        'Apps criativas e de negócio sem instalação, a correr 100% localmente no teu browser — sem registo nem uploads para servidor. 100% grátis e sem marca de água em todas as 15 apps.',
       "Need help after buying? If you purchased a course or starter kit and got stuck or have questions, email me at miavirtual26@gmail.com — I'm happy to help whenever I can! (PT: Compraste um curso ou kit e ficaste com dúvidas? Manda email para miavirtual26@gmail.com — faço sempre o possível para ajudar!)":
         '<strong>Precisas de ajuda após a compra?</strong> Se compraste um curso ou kit e ficaste com dúvidas, envia email para <a href="mailto:miavirtual26@gmail.com" style="color:#7dd3fc;font-weight:700;">miavirtual26@gmail.com</a> — faço sempre o possível para ajudar!',
-      "Transparency & Requirements: These are concise, practical mini-courses and starter kits priced symbolically (€2.99–€4.99) as instant digital downloads — they do not include satisfaction guarantees or automatic refunds. While beginners can start on free tiers, for the best results across all workflows and AI agents we recommend having a top-tier subscription to at least one leading AI platform (such as ChatGPT, Claude, Gemini, or Grok). (PT: São tutoriais práticos e cursos diretos sem garantia de satisfação/reembolso automático; para melhores resultados em todos os guias recomenda-se uma subscrição de topo numa das principais IAs do mercado.)":
-        '<strong>Transparência &amp; Requisitos:</strong> Estes são mini-cursos práticos e kits iniciais com preço simbólico (2,99 €–7,99 €) em download digital imediato — não incluem garantia de satisfação nem reembolso automático. Embora iniciantes possam começar nos planos gratuitos, para melhores resultados em todos os fluxos e agentes IA recomendamos uma subscrição de topo numa das principais plataformas (ChatGPT, Claude, Gemini ou Grok).',
+      "Transparency & Requirements: These are concise, practical mini-courses and starter kits offered 100% free as instant digital downloads — they do not include satisfaction guarantees or automatic refunds. While beginners can start on free tiers, for the best results across all workflows and AI agents we recommend having a top-tier subscription to at least one leading AI platform (such as ChatGPT, Claude, Gemini, or Grok). (PT: São tutoriais práticos e cursos diretos sem garantia de satisfação/reembolso automático; para melhores resultados em todos os guias recomenda-se uma subscrição de topo numa das principais IAs do mercado.)":
+        '<strong>Transparência &amp; Requisitos:</strong> Estes são mini-cursos práticos e kits iniciais 100% gratuitos em download digital imediato — não incluem garantia de satisfação nem reembolso automático. Embora iniciantes possam começar nos planos gratuitos, para melhores resultados em todos os fluxos e agentes IA recomendamos uma subscrição de topo numa das principais plataformas (ChatGPT, Claude, Gemini ou Grok).',
       "Transparency & Affiliate Disclosure: As an Amazon Associate I earn from qualifying purchases. Some links on Mia's Corner (including ElevenLabs, ComfyUI @comfyui #Comfyui, Higgsfield AI, and Amazon) are affiliate links — I may earn a small commission at no extra cost to you.":
         '<strong>Transparência &amp; Divulgação de Afiliados:</strong> Como Associado da Amazon, recebo comissões por compras elegíveis. Alguns links no Mia\'s Corner (incluindo ElevenLabs, ComfyUI, Higgsfield AI e Amazon) são links de afiliado — posso receber uma pequena comissão sem qualquer custo extra para ti.',
-      "© 2026 Mia's Corner · Tech, AI Tutorials & L81 Studio Lab · miavirtual26@gmail.com":
-        '© 2026 Mia\'s Corner · Tecnologia, Tutoriais IA &amp; L81 Studio Lab · <a href="mailto:miavirtual26@gmail.com" style="color:var(--accent);text-decoration:none;">miavirtual26@gmail.com</a>'
+      "© 2026 Mia's Corner · Tech, AI Tutorials & Mia AI Academy · miavirtual26@gmail.com":
+        '© 2026 Mia\'s Corner · Tecnologia, Tutoriais IA &amp; Mia AI Academy · <a href="mailto:miavirtual26@gmail.com" style="color:var(--accent);text-decoration:none;">miavirtual26@gmail.com</a>'
     },
     es: {
-      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools free, or remove the small watermark across every tool with one Pro Pass →":
-        'Todo funciona directamente en tu navegador — sin cuenta, sin descargas, y tus archivos se quedan en tu dispositivo. Usa las 15 herramientas gratis, o quita la pequeña marca de agua en todas con un solo <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
-      "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. Free with watermark, or unlock all 15 apps watermark-free with one shared Pro Pass →":
-        'Apps creativas y de negocio sin instalación que funcionan 100% en tu navegador — sin registro ni subidas a servidor. Gratis con marca de agua, o desbloquea las 15 apps sin marca de agua con un solo <a href="https://miaaivirtual.gumroad.com/l/adgswa" target="_blank" rel="noopener noreferrer" style="color:#fbbf24;font-weight:700;">Pro Pass →</a>',
+      "Everything runs right in your browser — no account, no downloads, and your files stay on your device. Use all 15 tools 100% free with zero watermarks →":
+        'Todo funciona directamente en tu navegador — sin cuenta, sin descargas, y tus archivos se quedan en tu dispositivo. Usa las 15 herramientas 100% gratis y sin marca de agua.',
+      "Zero-install creative & business web apps running 100% locally in your browser — no sign-up, no server uploads. 100% free and watermark-free across all 15 apps →":
+        'Apps creativas y de negocio sin instalación que funcionan 100% en tu navegador — sin registro ni subidas a servidor. 100% gratis y sin marca de agua en las 15 apps.',
       "Need help after buying? If you purchased a course or starter kit and got stuck or have questions, email me at miavirtual26@gmail.com — I'm happy to help whenever I can! (PT: Compraste um curso ou kit e ficaste com dúvidas? Manda email para miavirtual26@gmail.com — faço sempre o possível para ajudar!)":
         '<strong>¿Necesitas ayuda tras tu compra?</strong> Si compraste un curso o kit y tienes dudas, escríbeme a <a href="mailto:miavirtual26@gmail.com" style="color:#7dd3fc;font-weight:700;">miavirtual26@gmail.com</a> — ¡haré todo lo posible por ayudarte!',
-      "Transparency & Requirements: These are concise, practical mini-courses and starter kits priced symbolically (€2.99–€4.99) as instant digital downloads — they do not include satisfaction guarantees or automatic refunds. While beginners can start on free tiers, for the best results across all workflows and AI agents we recommend having a top-tier subscription to at least one leading AI platform (such as ChatGPT, Claude, Gemini, or Grok). (PT: São tutoriais práticos e cursos diretos sem garantia de satisfação/reembolso automático; para melhores resultados em todos os guias recomenda-se uma subscrição de topo numa das principais IAs do mercado.)":
-        '<strong>Transparencia y Requisitos:</strong> Son minicursos prácticos y kits iniciales a precio simbólico (€2,99–€7,99) en descarga digital inmediata — no incluyen garantía de satisfacción ni reembolsos automáticos. Aunque los principiantes pueden empezar en planes gratuitos, para mejores resultados en todos los flujos y agentes IA recomendamos una suscripción de pago en al menos una plataforma líder (ChatGPT, Claude, Gemini o Grok).',
+      "Transparency & Requirements: These are concise, practical mini-courses and starter kits offered 100% free as instant digital downloads — they do not include satisfaction guarantees or automatic refunds. While beginners can start on free tiers, for the best results across all workflows and AI agents we recommend having a top-tier subscription to at least one leading AI platform (such as ChatGPT, Claude, Gemini, or Grok). (PT: São tutoriais práticos e cursos diretos sem garantia de satisfação/reembolso automático; para melhores resultados em todos os guias recomenda-se uma subscrição de topo numa das principais IAs do mercado.)":
+        '<strong>Transparencia y Requisitos:</strong> Son minicursos prácticos y kits iniciales 100% gratuitos en descarga digital inmediata — no incluyen garantía de satisfacción ni reembolsos automáticos. Aunque los principiantes pueden empezar en planes gratuitos, para mejores resultados en todos los flujos y agentes IA recomendamos una suscripción de pago en al menos una plataforma líder (ChatGPT, Claude, Gemini o Grok).',
       "Transparency & Affiliate Disclosure: As an Amazon Associate I earn from qualifying purchases. Some links on Mia's Corner (including ElevenLabs, ComfyUI @comfyui #Comfyui, Higgsfield AI, and Amazon) are affiliate links — I may earn a small commission at no extra cost to you.":
         '<strong>Transparencia y Aviso de Afiliados:</strong> Como Afiliado de Amazon, obtengo ingresos por compras adscritas. Algunos enlaces en Mia\'s Corner (incluyendo ElevenLabs, ComfyUI, Higgsfield AI y Amazon) son enlaces de afiliado — puedo recibir una pequeña comisión sin coste adicional para ti.',
-      "© 2026 Mia's Corner · Tech, AI Tutorials & L81 Studio Lab · miavirtual26@gmail.com":
-        '© 2026 Mia\'s Corner · Tecnología, Tutoriales IA y L81 Studio Lab · <a href="mailto:miavirtual26@gmail.com" style="color:var(--accent);text-decoration:none;">miavirtual26@gmail.com</a>'
+      "© 2026 Mia's Corner · Tech, AI Tutorials & Mia AI Academy · miavirtual26@gmail.com":
+        '© 2026 Mia\'s Corner · Tecnología, Tutoriales IA y Mia AI Academy · <a href="mailto:miavirtual26@gmail.com" style="color:var(--accent);text-decoration:none;">miavirtual26@gmail.com</a>'
     }
   };
 

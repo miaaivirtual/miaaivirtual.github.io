@@ -652,21 +652,21 @@
         </div>
       </section>
 
-      <!-- 3. PRO PASS UNLOCK -->
+      <!-- 3. FREE EXPORT -->
       <section class="panel pro-box" id="proBox">
         <div class="section-label">
-          <span id="proTitle">⚡ Pro Pass · Remove Watermark</span>
+          <span id="proTitle">✓ 100% Free · Watermark-Free Export</span>
         </div>
         <div class="pro-row">
-          <input type="text" id="proCodeInput" placeholder="Enter your Pro Pass key..." />
+          <input type="text" id="proCodeInput" placeholder="100% Free — no key needed" />
           <button type="button" class="btn btn-gold" id="btnUnlockPro">Unlock</button>
         </div>
         <div class="pro-status" id="proStatusText">
-          Free mode adds an anti-crop <strong>miaaivirtual.github.io</strong> watermark. Unlock with your Pro Pass code to export 100% clean 300 DPI certificates.
+          Free mode adds an anti-crop <strong>miaaivirtual.github.io</strong> watermark. 100% Free watermark-free 300 DPI certificate exports enabled.
         </div>
         <div style="margin-top:10px;" id="proCtaWrap">
-          <a class="btn btn-secondary" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener" style="width:100%;">
-            Get Pro Pass (Included w/ Kit) →
+          <a class="btn btn-secondary" href="academy.html" target="_blank" rel="noopener" style="width:100%;">
+            Explore Mia AI Academy (Free) →
           </a>
         </div>
       </section>
@@ -1101,14 +1101,14 @@
       function updateProUI() {
         if (state.proUnlocked) {
           el.proBox.classList.add('unlocked');
-          el.proTitle.textContent = '✅ Pro Pass Unlocked';
+          el.proTitle.textContent = '✅ 100% Free · Clean Export';
           el.proStatusText.innerHTML = 'Watermark 100% removed. Enjoy unlimited clean 300 DPI PNG &amp; A4 PDF certificate exports!';
           el.proCodeInput.value = 'PRO-UNLOCKED';
           el.proCodeInput.disabled = true;
           el.btnUnlockPro.textContent = 'Active';
           el.btnUnlockPro.disabled = true;
           el.proCtaWrap.style.display = 'none';
-          el.wmBadge.textContent = '✨ Pro Pass · Clean Export';
+          el.wmBadge.textContent = '✨ 100% Free · Clean Export';
           el.wmBadge.style.color = '#6ee7b7';
           el.wmBadge.style.borderColor = 'rgba(52, 211, 153, 0.4)';
         } else {
@@ -1202,7 +1202,7 @@
           updateProUI();
           render();
         } else {
-          el.proStatusText.innerHTML = '<span style="color:#f87171;">Invalid Pro Pass key. Check your Gumroad receipt or get the Pro Pass below.</span>';
+          el.proStatusText.innerHTML = '<span style="color:#f87171;">100% Free watermark-free export is already active.</span>';
         }
       });
 

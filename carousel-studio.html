@@ -114,7 +114,7 @@
       font-weight: 600;
     }
 
-    /* PRO PASS BAR */
+    /* FREE EXPORT BAR */
     .pro-bar-wrap {
       position: relative;
       z-index: 5;
@@ -688,12 +688,12 @@
     <div class="pro-bar" id="pro-bar">
       <div class="pro-status">
         <span class="pro-pill" id="pro-pill">Free Mode · Watermark Active</span>
-        <span id="pro-desc">Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.</span>
+        <span id="pro-desc">100% Free Export — no watermark on the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.</span>
       </div>
       <div class="pro-actions" id="pro-actions">
-        <input type="text" class="pro-input" id="pro-code-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
-        <button type="button" class="pro-btn" id="pro-unlock-btn">Unlock Pro</button>
-        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass (Included w/ Kit) →</a>
+        <input type="text" class="pro-input" id="pro-code-input" placeholder="100% Free — no key needed" autocomplete="off" />
+        <button type="button" class="pro-btn" id="pro-unlock-btn">Free Active</button>
+        <a class="pro-cta" href="academy.html" target="_blank" rel="noopener noreferrer">Explore Mia AI Academy (Free) →</a>
         <span class="pro-msg" id="pro-msg"></span>
       </div>
     </div>
@@ -1524,7 +1524,7 @@
       function updateProUI() {
         if (state.proUnlocked) {
           proBar.classList.add('unlocked');
-          proPill.textContent = '✓ Pro Pass Unlocked';
+          proPill.textContent = '✓ 100% Free · Clean Export';
           proDesc.innerHTML = 'Clean, watermark-free 1080px PNG exports are active across Mia\'s Studio Suite.';
           proCodeInput.style.display = 'none';
           proUnlockBtn.textContent = 'Lock (Preview Free)';
@@ -1532,9 +1532,9 @@
         } else {
           proBar.classList.remove('unlocked');
           proPill.textContent = 'Free Mode · Watermark Active';
-          proDesc.innerHTML = 'Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.';
+          proDesc.innerHTML = '100% Free Export — no watermark on the repeating <strong>miaaivirtual.github.io</strong> watermark on all exported slides.';
           proCodeInput.style.display = '';
-          proUnlockBtn.textContent = 'Unlock Pro';
+          proUnlockBtn.textContent = 'Free Active';
         }
       }
 

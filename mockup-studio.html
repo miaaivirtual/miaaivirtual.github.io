@@ -114,7 +114,7 @@
       font-weight: 600;
     }
 
-    /* PRO PASS BAR */
+    /* FREE EXPORT BAR */
     .pro-bar-wrap {
       position: relative;
       z-index: 5;
@@ -549,12 +549,12 @@
     <div class="pro-bar" id="pro-bar">
       <div class="pro-status">
         <span class="pro-pill" id="pro-pill">Free Mode · Watermark Active</span>
-        <span id="pro-desc">Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.</span>
+        <span id="pro-desc">100% Free Export — no watermark on the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.</span>
       </div>
       <div class="pro-actions">
-        <input type="text" class="pro-input" id="pro-code-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
-        <button type="button" class="pro-btn" id="pro-unlock-btn">Unlock Pro</button>
-        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass (Included w/ Kit) →</a>
+        <input type="text" class="pro-input" id="pro-code-input" placeholder="100% Free — no key needed" autocomplete="off" />
+        <button type="button" class="pro-btn" id="pro-unlock-btn">Free Active</button>
+        <a class="pro-cta" href="academy.html" target="_blank" rel="noopener noreferrer">Explore Mia AI Academy (Free) →</a>
         <span class="pro-msg" id="pro-msg"></span>
       </div>
     </div>
@@ -880,7 +880,7 @@
         c.font = '700 22px "Space Grotesk", sans-serif';
         c.fillText("Mia's Analytics", 80, 58);
 
-        const navItems = ['Overview', 'Creator Revenue', 'Carousel Exports', 'Banner Studio', 'Pro Pass'];
+        const navItems = ['Overview', 'Creator Revenue', 'Carousel Exports', 'Banner Studio', 'Free Studio'];
         navItems.forEach(function (item, i) {
           const ny = 122 + i * 54;
           if (i === 0) {
@@ -906,7 +906,7 @@
         // KPI Cards
         const kpis = [
           { label: 'EXPORTS THIS MONTH', val: '14,820', delta: '+38.4%', col: '#38bdf8' },
-          { label: 'PRO PASS CONVERSION', val: '6.8%', delta: '+1.9%', col: '#34d399' },
+          { label: 'STUDIO EXPORTS', val: '6.8%', delta: '+1.9%', col: '#34d399' },
           { label: 'SERVER COST', val: '€0.00', delta: '100% Local', col: '#fbbf24' }
         ];
         kpis.forEach(function (k, idx) {
@@ -1318,7 +1318,7 @@
       function updateProUI() {
         if (state.proUnlocked) {
           proBar.classList.add('unlocked');
-          proPill.textContent = '✓ Pro Pass Unlocked';
+          proPill.textContent = '✓ 100% Free · Clean Export';
           proDesc.innerHTML = 'Clean, watermark-free PNG mockup exports are active across Mia\'s Studio Suite.';
           proCodeInput.style.display = 'none';
           proUnlockBtn.textContent = 'Lock (Preview Free)';
@@ -1326,9 +1326,9 @@
         } else {
           proBar.classList.remove('unlocked');
           proPill.textContent = 'Free Mode · Watermark Active';
-          proDesc.innerHTML = 'Unlock Pro Pass to remove the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.';
+          proDesc.innerHTML = '100% Free Export — no watermark on the repeating <strong>miaaivirtual.github.io</strong> watermark on your exported mockups.';
           proCodeInput.style.display = '';
-          proUnlockBtn.textContent = 'Unlock Pro';
+          proUnlockBtn.textContent = 'Free Active';
         }
       }
 

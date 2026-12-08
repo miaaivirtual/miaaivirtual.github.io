@@ -367,7 +367,7 @@
     },
     {
       title: 'About Mia AI Academy',
-      desc: 'Our mission, 100% Free Forever promise & creator story',
+      desc: 'Our mission, 100% Free promise & creator story',
       url: 'about.html',
       icon: '💫',
       badge: 'INFO',

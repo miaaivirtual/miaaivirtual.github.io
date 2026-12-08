@@ -620,12 +620,12 @@
     <div class="pro-bar" id="proBar">
       <div class="pro-bar-left">
         <span class="pro-pill" id="pro-pill">FREE PREVIEW</span>
-        <span id="proStatusText">Exports include a subtle preview watermark. Unlock clean 2000×2000 PNG &amp; Vector SVG across all 15 apps with one Pro Pass.</span>
+        <span id="proStatusText">Exports include a subtle preview watermark. 100% Free clean 2000×2000 PNG &amp; Vector SVG exports across all 15 apps.</span>
       </div>
       <div class="pro-bar-right" id="proControls">
-        <input type="text" id="pro-key-input" class="pro-input" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <input type="text" id="pro-key-input" class="pro-input" placeholder="100% Free — no key needed" autocomplete="off" />
         <button type="button" id="pro-unlock-btn" class="pro-btn">Unlock</button>
-        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">✨ Get Pro Pass →</a>
+        <a class="pro-cta" href="academy.html" target="_blank" rel="noopener noreferrer">✨ Mia AI Academy (Free) →</a>
         <span class="pro-msg" id="proMsg"></span>
       </div>
     </div>
@@ -767,7 +767,7 @@
     (function () {
       'use strict';
 
-      /* === PRO PASS AUTH (FNV-1a + Shared MiaProPass) === */
+      /* === FREE EXPORT STATE === */
       const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
       function hashProKey(s) {
         let h = 2166136261;
@@ -1336,7 +1336,7 @@
           syncProUI();
           renderCanvas();
         } else {
-          proMsg.textContent = 'Invalid Pro Pass key.';
+          proMsg.textContent = '100% Free watermark-free export is already active.';
         }
       });
 

@@ -212,34 +212,34 @@
           { label: '📘 Checklist de Viagem →', url: 'guides/smart-travel-tech.html' },
           { label: '✈️ Ver Gear de Viagem →', url: 'https://www.amazon.com/s?k=smart+travel+tech+organizer+gadgets&tag=miaaivirtual-20' },
         ],
-        followups: ['Setup de secretária?', 'Melhores ferramentas IA?', 'Que música recomendas?'],
+        followups: ['Setup de secretária?', 'Melhores ferramentas IA?', 'Como começar na Mia AI Academy?'],
       },
     },
     {
-      id: 'music_worlds',
-      tags: ['music', 'song', 'spotify', 'black', 'water', 'tmobw', 'lumi', 'l81', 'atlantic', 'echo', 'pmar', 'vira', 'artist', 'musica', 'historias', 'bedtime'],
+      id: 'academy_free_apps',
+      tags: ['academy', 'academia', 'scam', 'shield', 'burla', 'burlas', 'apps', 'studios', 'free', 'gratis', 'curso', 'course', 'learn', 'aprender'],
       weight: 1.9,
       en: {
-        text: `Explore our entire **L81 Studio Lab** universe:\n\n` +
-          `• **The Men Of Black Water** — Dark Outlaw Country on Spotify.\n` +
-          `• **L81 PLOT, ATLANTIC XXI, H81 ECHO, P MAR & VIRA RUA** — From Latin Urban & Viking Epics to Afro House.\n` +
-          `• **Lumi** — Heartwarming 3D animated stories & soothing bedtime tales on YouTube.`,
+        text: `Explore the **Mia AI Academy** & **Free Apps** ecosystem (100% Free):\n\n` +
+          `• **Mia AI Academy** — Practical step-by-step AI lessons & safety guides.\n` +
+          `• **Scam Shield** — Instant scam checker & red-flag playbook for SMS, WhatsApp & email.\n` +
+          `• **Free Browser Apps** — 15+ watermark-free creative studios running 100% locally in your browser.`,
         ctas: [
-          { label: '🔥 TMOBW on Spotify →', url: 'https://open.spotify.com/artist/6Fj7FgMA9iIGenOKMStvSg' },
-          { label: '✨ Watch Lumi →', url: 'https://www.youtube.com/@LumiColorCrew' },
-          { label: '🎼 Full L81 Roster →', url: '#music' },
+          { label: '🎓 Mia AI Academy →', url: 'academy.html' },
+          { label: '🛡️ Scam Shield →', url: 'scam-shield.html' },
+          { label: '🛠️ Free Browser Apps →', url: 'apps.html' },
         ],
         followups: ['When is your next Live?', 'Best AI voice tool?', 'Best local AI video model?'],
       },
       pt: {
-        text: `Explora todo o universo **L81 Studio Lab**:\n\n` +
-          `• **The Men Of Black Water** — Outlaw Country sombrio no Spotify.\n` +
-          `• **L81 PLOT, ATLANTIC XXI, H81 ECHO, P MAR & VIRA RUA** — De Latin Urban e Vikings a Afro House.\n` +
-          `• **Lumi** — Histórias animadas 3D e contos calmos de embalar no YouTube.`,
+        text: `Explora o ecossistema **Mia AI Academy** & **Apps Grátis** (100% Grátis):\n\n` +
+          `• **Mia AI Academy** — Aulas práticas passo a passo de IA e segurança digital.\n` +
+          `• **Scam Shield** — Verificador de burlas e guia anti-fraude para SMS, WhatsApp e email.\n` +
+          `• **Apps Grátis no Browser** — 15+ estúdios criativos sem marca de água, 100% locais no teu browser.`,
         ctas: [
-          { label: '🔥 TMOBW no Spotify →', url: 'https://open.spotify.com/artist/6Fj7FgMA9iIGenOKMStvSg' },
-          { label: '✨ Ver a Lumi →', url: 'https://www.youtube.com/@LumiColorCrew' },
-          { label: '🎼 Todos os Artistas →', url: '#music' },
+          { label: '🎓 Mia AI Academy →', url: 'academy.html' },
+          { label: '🛡️ Scam Shield →', url: 'scam-shield.html' },
+          { label: '🛠️ Apps Grátis →', url: 'apps.html' },
         ],
         followups: ['Quando é a próxima Live?', 'Melhor ferramenta de voz IA?', 'Melhor modelo de vídeo IA local?'],
       },
@@ -328,8 +328,8 @@
     if (best && bestScore >= 1.5) return pt ? best.pt : best.en;
     return {
       text: pt
-        ? "Interessante! Posso ajudar-te em profundidade com **modelos locais de vídeo IA (Wan 2.2, LTX, Hunyuan)**, **ComfyUI**, **ElevenLabs**, **prompts**, **setup de secretária**, **viagens** ou **música L81**. Qual destes queres explorar?"
-        : "Great question! I can go deep on **local AI video models (Wan 2.2, LTX, Hunyuan)**, **ComfyUI**, **ElevenLabs**, **prompt craft**, **minimalist desk setups**, **travel tech**, or **L81 music**. Which one should we dive into?",
+        ? "Interessante! Posso ajudar-te em profundidade com **modelos locais de vídeo IA (Wan 2.2, LTX, Hunyuan)**, **ComfyUI**, **ElevenLabs**, **prompts**, **Mia AI Academy**, **Scam Shield** ou **Apps Grátis**. Qual destes queres explorar?"
+        : "Great question! I can go deep on **local AI video models (Wan 2.2, LTX, Hunyuan)**, **ComfyUI**, **ElevenLabs**, **prompt craft**, **Mia AI Academy**, **Scam Shield**, or **Free Apps**. Which one should we dive into?",
       ctas: [
         { label: '📘 Local Video Masterclass', url: 'guides/local-ai-video-masterclass.html' },
         { label: '⚡ AI Stack Finder', url: '#finder' },

@@ -448,7 +448,7 @@
       color: #fff;
     }
 
-    /* PRO PASS BOX */
+    /* FREE EXPORT BOX */
     .pro-box {
       border: 1px solid rgba(251, 191, 36, 0.36);
       background: linear-gradient(135deg, rgba(251, 191, 36, 0.08), rgba(168, 85, 247, 0.06));
@@ -1040,21 +1040,21 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
         </div>
       </section>
 
-      <!-- 3. PRO PASS (WATERMARK-FREE EXPORT) -->
+      <!-- 3. FREE WATERMARK-FREE EXPORT -->
       <section id="pro-box" class="panel pro-box">
         <div class="section-label" style="color:#fbbf24;gap:8px;flex-wrap:wrap;">
-          <span>3. Export Watermark &amp; Pro Pass</span>
+          <span>3. 100% Free Watermark-Free Export</span>
           <span id="pro-badge-pill" style="color:#fcd34d;font-size:10.5px;margin-left:auto;">FREE MODE</span>
         </div>
         <p style="font-size:12px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">
-          Free mode adds a diagonal anti-crop <code style="color:#7dd3fc;">miaaivirtual.github.io</code> watermark across cards, flyers &amp; PDFs. Enter your Pro Pass key to export 100% watermark-free (synced across all Mia Studio apps).
+          Free mode adds a diagonal anti-crop <code style="color:#7dd3fc;">miaaivirtual.github.io</code> watermark across cards, flyers &amp; PDFs. Enter your Free Access key to export 100% watermark-free (synced across all Mia Studio apps).
         </p>
         <div class="pro-row">
-          <input id="pro-key-input" type="text" placeholder="Enter your Pro Pass key..." />
+          <input id="pro-key-input" type="text" placeholder="100% Free — no key needed" />
           <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
         </div>
         <div id="pro-status" class="pro-status">
-          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
+          <a class="pro-link" href="academy.html" target="_blank" rel="noopener noreferrer">Explore Mia AI Academy (Free) →</a>
         </div>
       </section>
     </aside>
@@ -1113,10 +1113,10 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
     <div class="cta-card">
       <div>
         <h3>🚀 Need a matching €0-hosting website or thick 300gsm cardstock?</h3>
-        <p>Unlock watermark-free exports across all 13 Mia Studio apps (+ 3 ready-to-launch HTML websites for €4.99) or grab 300gsm matte cardstock &amp; paper trimmers for crisp DIY printing.</p>
+        <p>All 15 Mia Studio apps export 100% watermark-free (+ 3 free ready-to-launch HTML websites) — or grab 300gsm matte cardstock &amp; paper trimmers for crisp DIY printing.</p>
       </div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
-        <a id="pro-pack-cta" class="cta-pill" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">✨ Get Pro Pass + 3 Websites (€4.99) →</a>
+        <a id="pro-pack-cta" class="cta-pill" href="academy.html" target="_blank" rel="noopener noreferrer">✨ Mia AI Academy + 3 Websites (FREE) →</a>
         <a id="amazon-print-cta" class="cta-pill" href="https://www.amazon.com/s?k=300gsm+matte+cardstock+paper+trimmer+business+cards&amp;tag=miaaivirtual-20" target="_blank" rel="noopener noreferrer sponsored" style="border-color:rgba(251,191,36,0.45);color:#fde68a;">🖨️ 300gsm Cardstock on Amazon →</a>
       </div>
     </div>
@@ -1188,7 +1188,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
       const proStatus = document.getElementById('pro-status');
       const proBadgePill = document.getElementById('pro-badge-pill');
 
-      const GUMROAD_PRO_URL = 'https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass';
+      const GUMROAD_PRO_URL = 'academy.html';
 
       const THEMES = {
         'minimalist-pro': {
@@ -2579,7 +2579,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
       backUrlInput.addEventListener('input', function () { state.backUrl = backUrlInput.value; drawAll(); });
       backShowLogoInput.addEventListener('change', function () { state.backShowLogo = backShowLogoInput.checked; drawAll(); });
 
-      // Pro Pass Unlock (FNV-1a hash check, synced across all Mia Studio apps)
+      // Free Export Unlock State
       function hashProKey(s) {
         let x = 2166136261;
         for (let i = 0; i < s.length; i++) {
@@ -2595,7 +2595,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
           proBox.classList.add('unlocked');
           proBadgePill.textContent = 'PRO UNLOCKED ✓';
           proBadgePill.style.color = '#34d399';
-          proStatus.innerHTML = '<span style="color:#6ee7b7;font-weight:600;">✓ Pro Pass active!</span> 100% watermark-free 300 DPI PNGs &amp; Print-Ready A4 PDF unlocked.';
+          proStatus.innerHTML = '<span style="color:#6ee7b7;font-weight:600;">✓ 100% Free Export active!</span> 100% watermark-free 300 DPI PNGs &amp; Print-Ready A4 PDF unlocked.';
         } else {
           proBox.classList.remove('unlocked');
           proBadgePill.textContent = 'FREE MODE';
@@ -2628,7 +2628,7 @@ Mon–Fri · 09:00 – 18:00 (By Appointment)</textarea>
         } else {
           applyProUnlock(
             false,
-            '<span style="color:#fda4af;">Invalid key.</span> Check your Gumroad receipt or <a class="pro-link" href="' + GUMROAD_PRO_URL + '" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>'
+            '<span style="color:#fda4af;">Invalid key.</span> Check your Gumroad receipt or <a class="pro-link" href="' + GUMROAD_PRO_URL + '" target="_blank" rel="noopener noreferrer">Explore Mia AI Academy (Free) →</a>'
           );
         }
       });

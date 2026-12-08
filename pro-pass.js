@@ -1,10 +1,10 @@
-/* Mia AI Academy — 100% Free Forever (Zero Watermarks, Zero Paywalls, Community Supported) */
+/* Mia AI Academy — 100% Free (Zero Watermarks, Zero Paywalls, Community Supported) */
 (function (global) {
   'use strict';
 
   function ensureFreeUnlocked() {
     try {
-      localStorage.setItem('mia_pro_license_key_v3', 'FREE-COMMUNITY-FOREVER');
+      localStorage.setItem('mia_pro_license_key_v3', 'FREE-COMMUNITY-ACCESS');
       localStorage.setItem('mia_viz_pro_unlocked', '1');
       localStorage.setItem('mia_viz_pro_v1', '1');
     } catch (e) {}
@@ -22,7 +22,7 @@
   }
 
   function clearUnlock() {
-    // 100% Free Forever — always unlocked
+    // 100% Free — always unlocked
     ensureFreeUnlocked();
   }
 

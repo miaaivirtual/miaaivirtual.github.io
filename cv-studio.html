@@ -764,19 +764,19 @@
         </div>
       </section>
 
-      <!-- 5. PRO PASS -->
+      <!-- 5. FREE EXPORT -->
       <section class="panel pro-box" id="proBox">
-        <div class="section-label"><span id="proTitle">⚡ Pro Pass · Remove Watermark</span></div>
+        <div class="section-label"><span id="proTitle">✓ 100% Free · Watermark-Free Export</span></div>
         <div class="pro-row">
-          <input type="text" id="proCodeInput" placeholder="Enter your Pro Pass key..." />
+          <input type="text" id="proCodeInput" placeholder="100% Free — no key needed" />
           <button type="button" class="btn btn-gold" id="btnUnlockPro">Unlock</button>
         </div>
         <div class="pro-status" id="proStatusText">
-          Free mode adds a subtle diagonal <strong>miaaivirtual.github.io</strong> watermark on the A4 preview &amp; PDF. Unlock with Pro Pass to remove it 100%.
+          Free mode adds a subtle diagonal <strong>miaaivirtual.github.io</strong> watermark on the A4 preview &amp; PDF. 100% Free watermark-free export enabled.
         </div>
         <div style="margin-top:10px;" id="proCtaWrap">
-          <a class="btn btn-secondary" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener" style="width:100%;">
-            Get Pro Pass (Included w/ Kit) →
+          <a class="btn btn-secondary" href="academy.html" target="_blank" rel="noopener" style="width:100%;">
+            Explore Mia AI Academy (Free) →
           </a>
         </div>
       </section>
@@ -1084,7 +1084,7 @@
       function updateProUI() {
         if (state.proUnlocked) {
           el.proBox.classList.add('unlocked');
-          el.proTitle.textContent = '✅ Pro Pass Unlocked';
+          el.proTitle.textContent = '✅ 100% Free · Clean Export';
           el.proStatusText.innerHTML = 'Watermark 100% removed. Export crisp, ATS-clean A4 PDFs.';
           el.proCodeInput.value = 'PRO-UNLOCKED';
           el.proCodeInput.disabled = true;
@@ -1156,7 +1156,7 @@
           updateProUI();
           renderCV();
         } else {
-          el.proStatusText.innerHTML = '<span style="color:#f87171;">Invalid Pro Pass key. Check your Gumroad receipt or get the Pro Pass below.</span>';
+          el.proStatusText.innerHTML = '<span style="color:#f87171;">100% Free watermark-free export is already active.</span>';
         }
       });
 

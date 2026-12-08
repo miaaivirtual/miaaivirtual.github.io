@@ -568,19 +568,19 @@
         </div>
       </section>
 
-      <!-- 4. PRO PASS -->
+      <!-- 4. FREE EXPORT -->
       <section class="panel pro-box" id="proBox">
-        <div class="section-label"><span id="proTitle">⚡ Pro Pass · Remove Branding Badge</span></div>
+        <div class="section-label"><span id="proTitle">✓ 100% Free · Clean Export</span></div>
         <div class="pro-row">
-          <input type="text" id="proCodeInput" placeholder="Enter your Pro Pass key..." />
+          <input type="text" id="proCodeInput" placeholder="100% Free — no key needed" />
           <button type="button" class="btn btn-gold" id="btnUnlockPro">Unlock</button>
         </div>
         <div class="pro-status" id="proStatusText">
-          Free mode adds a visible <strong>"Built with Mia's Corner · miaaivirtual.github.io"</strong> badge on the exported page. Unlock with Pro Pass to remove it 100%.
+          Free mode adds a visible <strong>"Built with Mia's Corner · miaaivirtual.github.io"</strong> badge on the exported page. 100% Free watermark-free export enabled.
         </div>
         <div style="margin-top:10px;" id="proCtaWrap">
-          <a class="btn btn-secondary" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener" style="width:100%;">
-            Get Pro Pass (Included w/ Kit) →
+          <a class="btn btn-secondary" href="academy.html" target="_blank" rel="noopener" style="width:100%;">
+            Explore Mia AI Academy (Free) →
           </a>
         </div>
       </section>
@@ -642,7 +642,7 @@
         proUnlocked: isProStored(),
         links: [
           { emoji: '🚀', label: 'Explore My Free Toolkit', url: 'https://miaaivirtual.github.io' },
-          { emoji: '🛍️', label: 'Digital Products & Templates', url: 'https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass' },
+          { emoji: '🛍️', label: 'Digital Products & Templates', url: 'academy.html' },
           { emoji: '📅', label: 'Book a 1:1 Discovery Call', url: 'https://cal.com' },
           { emoji: '📺', label: 'Latest YouTube Walkthroughs', url: 'https://youtube.com' }
         ]
@@ -804,7 +804,7 @@
       function updateProUI() {
         if (state.proUnlocked) {
           el.proBox.classList.add('unlocked');
-          el.proTitle.textContent = '✅ Pro Pass Unlocked';
+          el.proTitle.textContent = '✅ 100% Free · Clean Export';
           el.proStatusText.innerHTML = 'Branding badge 100% removed. Export clean, white-label Link-in-Bio pages.';
           el.proCodeInput.value = 'PRO-UNLOCKED';
           el.proCodeInput.disabled = true;
@@ -900,7 +900,7 @@
           updateProUI();
           renderPreview();
         } else {
-          el.proStatusText.innerHTML = '<span style="color:#f87171;">Invalid Pro Pass key. Check your Gumroad receipt or get the Pro Pass below.</span>';
+          el.proStatusText.innerHTML = '<span style="color:#f87171;">100% Free watermark-free export is already active.</span>';
         }
       });
 

@@ -81,7 +81,7 @@
       cat: "apps",
       catLabel: "Free Studio Apps",
       q: "How do I make a QR code that will NEVER expire or demand a monthly fee?",
-      a: "Always use a static QR code (the real URL is encoded directly into the pattern, not a paid redirect link). Our QR Studio builds permanent, custom-colored QR codes with your logo in the center that work forever for free.",
+      a: "Always use a static QR code (the real URL is encoded directly into the pattern, not a paid redirect link). Our QR Studio builds permanent, custom-colored QR codes with your logo in the center that work with no subscription.",
       links: [
         { label: "Open QR Studio Free →", href: "qr-studio.html", primary: true }
       ]
@@ -91,7 +91,7 @@
       cat: "apps",
       catLabel: "Free Studio Apps",
       q: "How do I build a clean Link-in-Bio page without paying monthly fees?",
-      a: "Use LinkBio Studio to customize your avatar, bio, theme, and social buttons, then export a standalone HTML page you can host free forever on GitHub Pages, Netlify, or Cloudflare Pages with zero third-party branding.",
+      a: "Use LinkBio Studio to customize your avatar, bio, theme, and social buttons, then export a standalone HTML page you can host free on GitHub Pages, Netlify, or Cloudflare Pages with zero third-party branding.",
       links: [
         { label: "Open LinkBio Studio →", href: "linkbio-studio.html", primary: true }
       ]
@@ -203,14 +203,14 @@
       ]
     },
     {
-      id: "free-vs-pro-pass",
+      id: "free-access",
       cat: "workflows",
       catLabel: "Smart Workflows",
-      q: "Are all 15 Mia Studio Apps really free — and what does Pro Pass unlock?",
-      a: "Every single one of the 15 apps is 100% free to use right now with no login and no credit card. If you want watermark-free HD exports, commercial presets, and all extra templates unlocked across all 15 apps at once, the optional Pro Pass supports the studio for less than a coffee a month.",
+      q: "Are all 15 Mia Studio Apps and courses really 100% free?",
+      a: "Yes! Every single one of the 15 Studio Apps, all AI Academy lessons, and all starter kits are 100% free — zero watermarks, zero logins, zero paywalls, and everything runs locally in your browser.",
       links: [
         { label: "Try All 15 Free Apps →", href: "#apps", primary: true },
-        { label: "See Kits & Pro Pass", href: "#kits" }
+        { label: "Explore Free Kits", href: "#kits" }
       ]
     }
   ];

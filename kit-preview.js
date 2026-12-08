@@ -2,7 +2,7 @@
 (function () {
   const PREVIEWS = {
     "local-jarvis-a-to-z": {
-      title: "Build Your Own Local JARVIS (A to Z) — €7.99",
+      title: "Build Your Own Local JARVIS (A to Z) — FREE",
       badge: "Flagship Course · EN + PT · 258 KB",
       img: "assets/covers/08_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/local-jarvis-a-to-z",
@@ -17,7 +17,7 @@
       sample: "Ch 1: WSL2 Ubuntu + NVIDIA CUDA -> Ch 2: Free Local Brain (Ollama) -> Ch 3: Tailscale €0 Mobile VPN + Android ADB -> Ch 4: Your Own Mobile PWA App -> Ch 5: Skills, Guardrails & Quality Judges -> Ch 6: Interactive Prompt Generator & Quiz. Every chapter includes BOTH exact steps AND a prompt to ask Antigravity/Claude to do it for you!"
     },
     "vjqkxi": {
-      title: "AI Content Factory: Reels, Shorts & Posts — €4.99",
+      title: "AI Content Factory: Reels, Shorts & Posts — FREE",
       badge: "Creator Pro · EN + PT · 180 KB",
       img: "assets/covers/09_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/vjqkxi",
@@ -31,8 +31,8 @@
       sample: "Turn 1 core idea into 5 formats (Vertical Reel/Short, Carousel, 3 Pinterest Pins, Facebook/Story post & Guide). Includes 2-Phase High-Retention Scriptwriting, Character DNA Lock, FFmpeg 9:16 automation, and anti-paywall multi-platform publishing rules."
     },
     "adgswa": {
-      title: "3-in-1 €0-Hosting Website Templates Pack + Pro Pass — €4.99",
-      badge: "Templates + Bonus Pro Pass · EN + PT",
+      title: "3-in-1 €0-Hosting Website Templates Pack — FREE",
+      badge: "Free Templates · EN + PT",
       img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/adgswa",
       files: [
@@ -40,12 +40,12 @@
         "02_Local_Business_WhatsApp.html (Local business landing page with 1-click WhatsApp CTA)",
         "03_Freelancer_Portfolio.html (Clean freelancer & creative studio portfolio showcase)",
         "Setup_Guide_EN_PT.html (Step-by-step EN + PT €0 GitHub Pages & Netlify deploy guide)",
-        "🎁 Bonus: 1-Month All-Apps Pro Pass (Watermark-free exports across all 15 Studio Apps!)"
+        "🎁 Bonus: 100% Free Watermark-Free Exports across all 15 Studio Apps!"
       ],
-      sample: "Launch a fast, €0/month website in minutes with 3 ready-to-edit single-file HTML templates (Creator Hub, Local Business WhatsApp, and Freelancer Portfolio), bilingual EN + PT setup guide, plus a Bonus 1-Month All-Apps Pro Pass!"
+      sample: "Launch a fast, €0/month website in minutes with 3 ready-to-edit single-file HTML templates (Creator Hub, Local Business WhatsApp, and Freelancer Portfolio), plus a bilingual EN + PT setup guide — 100% Free!"
     },
     "ai-zero-to-pro-course": {
-      title: "AI From Zero to Pro (Beginner Course) — €2.99",
+      title: "AI From Zero to Pro (Beginner Course) — FREE",
       badge: "Level 1 · EN + PT · 84 KB",
       img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/ai-zero-to-pro-course",
@@ -57,7 +57,7 @@
       sample: "Built for absolute beginners: click-by-click setup of ChatGPT, Claude, Gemini & Grok, annotated screen map explaining every button, Before/After chat comparisons, 6 worked real-life tutorials (utility bill PDF, tricky email, fridge dinner, trip plan, CV & interview), and a bridge into AI Agents."
     },
     "ai-agents-advanced-course": {
-      title: "Build Anything With AI Agents (Advanced) — €4.99",
+      title: "Build Anything With AI Agents (Advanced) — FREE",
       badge: "Level 2 · EN + PT · 102 KB",
       img: "assets/guide-workflow.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/ai-agents-advanced-course",
@@ -71,7 +71,7 @@
       sample: "Step-by-step installation (Git, Python, Node, Antigravity, Claude Code CLI, FFmpeg), deploying €0 GitHub Pages websites in 6 Git commands, FFmpeg concat/crop/ducking explained flag-by-flag, creating a Telegram bot via @BotFather, and the 4-Pillar Agent Control Method."
     },
     "local-ai-video-wan22": {
-      title: "Local AI Video Starter Kit (Wan 2.2) — €3.99",
+      title: "Local AI Video Starter Kit (Wan 2.2) — FREE",
       badge: "Pro Kit · EN + PT · 75 KB",
       img: "assets/guide-workflow.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/local-ai-video-wan22",
@@ -83,7 +83,7 @@
       sample: "Exact ComfyUI + Manager + GGUF/TeaCache/VHS installation, exact model folder paths for Q4_K_M/Q5_K_M/Q8_0, 8–24 GB VRAM settings table, Before/After camera prompts, and CUDA OOM troubleshooting."
     },
     "studio-narration-audio-kit": {
-      title: "Studio Narration & Audio Mastering Kit — €2.99",
+      title: "Studio Narration & Audio Mastering Kit — FREE",
       badge: "Pro Kit · EN + PT · 54 KB",
       img: "assets/guide-voice.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/studio-narration-audio-kit",
@@ -96,7 +96,7 @@
       sample: "2-minute FFmpeg setup, exact ElevenLabs human-cadence recipe (Stability 45-55%, Similarity 75-80%, break tags), line-by-line -14 LUFS & sidechain ducking filter breakdown, and clipping/muffled-voice troubleshooting."
     },
     "creator-traffic-pinterest-kit": {
-      title: "Creator Traffic Flywheel (Pinterest SEO) — €2.99",
+      title: "Creator Traffic Flywheel (Pinterest SEO) — FREE",
       badge: "Pro Kit · EN + PT · 92 KB",
       img: "assets/guide-workflow.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/creator-traffic-pinterest-kit",
@@ -109,7 +109,7 @@
       sample: "Click-by-click Pinterest Business setup, 1000x1500 Pin design anatomy, 30-minute weekly batching workflow, interactive Pin SEO Title/Description generator, and 0-impression troubleshooting."
     },
     "consistent-character-flux-bible": {
-      title: "Consistent Character & Flux Prompt Bible — €2.99",
+      title: "Consistent Character & Flux Prompt Bible — FREE",
       badge: "Pro Kit · EN + PT · 65 KB",
       img: "assets/covers/10_cover.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/consistent-character-flux-bible",
@@ -121,7 +121,7 @@
       sample: "6-Block Character DNA Lock methodology, interactive DNA builder widget, Flux.1 + PuLID/IP-Adapter diagram, 35mm/50mm/85mm lens & lighting cheat sheet, and fixing plastic skin / face drift."
     },
     "minimalist-desk-smart-travel": {
-      title: "Minimalist Desk & Smart Travel Blueprint — €2.99",
+      title: "Minimalist Desk & Smart Travel Blueprint — FREE",
       badge: "Pro Kit · EN + PT · 69 KB",
       img: "assets/guide-desk.jpg",
       buy: "https://miaaivirtual.gumroad.com/l/minimalist-desk-smart-travel",
@@ -154,7 +154,7 @@
           <div style="font-size:12px;font-weight:800;text-transform:uppercase;color:#38bdf8;margin-bottom:6px;">📦 Exact Files Inside the ZIP:</div>
           <ul id="kp-files" style="margin:0 0 20px;padding-left:18px;font-size:13.5px;line-height:1.65;color:#e2e8f0;"></ul>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
-            <a id="kp-buy" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#38bdf8,#a78bfa);color:#050810;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none;font-size:14.5px;">Get Instant Download on Gumroad →</a>
+            <a id="kp-buy" href="#" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#38bdf8,#a78bfa);color:#050810;font-weight:800;padding:12px 22px;border-radius:999px;text-decoration:none;font-size:14.5px;">Download Free Kit (FREE) →</a>
             <span style="font-size:12px;color:#94a3b8;">Offline EN + PT · PDF-ready · Support: miavirtual26@gmail.com</span>
           </div>
         </div>

@@ -673,7 +673,7 @@
         <div class="section-label"><span>3. Track Info &amp; Accent Color</span></div>
         <div class="field">
           <label for="artist-input">Artist Name</label>
-          <input id="artist-input" type="text" value="MIA AI · L81 STUDIO" maxlength="48" />
+          <input id="artist-input" type="text" value="MIA AI · FUTURE STUDIO" maxlength="48" />
         </div>
         <div class="field">
           <label for="title-input">Track Title</label>
@@ -692,21 +692,17 @@
         </div>
       </section>
 
-      <!-- 4. PRO LICENSE KEY UNLOCK -->
-      <section id="pro-box" class="panel pro-box">
-        <div class="section-label" style="color:#fbbf24;gap:8px;flex-wrap:wrap;">
-          <span id="pro-heading">✨ Unlock Watermark-Free Pro Export</span>
-          <span id="pro-pill" style="font-size:10.5px;color:#fcd34d;margin-left:auto;">FREE MODE</span>
+      <!-- 4. 100% FREE EXPORT -->
+      <section id="pro-box" class="panel pro-box unlocked">
+        <div class="section-label" style="color:#34d399;gap:8px;flex-wrap:wrap;">
+          <span id="pro-heading">✓ 100% Free Export</span>
+          <span id="pro-pill" style="font-size:10.5px;color:#6ee7b7;margin-left:auto;">WATERMARK-FREE</span>
         </div>
         <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;">
-          Free exports include a semi-transparent anti-crop preview watermark (<code style="color:#7dd3fc;">miaaivirtual.github.io</code>). Enter your Pro Pass key to export 100% watermark-free.
+          All exports on Mia AI Studio are 100% free and watermark-free — no account, no paywall, runs locally in your browser.
         </p>
-        <div class="pro-row">
-          <input id="pro-key-input" type="text" placeholder="Enter your Pro Pass key..." />
-          <button id="pro-unlock-btn" class="btn btn-ghost" type="button" style="flex-shrink:0;">Unlock</button>
-        </div>
         <div id="pro-status" class="pro-status">
-          Need a Pro Pass? <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">Get Pro Pass on Gumroad →</a>
+          <strong style="color:#6ee7b7;">Free Access active!</strong> Your exported videos are 100% watermark-free.
         </div>
       </section>
     </aside>
@@ -808,7 +804,7 @@
         bgImage: null,
         hasFile: false,
         synthRunning: false,
-        proUnlocked: false,
+        proUnlocked: true,
         recording: false,
         recStartTime: 0,
         frameCount: 0
@@ -1221,35 +1217,22 @@
         }
         return (x >>> 0).toString(16);
       }
-      const VALID_KEY_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
-      function applyProUnlock(unlocked, message) {
-        state.proUnlocked = unlocked;
-        if (unlocked) {
-          proBox.classList.add('unlocked');
-          proHeading.textContent = '✓ Pro Export Unlocked';
-          proHeading.parentElement.style.color = '#34d399';
+      function applyProUnlock() {
+        state.proUnlocked = true;
+        if (proBox) proBox.classList.add('unlocked');
+        if (proHeading) {
+          proHeading.textContent = '✓ 100% Free Export';
+          if (proHeading.parentElement) proHeading.parentElement.style.color = '#34d399';
+        }
+        if (proPill) {
           proPill.textContent = 'WATERMARK-FREE';
           proPill.style.color = '#6ee7b7';
-          proStatus.innerHTML = message || '<strong style="color:#6ee7b7;">Pro Pass active!</strong> Your exported videos are 100% watermark-free.';
-        } else if (message) {
-          proStatus.innerHTML = message;
+        }
+        if (proStatus) {
+          proStatus.innerHTML = '<strong style="color:#6ee7b7;">Free Access active!</strong> Your exported videos are 100% watermark-free.';
         }
       }
-
-      if (localStorage.getItem('mia_viz_pro_unlocked') === '1' || localStorage.getItem('mia_viz_pro_v1') === '1') {
-        applyProUnlock(true);
-      }
-
-      proUnlockBtn.addEventListener('click', function () {
-        const val = (proKeyInput.value || '').trim().toUpperCase();
-        if (VALID_KEY_HASHES.indexOf(hashProKey(val)) !== -1) {
-          localStorage.setItem('mia_viz_pro_unlocked', '1');
-          localStorage.setItem('mia_viz_pro_v1', '1');
-          applyProUnlock(true);
-        } else {
-          applyProUnlock(false, '<span style="color:#fda4af;">Invalid key.</span> Check your Gumroad receipt or <a class="pro-link" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener noreferrer">get your Pro Pass on Gumroad →</a>');
-        }
-      });
+      applyProUnlock();
 
       // Video Export (MediaRecorder: Canvas 30fps + Web Audio MediaStreamAudioDestinationNode)
       function pickMimeType() {

@@ -502,12 +502,12 @@
     <div class="pro-bar" id="proBar">
       <div class="pro-bar-left">
         <span class="pro-pill" id="proStatusPill">FREE MODE</span>
-        <span id="proStatusText">Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. Unlock Pro Pass to remove it 100%.</span>
+        <span id="proStatusText">Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. 100% Free Export — no watermark on it 100%.</span>
       </div>
       <div class="pro-bar-right" id="proControls">
-        <input class="pro-input" id="proCodeInput" type="text" placeholder="Enter your Pro Pass key..." autocomplete="off" />
+        <input class="pro-input" id="proCodeInput" type="text" placeholder="100% Free — no key needed" autocomplete="off" />
         <button class="pro-btn" id="proUnlockBtn" type="button">Unlock</button>
-        <a class="pro-cta" href="https://miaaivirtual.gumroad.com/l/mia-studio-pro-pass" target="_blank" rel="noopener">Get Pro Pass (Included w/ Kit) →</a>
+        <a class="pro-cta" href="academy.html" target="_blank" rel="noopener">Explore Mia AI Academy (Free) →</a>
         <span class="pro-msg" id="proMsg"></span>
       </div>
     </div>
@@ -685,7 +685,7 @@
       'use strict';
 
       /* =====================================================================
-         1. PRO PASS UNLOCK (FNV-1a hash + dual localStorage keys)
+         1. FREE EXPORT UNLOCK STATE
          ===================================================================== */
       const PRO_KEYS = ['mia_viz_pro_unlocked', 'mia_viz_pro_v1'];
       const PRO_HASHES = ['c89a4c71', '12eedaad', 'a9818ad3'];
@@ -714,12 +714,12 @@
         if (proUnlocked) {
           proBar.classList.add('unlocked');
           proStatusPill.textContent = 'PRO UNLOCKED ✓';
-          proStatusText.innerHTML = 'Pro Pass active — 300 DPI PNG &amp; PDF watermark <strong>100% removed</strong>.';
+          proStatusText.innerHTML = '100% Free Export active — 300 DPI PNG &amp; PDF watermark <strong>100% removed</strong>.';
           proControls.style.display = 'none';
         } else {
           proBar.classList.remove('unlocked');
           proStatusPill.textContent = 'FREE MODE';
-          proStatusText.innerHTML = 'Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. Unlock Pro Pass to remove it 100%.';
+          proStatusText.innerHTML = 'Free exports include a repeating <strong>miaaivirtual.github.io</strong> watermark. 100% Free Export — no watermark on it 100%.';
           proControls.style.display = 'flex';
         }
       }
