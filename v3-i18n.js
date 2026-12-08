@@ -27,7 +27,100 @@
       'Audio & SFX': 'Áudio & SFX',
       'Kits': 'Kits',
       'Gaming': 'Gaming',
-      'Live · 21:45': 'Direto · 21:45',
+      'Community Forum': 'Fórum da Comunidade',
+      'Advertise / Sponsor': 'Publicidade / Patrocínios',
+      'Terms': 'Termos',
+      'Live · 22:00': 'Direto · 22:00',
+
+      // v4.0 Futuristic HUD & Homepage
+      '100% FREE FOREVER': '100% GRÁTIS PARA SEMPRE',
+      'ZERO WATERMARKS': 'ZERO MARCAS DE ÁGUA',
+      'SCAM SHIELD ACTIVE': 'SCAM SHIELD ATIVO',
+      'DAILY LIVE': 'DIRETO DIÁRIO',
+      'Mia AI Academy & Community Hub · 100% Free Forever': 'Mia AI Academy & Comunidade · 100% Grátis para Sempre',
+      'Learn AI, Stay Safe Online & Use ': 'Aprende IA, Protege-te Online & Usa ',
+      '15+ Free Tools': '15+ Ferramentas Grátis',
+      ' — 100% Free Forever': ' — 100% Grátis para Sempre',
+      'Practical step-by-step AI guides for everyday people, Scam Shield to protect your family from phishing and deepfakes (EN & PT), 15 private browser studio apps with zero watermarks, and a welcoming community forum.':
+        'Guias práticos passo a passo de IA para o dia-a-dia, Scam Shield para proteger a tua família de burlas e deepfakes (EN & PT), 15 apps privadas no browser sem marcas de água e um fórum de entreajuda.',
+      'MIA.OS SPATIAL HUB · ONLINE': 'MIA.OS HUB ESPACIAL · ONLINE',
+      'Mia AI Academy & Hub': 'Mia AI Academy & Hub',
+      'Zero Paywalls · Zero Watermarks · Built for Everyone': 'Sem Paywalls · Sem Marcas de Água · Feito para Todos',
+      'Start Free →': 'Começar Grátis →',
+
+      // Stats Strip
+      '25+ Guides': '25+ Guias',
+      'Step-by-step tutorials for all ages': 'Tutoriais passo a passo para todas as idades',
+      '15 Studios': '15 Estúdios',
+      'Free Browser Apps': 'Apps Grátis no Browser',
+      '100% private · zero watermarks': '100% privado · zero marcas de água',
+      'EN & PT Shield': 'Escudo EN & PT',
+      'Scam & Deepfake Check': 'Verificador de Burlas',
+      'MB WAY, SMS & WhatsApp protection': 'Proteção MB WAY, SMS & WhatsApp',
+      '€0 Forever': '0 € para Sempre',
+      'Open Creative Vault': 'Biblioteca Criativa Aberta',
+      'Overlays, 3D LUTs, SFX & Kits': 'Overlays, LUTs 3D, SFX & Kits',
+
+      // 4 Flagship Pillars
+      '4 Core Pillars · 100% Free Forever': '4 Pilares · 100% Grátis para Sempre',
+      'Everything You Need to Learn, Protect & Create': 'Tudo o Que Precisas Para Aprender, Proteger & Criar',
+      'No subscriptions, no hidden upsells. Every guide, safety check, and browser tool is open to everyone.':
+        'Sem subscrições nem truques escondidos. Cada guia, verificador de burlas e ferramenta está aberta a toda a gente.',
+      '25+ step-by-step guides covering ChatGPT, Claude, Gemini, local AI, prompting, image/video creation & daily workflows.':
+        '25+ guias passo a passo de ChatGPT, Gemini, segurança digital, telemóvel/PC, criação visual e dicas práticas do dia-a-dia.',
+      '25+ Free Guides →': 'Abrir 25+ Guias Grátis →',
+      'Protect your family from MB WAY, WhatsApp, SMS phishing, fake banks & AI voice cloning scams with instant red-flag checks.':
+        'Protege a tua família de burlas MB WAY, WhatsApp, SMS dos CTT/Via Verde, bancos falsos e clonagem de voz IA em segundos.',
+      'Open Scam Shield →': 'Abrir Scam Shield →',
+      '15 Free Browser Studios': '15 Estúdios Grátis no Browser',
+      'Audio Visualizer, Print Studio, QR Designer, Invoice PDF, Thumbnail Maker, Logo & CV builders — runs 100% locally.':
+        'Visualizador de Áudio, Print Studio, QR Code, Faturas PDF, Capas, Logótipos e Currículos — corre 100% local e privado.',
+      'Launch 15 Free Apps →': 'Abrir 15 Apps Grátis →',
+      'GOOGLE LOGIN': 'LOGIN GOOGLE',
+      'Sign in with Google to ask AI questions, share scam alerts, post helpful tips, and learn together with fellow members.':
+        'Entra com o Google para tirar dúvidas de IA, partilhar alertas de burlas, trocar dicas e aprender em comunidade.',
+      'Join the Forum →': 'Entrar no Fórum →',
+
+      // Meet Echo
+      "Mia's Inner Voices · Live & Reels": 'As Vozes Interiores da Mia · Diretos & Reels',
+      'Meet Echo — Team Angel 😇 vs Team Devil 😈': 'Conhece o Echo — Equipa Anjo 😇 vs Equipa Diabo 😈',
+      'Every night on Live & across Shorts, Mia settles the clash between tempting shortcuts and real AI strategy.':
+        'Todas as noites em Direto e nos Shorts, a Mia decide o duelo entre atalhos tentadores e estratégias reais.',
+      'Team Devil · Chaos Mode': 'Equipa Diabo · Modo Caos',
+      'Echo Devil 😈': 'Echo Diabo 😈',
+      'Sarcastic, skeptical, and always tempting you with lazy shortcuts, viral hype, and zero-effort myths.':
+        'Sarcástico, cético e sempre a tentar-te com atalhos preguiçosos, armadilhas e mitos fáceis.',
+      'Team Angel · Strategy Mode': 'Equipa Anjo · Modo Estratégia',
+      'Echo Angel 😇': 'Echo Anjinha 😇',
+      'Sharp, honest, and practical — cutting through the noise with real AI workflows, free tools, and steps that work.':
+        'Direta, honesta e prática — corta o ruído com factos reais, ferramentas gratuitas e passos que funcionam.',
+
+      // Free Creative Vault
+      'Free Community Vault · €0 Forever': 'Biblioteca Gratuita da Comunidade · 0 € para Sempre',
+      'Free Creative Vault for Creators & Learners': 'Biblioteca Criativa Grátis para Criadores & Estudantes',
+      'Every overlay pack, 3D LUT, DMCA-safe audio track, and creator course in our vault is 100% free to download for the community.':
+        'Todos os packs de overlays, LUTs 3D, faixas de áudio sem direitos e cursos da nossa biblioteca são 100% grátis para a comunidade.',
+      '10 Digital Kits': '10 Kits Digitais',
+      'Courses & Creator Kits': 'Cursos & Kits de Criador',
+      'Open Free Vault →': 'Abrir Biblioteca Grátis →',
+      'Preview & Download →': 'Ver & Descarregar →',
+      'Compare Before / After →': 'Comparar Antes / Depois →',
+      'Listen & Download →': 'Ouvir & Descarregar →',
+      'Free Community Vault · 100% Free Forever': 'Biblioteca da Comunidade · 100% Grátis para Sempre',
+      'All-4-Themes Streamer Overlay Mega Bundle': 'Mega Pack de Overlays para Stream (4 Temas)',
+      'Live Interactive Preview': 'Pré-Visualização Interativa',
+      'Mia AI Academy & Community Hub · 100% Free Forever · Learn AI, Stay Safe Online & Create Without Limits':
+        'Mia AI Academy & Comunidade · 100% Grátis para Sempre · Aprende IA, Protege-te Online & Cria Sem Limites',
+
+      // Sponsor Page
+      'Sponsor Mia AI Academy': 'Patrocinar a Mia AI Academy',
+      'Put Your Brand in Front of a ': 'Coloca a Tua Marca Perante um Público de ',
+      'High-Trust Tech & Safety': 'Tecnologia & Segurança Digital',
+      ' Audience': ' de Alta Confiança',
+      'Direct Sponsorship Inquiries': 'Contactos Diretos de Patrocínio',
+      'Want to Sponsor a Tool, Guide, or Live Episode?': 'Queres Patrocinar uma Ferramenta, Guia ou Direto?',
+      'Email Partnerships →': 'Enviar Email de Parceria →',
+      'Contact Page': 'Página de Contacto',
 
       // Home Hero
       "Mia's Corner · Creator Studio & Store": "Mia's Corner · Estúdio & Loja de Criadores",
@@ -492,7 +585,7 @@
     const sw = document.createElement('div');
     sw.className = 'v3-lang-switch';
     sw.setAttribute('aria-label', 'Language Selector');
-    ['en', 'pt', 'es'].forEach(code => {
+    ['en', 'pt'].forEach(code => {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'v3-lang-btn';
@@ -542,11 +635,9 @@
     const saved = localStorage.getItem('mia_lang');
     const urlLang = new URLSearchParams(location.search).get('lang');
     let initial = urlLang || saved;
-    if (!initial) {
+    if (!initial || (initial !== 'en' && initial !== 'pt')) {
       const nav = (navigator.language || 'en').toLowerCase();
-      if (nav.startsWith('pt')) initial = 'pt';
-      else if (nav.startsWith('es')) initial = 'es';
-      else initial = 'en';
+      initial = nav.startsWith('pt') ? 'pt' : 'en';
     }
     applyLang(initial);
     updateLiveBadges(initial);
