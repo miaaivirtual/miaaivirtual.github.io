@@ -10,8 +10,8 @@
 // CONFIGURATION — Paste your Supabase Free Tier credentials here to go Live!
 // (See supabase_forum_schema.sql for 3-minute setup instructions)
 // ----------------------------------------------------------------------------
-const SUPABASE_URL = 'YOUR_SUPABASE_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+const SUPABASE_URL = 'https://bmpvinhoaarzkjwjdxzg.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_UMr2ArK0oH_0NjHchTs0IQ_BbSglJRl';
 
 const STORAGE_KEYS = {
   threads: 'mia_community_v1_threads',
