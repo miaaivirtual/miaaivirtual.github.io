@@ -1,10 +1,1 @@
-# Mia AI Academy & Community Hub — Authorized Digital Sellers (ads.txt)
-# Ready-to-activate Google AdSense template.
-#
-# HOW TO ACTIVATE:
-# 1. Once your Google AdSense account is approved, find your Publisher ID (pub-XXXXXXXXXXXXXXXX).
-# 2. Uncomment the line below (remove the leading "# ") and replace pub-XXXXXXXXXXXXXXXX with your real Publisher ID.
-# 3. Commit & push this file to the root of your GitHub Pages repository so it is live at:
-#    https://miaaivirtual.github.io/ads.txt
-#
-# google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+google.com, pub-0441684522112180, DIRECT, f08c47fec0942fa0
