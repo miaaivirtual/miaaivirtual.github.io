@@ -1,0 +1,7 @@
+name = "mia-pro-pass-verify"
+main = "pro-pass-verify.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+GUMROAD_PRODUCT_PERMALINK = "mia-studio-pro-pass"
+GUMROAD_PRODUCT_ID = "jNBUEvaI2_d2se6q5MwDyA=="

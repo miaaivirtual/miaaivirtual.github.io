@@ -6,6 +6,21 @@
     pt: {
       // Top Nav
       'Home': 'Início',
+      'Academy': 'Academia',
+      'Scam Shield': 'Escudo Anti-Burla',
+      'Free Apps': 'Apps Grátis',
+      'Community': 'Comunidade',
+      'Free Vault': 'Cofre Grátis',
+      '100% FREE': '100% GRÁTIS',
+      'Download Free →': 'Descarregar Grátis →',
+      'Download Free (€0) →': 'Descarregar Grátis (€0) →',
+      'Explore 25+ Free Tutorials →': 'Explorar 25+ Tutoriais Grátis →',
+      'Try Scam Shield 🛡️': 'Testar Escudo Anti-Burla 🛡️',
+      'Join Community Forum': 'Entrar no Fórum da Comunidade',
+      'About': 'Sobre',
+      'Contact': 'Contacto',
+      'Privacy Policy': 'Política de Privacidade',
+      'Terms of Use': 'Termos de Utilização',
       'Studio Apps': 'Apps Studio',
       'Overlays': 'Overlays',
       'LUTs': 'LUTs',
@@ -197,6 +212,21 @@
     es: {
       // Top Nav
       'Home': 'Inicio',
+      'Academy': 'Academia',
+      'Scam Shield': 'Escudo Anti-Estafas',
+      'Free Apps': 'Apps Gratis',
+      'Community': 'Comunidad',
+      'Free Vault': 'Bóveda Gratis',
+      '100% FREE': '100% GRATIS',
+      'Download Free →': 'Descargar Gratis →',
+      'Download Free (€0) →': 'Descargar Gratis (€0) →',
+      'Explore 25+ Free Tutorials →': 'Explorar 25+ Tutoriales Gratis →',
+      'Try Scam Shield 🛡️': 'Probar Escudo Anti-Estafas 🛡️',
+      'Join Community Forum': 'Unirse al Foro Comunitario',
+      'About': 'Acerca de',
+      'Contact': 'Contacto',
+      'Privacy Policy': 'Política de Privacidad',
+      'Terms of Use': 'Términos de Uso',
       'Studio Apps': 'Apps Studio',
       'Overlays': 'Overlays',
       'LUTs': 'LUTs',
@@ -476,6 +506,37 @@
     navInner.appendChild(wrap);
   }
 
+  function lisbon22ToLocal() {
+    try {
+      const now = new Date();
+      // Compute Europe/Lisbon offset dynamically (handles WET UTC+0 and WEST UTC+1 automatically)
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Europe/Lisbon',
+        year: 'numeric', month: '2-digit', day: '2-digit',
+        hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(now);
+      const get = t => Number((parts.find(p => p.type === t) || {}).value || 0);
+      const lisbonNowAsUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+      const offsetMs = lisbonNowAsUtc - Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), now.getUTCHours(), now.getUTCMinutes());
+      const targetUtcMs = Date.UTC(get('year'), get('month') - 1, get('day'), 22, 0) - offsetMs;
+      const d = new Date(targetUtcMs);
+      const hhmm = new Intl.DateTimeFormat(undefined, { hour: '2-digit', minute: '2-digit', hour12: false }).format(d);
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      return { hhmm, tz };
+    } catch (e) {
+      return { hhmm: '22:00', tz: 'Europe/Lisbon' };
+    }
+  }
+
+  function updateLiveBadges(lang) {
+    const info = lisbon22ToLocal();
+    const label = lang === 'pt' ? 'Direto' : (lang === 'es' ? 'En vivo' : 'Live');
+    document.querySelectorAll('.v3-live').forEach(el => {
+      el.textContent = `${label} · ${info.hhmm}`;
+      el.title = `22:00 Europe/Lisbon → ${info.hhmm}${info.tz ? ' (' + info.tz + ')' : ''}`;
+    });
+  }
+
   function init() {
     mountSwitcher();
     const saved = localStorage.getItem('mia_lang');
@@ -488,6 +549,10 @@
       else initial = 'en';
     }
     applyLang(initial);
+    updateLiveBadges(initial);
+    document.querySelectorAll('.v3-lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => updateLiveBadges(btn.dataset.lang || 'en'));
+    });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

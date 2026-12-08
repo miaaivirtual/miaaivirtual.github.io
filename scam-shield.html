@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Shield 🛡️ Free SMS, WhatsApp &amp; Link Checker · Mia AI Academy</title>
+  <meta name="description" content="100% free, 100% private in-browser Scam Shield analyzer. Paste any suspicious SMS, WhatsApp message, email, or link to detect MB Way, CTT, Olá Mãe, and AI voice scams instantly." />
+  <meta property="og:title" content="Scam Shield 🛡️ Free Message &amp; Link Checker" />
+  <meta property="og:description" content="Check suspicious SMS, WhatsApp messages, and links 100% locally in your browser — zero data sent to any server." />
+  <meta property="og:image" content="https://miaaivirtual.github.io/assets/mia-hero.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
+  <style>
+    .ss-hero {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(239, 68, 68, 0.07), rgba(168, 85, 247, 0.09));
+      border: 1px solid var(--border-hi);
+      border-radius: 26px;
+      padding: 32px;
+    }
+    .ss-hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .ss-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(5, 8, 20, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .lang-btn.active { background: var(--cyan); color: #050814; }
+    .text-size-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .text-size-btn.active,
+    .text-size-btn:hover {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+    }
+
+    .privacy-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      font-size: 12.8px;
+      font-weight: 700;
+    }
+
+    /* Main Workspace Grid */
+    .ss-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 26px;
+      margin-top: 28px;
+      align-items: start;
+    }
+    .ss-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .ss-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+    .ss-textarea {
+      width: 100%;
+      min-height: 175px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #060b19;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15.5px;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .ss-textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+
+    .ss-examples-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: var(--muted);
+      margin: 18px 0 10px;
+    }
+    .ss-examples {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+    }
+    .ss-ex-btn {
+      text-align: left;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .16s ease;
+    }
+    .ss-ex-btn:hover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      transform: translateY(-1px);
+    }
+    .ss-btn-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+
+    /* Risk Meter */
+    .risk-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .risk-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .risk-low      { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .risk-caution  { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .risk-high     { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5); }
+    .risk-critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.65); }
+
+    .meter-track {
+      height: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width .35s ease, background .25s ease;
+    }
+
+    /* Highlighted Preview */
+    .hl-preview {
+      background: #060b19;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin-bottom: 18px;
+    }
+    .hl-mark {
+      background: rgba(239, 68, 68, 0.28);
+      color: #fecaca;
+      border-bottom: 2px solid #ef4444;
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+
+    /* Flags List */
+    .flags-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .flag-item {
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      border-radius: 13px;
+      padding: 12px 14px;
+    }
+    .flag-item.warn {
+      background: rgba(251, 191, 36, 0.08);
+      border-color: rgba(251, 191, 36, 0.3);
+    }
+    .flag-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fecaca;
+      margin-bottom: 3px;
+    }
+    .flag-item.warn .flag-title { color: #fde68a; }
+    .flag-desc { font-size: 13.5px; color: #cbd5e1; line-height: 1.5; }
+
+    /* Trio Verdict */
+    .verdict-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+    .v-card {
+      border-radius: 14px;
+      padding: 13px 15px;
+      border: 1px solid var(--border);
+    }
+    .v-card strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      margin-bottom: 4px;
+    }
+    .v-card p { font-size: 14px; color: #e2e8f0; line-height: 1.55; }
+    .v-devil { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.35); }
+    .v-devil strong { color: #fca5a5; }
+    .v-angel { background: rgba(52, 211, 153, 0.09); border-color: rgba(52, 211, 153, 0.35); }
+    .v-angel strong { color: #6ee7b7; }
+    .v-mia   { background: linear-gradient(135deg, rgba(56, 189, 248, 0.13), rgba(168, 85, 247, 0.13)); border-color: rgba(56, 189, 248, 0.45); }
+    .v-mia strong { color: var(--cyan); }
+
+    /* Action Plan */
+    .action-plan {
+      background: rgba(17, 25, 48, 0.78);
+      border: 1px solid var(--border-hi);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .action-plan h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+    .action-plan ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #e2e8f0;
+      font-size: 14.3px;
+      line-height: 1.55;
+    }
+
+    .ss-idle {
+      text-align: center;
+      padding: 40px 18px;
+      color: var(--muted);
+    }
+    .ss-idle-icon {
+      font-size: 48px;
+      margin-bottom: 10px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .footer-links a { color: var(--muted); font-weight: 600; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    body.large-text .ss-textarea { font-size: 18.5px; }
+    body.large-text .flag-desc,
+    body.large-text .v-card p,
+    body.large-text .action-plan ol,
+    body.large-text .hl-preview { font-size: 17.5px; line-height: 1.7; }
+
+    @media (max-width: 960px) {
+      .ss-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .ss-examples { grid-template-columns: 1fr; }
+      .ss-hero { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia" />
+        <span>Mia AI Academy</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="academy.html">Academy</a>
+        <a class="active" href="scam-shield.html">Scam Shield</a>
+        <a href="apps.html">Free Apps</a>
+        <a href="community.html">Community</a>
+        <a href="kits.html">Free Vault</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 22:00</a>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <!-- HERO -->
+    <section class="ss-hero">
+      <div class="ss-hero-top">
+        <div>
+          <div class="v3-kicker" id="ui-kicker">🛡️ Free Interactive Scam Shield</div>
+          <h1 class="v3-h1" id="ui-h1">Check Any Suspicious <span class="v3-grad">SMS, WhatsApp or Link</span></h1>
+          <p class="v3-sub" id="ui-sub" style="margin-top:12px;">
+            Paste a strange message, email, or web link below. Scam Shield checks 20+ real fraud patterns (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone &amp; phishing links) in milliseconds.
+          </p>
+          <div class="privacy-pill" id="ui-privacy">
+            🔒 100% Private · Runs locally in your browser — zero data is ever sent to any server
+          </div>
+        </div>
+
+        <div class="ss-controls">
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">🇬🇧 EN</button>
+            <button type="button" class="lang-btn" data-lang="pt">🇵🇹 PT-PT</button>
+          </div>
+          <button type="button" class="text-size-btn" id="textSizeBtn" aria-pressed="false">
+            <span>A+</span> <span id="ui-large-label">Large Text</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZER WORKSPACE -->
+    <section class="ss-grid">
+      <!-- LEFT: INPUT & TEST EXAMPLES -->
+      <div class="ss-panel">
+        <div class="ss-label">
+          <span id="ui-input-label">Paste Suspicious Text or Link</span>
+          <span style="font-size:12px;color:var(--muted);font-weight:600;" id="charCount">0 chars</span>
+        </div>
+
+        <textarea id="msgInput" class="ss-textarea" placeholder="Paste the SMS, WhatsApp message, email, or URL here (do NOT click the link first)..."></textarea>
+
+        <div class="ss-btn-row">
+          <button type="button" class="v3-btn v3-btn-primary" id="analyzeBtn" style="flex:1;">🛡️ <span id="ui-analyze-btn">Analyze Now</span></button>
+          <button type="button" class="v3-btn v3-btn-ghost" id="clearBtn"><span id="ui-clear-btn">Clear</span></button>
+        </div>
+
+        <div class="ss-examples-label" id="ui-ex-heading">Try a Real Scam Example (1-Click):</div>
+        <div class="ss-examples">
+          <button type="button" class="ss-ex-btn" data-example="mbway" id="ex-mbway">💳 MB Way / OLX Code</button>
+          <button type="button" class="ss-ex-btn" data-example="olamae" id="ex-olamae">💬 "Olá Mãe" WhatsApp</button>
+          <button type="button" class="ss-ex-btn" data-example="ctt" id="ex-ctt">📦 Fake CTT €1.99 SMS</button>
+          <button type="button" class="ss-ex-btn" data-example="voice" id="ex-voice">📞 AI Voice Clone Call</button>
+        </div>
+
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--muted);" id="ui-share-hint">Protect your family — share this free tool in your WhatsApp group:</span>
+          <button type="button" class="v3-btn v3-btn-amber" id="shareFamilyBtn" style="padding:10px 16px;font-size:13px;">
+            👨‍👩‍👧‍👦 <span id="ui-share-btn">Share with Parents / Grandparents</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: LIVE RESULTS PANEL -->
+      <div class="ss-panel" id="resultPanel" aria-live="polite">
+        <div class="ss-idle" id="idleState">
+          <div class="ss-idle-icon">🛡️</div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;color:var(--text);margin-bottom:8px;" id="ui-idle-title">Ready to Scan</h3>
+          <p style="font-size:14.5px;max-width:380px;margin:0 auto;" id="ui-idle-sub">
+            Paste any suspicious SMS, WhatsApp text, or link on the left — or tap one of the 4 real examples to see Scam Shield in action.
+          </p>
+        </div>
+        <div id="resultContent" style="display:none;"></div>
+      </div>
+    </section>
+
+    <!-- ACADEMY SCAM GUIDES STRIP -->
+    <section class="v3-pro-strip">
+      <div>
+        <div class="v3-kicker" style="color:var(--cyan);" id="ui-foot-kicker">📚 Want the Full Step-by-Step Defense Playbook?</div>
+        <h2 class="v3-h2" id="ui-foot-title">Read All 6 Scam Shield Guides in Mia AI Academy</h2>
+        <p class="v3-sub" style="margin-top:6px;" id="ui-foot-sub">
+          Simple, 50+ friendly guides with printable checklists for AI voice clones, MB Way, Olá Mãe, CTT SMS, fake bank calls, and virus pop-ups.
+        </p>
+      </div>
+      <a class="v3-btn v3-btn-primary" href="academy.html#ai-voice-clone-scam" id="ui-foot-cta">Open Scam Guides →</a>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="footer-links">
+      <a href="about.html">About</a>
+      <a href="community.html">Community</a>
+      <a href="contact.html">Contact</a>
+      <a href="sponsor.html">Advertise / Sponsor</a>
+        <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>© 2026 Mia AI Academy · Scam Shield runs 100% locally in your browser (educational safety tool — always verify directly with official institutions)</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const UI = {
+        en: {
+          kicker: '🛡️ Free Interactive Scam Shield',
+          h1: 'Check Any Suspicious <span class="v3-grad">SMS, WhatsApp or Link</span>',
+          sub: 'Paste a strange message, email, or web link below. Scam Shield checks 20+ real fraud patterns (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone & phishing links) in milliseconds.',
+          privacy: '🔒 100% Private · Runs locally in your browser — zero data is ever sent to any server',
+          largeText: 'Large Text',
+          inputLabel: 'Paste Suspicious Text or Link',
+          placeholder: 'Paste the SMS, WhatsApp message, email, or URL here (do NOT click the link first)...',
+          analyzeBtn: 'Analyze Now',
+          clearBtn: 'Clear',
+          exHeading: 'Try a Real Scam Example (1-Click):',
+          exMbway: '💳 MB Way / OLX Code',
+          exOlamae: '💬 "Olá Mãe" WhatsApp',
+          exCtt: '📦 Fake CTT €1.99 SMS',
+          exVoice: '📞 AI Voice Clone Call',
+          shareHint: 'Protect your family — share this free tool in your WhatsApp group:',
+          shareBtn: 'Share with Parents / Grandparents',
+          shareCopied: 'Copied! Paste in WhatsApp',
+          idleTitle: 'Ready to Scan',
+          idleSub: 'Paste any suspicious SMS, WhatsApp text, or link on the left — or tap one of the 4 real examples to see Scam Shield in action.',
+          footKicker: '📚 Want the Full Step-by-Step Defense Playbook?',
+          footTitle: 'Read All 6 Scam Shield Guides in Mia AI Academy',
+          footSub: 'Simple, 50+ friendly guides with printable checklists for AI voice clones, MB Way, Olá Mãe, CTT SMS, fake bank calls, and virus pop-ups.',
+          footCta: 'Open Scam Guides →',
+          riskScore: 'Risk Score',
+          levels: {
+            low: 'LOW RISK',
+            caution: 'CAUTION',
+            high: 'HIGH RISK',
+            critical: 'CRITICAL SCAM'
+          },
+          highlightedTitle: 'Highlighted Red Flags in Message',
+          flagsTitle: 'Detected Warning Signs',
+          noFlagsTitle: 'No classic scam patterns detected',
+          noFlagsDesc: 'This text did not trigger our 21 automated scam rules—however, stay cautious if a stranger asks for money, codes, or personal info.',
+          devilTitle: '😈 Devil’s Angle (What the scammer wants)',
+          angelTitle: '😇 Angel’s Truth (Calm reality)',
+          miaTitle: '✨ Mia’s Verdict',
+          actionTitle: '🚨 3-Step Immediate Action Plan',
+          learnMore: 'Read Full Guide in Academy →',
+          shareMessage: '🛡️ Family Safety Tip: If you ever get a strange SMS (CTT, Via Verde, Bank) or WhatsApp ("Olá Mãe", MB Way), NEVER click the link or send money right away. Paste it into this 100% free & private Scam Shield checker first: '
+        },
+        pt: {
+          kicker: '🛡️ Escudo Anti-Burlas Interativo Grátis',
+          h1: 'Verifique Qualquer <span class="v3-grad">SMS, WhatsApp ou Link</span> Suspeito',
+          sub: 'Cole abaixo uma mensagem estranha, email ou link. O Escudo Anti-Burlas verifica mais de 20 padrões reais de fraude (MB Way, CTT, Via Verde, Olá Mãe, Voz IA e links falsos) em milissegundos.',
+          privacy: '🔒 100% Privado · Corre localmente no seu navegador — nenhum dado sai do seu dispositivo',
+          largeText: 'Letra Grande',
+          inputLabel: 'Cole a Mensagem ou Link Suspeito',
+          placeholder: 'Cole aqui o SMS, mensagem de WhatsApp, email ou link (NÃO carregue no link primeiro)...',
+          analyzeBtn: 'Analisar Agora',
+          clearBtn: 'Limpar',
+          exHeading: 'Teste um Exemplo Real de Burla (1 Clique):',
+          exMbway: '💳 Burla MB Way / OLX',
+          exOlamae: '💬 WhatsApp "Olá Mãe"',
+          exCtt: '📦 SMS Falso CTT 1,99 €',
+          exVoice: '📞 Clonagem de Voz IA',
+          shareHint: 'Proteja a sua família — partilhe esta ferramenta grátis no grupo de WhatsApp:',
+          shareBtn: 'Partilhar com Pais / Avós',
+          shareCopied: 'Copiado! Cole no WhatsApp',
+          idleTitle: 'Pronto para Analisar',
+          idleSub: 'Cole qualquer SMS, WhatsApp ou link suspeito à esquerda — ou toque num dos 4 exemplos reais para ver o Escudo Anti-Burlas em ação.',
+          footKicker: '📚 Quer o Guia Completo Passo a Passo?',
+          footTitle: 'Leia os 6 Guias Anti-Burlas na Mia AI Academy',
+          footSub: 'Guias simples (50+ Friendly) com checklists para clonagem de voz IA, MB Way, Olá Mãe, SMS CTT, chamadas falsas do banco e falsos vírus.',
+          footCta: 'Abrir Guias Anti-Burlas →',
+          riskScore: 'Índice de Risco',
+          levels: {
+            low: 'RISCO BAIXO',
+            caution: 'ATENÇÃO',
+            high: 'RISCO ALTO',
+            critical: 'BURLA CRÍTICA'
+          },
+          highlightedTitle: 'Sinais de Alerta Destacados na Mensagem',
+          flagsTitle: 'Sinais de Perigo Detetados',
+          noFlagsTitle: 'Nenhum padrão clássico de burla detetado',
+          noFlagsDesc: 'Este texto não ativou as nossas 21 regras automáticas — ainda assim, desconfie sempre se um desconhecido pedir dinheiro, códigos ou dados pessoais.',
+          devilTitle: '😈 Lado do Diabo (O que o burlão quer)',
+          angelTitle: '😇 Verdade do Anjo (A realidade calma)',
+          miaTitle: '✨ Veredito da Mia',
+          actionTitle: '🚨 Plano de Ação Imediato em 3 Passos',
+          learnMore: 'Ler Guia Completo na Academy →',
+          shareMessage: '🛡️ Dica de Segurança para a Família: Se receberem um SMS estranho (CTT, Via Verde, Banco) ou WhatsApp ("Olá Mãe", MB Way), NUNCA cliquem no link nem enviem dinheiro à pressa. Colem primeiro neste verificador grátis e privado: '
+        }
+      };
+
+      const EXAMPLES = {
+        mbway: {
+          en: 'Hi! I want to buy your sofa on OLX for €180 right now. I have a company MB Way account, so please go to a Multibanco ATM, select MB Way Adhesion, and type my phone number 912345678 and the 6-digit code to receive the money immediately!',
+          pt: 'Olá! Quero comprar já o seu sofá no OLX por 180€. Como pago por conta empresarial MB Way, por favor vá ao Multibanco, escolha MB Way Adesão e coloque o meu número 912345678 e o código de 6 dígitos para receber o dinheiro imediatamente!'
+        },
+        olamae: {
+          en: 'Hi Mom, my phone fell in water and broke, this is my new number. My microphone isn’t working so I can’t talk. Can you please pay an urgent bill of €480 to this IBAN PT50 0000 0000 1234 right now? I’ll pay you back tomorrow!',
+          pt: 'Olá mãe, o meu telemóvel caiu à água e avariou, este é o meu novo número. O microfone está avariado por isso não consigo atender chamadas. Podes pagar uma fatura urgente de 480€ para este IBAN PT50 0000 0000 1234 hoje? Amanhã devolvo-te!'
+        },
+        ctt: {
+          en: 'CTT Expresso: Your parcel is held at customs due to an unpaid fee of €1.99. Last warning! Update payment within 24h at http://ctt-entrega-pt.top/pay or your package will be returned.',
+          pt: 'CTT Expresso: A sua encomenda está retida na alfândega por falta de pagamento de 1,99€. Último aviso! Regularize em 24h em http://ctt-entrega-pt.top/pagar para evitar devolução.'
+        },
+        voice: {
+          en: 'Mom, please help! (crying voice from unknown number) I had a bad car accident and I am at the hospital with a lawyer. Please send €1,500 via instant transfer right now for bail and DO NOT tell Dad!',
+          pt: 'Mãe, ajuda-me por favor! (voz a chorar de número desconhecido) Tive um acidente de carro grave e estou no hospital com um advogado. Faz uma transferência imediata de 1.500€ agora para a fiança e NÃO digas nada ao pai!'
+        }
+      };
+
+      /* 21 Real-World Scam Detection Rules */
+      const RULES = [
+        {
+          id: 'mbway_atm',
+          weight: 42,
+          guide: 'mbway-olx-scam',
+          regex: /\b(mb\s*way|mbway|multibanco|ades[aã]o|pedido de dinheiro|olx|receber o dinheiro|receive the money)\b/gi,
+          title: { en: 'MB Way / Multibanco / OLX Payment Trap', pt: 'Armadilha de Pagamento MB Way / Multibanco / OLX' },
+          desc: {
+            en: 'You NEVER need to go to an ATM, type a PIN, or enter a buyer’s phone number to RECEIVE money.',
+            pt: 'NUNCA precisa de ir ao Multibanco, digitar o PIN ou inserir o número de outra pessoa para RECEBER dinheiro.'
+          }
+        },
+        {
+          id: 'ola_mae',
+          weight: 40,
+          guide: 'ola-mae-whatsapp-scam',
+          regex: /\b(ol[aá]\s*m[aã]e|ol[aá]\s*pai|hi\s*mom|hi\s*mum|hi\s*dad|novo\s*n[uú]mero|n[uú]mero\s*novo|new\s*number|telem[oó]vel\s*(avariou|partiu|caiu)|phone\s*(broke|broken|fell))\b/gi,
+          title: { en: '"Olá Mãe / Hi Mom" New Number Impersonation', pt: 'Imitação Familiar "Olá Mãe / Número Novo"' },
+          desc: {
+            en: 'Classic WhatsApp scam pretending to be your child with a broken phone asking for urgent money.',
+            pt: 'Burla clássica de WhatsApp a fingir ser o seu filho com telemóvel avariado para pedir dinheiro urgente.'
+          }
+        },
+        {
+          id: 'ctt_delivery',
+          weight: 35,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /\b(ctt|via\s*verde|alf[aâ]ndega|customs|encomenda\s*retida|parcel\s*(held|stuck)|portagens|dhl|dpd|1[,.]99|2[,.]50|taxa\s*de\s*entrega)\b/gi,
+          title: { en: 'Fake Delivery / CTT / Via Verde Tiny-Fee Lure', pt: 'Isco Falso de Entregas / CTT / Via Verde' },
+          desc: {
+            en: 'Scammers use small fees (€1.99–€2.50) to trick you into typing your card details on a fake site.',
+            pt: 'Os burlões usam valores pequenos (1,99 €–2,50 €) para o levar a colocar o cartão num site falso.'
+          }
+        },
+        {
+          id: 'suspicious_tld',
+          weight: 38,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /(?:https?:\/\/|www\.)[^\s]*\.(xyz|top|click|buzz|tk|ml|ga|cf|gq|work|club|icu|ru|cn|info)\b|\b(bit\.ly|tinyurl\.com|cutt\.ly|t\.co|shorturl\.at|rb\.gy)\/[^\s]+/gi,
+          title: { en: 'High-Risk Domain Extension or Shortened Link', pt: 'Domínio de Alto Risco ou Link Encurtado' },
+          desc: {
+            en: 'Domains ending in .top, .xyz, .click, or shortened URLs hide phishing websites pretending to be official brands.',
+            pt: 'Domínios terminados em .top, .xyz, .click ou links encurtados escondem sites falsos que imitam marcas oficiais.'
+          }
+        },
+        {
+          id: 'spoofed_brand_url',
+          weight: 40,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /https?:\/\/[^\s/]*(ctt|viaverde|mbway|financas|cgd|millennium|santander|novobanco|bpi|paypal|amazon|netflix)-[^\s/]+/gi,
+          title: { en: 'Spoofed Brand Web Address (Lookalike Domain)', pt: 'Endereço Web Falso a Imitar Marca Oficial' },
+          desc: {
+            en: 'Real companies use official domains (like ctt.pt or viaverde.pt), NEVER hyphenated lookalikes like ctt-entrega-pt.top.',
+            pt: 'Empresas reais usam domínios oficiais (ctt.pt, viaverde.pt), NUNCA imitações com hífenes como ctt-entrega-pt.top.'
+          }
+        },
+        {
+          id: 'insecure_http',
+          weight: 16,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /\bhttp:\/\/[^\s]+/gi,
+          title: { en: 'Unencrypted HTTP Link', pt: 'Link HTTP Não Encriptado' },
+          desc: {
+            en: 'Legitimate banks, postal services, and stores always use secure HTTPS links.',
+            pt: 'Bancos, correios e lojas verdadeiras usam sempre ligações seguras HTTPS.'
+          }
+        },
+        {
+          id: 'otp_pin_request',
+          weight: 40,
+          guide: 'fake-bank-fraud-call',
+          regex: /\b(c[oó]digo\s*(sms|de\s*6\s*d[ií]gitos|de\s*verifica[cç][aã]o)|6[- ]?digit\s*code|otp|pin\b|cvv|palavra-passe|password|dados\s*do\s*cart[aã]o)\b/gi,
+          title: { en: 'Request for Secret Code, PIN, OTP or Password', pt: 'Pedido de Código Secreto, PIN, SMS ou Palavra-Passe' },
+          desc: {
+            en: 'No real bank, courier, or buyer will EVER ask for your 6-digit SMS code, PIN, or card CVV.',
+            pt: 'Nenhum banco, estafeta ou comprador verdadeiro pede o seu código SMS de 6 dígitos, PIN ou CVV.'
+          }
+        },
+        {
+          id: 'remote_access',
+          weight: 45,
+          guide: 'fake-virus-remote-access',
+          regex: /\b(anydesk|teamviewer|quicksupport|rustdesk|ultraviewer|acesso\s*remoto|remote\s*access)\b/gi,
+          title: { en: 'Remote Access Software Trap (AnyDesk / TeamViewer)', pt: 'Armadilha de Acesso Remoto (AnyDesk / TeamViewer)' },
+          desc: {
+            en: 'Scammers ask you to install remote-control apps so they can open your banking app on your own screen.',
+            pt: 'Os burlões pedem para instalar apps de controlo remoto para entrarem na sua conta bancária no seu ecrã.'
+          }
+        },
+        {
+          id: 'voice_emergency',
+          weight: 36,
+          guide: 'ai-voice-clone-scam',
+          regex: /\b(acidente|car\s*accident|hospital|fian[cç]a|bail|advogado|lawyer|chorar|crying|voz|voice|emerg[eê]ncia|emergency)\b/gi,
+          title: { en: 'Family Emergency / AI Voice Clone Script', pt: 'Cenário de Emergência Familiar / Clonagem de Voz IA' },
+          desc: {
+            en: 'Urgent crisis stories (accident, hospital, bail) are used in AI voice-clone scams to trigger panic.',
+            pt: 'Histórias de crise urgente (acidente, hospital, fiança) são usadas em burlas de clonagem de voz para criar pânico.'
+          }
+        },
+        {
+          id: 'secrecy_trap',
+          weight: 32,
+          guide: 'ai-voice-clone-scam',
+          regex: /\b(n[aã]o\s*(digas|contes|fales)|don['’]?t\s*tell|do\s*not\s*tell|keep\s*this\s*secret|segredo|entre\s*n[oó]s)\b/gi,
+          title: { en: 'Isolation & Secrecy Demand ("Don’t Tell Anyone")', pt: 'Pedido de Segredo ("Não Digas a Ninguém")' },
+          desc: {
+            en: 'Scammers beg you not to call other family members because one quick check exposes the lie immediately.',
+            pt: 'Os burlões pedem para não falar com outros familiares porque uma simples confirmação desmascara logo a mentira.'
+          }
+        },
+        {
+          id: 'urgency_panic',
+          weight: 22,
+          guide: 'fake-bank-fraud-call',
+          regex: /\b(urgente|urgent|imediatamente|immediately|right\s*now|agora\s*mesmo|[uú]ltimo\s*aviso|last\s*warning|24\s*h|24\s*hours|bloquead[ao]|suspended|evitar\s*devolu[cç][aã]o|hoje)\b/gi,
+          title: { en: 'Artificial Urgency & Panic Pressure', pt: 'Urgência Artificial e Pressão de Tempo' },
+          desc: {
+            en: 'High-pressure deadlines ("within 24h", "last warning", "right now") stop you from pausing to think.',
+            pt: 'Prazos de pressão ("em 24h", "último aviso", "já hoje") servem para o impedir de parar e pensar.'
+          }
+        },
+        {
+          id: 'bank_authority',
+          weight: 28,
+          guide: 'fake-bank-fraud-call',
+          regex: /\b(finan[cç]as|autoridade\s*tribut[aá]ria|irs|pol[ií]cia|psp|gnr|conta\s*segura|safe\s*account|conta\s*bloqueada|account\s*blocked|fraude\s*na\s*conta)\b/gi,
+          title: { en: 'Fake Bank, Tax Authority or Police Threat', pt: 'Falsa Ameaça de Banco, Finanças ou Polícia' },
+          desc: {
+            en: 'Banks and tax authorities never demand instant transfers to a "safe account" over SMS or surprise calls.',
+            pt: 'Bancos e Finanças nunca exigem transferências imediatas para "contas seguras" por SMS ou chamada inesperada.'
+          }
+        },
+        {
+          id: 'giftcard_crypto',
+          weight: 38,
+          guide: 'ai-voice-clone-scam',
+          regex: /\b(gift\s*card|cart[aã]o[- ]presente|apple\s*card|steam\s*card|google\s*play\s*card|bitcoin|btc|usdt|crypto|cripto|western\s*union|transfer[eê]ncia\s*imediata|instant\s*transfer)\b/gi,
+          title: { en: 'Unrecoverable Payment Method (Instant Transfer / Crypto / Gift Card)', pt: 'Pagamento Irreversível (Transferência Imediata / Cripto / Cartão-Presente)' },
+          desc: {
+            en: 'Scammers insist on instant transfers, gift cards, or crypto because once sent, the money is almost impossible to recover.',
+            pt: 'Os burlões exigem transferências imediatas, cartões-presente ou cripto porque depois de enviado é quase impossível recuperar.'
+          }
+        },
+        {
+          id: 'iban_bill_demand',
+          weight: 24,
+          guide: 'ola-mae-whatsapp-scam',
+          regex: /\b(iban|pt50\s*\d+|pagar\s*uma\s*fatura|pay\s*an?\s*(urgent\s*)?bill|wire\s*money|amanh[aã]\s*devolvo|pay\s*you\s*back)\b/gi,
+          title: { en: 'Urgent Bill / IBAN Transfer Request', pt: 'Pedido Urgente de Transferência IBAN / Fatura' },
+          desc: {
+            en: 'Always verify any unexpected IBAN payment request by voice on a known, trusted phone number.',
+            pt: 'Confirme sempre qualquer pedido inesperado de transferência IBAN falando por voz para um número de confiança.'
+          }
+        },
+        {
+          id: 'broken_mic',
+          weight: 26,
+          guide: 'ola-mae-whatsapp-scam',
+          regex: /\b(microfone\s*(avariou|avariado)|n[aã]o\s*consigo\s*(atender|falar)|can['’]?t\s*(talk|answer|call)|microphone\s*isn['’]?t\s*working|broken\s*mic)\b/gi,
+          title: { en: 'Excuse to Avoid Voice / Video Verification', pt: 'Desculpa para Evitar Chamada de Voz ou Vídeo' },
+          desc: {
+            en: 'Claiming a broken microphone or speaker is the #1 excuse scammers use so you do not hear their real voice.',
+            pt: 'Dizer que o microfone avariou é a desculpa n.º 1 dos burlões para não ouvir a voz verdadeira.'
+          }
+        },
+        {
+          id: 'fake_virus',
+          weight: 34,
+          guide: 'fake-virus-remote-access',
+          regex: /\b(v[ií]rus|trojan|malware|infetado|infected|microsoft\s*support|apple\s*support|ligue\s*j[aá]|call\s*support\s*immediately)\b/gi,
+          title: { en: 'Fake Virus / Tech Support Scare', pt: 'Falso Alerta de Vírus / Suporte Técnico' },
+          desc: {
+            en: 'Microsoft and Apple never show browser pop-ups or texts asking you to call a tech support number.',
+            pt: 'A Microsoft e a Apple nunca enviam alertas ou avisos no navegador a pedir para ligar a um técnico.'
+          }
+        },
+        {
+          id: 'prize_lottery',
+          weight: 30,
+          guide: 'safe-online-shopping',
+          regex: /\b(ganhou|you\s*won|pr[eé]mio|lotaria|lottery|heran[cç]a|inheritance|claim\s*your\s*prize|iphone\s*1[567]\s*(gr[aá]tis|free))\b/gi,
+          title: { en: 'Too-Good-To-Be-True Prize / Lottery Lure', pt: 'Isco de Prémio ou Lotaria Bom Demais para Ser Verdade' },
+          desc: {
+            en: 'You cannot win a contest you never entered—and real prizes never ask for a "processing fee" or card number.',
+            pt: 'Não se ganha um sorteio em que nunca participou — e prémios reais nunca pedem taxas nem dados de cartão.'
+          }
+        },
+        {
+          id: 'account_verify_link',
+          weight: 22,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /\b(verificar\s*(a\s*sua\s*)?conta|verify\s*your\s*account|atualizar\s*dados|update\s*payment|regularize|reativar|reactivate|clique\s*aqui|click\s*here)\b/gi,
+          title: { en: 'Generic Account Verification / Payment Update Bait', pt: 'Isco de Verificação de Conta / Regularização' },
+          desc: {
+            en: 'Never log into an account from a link inside an SMS or email. Open the official app directly instead.',
+            pt: 'Nunca inicie sessão a partir de um link de SMS ou email. Abra sempre a aplicação oficial diretamente.'
+          }
+        },
+        {
+          id: 'fake_job_task',
+          weight: 30,
+          guide: 'safe-online-shopping',
+          regex: /\b(ganhe\s*\d+\s*€?\s*por\s*dia|earn\s*[\$€]?\d+\s*per\s*day|gostar\s*de\s*v[ií]deos|like\s*videos|recrutamento\s*whatsapp|telegram\s*manager)\b/gi,
+          title: { en: 'Fake WhatsApp / Telegram Easy-Money Job Scam', pt: 'Burla de Emprego Fácil no WhatsApp / Telegram' },
+          desc: {
+            en: 'Task scams pay €5 at first to gain trust, then demand hundreds of euros in "deposits" to unlock fake earnings.',
+            pt: 'Estas burlas pagam 5 € ao início para ganhar confiança e depois exigem depósitos de centenas de euros.'
+          }
+        },
+        {
+          id: 'guaranteed_profit',
+          weight: 28,
+          guide: 'safe-online-shopping',
+          regex: /\b(lucro\s*garantido|guaranteed\s*profit|retorno\s*garantido|sinais\s*cripto|investimento\s*exclusivo|double\s*your\s*money)\b/gi,
+          title: { en: '"Guaranteed Profit" Investment Scam Pattern', pt: 'Padrão de Burla de Investimento ("Lucro Garantido")' },
+          desc: {
+            en: 'No legitimate investment guarantees fast, risk-free returns. Always verify brokers with official regulators (CMVM/SEC).',
+            pt: 'Nenhum investimento legítimo garante lucros rápidos sem risco. Verifique sempre entidades reguladas (CMVM).'
+          }
+        },
+        {
+          id: 'free_host_phishing',
+          weight: 26,
+          guide: 'fake-ctt-viaverde-sms',
+          regex: /https?:\/\/[^\s/]*\.(firebaseapp\.com|web\.app|blogspot\.com|weebly\.com|duckdns\.org|ngrok\.io)[^\s]*/gi,
+          title: { en: 'Free-Hosting Link Used in Message', pt: 'Link de Alojamento Gratuito Usado na Mensagem' },
+          desc: {
+            en: 'Official banks and government agencies never host login or payment pages on free consumer subdomains.',
+            pt: 'Bancos e entidades oficiais nunca alojam páginas de pagamento em subdomínios gratuitos.'
+          }
+        }
+      ];
+
+      const state = {
+        lang: localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en',
+        largeText: localStorage.getItem('mia_large_text') === '1',
+        lastText: ''
+      };
+
+      const els = {
+        input: document.getElementById('msgInput'),
+        charCount: document.getElementById('charCount'),
+        analyzeBtn: document.getElementById('analyzeBtn'),
+        clearBtn: document.getElementById('clearBtn'),
+        shareBtn: document.getElementById('shareFamilyBtn'),
+        textSizeBtn: document.getElementById('textSizeBtn'),
+        idleState: document.getElementById('idleState'),
+        resultContent: document.getElementById('resultContent')
+      };
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncLargeText() {
+        document.body.classList.toggle('large-text', state.largeText);
+        els.textSizeBtn.classList.toggle('active', state.largeText);
+        els.textSizeBtn.setAttribute('aria-pressed', String(state.largeText));
+      }
+
+      function syncLanguageUI() {
+        const t = UI[state.lang];
+        document.documentElement.lang = state.lang === 'pt' ? 'pt-PT' : 'en';
+        document.querySelectorAll('.lang-btn').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+        document.getElementById('ui-kicker').textContent = t.kicker;
+        document.getElementById('ui-h1').innerHTML = t.h1;
+        document.getElementById('ui-sub').textContent = t.sub;
+        document.getElementById('ui-privacy').textContent = t.privacy;
+        document.getElementById('ui-large-label').textContent = t.largeText;
+        document.getElementById('ui-input-label').textContent = t.inputLabel;
+        els.input.placeholder = t.placeholder;
+        document.getElementById('ui-analyze-btn').textContent = t.analyzeBtn;
+        document.getElementById('ui-clear-btn').textContent = t.clearBtn;
+        document.getElementById('ui-ex-heading').textContent = t.exHeading;
+        document.getElementById('ex-mbway').textContent = t.exMbway;
+        document.getElementById('ex-olamae').textContent = t.exOlamae;
+        document.getElementById('ex-ctt').textContent = t.exCtt;
+        document.getElementById('ex-voice').textContent = t.exVoice;
+        document.getElementById('ui-share-hint').textContent = t.shareHint;
+        document.getElementById('ui-share-btn').textContent = t.shareBtn;
+        document.getElementById('ui-idle-title').textContent = t.idleTitle;
+        document.getElementById('ui-idle-sub').textContent = t.idleSub;
+        document.getElementById('ui-foot-kicker').textContent = t.footKicker;
+        document.getElementById('ui-foot-title').textContent = t.footTitle;
+        document.getElementById('ui-foot-sub').textContent = t.footSub;
+        document.getElementById('ui-foot-cta').textContent = t.footCta;
+        if (state.lastText.trim()) {
+          analyzeAndRender(state.lastText);
+        }
+      }
+
+      function highlightText(raw, matches) {
+        if (!matches.length) return escHtml(raw);
+        const ranges = [];
+        matches.forEach((m) => {
+          const rx = new RegExp(m.regex.source, m.regex.flags);
+          let res;
+          while ((res = rx.exec(raw)) !== null) {
+            if (res[0].length > 0) {
+              ranges.push([res.index, res.index + res[0].length]);
+            }
+            if (!rx.global) break;
+          }
+        });
+        if (!ranges.length) return escHtml(raw);
+        ranges.sort((a, b) => a[0] - b[0]);
+        const merged = [ranges[0]];
+        for (let i = 1; i < ranges.length; i++) {
+          const prev = merged[merged.length - 1];
+          if (ranges[i][0] <= prev[1]) {
+            prev[1] = Math.max(prev[1], ranges[i][1]);
+          } else {
+            merged.push(ranges[i]);
+          }
+        }
+        let out = '';
+        let cursor = 0;
+        merged.forEach(([start, end]) => {
+          out += escHtml(raw.slice(cursor, start));
+          out += `<mark class="hl-mark">${escHtml(raw.slice(start, end))}</mark>`;
+          cursor = end;
+        });
+        out += escHtml(raw.slice(cursor));
+        return out;
+      }
+
+      function getVerdictAndActions(level, topGuide, lang) {
+        if (level === 'critical' || level === 'high') {
+          return {
+            devil: lang === 'pt'
+              ? 'Esta mensagem usa táticas clássicas de pânico, imitação ou links falsos para o fazer agir em 10 segundos sem pensar.'
+              : 'This message uses classic panic, impersonation, or fake-link tactics to make you act in 10 seconds without thinking.',
+            angel: lang === 'pt'
+              ? 'Nenhuma entidade oficial nem familiar verdadeiro precisa que clique num link estranho, dê códigos SMS ou vá ao Multibanco para receber dinheiro.'
+              : 'No legitimate company or loved one ever needs you to click a weird link, share an SMS code, or use an ATM to receive money.',
+            mia: lang === 'pt'
+              ? 'PARE! Muito provavelmente é BURLA. Não clique, não responda e não envie dinheiro. Confirme sempre por outro canal independente.'
+              : 'STOP! This is very likely a SCAM. Do not click, do not reply, and do not send money. Always verify through an independent channel.',
+            actions: lang === 'pt'
+              ? [
+                  'NÃO clique em nenhum link, NÃO responda e NÃO envie códigos SMS, MB Way ou transferências.',
+                  'Se menciona um familiar, desligue e ligue para o número ANTIGO guardado. Se menciona banco/CTT/Via Verde, abra diretamente a app oficial.',
+                  'Bloqueie e denuncie o remetente. Se já colocou dados do cartão, bloqueie o cartão imediatamente na app do banco.'
+                ]
+              : [
+                  'Do NOT click any link, do NOT reply, and do NOT share SMS codes, MB Way PINs, or send transfers.',
+                  'If it claims to be family, call their OLD saved number. If it claims to be a bank/courier, open the official app yourself.',
+                  'Block and report the sender. If you already entered card details, freeze your card immediately inside your banking app.'
+                ],
+            guide: topGuide || 'ai-voice-clone-scam'
+          };
+        }
+        if (level === 'caution') {
+          return {
+            devil: lang === 'pt'
+              ? 'Contém sinais de pressão ou pedidos que muitas vezes antecedem uma tentativa de burla.'
+              : 'Contains pressure cues or requests that often lead into a scam attempt.',
+            angel: lang === 'pt'
+              ? 'A calma é a sua melhor proteção: confirmar a origem demora 30 segundos e evita prejuízos.'
+              : 'Slowing down is your best defense: verifying the sender takes 30 seconds and prevents costly mistakes.',
+            mia: lang === 'pt'
+              ? 'ATENÇÃO: Trate esta mensagem como suspeita até confirmar a identidade da pessoa ou empresa fora desta conversa.'
+              : 'CAUTION: Treat this message as unverified until you confirm the sender independently outside this chat.',
+            actions: lang === 'pt'
+              ? [
+                  'Não clique em links nem partilhe dados pessoais ou bancários nesta conversa.',
+                  'Contacte a pessoa ou empresa através de um número ou site oficial que já conheça.',
+                  'Se insistirem com pressa ou pedirem segredo, bloqueie imediatamente.'
+                ]
+              : [
+                  'Avoid clicking links or sharing personal or financial details in this thread.',
+                  'Verify by contacting the person or company using an official number or website you already trust.',
+                  'If they push for urgency or secrecy, block and ignore them immediately.'
+                ],
+            guide: topGuide || 'fake-ctt-viaverde-sms'
+          };
+        }
+        return {
+          devil: lang === 'pt'
+            ? 'Mesmo sem palavras-chave óbvias, alguns burlões começam apenas com um "Olá, tudo bem?" simpático.'
+            : 'Even without obvious keywords, some scammers start with a harmless, friendly "Hello, how are you?"',
+          angel: lang === 'pt'
+            ? 'Não encontrámos sinais clássicos de burla neste texto, mas a regra de ouro continua válida.'
+            : 'We did not detect classic scam patterns in this text, though basic digital safety always applies.',
+          mia: lang === 'pt'
+            ? 'RISCO BAIXO detetado. Ainda assim, nunca partilhe códigos SMS, palavras-passe ou dados de cartão com desconhecidos.'
+            : 'LOW RISK detected. Still, never share SMS codes, passwords, or card details with anyone you have not independently verified.',
+          actions: lang === 'pt'
+            ? [
+                'Se o remetente for desconhecido, confirme quem é antes de dar informações pessoais.',
+                'Se a conversa evoluir para pedidos de dinheiro, códigos ou links, volte a testar aqui.',
+                'Partilhe esta ferramenta com familiares para prevenir burlas futuras.'
+              ]
+            : [
+                'If the sender is unknown, verify who they are before sharing personal info.',
+                'If the conversation later shifts to money, codes, or links, paste the new message here.',
+                'Share Scam Shield with family members so they stay protected too.'
+              ],
+          guide: 'strong-passwords-2fa'
+        };
+      }
+
+      function analyzeAndRender(rawText) {
+        const text = rawText.trim();
+        state.lastText = text;
+        if (!text) {
+          els.idleState.style.display = 'block';
+          els.resultContent.style.display = 'none';
+          return;
+        }
+
+        const matched = [];
+        let score = 0;
+        RULES.forEach((rule) => {
+          const rx = new RegExp(rule.regex.source, rule.regex.flags);
+          if (rx.test(text)) {
+            matched.push(rule);
+            score += rule.weight;
+          }
+        });
+        score = Math.min(100, score);
+
+        let level = 'low';
+        let meterColor = 'linear-gradient(90deg, #10b981, #34d399)';
+        if (score >= 70) {
+          level = 'critical';
+          meterColor = 'linear-gradient(90deg, #ef4444, #dc2626)';
+        } else if (score >= 40) {
+          level = 'high';
+          meterColor = 'linear-gradient(90deg, #f97316, #ef4444)';
+        } else if (score >= 18) {
+          level = 'caution';
+          meterColor = 'linear-gradient(90deg, #fbbf24, #f97316)';
+        }
+
+        const t = UI[state.lang];
+        const topGuide = matched.length ? matched[0].guide : null;
+        const verdict = getVerdictAndActions(level, topGuide, state.lang);
+        const highlighted = highlightText(text, matched);
+
+        els.idleState.style.display = 'none';
+        els.resultContent.style.display = 'block';
+        els.resultContent.innerHTML = `
+          <div class="risk-header">
+            <div>
+              <div style="font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.08em;">${escHtml(t.riskScore)}</div>
+              <div style="font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;">${score} / 100</div>
+            </div>
+            <span class="risk-badge risk-${level}">${escHtml(t.levels[level])}</span>
+          </div>
+
+          <div class="meter-track" role="progressbar" aria-valuenow="${score}" aria-valuemin="0" aria-valuemax="100">
+            <div class="meter-fill" style="width:${Math.max(6, score)}%;background:${meterColor};"></div>
+          </div>
+
+          <div style="font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">
+            ${escHtml(t.highlightedTitle)}
+          </div>
+          <div class="hl-preview">${highlighted}</div>
+
+          <div style="font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;">
+            ${escHtml(t.flagsTitle)} (${matched.length})
+          </div>
+          <div class="flags-list">
+            ${matched.length ? matched.map((f) => `
+              <div class="flag-item ${f.weight < 25 ? 'warn' : ''}">
+                <div class="flag-title">⚠️ ${escHtml(f.title[state.lang])}</div>
+                <div class="flag-desc">${escHtml(f.desc[state.lang])}</div>
+              </div>
+            `).join('') : `
+              <div class="flag-item warn" style="background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.3);">
+                <div class="flag-title" style="color:#6ee7b7;">✅ ${escHtml(t.noFlagsTitle)}</div>
+                <div class="flag-desc">${escHtml(t.noFlagsDesc)}</div>
+              </div>
+            `}
+          </div>
+
+          <div class="verdict-stack">
+            <div class="v-card v-devil">
+              <strong>${escHtml(t.devilTitle)}</strong>
+              <p>${escHtml(verdict.devil)}</p>
+            </div>
+            <div class="v-card v-angel">
+              <strong>${escHtml(t.angelTitle)}</strong>
+              <p>${escHtml(verdict.angel)}</p>
+            </div>
+            <div class="v-card v-mia">
+              <strong>${escHtml(t.miaTitle)}</strong>
+              <p>${escHtml(verdict.mia)}</p>
+            </div>
+          </div>
+
+          <div class="action-plan">
+            <h4>${escHtml(t.actionTitle)}</h4>
+            <ol>
+              ${verdict.actions.map((step) => `<li>${escHtml(step)}</li>`).join('')}
+            </ol>
+          </div>
+
+          <a class="v3-btn v3-btn-ghost" href="academy.html#${verdict.guide}" style="width:100%;">
+            📚 ${escHtml(t.learnMore)}
+          </a>
+        `;
+      }
+
+      /* Event Listeners */
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          localStorage.setItem('mia_lang', state.lang);
+          syncLanguageUI();
+        });
+      });
+
+      els.textSizeBtn.addEventListener('click', () => {
+        state.largeText = !state.largeText;
+        localStorage.setItem('mia_large_text', state.largeText ? '1' : '0');
+        syncLargeText();
+      });
+
+      els.input.addEventListener('input', () => {
+        els.charCount.textContent = `${els.input.value.length} chars`;
+        analyzeAndRender(els.input.value);
+      });
+
+      els.analyzeBtn.addEventListener('click', () => {
+        analyzeAndRender(els.input.value);
+      });
+
+      els.clearBtn.addEventListener('click', () => {
+        els.input.value = '';
+        els.charCount.textContent = '0 chars';
+        analyzeAndRender('');
+        els.input.focus();
+      });
+
+      document.querySelectorAll('.ss-ex-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.example;
+          const sample = EXAMPLES[key] ? EXAMPLES[key][state.lang] : '';
+          els.input.value = sample;
+          els.charCount.textContent = `${sample.length} chars`;
+          analyzeAndRender(sample);
+        });
+      });
+
+      els.shareBtn.addEventListener('click', async () => {
+        const t = UI[state.lang];
+        const shareText = t.shareMessage + window.location.href;
+        try {
+          await navigator.clipboard.writeText(shareText);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = shareText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const label = document.getElementById('ui-share-btn');
+        label.textContent = t.shareCopied;
+        setTimeout(() => {
+          label.textContent = UI[state.lang].shareBtn;
+        }, 2200);
+      });
+
+      syncLargeText();
+      syncLanguageUI();
+    })();
+  </script>
+  <script src="mia-future-fx.js" defer></script>
+</body>
+</html>

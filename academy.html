@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mia AI Academy · 25 Free Step-by-Step Guides (EN &amp; PT-PT)</title>
+  <meta name="description" content="Free practical guides for everyday digital safety, Scam Shield protection, smartphone &amp; PC mastery, simple AI prompts, and free creator tools — in English and European Portuguese." />
+  <meta property="og:title" content="Mia AI Academy · 25 Free Step-by-Step Guides" />
+  <meta property="og:description" content="Scam Shield, Phone &amp; PC Mastery, AI Made Simple, Free Creator Tools &amp; Honest Digital Skills — 100% free in EN &amp; PT-PT." />
+  <meta property="og:image" content="https://miaaivirtual.github.io/assets/mia-hero.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
+  <style>
+    /* Academy Page Enhancements */
+    .ac-hero-box {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(168, 85, 247, 0.09));
+      border: 1px solid var(--border-hi);
+      border-radius: 26px;
+      padding: 34px 32px;
+      position: relative;
+      overflow: hidden;
+    }
+    .ac-hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .ac-controls-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(5, 8, 20, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .lang-btn.active {
+      background: var(--cyan);
+      color: #050814;
+    }
+    .text-size-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .text-size-btn.active,
+    .text-size-btn:hover {
+      border-color: var(--amber);
+      background: rgba(251, 191, 36, 0.14);
+      color: var(--amber);
+    }
+
+    /* Search & Difficulty Bar */
+    .ac-toolbar {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: center;
+    }
+    .ac-search-wrap {
+      position: relative;
+    }
+    .ac-search-wrap svg {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .ac-search {
+      width: 100%;
+      padding: 14px 18px 14px 44px;
+      border-radius: 14px;
+      background: rgba(5, 8, 20, 0.84);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 15px;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .ac-search:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
+    }
+    .ac-diff-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ac-diff-btn {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(5, 8, 20, 0.65);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .ac-diff-btn:hover { color: var(--text); border-color: var(--border-hi); }
+    .ac-diff-btn.active {
+      background: rgba(168, 85, 247, 0.22);
+      border-color: var(--violet);
+      color: #f3e8ff;
+    }
+
+    /* Category Tabs */
+    .ac-tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 28px;
+    }
+    .ac-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+    .ac-tab:hover {
+      border-color: var(--border-hi);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .ac-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+      border-color: var(--cyan);
+      color: var(--text);
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.16);
+    }
+    .ac-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+    .ac-tab.active .ac-count {
+      background: var(--cyan);
+      color: #050814;
+    }
+
+    .ac-cat-banner {
+      margin: 22px 0 24px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      background: rgba(11, 17, 33, 0.72);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .ac-cat-banner p { color: var(--muted); font-size: 14.5px; }
+    .ac-results-meta { font-size: 13px; font-weight: 700; color: var(--cyan); }
+
+    /* Tutorial Cards */
+    .ac-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+      position: relative;
+    }
+    .ac-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hi);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+    }
+    .ac-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ac-cat-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.12);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .ac-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+    .ac-badge.friendly { background: rgba(52, 211, 153, 0.15); color: var(--green); border: 1px solid rgba(52, 211, 153, 0.35); }
+    .ac-badge.beginner { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+    .ac-badge.creator  { background: rgba(168, 85, 247, 0.16); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.35); }
+
+    .ac-card h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18.5px;
+      line-height: 1.28;
+      color: var(--text);
+    }
+    .ac-card p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .ac-card-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+    .ac-read-time { color: var(--muted); font-weight: 600; }
+    .ac-open-cta { color: var(--cyan); font-weight: 700; }
+    .ac-done-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(52, 211, 153, 0.12);
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+
+    /* AdSense Slot Ready (Non-intrusive) */
+    .adsense-slot {
+      margin: 32px 0;
+      padding: 18px;
+      border-radius: 16px;
+      border: 1px dashed rgba(148, 163, 184, 0.24);
+      background: rgba(11, 17, 33, 0.42);
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .04em;
+    }
+
+    /* Empty State */
+    .ac-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 52px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+    }
+
+    /* Reader Modal / Drawer */
+    .reader-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(3, 6, 16, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: flex-end;
+    }
+    .reader-backdrop.open { display: flex; }
+    .reader-drawer {
+      width: min(820px, 100%);
+      height: 100%;
+      background: #070d1d;
+      border-left: 1px solid var(--border-hi);
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      box-shadow: -20px 0 60px rgba(0, 0, 0, 0.65);
+    }
+    .reader-head {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(7, 13, 29, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .reader-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .reader-close {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .reader-close:hover { border-color: var(--pink); color: var(--pink); }
+
+    .reader-body {
+      padding: 28px 30px 44px;
+      flex: 1;
+    }
+    .reader-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(24px, 3.2vw, 34px);
+      line-height: 1.18;
+      margin: 12px 0 12px;
+    }
+    .reader-summary {
+      color: #cbd5e1;
+      font-size: 16px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    /* Devil / Angel / Mia Callouts */
+    .trio-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .callout-box {
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid var(--border);
+    }
+    .callout-box strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .callout-box p { font-size: 14.8px; line-height: 1.6; color: #e2e8f0; }
+    .callout-devil { background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.35); }
+    .callout-devil strong { color: #fca5a5; }
+    .callout-angel { background: rgba(52, 211, 153, 0.09); border-color: rgba(52, 211, 153, 0.35); }
+    .callout-angel strong { color: #6ee7b7; }
+    .callout-mia   { background: linear-gradient(135deg, rgba(56, 189, 248, 0.13), rgba(168, 85, 247, 0.13)); border-color: rgba(56, 189, 248, 0.45); }
+    .callout-mia strong { color: var(--cyan); }
+
+    /* Numbered Steps */
+    .steps-heading {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .step-item {
+      display: grid;
+      grid-template-columns: 38px 1fr;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .step-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-item h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16.5px;
+      margin-bottom: 5px;
+    }
+    .step-item p {
+      color: #cbd5e1;
+      font-size: 14.8px;
+      line-height: 1.62;
+    }
+    .step-item code {
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-size: 0.92em;
+    }
+
+    /* Interactive Checklist */
+    .check-box-card {
+      background: rgba(17, 25, 48, 0.8);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      border-radius: 18px;
+      padding: 20px;
+      margin-bottom: 24px;
+    }
+    .check-box-card h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      color: var(--green);
+      margin-bottom: 12px;
+    }
+    .check-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+    .check-row:hover { background: rgba(255, 255, 255, 0.04); }
+    .check-row input {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-row span { font-size: 14.8px; color: #e2e8f0; line-height: 1.5; }
+    .check-row.checked span { color: var(--muted); text-decoration: line-through; }
+
+    .reader-nav-foot {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Large Text Mode (A+ Accessible for 50+ Readers) */
+    body.large-text .ac-card h3 { font-size: 21px; }
+    body.large-text .ac-card p { font-size: 16.5px; line-height: 1.65; }
+    body.large-text .reader-title { font-size: clamp(28px, 3.8vw, 40px); }
+    body.large-text .reader-summary { font-size: 19px; line-height: 1.75; }
+    body.large-text .callout-box p,
+    body.large-text .step-item p,
+    body.large-text .check-row span { font-size: 18px; line-height: 1.75; }
+    body.large-text .step-item h4 { font-size: 19.5px; }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .footer-links a { color: var(--muted); font-weight: 600; }
+    .footer-links a:hover { color: var(--cyan); }
+
+    @media (max-width: 780px) {
+      .ac-toolbar { grid-template-columns: 1fr; }
+      .ac-hero-box { padding: 24px 20px; }
+      .reader-body { padding: 22px 18px 36px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia" />
+        <span>Mia AI Academy</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a class="active" href="academy.html">Academy</a>
+        <a href="scam-shield.html">Scam Shield</a>
+        <a href="apps.html">Free Apps</a>
+        <a href="community.html">Community</a>
+        <a href="kits.html">Free Vault</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 22:00</a>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <!-- ACADEMY HERO -->
+    <section class="ac-hero-box">
+      <div class="ac-hero-top">
+        <div>
+          <div class="v3-kicker" id="ui-kicker">Mia AI Academy · 100% Free Practical Education</div>
+          <h1 class="v3-h1" id="ui-h1">Learn Digital Safety, Everyday Tech &amp; <span class="v3-grad">AI Made Simple</span></h1>
+          <p class="v3-sub" id="ui-sub" style="margin-top:14px;">
+            25 clear, honest, step-by-step guides written for real people — from stopping AI voice &amp; MB Way scams to mastering everyday AI prompts and free creator tools.
+          </p>
+        </div>
+
+        <div class="ac-controls-top">
+          <div class="lang-toggle" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">🇬🇧 EN</button>
+            <button type="button" class="lang-btn" data-lang="pt">🇵🇹 PT-PT</button>
+          </div>
+          <button type="button" class="text-size-btn" id="heroTextSizeBtn" aria-pressed="false">
+            <span>A+</span> <span id="ui-large-label">Large Text</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SEARCH + DIFFICULTY FILTER -->
+      <div class="ac-toolbar">
+        <div class="ac-search-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="searchInput" class="ac-search" placeholder="Search guides (e.g. MB Way, CTT, passwords, ChatGPT, OBS, photos)..." aria-label="Search tutorials" />
+        </div>
+        <div class="ac-diff-group" id="diffFilters" role="group" aria-label="Filter by level">
+          <button type="button" class="ac-diff-btn active" data-diff="all" id="ui-diff-all">All Levels</button>
+          <button type="button" class="ac-diff-btn" data-diff="50+ Friendly">50+ Friendly</button>
+          <button type="button" class="ac-diff-btn" data-diff="Beginner">Beginner</button>
+          <button type="button" class="ac-diff-btn" data-diff="Creator">Creator</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 INTERACTIVE CATEGORY TABS (+ ALL) -->
+    <section aria-label="Guide categories">
+      <div class="ac-tabs" id="catTabs" role="tablist"></div>
+
+      <div class="ac-cat-banner">
+        <p id="catDesc"></p>
+        <div class="ac-results-meta" id="resultsMeta"></div>
+      </div>
+    </section>
+
+    <!-- TUTORIAL CARDS GRID -->
+    <section>
+      <div class="v3-grid-3" id="tutorialGrid"></div>
+    </section>
+
+    <!-- AdSense Slot Ready -->
+    <div class="adsense-slot" aria-label="Advertisement placeholder">
+      <!-- AdSense Slot Ready: Insert responsive display ad unit here -->
+      <span id="ui-ad-label">Mia AI Academy is 100% free &amp; open for everyone · Clean Sponsor / AdSense Slot Ready</span>
+    </div>
+
+    <!-- SCAM SHIELD CTA STRIP -->
+    <section class="v3-pro-strip">
+      <div>
+        <div class="v3-kicker" style="color:var(--amber);" id="ui-strip-kicker">🛡️ Instant Free Protection</div>
+        <h2 class="v3-h2" id="ui-strip-title">Got a Suspicious SMS, WhatsApp Message, or Link?</h2>
+        <p class="v3-sub" style="margin-top:6px;" id="ui-strip-sub">
+          Paste it into our 100% private Scam Shield Analyzer — zero data leaves your device.
+        </p>
+      </div>
+      <a class="v3-btn v3-btn-amber" href="scam-shield.html" id="ui-strip-cta">Open Free Scam Shield →</a>
+    </section>
+  </main>
+
+  <!-- FULL TUTORIAL READER MODAL / DRAWER -->
+  <div class="reader-backdrop" id="readerBackdrop" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <article class="reader-drawer">
+      <div class="reader-head">
+        <div class="reader-head-actions">
+          <button type="button" class="text-size-btn" id="modalTextSizeBtn" aria-pressed="false">
+            <span>A+</span> <span id="ui-modal-large">Large Text</span>
+          </button>
+          <div class="lang-toggle" role="group" aria-label="Reader language switcher">
+            <button type="button" class="lang-btn active" data-lang="en">EN</button>
+            <button type="button" class="lang-btn" data-lang="pt">PT-PT</button>
+          </div>
+          <button type="button" class="v3-btn v3-btn-ghost" style="padding:7px 13px;font-size:12.5px;" id="copyLinkBtn">
+            🔗 <span id="ui-copy-link">Copy Link</span>
+          </button>
+        </div>
+        <button type="button" class="reader-close" id="closeReaderBtn" aria-label="Close tutorial">×</button>
+      </div>
+
+      <div class="reader-body" id="readerBody"></div>
+    </article>
+  </div>
+
+  <footer class="v3-footer">
+    <div class="footer-links">
+      <a href="about.html">About</a>
+      <a href="community.html">Community</a>
+      <a href="contact.html">Contact</a>
+      <a href="sponsor.html">Advertise / Sponsor</a>
+        <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>© 2026 Mia AI Academy · 100% Free Practical Tech, AI &amp; Digital Safety Education</p>
+  </footer>
+
+  <script src="academy-data.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const CATEGORIES = window.ACADEMY_CATEGORIES || [];
+      const TUTORIALS = window.ACADEMY_TUTORIALS || [];
+
+      const UI = {
+        en: {
+          kicker: 'Mia AI Academy · 100% Free Practical Education',
+          h1: 'Learn Digital Safety, Everyday Tech &amp; <span class="v3-grad">AI Made Simple</span>',
+          sub: '25 clear, honest, step-by-step guides written for real people — from stopping AI voice &amp; MB Way scams to mastering everyday AI prompts and free creator tools.',
+          largeText: 'Large Text',
+          searchPlaceholder: 'Search guides (e.g. MB Way, CTT, passwords, ChatGPT, OBS, photos)...',
+          allLevels: 'All Levels',
+          showing: (n, total) => `Showing ${n} of ${total} free guides`,
+          minRead: (m) => `${m} min read`,
+          readGuide: 'Read Guide →',
+          completed: '✓ Completed',
+          noResultsTitle: 'No matching guides found',
+          noResultsSub: 'Try clearing your search or switching to All Categories.',
+          resetBtn: 'Show All 25 Guides',
+          devilLabel: '😈 Devil’s Trap (What goes wrong)',
+          angelLabel: '😇 Angel’s Truth (Calm reality)',
+          miaLabel: '✨ Mia’s Golden Rule',
+          stepsTitle: 'Step-by-Step Guide',
+          checklistTitle: '✅ Quick Action Checklist (Click to tick off)',
+          copyLink: 'Copy Link',
+          copied: 'Link Copied!',
+          prevGuide: '← Previous Guide',
+          nextGuide: 'Next Guide →',
+          adLabel: 'Mia AI Academy is 100% free & open for everyone · Clean Sponsor / AdSense Slot Ready',
+          readerAdLabel: 'Clean Non-Intrusive Sponsor / AdSense Slot Ready',
+          stripKicker: '🛡️ Instant Free Protection',
+          stripTitle: 'Got a Suspicious SMS, WhatsApp Message, or Link?',
+          stripSub: 'Paste it into our 100% private Scam Shield Analyzer — zero data leaves your device.',
+          stripCta: 'Open Free Scam Shield →'
+        },
+        pt: {
+          kicker: 'Mia AI Academy · Educação Prática 100% Gratuita',
+          h1: 'Aprenda Segurança Digital, Tecnologia &amp; <span class="v3-grad">IA Sem Complicações</span>',
+          sub: '25 guias claros, honestos e passo a passo feitos para pessoas reais — desde travar burlas de voz com IA e MB Way até dominar prompts úteis e ferramentas grátis.',
+          largeText: 'Letra Grande',
+          searchPlaceholder: 'Pesquisar guias (ex.: MB Way, CTT, palavras-passe, ChatGPT, OBS, fotos)...',
+          allLevels: 'Todos os Níveis',
+          showing: (n, total) => `A mostrar ${n} de ${total} guias gratuitos`,
+          minRead: (m) => `${m} min de leitura`,
+          readGuide: 'Ler Guia →',
+          completed: '✓ Concluído',
+          noResultsTitle: 'Nenhum guia encontrado',
+          noResultsSub: 'Experimente limpar a pesquisa ou selecionar Todos os Guias.',
+          resetBtn: 'Mostrar os 25 Guias',
+          devilLabel: '😈 Armadilha do Diabo (O que corre mal)',
+          angelLabel: '😇 Verdade do Anjo (A realidade calma)',
+          miaLabel: '✨ Regra de Ouro da Mia',
+          stepsTitle: 'Guia Passo a Passo',
+          checklistTitle: '✅ Checklist Rápida (Clique para marcar)',
+          copyLink: 'Copiar Link',
+          copied: 'Link Copiado!',
+          prevGuide: '← Guia Anterior',
+          nextGuide: 'Próximo Guia →',
+          adLabel: 'A Mia AI Academy é 100% grátis e aberta a todos · Espaço Sponsor / AdSense Pronto',
+          readerAdLabel: 'Espaço Sponsor / AdSense Limpo e Não Intrusivo',
+          stripKicker: '🛡️ Proteção Gratuita Imediata',
+          stripTitle: 'Recebeu um SMS, WhatsApp ou Link Suspeito?',
+          stripSub: 'Cole-o no nosso Analisador Escudo Anti-Burlas 100% privado — nenhum dado sai do seu dispositivo.',
+          stripCta: 'Abrir Escudo Anti-Burlas →'
+        }
+      };
+
+      const state = {
+        lang: localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en',
+        cat: 'all',
+        diff: 'all',
+        query: '',
+        largeText: localStorage.getItem('mia_large_text') === '1',
+        activeGuideId: null,
+        checks: JSON.parse(localStorage.getItem('mia_academy_checks') || '{}')
+      };
+
+      const els = {
+        catTabs: document.getElementById('catTabs'),
+        catDesc: document.getElementById('catDesc'),
+        resultsMeta: document.getElementById('resultsMeta'),
+        grid: document.getElementById('tutorialGrid'),
+        search: document.getElementById('searchInput'),
+        diffFilters: document.getElementById('diffFilters'),
+        backdrop: document.getElementById('readerBackdrop'),
+        readerBody: document.getElementById('readerBody'),
+        closeBtn: document.getElementById('closeReaderBtn'),
+        copyLinkBtn: document.getElementById('copyLinkBtn'),
+        heroTextSizeBtn: document.getElementById('heroTextSizeBtn'),
+        modalTextSizeBtn: document.getElementById('modalTextSizeBtn')
+      };
+
+      function escHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatInlineCode(str) {
+        return escHtml(str).replace(/`([^`]+)`/g, '<code>$1</code>');
+      }
+
+      function badgeClass(badge) {
+        if (badge === '50+ Friendly') return 'friendly';
+        if (badge === 'Creator') return 'creator';
+        return 'beginner';
+      }
+
+      function getCategoryName(catId) {
+        const c = CATEGORIES.find((x) => x.id === catId);
+        return c ? `${c.icon} ${c.name[state.lang]}` : '';
+      }
+
+      function isGuideCompleted(guide) {
+        const saved = state.checks[guide.id] || [];
+        return guide.checklist.length > 0 && saved.length >= guide.checklist.length && saved.every(Boolean);
+      }
+
+      function getFilteredTutorials(ignoreCat) {
+        const q = state.query.trim().toLowerCase();
+        return TUTORIALS.filter((t) => {
+          if (!ignoreCat && state.cat !== 'all' && t.cat !== state.cat) return false;
+          if (state.diff !== 'all' && t.badge !== state.diff) return false;
+          if (!q) return true;
+          const haystack = [
+            t.title.en, t.title.pt,
+            t.summary.en, t.summary.pt,
+            t.miaRule.en, t.miaRule.pt,
+            t.badge, t.id
+          ].join(' ').toLowerCase();
+          return haystack.includes(q);
+        });
+      }
+
+      function syncLargeText() {
+        document.body.classList.toggle('large-text', state.largeText);
+        els.heroTextSizeBtn.classList.toggle('active', state.largeText);
+        els.modalTextSizeBtn.classList.toggle('active', state.largeText);
+        els.heroTextSizeBtn.setAttribute('aria-pressed', String(state.largeText));
+        els.modalTextSizeBtn.setAttribute('aria-pressed', String(state.largeText));
+      }
+
+      function syncLanguageUI() {
+        const t = UI[state.lang];
+        document.documentElement.lang = state.lang === 'pt' ? 'pt-PT' : 'en';
+        document.querySelectorAll('.lang-btn').forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.lang === state.lang);
+        });
+        document.getElementById('ui-kicker').textContent = t.kicker;
+        document.getElementById('ui-h1').innerHTML = t.h1;
+        document.getElementById('ui-sub').textContent = t.sub;
+        document.getElementById('ui-large-label').textContent = t.largeText;
+        document.getElementById('ui-modal-large').textContent = t.largeText;
+        document.getElementById('ui-diff-all').textContent = t.allLevels;
+        document.getElementById('ui-copy-link').textContent = t.copyLink;
+        document.getElementById('ui-ad-label').textContent = t.adLabel;
+        document.getElementById('ui-strip-kicker').textContent = t.stripKicker;
+        document.getElementById('ui-strip-title').textContent = t.stripTitle;
+        document.getElementById('ui-strip-sub').textContent = t.stripSub;
+        document.getElementById('ui-strip-cta').textContent = t.stripCta;
+        els.search.placeholder = t.searchPlaceholder;
+      }
+
+      function renderTabs() {
+        const pool = getFilteredTutorials(true);
+        els.catTabs.innerHTML = CATEGORIES.map((c) => {
+          const count = c.id === 'all' ? pool.length : pool.filter((g) => g.cat === c.id).length;
+          const active = state.cat === c.id ? 'active' : '';
+          return `
+            <button type="button" class="ac-tab ${active}" role="tab" aria-selected="${state.cat === c.id}" data-cat="${c.id}">
+              <span>${c.icon}</span>
+              <span>${escHtml(c.name[state.lang])}</span>
+              <span class="ac-count">${count}</span>
+            </button>
+          `;
+        }).join('');
+
+        const activeCatObj = CATEGORIES.find((c) => c.id === state.cat) || CATEGORIES[0];
+        els.catDesc.textContent = activeCatObj ? activeCatObj.desc[state.lang] : '';
+      }
+
+      function renderGrid() {
+        const t = UI[state.lang];
+        const list = getFilteredTutorials(false);
+        els.resultsMeta.textContent = t.showing(list.length, TUTORIALS.length);
+
+        if (!list.length) {
+          els.grid.innerHTML = `
+            <div class="ac-empty">
+              <h3 style="font-family:'Space Grotesk',sans-serif;font-size:20px;margin-bottom:8px;">${escHtml(t.noResultsTitle)}</h3>
+              <p style="color:var(--muted);margin-bottom:18px;">${escHtml(t.noResultsSub)}</p>
+              <button type="button" class="v3-btn v3-btn-primary" id="resetFiltersBtn">${escHtml(t.resetBtn)}</button>
+            </div>
+          `;
+          const resetBtn = document.getElementById('resetFiltersBtn');
+          if (resetBtn) {
+            resetBtn.addEventListener('click', () => {
+              state.cat = 'all';
+              state.diff = 'all';
+              state.query = '';
+              els.search.value = '';
+              document.querySelectorAll('.ac-diff-btn').forEach((b) => b.classList.toggle('active', b.dataset.diff === 'all'));
+              renderAll();
+            });
+          }
+          return;
+        }
+
+        els.grid.innerHTML = list.map((g) => {
+          const done = isGuideCompleted(g);
+          return `
+            <article class="ac-card" tabindex="0" role="button" data-id="${g.id}" aria-label="${escHtml(g.title[state.lang])}">
+              <div class="ac-card-top">
+                <span class="ac-cat-pill">${escHtml(getCategoryName(g.cat))}</span>
+                <span class="ac-badge ${badgeClass(g.badge)}">${escHtml(g.badge)}</span>
+              </div>
+              <h3>${escHtml(g.title[state.lang])}</h3>
+              <p>${escHtml(g.summary[state.lang])}</p>
+              <div class="ac-card-foot">
+                <span class="ac-read-time">⏱ ${escHtml(t.minRead(g.readMin))}</span>
+                ${done ? `<span class="ac-done-chip">${escHtml(t.completed)}</span>` : `<span class="ac-open-cta">${escHtml(t.readGuide)}</span>`}
+              </div>
+            </article>
+          `;
+        }).join('');
+      }
+
+      function renderReader(guideId) {
+        const guide = TUTORIALS.find((g) => g.id === guideId);
+        if (!guide) return;
+        const t = UI[state.lang];
+        const savedChecks = state.checks[guide.id] || [];
+        const idx = TUTORIALS.findIndex((g) => g.id === guide.id);
+        const prev = idx > 0 ? TUTORIALS[idx - 1] : null;
+        const next = idx < TUTORIALS.length - 1 ? TUTORIALS[idx + 1] : null;
+
+        els.readerBody.innerHTML = `
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="ac-cat-pill">${escHtml(getCategoryName(guide.cat))}</span>
+            <span class="ac-badge ${badgeClass(guide.badge)}">${escHtml(guide.badge)}</span>
+            <span class="ac-read-time" style="margin-left:auto;">⏱ ${escHtml(t.minRead(guide.readMin))}</span>
+          </div>
+
+          <h2 class="reader-title" id="readerTitle">${escHtml(guide.title[state.lang])}</h2>
+          <p class="reader-summary">${escHtml(guide.summary[state.lang])}</p>
+
+          <div class="trio-grid">
+            <div class="callout-box callout-devil">
+              <strong>${escHtml(t.devilLabel)}</strong>
+              <p>${formatInlineCode(guide.devilTrap[state.lang])}</p>
+            </div>
+            <div class="callout-box callout-angel">
+              <strong>${escHtml(t.angelLabel)}</strong>
+              <p>${formatInlineCode(guide.angelTruth[state.lang])}</p>
+            </div>
+            <div class="callout-box callout-mia">
+              <strong>${escHtml(t.miaLabel)}</strong>
+              <p>${formatInlineCode(guide.miaRule[state.lang])}</p>
+            </div>
+          </div>
+
+          <h3 class="steps-heading">${escHtml(t.stepsTitle)}</h3>
+          <div class="step-list">
+            ${guide.steps.map((s, i) => `
+              <div class="step-item">
+                <div class="step-num">${i + 1}</div>
+                <div>
+                  <h4>${escHtml(s.title[state.lang])}</h4>
+                  <p>${formatInlineCode(s.text[state.lang])}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <div class="check-box-card">
+            <h4>${escHtml(t.checklistTitle)}</h4>
+            ${guide.checklist.map((item, i) => {
+              const checked = Boolean(savedChecks[i]);
+              return `
+                <label class="check-row ${checked ? 'checked' : ''}">
+                  <input type="checkbox" data-check-idx="${i}" ${checked ? 'checked' : ''} />
+                  <span>${escHtml(item[state.lang])}</span>
+                </label>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- AdSense Slot Ready -->
+          <div class="adsense-slot" style="margin:20px 0;">
+            ${escHtml(t.readerAdLabel)}
+          </div>
+
+          <div class="reader-nav-foot">
+            ${prev ? `<button type="button" class="v3-btn v3-btn-ghost" data-jump="${prev.id}">${escHtml(t.prevGuide)}</button>` : '<span></span>'}
+            ${next ? `<button type="button" class="v3-btn v3-btn-primary" data-jump="${next.id}">${escHtml(t.nextGuide)}</button>` : ''}
+          </div>
+        `;
+
+        els.readerBody.querySelectorAll('input[type="checkbox"]').forEach((box) => {
+          box.addEventListener('change', (e) => {
+            const ci = Number(e.target.dataset.checkIdx);
+            const arr = state.checks[guide.id] ? [...state.checks[guide.id]] : Array(guide.checklist.length).fill(false);
+            arr[ci] = e.target.checked;
+            state.checks[guide.id] = arr;
+            localStorage.setItem('mia_academy_checks', JSON.stringify(state.checks));
+            e.target.closest('.check-row').classList.toggle('checked', e.target.checked);
+            renderGrid();
+          });
+        });
+
+        els.readerBody.querySelectorAll('[data-jump]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            openGuide(btn.dataset.jump);
+          });
+        });
+      }
+
+      function openGuide(guideId, pushHash = true) {
+        const guide = TUTORIALS.find((g) => g.id === guideId);
+        if (!guide) return;
+        state.activeGuideId = guideId;
+        renderReader(guideId);
+        els.backdrop.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        els.backdrop.querySelector('.reader-drawer').scrollTop = 0;
+        if (pushHash && window.location.hash !== '#' + guideId) {
+          history.replaceState(null, '', '#' + guideId);
+        }
+      }
+
+      function closeGuide() {
+        state.activeGuideId = null;
+        els.backdrop.classList.remove('open');
+        document.body.style.overflow = '';
+        if (window.location.hash) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+
+      function renderAll() {
+        syncLanguageUI();
+        syncLargeText();
+        renderTabs();
+        renderGrid();
+        if (state.activeGuideId) {
+          renderReader(state.activeGuideId);
+        }
+      }
+
+      /* Event Listeners */
+      document.querySelectorAll('.lang-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          localStorage.setItem('mia_lang', state.lang);
+          renderAll();
+        });
+      });
+
+      function toggleLargeText() {
+        state.largeText = !state.largeText;
+        localStorage.setItem('mia_large_text', state.largeText ? '1' : '0');
+        syncLargeText();
+      }
+      els.heroTextSizeBtn.addEventListener('click', toggleLargeText);
+      els.modalTextSizeBtn.addEventListener('click', toggleLargeText);
+
+      els.search.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        renderTabs();
+        renderGrid();
+      });
+
+      els.diffFilters.addEventListener('click', (e) => {
+        const btn = e.target.closest('.ac-diff-btn');
+        if (!btn) return;
+        state.diff = btn.dataset.diff;
+        els.diffFilters.querySelectorAll('.ac-diff-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        renderTabs();
+        renderGrid();
+      });
+
+      els.catTabs.addEventListener('click', (e) => {
+        const tab = e.target.closest('.ac-tab');
+        if (!tab) return;
+        state.cat = tab.dataset.cat;
+        renderTabs();
+        renderGrid();
+      });
+
+      els.grid.addEventListener('click', (e) => {
+        const card = e.target.closest('.ac-card');
+        if (card) openGuide(card.dataset.id);
+      });
+      els.grid.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const card = e.target.closest('.ac-card');
+          if (card) {
+            e.preventDefault();
+            openGuide(card.dataset.id);
+          }
+        }
+      });
+
+      els.closeBtn.addEventListener('click', closeGuide);
+      els.backdrop.addEventListener('click', (e) => {
+        if (e.target === els.backdrop) closeGuide();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && state.activeGuideId) closeGuide();
+      });
+
+      els.copyLinkBtn.addEventListener('click', async () => {
+        const url = window.location.href;
+        try {
+          await navigator.clipboard.writeText(url);
+        } catch (_) {
+          const tmp = document.createElement('input');
+          tmp.value = url;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand('copy');
+          document.body.removeChild(tmp);
+        }
+        const label = document.getElementById('ui-copy-link');
+        label.textContent = UI[state.lang].copied;
+        setTimeout(() => {
+          label.textContent = UI[state.lang].copyLink;
+        }, 1800);
+      });
+
+      /* Initial Render & Deep-Link Support (#guide-id) */
+      renderAll();
+      if (window.location.hash) {
+        const id = window.location.hash.slice(1);
+        if (TUTORIALS.some((g) => g.id === id)) {
+          openGuide(id, false);
+        }
+      }
+      window.addEventListener('hashchange', () => {
+        const id = window.location.hash.slice(1);
+        if (id && TUTORIALS.some((g) => g.id === id)) {
+          openGuide(id, false);
+        } else if (!id && state.activeGuideId) {
+          closeGuide();
+        }
+      });
+    })();
+  </script>
+  <script src="mia-future-fx.js" defer></script>
+</body>
+</html>
