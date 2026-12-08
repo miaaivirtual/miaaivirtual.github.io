@@ -38,7 +38,7 @@ const I18N = {
     heroSub: 'A friendly, zero-jargon forum for scam alerts, practical AI prompts, everyday tech help, free tool ideas, and Angel vs Devil debates.',
     modePreview: 'Community Preview Mode',
     modePreviewTip: 'Local interactive demo — posts & upvotes save in your browser. Add Supabase keys to enable Live Google Sign-In.',
-    modeLive: 'Live Google Sign-In',
+    modeLive: 'Community Online',
     modeLiveTip: 'Connected to Supabase with real-time Google authentication.',
     statDiscussions: 'Discussions',
     statSolved: 'Solved',
@@ -120,7 +120,7 @@ const I18N = {
     heroSub: 'Um fórum amigável e sem jargão técnico para alertas de burlas, prompts úteis de IA, ajuda tecnológica do dia a dia, ideias de ferramentas grátis e debates Anjo vs Diabo.',
     modePreview: 'Modo de Pré-visualização',
     modePreviewTip: 'Demonstração interativa local — publicações e votos ficam guardados no teu navegador. Adiciona as chaves Supabase para ativar o Login Google em direto.',
-    modeLive: 'Login Google em Direto',
+    modeLive: 'Comunidade Online',
     modeLiveTip: 'Ligado ao Supabase com autenticação Google real.',
     statDiscussions: 'Discussões',
     statSolved: 'Resolvidas',
@@ -604,24 +604,48 @@ function isSupabaseConfigured() {
 async function initBackend() {
   if (isSupabaseConfigured()) {
     state.isLive = true;
-    state.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    state.supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true
+      }
+    });
+
+    // Listen to auth changes WITHOUT deadlocking Supabase v2 internal auth lock
+    state.supabase.auth.onAuthStateChange((event, session) => {
+      state.user = session?.user || null;
+      if (!state.user) {
+        state.profile = null;
+      }
+      renderModeAndAuth();
+      if (state.activeThreadId) {
+        const active = state.threads.find((th) => th.id === state.activeThreadId);
+        if (active) renderThreadModal(active);
+      }
+      // Clean OAuth hash/query tokens from URL after sign-in
+      if (event === 'SIGNED_IN' && (window.location.hash.includes('access_token') || window.location.search.includes('code='))) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      // Defer DB queries outside onAuthStateChange callback (Supabase v2 best practice)
+      setTimeout(async () => {
+        if (state.user) {
+          await loadUserProfile();
+        }
+        await loadLiveData();
+        renderAll();
+        if (state.activeThreadId) {
+          const active = state.threads.find((th) => th.id === state.activeThreadId);
+          if (active) renderThreadModal(active);
+        }
+      }, 0);
+    });
 
     const { data: sessionData } = await state.supabase.auth.getSession();
     state.user = sessionData?.session?.user || null;
     if (state.user) {
       await loadUserProfile();
     }
-
-    state.supabase.auth.onAuthStateChange(async (_event, session) => {
-      state.user = session?.user || null;
-      if (state.user) {
-        await loadUserProfile();
-      } else {
-        state.profile = null;
-      }
-      await loadLiveData();
-      renderAll();
-    });
 
     await loadLiveData();
   } else {
@@ -651,9 +675,10 @@ async function signInWithGoogle() {
     showToast(t('toastPreviewAuth'));
     return;
   }
+  const cleanRedirect = `${window.location.origin}/community.html`;
   const { error } = await state.supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.href }
+    options: { redirectTo: cleanRedirect }
   });
   if (error) {
     console.error('Google Sign-In error:', error);
@@ -1013,7 +1038,10 @@ function renderModeAndAuth() {
   if (modeBadge) {
     modeBadge.className = 'cm-mode-badge ' + (state.isLive ? 'live' : 'preview');
     modeBadge.title = state.isLive ? t('modeLiveTip') : t('modePreviewTip');
-    modeBadge.innerHTML = `<span class="cm-mode-dot"></span><span>${escapeHtml(state.isLive ? t('modeLive') : t('modePreview'))}</span>`;
+    const signedLabel = state.user
+      ? `${state.lang === 'pt' ? 'Sessão ativa' : 'Signed in'}: ${state.profile?.display_name || state.user.user_metadata?.full_name || 'Member'}`
+      : (state.isLive ? t('modeLive') : t('modePreview'));
+    modeBadge.innerHTML = `<span class="cm-mode-dot"></span><span>${escapeHtml(signedLabel)}</span>`;
   }
 
   const authSlot = document.getElementById('cm-auth-slot');
