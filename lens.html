@@ -268,10 +268,14 @@
       white-space: nowrap;
       transition: color 0.2s ease, background 0.2s ease;
     }
-    .nav-links a:hover,
-    .nav-links a.active {
+    .nav-links a:hover {
       color: var(--ink);
       background: var(--pill-bg);
+    }
+    .nav-links a.active {
+      color: var(--btn-primary-ink);
+      background: var(--btn-primary-bg);
+      font-weight: 600;
     }
     .nav-controls {
       display: flex;
@@ -934,19 +938,19 @@
         <a href="community.html" data-i18n="navCommunity">Comunidade</a>
       </nav>
       <div class="nav-controls">
-        <button type="button" class="ctrl-pill" id="font-toggle" aria-label="Letra grande">
+        <button type="button" class="ctrl-pill" id="font-toggle" aria-label="Letra grande" title="Letra grande (A+)">
           <span>A+</span>
         </button>
-        <button type="button" class="ctrl-pill" id="theme-toggle" aria-label="Alternar atmosfera">
+        <button type="button" class="ctrl-pill" id="theme-toggle" aria-label="Alternar atmosfera" title="Obsidiana / Porcelana">
           <span id="theme-icon">☀️</span>
-          <span id="theme-label">Porcelana</span>
+          <span id="theme-label" style="display:none;">Porcelana</span>
         </button>
-        <button type="button" class="ctrl-pill" id="sound-toggle" aria-label="Som ótico opcional">
+        <button type="button" class="ctrl-pill" id="sound-toggle" aria-label="Som ótico opcional" title="Som ótico">
           <span id="sound-icon">🔇</span>
         </button>
         <div class="seg-switch" role="group" aria-label="Idioma">
-          <button type="button" id="btn-pt" class="active">PT</button>
           <button type="button" id="btn-en">EN</button>
+          <button type="button" id="btn-pt" class="active">PT</button>
         </div>
       </div>
     </div>
