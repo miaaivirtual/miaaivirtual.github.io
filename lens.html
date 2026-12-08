@@ -259,7 +259,7 @@
     .hero-section {
       max-width: 1200px;
       margin: 0 auto;
-      padding: clamp(28px, 4.5vw, 56px) 24px 36px;
+      padding: clamp(14px, 2.2vw, 24px) 24px 28px;
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -270,16 +270,16 @@
       display: inline-flex;
       align-items: center;
       gap: 9px;
-      padding: 6px 15px;
+      padding: 5px 14px;
       border-radius: 999px;
       border: 1px solid var(--line);
       background: var(--surface);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--ink-dim);
-      margin-bottom: 18px;
+      margin-bottom: 10px;
     }
     .live-dot {
       width: 7px; height: 7px;
@@ -291,12 +291,12 @@
 
     .hero-title {
       font-family: var(--font-display);
-      font-size: clamp(38px, 6.2vw, 78px);
+      font-size: clamp(32px, 4.6vw, 58px);
       font-weight: 500;
-      line-height: 1.02;
+      line-height: 1.03;
       letter-spacing: -0.035em;
-      max-width: 920px;
-      margin-bottom: 14px;
+      max-width: 900px;
+      margin-bottom: 8px;
     }
     .hero-title em {
       font-family: var(--font-serif);
@@ -308,10 +308,10 @@
     }
 
     .hero-sub {
-      font-size: clamp(17px, 2vw, 20px);
+      font-size: clamp(15.5px, 1.5vw, 18px);
       color: var(--ink-dim);
-      max-width: 680px;
-      margin-bottom: 26px;
+      max-width: 660px;
+      margin-bottom: 14px;
     }
 
     /* Mode Temperature Switch (Devil vs Angel Lens) */
@@ -321,7 +321,7 @@
       justify-content: center;
       gap: 12px;
       flex-wrap: wrap;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
     }
     .temp-toggle {
       display: inline-flex;
@@ -377,9 +377,7 @@
     .lens-stage {
       position: relative;
       width: 100%;
-      aspect-ratio: 16 / 9.2;
-      min-height: 360px;
-      max-height: 560px;
+      height: clamp(330px, 49vh, 455px);
       border-radius: 29px;
       overflow: hidden;
       background: var(--surface-solid);
@@ -1778,9 +1776,13 @@
           float bounce = pow(max(0.0, dot(N, L2)), 14.0) * smoothstep(0.35, 0.95, clampedD);
           glassCol += uAccent * bounce * (uDark > 0.5 ? 0.34 : 0.22);
 
-          // Hair-thin luminous rim contour
-          float rimLine = exp(-pow((normD - 0.985) * 48.0, 2.0));
-          glassCol += mix(vec3(1.0), uAccent, 0.5) * rimLine * 0.55;
+          // Hair-thin luminous rim contour (crisp dark+accent rim on porcelain daylight!)
+          float rimLine = exp(-pow((normD - 0.985) * 46.0, 2.0));
+          if (uDark > 0.5) {
+            glassCol += mix(vec3(1.0), uAccent, 0.55) * rimLine * 0.62;
+          } else {
+            glassCol = mix(glassCol, mix(vec3(0.08, 0.11, 0.18), uAccent, 0.65), rimLine * 0.55);
+          }
 
           baseCol = mix(baseCol, glassCol, insideMask);
         }
@@ -1961,7 +1963,7 @@
       lastFrame = now;
       const elapsed = (now - lensPhys.introStart) / 1000;
       const isMobile = window.innerWidth < 720;
-      const baseR = isMobile ? 0.31 : 0.275;
+      const baseR = isMobile ? 0.34 : 0.345;
 
       // 3-second choreographed opening reveal (auto-glides over CTT -> 1,99 € -> fake .info link!)
       if (!lensPhys.userControlled) {
