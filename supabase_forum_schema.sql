@@ -356,3 +356,10 @@ create policy "Users can remove own upvote"
   on public.thread_upvotes for delete
   to authenticated
   using (auth.uid() = user_id);
+
+-- ============================================================================
+-- 5. EXPLICIT TABLE GRANTS (REQUIRED FOR SUPABASE PUBLISHABLE / ANON KEYS)
+-- ============================================================================
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles, public.threads, public.replies, public.thread_upvotes to anon, authenticated;
+grant insert, update, delete on public.profiles, public.threads, public.replies, public.thread_upvotes to authenticated;
