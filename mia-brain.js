@@ -1,4 +1,4 @@
-/* ============================================================================
+﻿/* ============================================================================
    MIA'S CORNER — SEMANTIC KNOWLEDGE ENGINE & CONVERSATIONAL ASSISTANT (v2.0)
    100% client-side (0 EUR), bilingual EN/PT with strict language detection,
    TF-weighted topic scoring, conversation context memory, typing animation,
@@ -252,7 +252,7 @@
         text: `I'm **Mia** ✨ I share practical AI workflows, tech history stories (like 1951's SNARC neural machine!), minimalist setups, and creative experiments.\n\n` +
           `Catch my **Live sessions on YouTube at 21:45 WET**, or scroll down to my **Vlog & Dispatches** section right on this page!`,
         ctas: [
-          { label: '▶ Mia on YouTube →', url: 'https://www.youtube.com/@MiaAiVirtual' },
+          { label: '▶ Mia on YouTube →', url: 'https://www.youtube.com/@MiaFuture' },
           { label: '🎬 Open Mia Vlog ↓', url: '#vlog' },
         ],
         followups: ['Best local AI video model?', 'Best AI tools to start?', 'Minimalist desk setup?'],
@@ -261,7 +261,7 @@
         text: `Sou a **Mia** ✨ Partilho workflows práticos de IA, curiosidades de história da tecnologia (como a máquina neuronal SNARC de 1951!), setups minimalistas e experiências criativas.\n\n` +
           `Apanha-me em **Live no YouTube às 21:45 WET**, ou vê a nova secção **Vlog & Diário** aqui na página!`,
         ctas: [
-          { label: '▶ Mia no YouTube →', url: 'https://www.youtube.com/@MiaAiVirtual' },
+          { label: '▶ Mia no YouTube →', url: 'https://www.youtube.com/@MiaFuture' },
           { label: '🎬 Ver Vlog da Mia ↓', url: '#vlog' },
         ],
         followups: ['Melhor modelo de vídeo IA local?', 'Melhores ferramentas IA?', 'Setup de secretária?'],

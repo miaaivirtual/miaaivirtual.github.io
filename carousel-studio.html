@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -832,7 +832,7 @@
           </div>
           <div class="field">
             <label>Handle</label>
-            <input type="text" id="author-handle" value="@miaaivirtual" />
+            <input type="text" id="author-handle" value="@MiaFuture" />
           </div>
         </div>
 
@@ -984,7 +984,7 @@
           text: '#f8fafc'
         },
         authorName: "Mia's Corner",
-        authorHandle: '@miaaivirtual',
+        authorHandle: '@MiaFuture',
         avatarImg: null,
         showBadge: true,
         showSwipe: true,
@@ -1023,7 +1023,7 @@
             kicker: 'READY TO SHIP?',
             headline: 'Save This Carousel & Build Yours in 60 Seconds',
             body: 'Bookmark this framework for your next LinkedIn or Instagram post. Share it with a creator who still fights clunky templates.',
-            cta: 'Follow @miaaivirtual for more →'
+            cta: 'Follow @MiaFuture for more →'
           }
         ]
       };
@@ -1412,7 +1412,7 @@
         c.fillText(state.authorName || "Mia's Corner", nameX, avY + 4);
         c.font = '500 22px "Inter", sans-serif';
         c.fillStyle = rgba(txtHex, 0.68);
-        c.fillText(state.authorHandle || '@miaaivirtual', nameX, avY + 36);
+        c.fillText(state.authorHandle || '@MiaFuture', nameX, avY + 36);
         c.restore();
 
         // Swipe Arrow Indicator (shown on non-final slides)
@@ -1607,7 +1607,7 @@
           const t = btn.getAttribute('data-slide-type');
           state.slides[state.activeIndex].type = t;
           if (t === 'cta' && !state.slides[state.activeIndex].cta) {
-            state.slides[state.activeIndex].cta = 'Follow ' + (state.authorHandle || '@miaaivirtual') + ' →';
+            state.slides[state.activeIndex].cta = 'Follow ' + (state.authorHandle || '@MiaFuture') + ' →';
           }
           syncEditorToActiveSlide();
           renderSlideStrip();

@@ -1,4 +1,4 @@
-/* MIA FUTURE — 2035+++ Optical Glass, Dual Atmosphere, Caustics & Duo Runtime (60fps Vanilla JS)
+﻿/* MIA FUTURE — 2035+++ Optical Glass, Dual Atmosphere, Caustics & Duo Runtime (60fps Vanilla JS)
  * Features:
  * 0. Global Dual Atmosphere Theme (Obsidian / Porcelain) + A+ Large Text persistence
  *    & ultra-compact navbar utility pills (.mia-global-ctrls) + ambient optical caustics
@@ -1144,7 +1144,7 @@
     {
       title: 'Watch Mia Live on YouTube (22:00 Lisbon)',
       desc: 'Daily live streams, Q&A and Angel Mia vs Devil Mia battles',
-      url: 'https://www.youtube.com/@MiaAiVirtual',
+      url: 'https://www.youtube.com/@MiaFuture',
       external: true,
       icon: '▶',
       badge: 'LIVE',
