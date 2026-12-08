@@ -99,6 +99,72 @@
       transition: background 0.55s var(--ease), color 0.45s var(--ease);
     }
 
+    body.large-text {
+      font-size: 21px;
+      line-height: 1.72;
+    }
+    body.large-text .paste-box { font-size: 22px; min-height: 148px; }
+    body.large-text .verdict-action-big { font-size: 22px; }
+    body.large-text .plain-truth-text { font-size: 21px; }
+
+    /* Plain always-readable summary bar right under the Lens (Zero-effort for seniors!) */
+    .plain-truth-bar {
+      width: 100%;
+      max-width: 980px;
+      margin-top: 14px;
+      padding: 16px 22px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line-hi);
+      border-left: 4px solid var(--mode-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      text-align: left;
+      transition: border-color 0.4s ease;
+    }
+    .plain-truth-copy { flex: 1 1 460px; }
+    .plain-truth-label {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--mode-color);
+      margin-bottom: 4px;
+    }
+    .plain-truth-text {
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .plain-truth-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .reveal-all-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-ink);
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      transition: transform 0.2s var(--ease), box-shadow 0.25s ease;
+    }
+    .reveal-all-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px var(--mode-glow);
+    }
+
     a { color: inherit; text-decoration: none; }
     button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
@@ -863,6 +929,9 @@
         <a href="community.html" data-i18n="navCommunity">Comunidade</a>
       </nav>
       <div class="nav-controls">
+        <button type="button" class="ctrl-pill" id="font-toggle" aria-label="Letra grande">
+          <span>A+</span>
+        </button>
         <button type="button" class="ctrl-pill" id="theme-toggle" aria-label="Alternar atmosfera">
           <span id="theme-icon">☀️</span>
           <span id="theme-label">Porcelana</span>
@@ -940,6 +1009,24 @@
         </div>
       </div>
 
+      <!-- ALWAYS-READABLE PLAIN-TEXT SUMMARY + 1-CLICK EXPAND LENS + VOICE READOUT -->
+      <div class="plain-truth-bar" aria-live="polite">
+        <div class="plain-truth-copy">
+          <div class="plain-truth-label" id="plain-truth-label">😈 A VERDADE POR BAIXO DA MENSAGEM</div>
+          <div class="plain-truth-text" id="plain-truth-text"></div>
+        </div>
+        <div class="plain-truth-actions">
+          <button type="button" class="reveal-all-btn" id="btn-expand-lens">
+            <span id="expand-icon">👁️</span>
+            <span id="expand-label">Ler Tudo Sem Lupa</span>
+          </button>
+          <button type="button" class="ctrl-pill" id="btn-speak-scene" aria-label="Ouvir em voz alta">
+            <span>🗣️</span>
+            <span data-i18n="btnListen">Ouvir</span>
+          </button>
+        </div>
+      </div>
+
       <!-- 3 REAL SCAM PRESETS + TRY YOUR OWN -->
       <div class="scenario-bar" role="group" aria-label="Escolher mensagem de exemplo">
         <button type="button" class="scenario-pill active" data-scenario="ctt" data-i18n="scCtt">📦 SMS CTT (1,99 €)</button>
@@ -988,6 +1075,10 @@
             Nota de transparência: nenhum analisador local consegue garantir 100% que uma mensagem é legítima. Mesmo sem sinais evidentes, confirma sempre diretamente na app ou site oficial (nunca pelo link da mensagem).
           </p>
           <div class="btn-row">
+            <button type="button" class="btn-ghost" id="btn-speak-verdict">
+              <span>🗣️</span>
+              <span data-i18n="btnListenVerdict">Ouvir explicação em voz alta</span>
+            </button>
             <a id="btn-whatsapp-family" class="btn-primary" href="#" target="_blank" rel="noopener">
               <span>📲</span>
               <span data-i18n="btnShareFamily">Enviar aviso aos pais/avós no WhatsApp</span>
@@ -1138,7 +1229,14 @@
         customHud: 'A TUA MENSAGEM · ANÁLISE LOCAL',
         outsideTag: 'O QUE TU RECEBESTE',
         insideDevilTag: '😈 DENTRO DA LENTE · MENTE DO BURLÃO',
-        insideAngelTag: '😇 DENTRO DA LENTE · O QUE DEVES FAZER'
+        insideAngelTag: '😇 DENTRO DA LENTE · O QUE DEVES FAZER',
+        btnListen: 'Ouvir',
+        btnListenStop: 'Parar',
+        btnListenVerdict: 'Ouvir explicação em voz alta',
+        expandToRead: 'Ler Tudo Sem Lupa',
+        backToLens: 'Voltar à Lente',
+        plainLabelDevil: '😈 LEITURA DIRETA · COMO PENSA O BURLÃO',
+        plainLabelAngel: '😇 LEITURA DIRETA · O QUE DEVES FAZER'
       },
       en: {
         navHome: 'Home',
@@ -1195,7 +1293,14 @@
         customHud: 'YOUR MESSAGE · LOCAL X-RAY',
         outsideTag: 'WHAT YOU RECEIVED',
         insideDevilTag: '😈 INSIDE THE LENS · SCAMMER’S MIND',
-        insideAngelTag: '😇 INSIDE THE LENS · WHAT TO DO'
+        insideAngelTag: '😇 INSIDE THE LENS · WHAT TO DO',
+        btnListen: 'Listen',
+        btnListenStop: 'Stop',
+        btnListenVerdict: 'Read verdict aloud',
+        expandToRead: 'Reveal Full Text',
+        backToLens: 'Back to Lens',
+        plainLabelDevil: '😈 PLAIN TEXT · HOW THE SCAMMER THINKS',
+        plainLabelAngel: '😇 PLAIN TEXT · WHAT TO DO NOW'
       }
     };
 
@@ -1437,9 +1542,22 @@
       mode: 'devil', // 'devil' | 'angel'
       scenario: 'ctt',
       customScenario: null,
+      expanded: false,
+      largeText: localStorage.getItem('mia_lens_large') === '1',
       soundOn: false,
       audioCtx: null
     };
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = state.lang === 'pt' ? 'pt-PT' : 'en-US';
+        u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      } catch (_) {}
+    }
 
     function playOpticalChime(type) {
       if (!state.soundOn) return;
@@ -1637,6 +1755,10 @@
       document.getElementById('fb-truth').textContent = truthTxt;
       document.getElementById('sr-scene-text').textContent = `${data.hud}. ${lieTxt} — ${truthTxt}`;
       document.getElementById('hud-scenario').textContent = data.hud;
+      const plainLabel = document.getElementById('plain-truth-label');
+      const plainText = document.getElementById('plain-truth-text');
+      if (plainLabel) plainLabel.textContent = state.mode === 'devil' ? UI[state.lang].plainLabelDevil : UI[state.lang].plainLabelAngel;
+      if (plainText) plainText.textContent = truthTxt;
     }
 
     /* ========================================================================
@@ -1741,14 +1863,15 @@
           float z = sqrt(max(0.0, 1.0 - clampedD * clampedD));
           vec3 N = normalize(vec3(q / r, z));
 
-          // Magnify slightly in center, refract cleanly near curved rim (keeps text razor legible!)
-          float rimBend = pow(clampedD, 2.6) * 0.092;
-          float gentleZoom = -0.032 * (1.0 - clampedD * clampedD);
+          // As droplet expands into Full-Read mode (uRadius > 0.7), flatten optical distortion smoothly -> crystal clear 100% flat reading!
+          float flatFade = smoothstep(1.35, 0.55, uRadius);
+          float rimBend = pow(clampedD, 2.6) * 0.092 * flatFade;
+          float gentleZoom = -0.032 * (1.0 - clampedD * clampedD) * flatFade;
           vec2 offset = (q / max(0.001, r)) * (rimBend + gentleZoom);
           offset.x /= aspect;
 
-          // Cauchy chromatic dispersion (RGB wavelengths separate smoothly at curved glass edge)
-          float disp = 0.055 * pow(clampedD, 2.2);
+          // Cauchy chromatic dispersion fades smoothly as glass flattens into Full-Read mode
+          float disp = 0.055 * pow(clampedD, 2.2) * flatFade;
           vec2 uvR = clamp(vUv - offset * (1.0 + disp), 0.001, 0.999);
           vec2 uvG = clamp(vUv - offset,                0.001, 0.999);
           vec2 uvB = clamp(vUv - offset * (1.0 - disp), 0.001, 0.999);
@@ -1966,7 +2089,11 @@
       const baseR = isMobile ? 0.34 : 0.345;
 
       // 3-second choreographed opening reveal (auto-glides over CTT -> 1,99 € -> fake .info link!)
-      if (!lensPhys.userControlled) {
+      if (state.expanded) {
+        lensPhys.targetRadius = 2.05;
+        lensPhys.tx = 0.50;
+        lensPhys.ty = 0.50;
+      } else if (!lensPhys.userControlled) {
         if (elapsed < 0.35) {
           lensPhys.targetRadius = 0.0;
           lensPhys.tx = 0.22; lensPhys.ty = 0.48;
@@ -2003,7 +2130,8 @@
       lensPhys.y += lensPhys.vy * dt;
 
       // Smooth radius & accent temperature interpolation
-      lensPhys.radius += (lensPhys.targetRadius - lensPhys.radius) * Math.min(1, dt * 8.5);
+      const radSpeed = state.expanded ? 4.8 : 7.5;
+      lensPhys.radius += (lensPhys.targetRadius - lensPhys.radius) * Math.min(1, dt * radSpeed);
       for (let i = 0; i < 3; i++) {
         lensPhys.accentCur[i] += (lensPhys.accentTarget[i] - lensPhys.accentCur[i]) * Math.min(1, dt * 6.0);
       }
@@ -2028,6 +2156,24 @@
     /* ========================================================================
        7. UI TRANSLATIONS, MODE/THEME SWITCHING & CUSTOM MESSAGE PROJECTION
        ======================================================================== */
+    function updateExpandButton() {
+      const s = UI[state.lang];
+      const icon = document.getElementById('expand-icon');
+      const lbl = document.getElementById('expand-label');
+      if (icon) icon.textContent = state.expanded ? '🔍' : '👁️';
+      if (lbl) lbl.textContent = state.expanded ? s.backToLens : s.expandToRead;
+      stageEl.style.cursor = state.expanded ? 'pointer' : 'none';
+    }
+
+    function toggleExpandLens(forceState) {
+      state.expanded = typeof forceState === 'boolean' ? forceState : !state.expanded;
+      if (state.expanded) {
+        hintEl.classList.add('hidden-by-user');
+      }
+      updateExpandButton();
+      triggerShock(state.expanded ? 'angel' : 'pulse');
+    }
+
     function applyLanguage() {
       const s = UI[state.lang];
       document.documentElement.lang = state.lang === 'pt' ? 'pt-PT' : 'en';
@@ -2044,6 +2190,7 @@
       document.getElementById('btn-en').classList.toggle('active', state.lang === 'en');
       updateThemeLabels();
       updateModeHud();
+      updateExpandButton();
       uploadTextures();
       updateCountdown();
     }
@@ -2255,6 +2402,27 @@
       });
     });
 
+    document.getElementById('btn-expand-lens').addEventListener('click', () => toggleExpandLens());
+    stageEl.addEventListener('dblclick', () => toggleExpandLens());
+
+    document.getElementById('font-toggle').addEventListener('click', (e) => {
+      state.largeText = !state.largeText;
+      localStorage.setItem('mia_lens_large', state.largeText ? '1' : '0');
+      document.body.classList.toggle('large-text', state.largeText);
+      e.currentTarget.classList.toggle('active', state.largeText);
+    });
+
+    document.getElementById('btn-speak-scene').addEventListener('click', () => {
+      const txt = document.getElementById('plain-truth-text')?.textContent || '';
+      if (txt) speakText(txt);
+    });
+
+    document.getElementById('btn-speak-verdict').addEventListener('click', () => {
+      const badge = document.getElementById('verdict-badge')?.textContent || '';
+      const act = document.getElementById('verdict-action')?.textContent || '';
+      speakText(`${badge}. ${act}`);
+    });
+
     document.getElementById('theme-toggle').addEventListener('click', () => {
       setTheme(state.theme === 'obsidian' ? 'porcelain' : 'obsidian');
     });
@@ -2288,6 +2456,10 @@
     // Boot cleanly
     document.documentElement.setAttribute('data-theme', state.theme);
     document.documentElement.setAttribute('data-mode', state.mode);
+    if (state.largeText) {
+      document.body.classList.add('large-text');
+      document.getElementById('font-toggle')?.classList.add('active');
+    }
     setAccentForMode();
     initWebGL();
     applyLanguage();
