@@ -7,7 +7,9 @@
   <meta name="description" content="Free practical guides for everyday digital safety, Scam Shield protection, smartphone &amp; PC mastery, simple AI prompts, and free creator tools — in English and European Portuguese." />
   <meta property="og:title" content="Mia AI Academy · 45+ Free Step-by-Step Guides" />
   <meta property="og:description" content="Scam Shield, Phone &amp; PC Mastery, AI Made Simple, Free Creator Tools &amp; Honest Digital Skills — 100% free in EN &amp; PT-PT." />
-  <meta property="og:image" content="https://miaaivirtual.github.io/assets/mia-hero.jpg" />
+  <meta property="og:url" content="https://miafuture.com/academy.html" />
+  <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
+  <link rel="canonical" href="https://miafuture.com/academy.html" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -282,18 +284,48 @@
       padding: 3px 8px;
       border-radius: 999px;
     }
-
-    /* AdSense Slot Ready (Non-intrusive) */
-    .adsense-slot {
-      margin: 32px 0;
-      padding: 18px;
-      border-radius: 16px;
-      border: 1px dashed rgba(148, 163, 184, 0.24);
-      background: rgba(11, 17, 33, 0.42);
-      text-align: center;
-      color: var(--muted);
-      font-size: 12px;
-      letter-spacing: .04em;
+    .ac-full-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      transition: background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .ac-full-link:hover {
+      background: var(--cyan);
+      color: #030612;
+      border-color: var(--cyan);
+    }
+    .ac-noscript-box {
+      margin-top: 24px;
+      padding: 24px;
+      border-radius: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .ac-noscript-box h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 20px;
+      margin-bottom: 12px;
+    }
+    .ac-noscript-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 10px 18px;
+      list-style: none;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+    .ac-noscript-list a {
+      color: var(--cyan);
+      text-decoration: underline;
+      text-underline-offset: 2px;
     }
 
     /* Empty State */
@@ -602,13 +634,61 @@
     <!-- TUTORIAL CARDS GRID -->
     <section>
       <div class="v3-grid-3" id="tutorialGrid"></div>
+      <noscript>
+        <div class="ac-noscript-box">
+          <h2>All 45 Mia AI Academy Guides (EN &amp; PT-PT)</h2>
+          <ul class="ac-noscript-list">
+            <!-- NOSCRIPT_GUIDES_START -->
+            <li><a href="/en/guides/ai-voice-clone-scam/">AI Voice Clone Family Scam: How to Stop It in 10 Seconds</a> · <a href="/pt/guias/ai-voice-clone-scam/" hreflang="pt-PT">PT-PT: Burla da Clonagem de Voz com IA: Como Parar em 10 Segundos</a></li>
+            <li><a href="/en/guides/mbway-olx-scam/">MB Way &amp; OLX / Marketplace Scam (Portugal Guide)</a> · <a href="/pt/guias/mbway-olx-scam/" hreflang="pt-PT">PT-PT: Burla do MB Way e OLX / Marketplace (Guia Portugal)</a></li>
+            <li><a href="/en/guides/ola-mae-whatsapp-scam/">&quot;Olá Mãe / Hi Mom&quot; WhatsApp Scam: Why It Works &amp; How to Block It</a> · <a href="/pt/guias/ola-mae-whatsapp-scam/" hreflang="pt-PT">PT-PT: Burla do &quot;Olá Mãe / Olá Pai&quot; no WhatsApp: Como Identificar e Bloquear</a></li>
+            <li><a href="/en/guides/fake-ctt-viaverde-sms/">Fake CTT, Via Verde &amp; Delivery SMS: Spot the €1.99 Trap</a> · <a href="/pt/guias/fake-ctt-viaverde-sms/" hreflang="pt-PT">PT-PT: SMS Falsos dos CTT, Via Verde e Entregas: Detete a Armadilha de 1,99 €</a></li>
+            <li><a href="/en/guides/fake-bank-fraud-call/">Fake Bank Fraud Call: Never Share One-Time SMS Codes</a> · <a href="/pt/guias/fake-bank-fraud-call/" hreflang="pt-PT">PT-PT: Chamada Falsa do Banco (&quot;Fraude na Conta&quot;): Nunca Dê Códigos SMS</a></li>
+            <li><a href="/en/guides/fake-virus-remote-access/">Fake Virus Pop-up &amp; Remote Access Trap (AnyDesk / TeamViewer)</a> · <a href="/pt/guias/fake-virus-remote-access/" hreflang="pt-PT">PT-PT: Alerta Falso de Vírus e Armadilha de Acesso Remoto (AnyDesk / TeamViewer)</a></li>
+            <li><a href="/en/guides/emergency-clicked-scam-link/">Emergency 5-Minute Checklist: &quot;I Clicked a Scam Link — What Now?&quot;</a> · <a href="/pt/guias/emergency-clicked-scam-link/" hreflang="pt-PT">PT-PT: Checklist de Emergência de 5 Minutos: &quot;Carreguei num Link Falso — E Agora?&quot;</a></li>
+            <li><a href="/en/guides/fake-job-task-whatsapp-scam/">Fake Job &amp; Crypto &quot;Task&quot; Scams on WhatsApp and Telegram</a> · <a href="/pt/guias/fake-job-task-whatsapp-scam/" hreflang="pt-PT">PT-PT: Burlas de Emprego Falso e &quot;Tarefas&quot; Pagas no WhatsApp e Telegram</a></li>
+            <li><a href="/en/guides/fake-vinted-marketplace-buyer/">Fake Vinted, Wallapop &amp; Facebook Marketplace Buyer Scams</a> · <a href="/pt/guias/fake-vinted-marketplace-buyer/" hreflang="pt-PT">PT-PT: Burlas na Vinted, Wallapop e Marketplace: Falsos Compradores e Envios</a></li>
+            <li><a href="/en/guides/family-password-manager-2fa-setup/">Setting Up a Free Password Manager (Bitwarden) + 2FA App for the Family</a> · <a href="/pt/guias/family-password-manager-2fa-setup/" hreflang="pt-PT">PT-PT: Configurar um Gestor de Palavras-Passe Grátis (Bitwarden) + App 2FA para a Família</a></li>
+            <li><a href="/en/guides/strong-passwords-2fa/">Strong, Easy-to-Remember Passwords &amp; 2-Step Security (2FA)</a> · <a href="/pt/guias/strong-passwords-2fa/" hreflang="pt-PT">PT-PT: Palavras-Passe Fortes e Fáceis de Lembrar + Verificação em 2 Passos (2FA)</a></li>
+            <li><a href="/en/guides/clean-phone-speed-pc/">Clean Phone Storage &amp; Speed Up a Slow PC (Zero Paid Apps)</a> · <a href="/pt/guias/clean-phone-speed-pc/" hreflang="pt-PT">PT-PT: Limpar a Memória do Telemóvel e Acelerar um PC Lento (Sem Apps Pagas)</a></li>
+            <li><a href="/en/guides/safe-online-shopping/">Safe Online Shopping &amp; Virtual Cards (MB Net / Revolut)</a> · <a href="/pt/guias/safe-online-shopping/" hreflang="pt-PT">PT-PT: Compras Online Seguras e Cartões Virtuais (MB Net / Revolut)</a></li>
+            <li><a href="/en/guides/fake-apps-public-wifi/">Spotting Fake Apps &amp; Public Wi-Fi Traps (Cafés, Hotels &amp; Airports)</a> · <a href="/pt/guias/fake-apps-public-wifi/" hreflang="pt-PT">PT-PT: Detetar Apps Falsas e Armadilhas de Wi-Fi Público (Cafés, Hotéis e Aeroportos)</a></li>
+            <li><a href="/en/guides/backup-family-photos/">Backing Up Family Photos Free &amp; Safely (Never Lose Memories)</a> · <a href="/pt/guias/backup-family-photos/" hreflang="pt-PT">PT-PT: Guardar Fotos de Família Grátis e em Segurança (Nunca Perca Memórias)</a></li>
+            <li><a href="/en/guides/fix-slow-home-wifi/">Fix Slow Home Wi-Fi &amp; Router Placement (Zero Cost)</a> · <a href="/pt/guias/fix-slow-home-wifi/" hreflang="pt-PT">PT-PT: Melhorar Wi-Fi Lento em Casa e Posição do Router (Custo Zero)</a></li>
+            <li><a href="/en/guides/phone-battery-last-2x-longer/">Make Your Phone Battery Last 2x Longer (Real Science, No Myths)</a> · <a href="/pt/guias/phone-battery-last-2x-longer/" hreflang="pt-PT">PT-PT: Fazer a Bateria do Telemóvel Durar o Dobro (Ciência Real, Sem Mitos)</a></li>
+            <li><a href="/en/guides/privacy-settings-android-iphone/">7 Privacy Settings Every Android &amp; iPhone User Should Change Today</a> · <a href="/pt/guias/privacy-settings-android-iphone/" hreflang="pt-PT">PT-PT: 7 Definições de Privacidade que Deve Alterar Hoje no Android e iPhone</a></li>
+            <li><a href="/en/guides/secure-wifi-guest-network-smart-home/">Secure Home Wi-Fi, Guest Network &amp; Safe Smart Home Devices</a> · <a href="/pt/guias/secure-wifi-guest-network-smart-home/" hreflang="pt-PT">PT-PT: Wi-Fi Seguro em Casa, Rede de Convidados e Dispositivos Inteligentes</a></li>
+            <li><a href="/en/guides/first-10-ai-prompts/">Your First 10 Everyday AI Prompts (ChatGPT &amp; Gemini)</a> · <a href="/pt/guias/first-10-ai-prompts/" hreflang="pt-PT">PT-PT: Os 10 Primeiros Prompts Úteis de IA no Dia a Dia (ChatGPT &amp; Gemini)</a></li>
+            <li><a href="/en/guides/emails-cvs-with-ai/">Writing Clear Emails, Complaint Letters &amp; CVs with AI</a> · <a href="/pt/guias/emails-cvs-with-ai/" hreflang="pt-PT">PT-PT: Escrever Emails Claros, Reclamações e Currículos com IA</a></li>
+            <li><a href="/en/guides/summarize-translate-pdfs/">Summarizing &amp; Translating Long PDFs and Documents in Seconds</a> · <a href="/pt/guias/summarize-translate-pdfs/" hreflang="pt-PT">PT-PT: Resumir e Traduzir PDFs e Documentos Longos em Segundos</a></li>
+            <li><a href="/en/guides/plan-trips-budgets-ai/">Planning Trips &amp; Monthly Family Budgets with AI</a> · <a href="/pt/guias/plan-trips-budgets-ai/" hreflang="pt-PT">PT-PT: Planear Viagens e Orçamentos Familiares com IA</a></li>
+            <li><a href="/en/guides/free-ai-image-basics/">Free AI Image Creation Basics (Get Great Results Fast)</a> · <a href="/pt/guias/free-ai-image-basics/" hreflang="pt-PT">PT-PT: Criar Imagens com IA Grátis (Guia Rápido para Bons Resultados)</a></li>
+            <li><a href="/en/guides/fact-check-ai-hallucinations/">Fact-Checking AI: How to Spot &amp; Avoid &quot;Hallucinations&quot;</a> · <a href="/pt/guias/fact-check-ai-hallucinations/" hreflang="pt-PT">PT-PT: Confirmar Factos da IA: Como Detetar e Evitar &quot;Alucinações&quot;</a></li>
+            <li><a href="/en/guides/excel-google-sheets-formulas-ai/">Excel &amp; Google Sheets Formulas Made Effortless with AI</a> · <a href="/pt/guias/excel-google-sheets-formulas-ai/" hreflang="pt-PT">PT-PT: Fórmulas de Excel e Google Sheets Sem Esforço com IA</a></li>
+            <li><a href="/en/guides/learn-any-language-with-ai/">Learn Any New Language Free with AI Voice &amp; Roleplay Chat</a> · <a href="/pt/guias/learn-any-language-with-ai/" hreflang="pt-PT">PT-PT: Aprender Qualquer Língua Grátis com IA por Voz e Conversação</a></li>
+            <li><a href="/en/guides/job-interview-cover-letter-ai/">Nail Job Interviews &amp; Tailored Cover Letters with AI Coaching</a> · <a href="/pt/guias/job-interview-cover-letter-ai/" hreflang="pt-PT">PT-PT: Preparar Entrevistas de Emprego e Cartas de Apresentação com IA</a></li>
+            <li><a href="/en/guides/turn-voice-notes-meetings-into-actions/">Turn Messy Voice Notes, Meetings &amp; Study Notes into Clear Action Plans</a> · <a href="/pt/guias/turn-voice-notes-meetings-into-actions/" hreflang="pt-PT">PT-PT: Transformar Notas de Voz, Reuniões e Apontamentos em Planos Claros</a></li>
+            <li><a href="/en/guides/pro-logos-carousels-free/">Designing Clean Logos &amp; Social Carousels Free in Your Browser</a> · <a href="/pt/guias/pro-logos-carousels-free/" hreflang="pt-PT">PT-PT: Criar Logótipos Limpos e Carrosséis Sociais Grátis no Navegador</a></li>
+            <li><a href="/en/guides/standout-cvs-invoices/">Building Standout CVs &amp; Clean Client Invoices (Free PDFs)</a> · <a href="/pt/guias/standout-cvs-invoices/" hreflang="pt-PT">PT-PT: Fazer Currículos de Destaque e Faturas de Clientes Limpas (PDF Grátis)</a></li>
+            <li><a href="/en/guides/qr-codes-link-in-bio/">Creating Free QR Codes &amp; Link-in-Bio Pages (Zero Subscriptions)</a> · <a href="/pt/guias/qr-codes-link-in-bio/" hreflang="pt-PT">PT-PT: Criar Códigos QR Grátis e Páginas Link-in-Bio (Sem Subscrições)</a></li>
+            <li><a href="/en/guides/audio-visualizers-obs-setup/">Free Audio Visualizers &amp; Clean OBS Stream Setups</a> · <a href="/pt/guias/audio-visualizers-obs-setup/" hreflang="pt-PT">PT-PT: Visualizadores de Áudio Grátis e Setup Limpo no OBS Studio</a></li>
+            <li><a href="/en/guides/edit-merge-sign-pdfs-free/">Edit, Merge, Compress &amp; Sign PDFs for Free Without Subscriptions</a> · <a href="/pt/guias/edit-merge-sign-pdfs-free/" hreflang="pt-PT">PT-PT: Editar, Juntar, Comprimir e Assinar PDFs Grátis Sem Subscrições</a></li>
+            <li><a href="/en/guides/free-software-map-zero-subs/">Ditch Expensive Subscriptions: Complete 100% Free Software Map</a> · <a href="/pt/guias/free-software-map-zero-subs/" hreflang="pt-PT">PT-PT: Adeus Subscrições Caras: Mapa Completo de Software 100% Grátis</a></li>
+            <li><a href="/en/guides/remove-backgrounds-edit-photos-free/">Remove Backgrounds, Upscale &amp; Retouch Photos Free in Your Browser</a> · <a href="/pt/guias/remove-backgrounds-edit-photos-free/" hreflang="pt-PT">PT-PT: Remover Fundos, Melhorar e Retocar Fotos Grátis no Navegador</a></li>
+            <li><a href="/en/guides/clean-subtitles-short-videos-free/">Add Clean Subtitles &amp; Edit Short Videos Free (Zero Watermarks)</a> · <a href="/pt/guias/clean-subtitles-short-videos-free/" hreflang="pt-PT">PT-PT: Adicionar Legendas Limpas e Editar Vídeos Curtos Grátis (Sem Marca de Água)</a></li>
+            <li><a href="/en/guides/audit-cancel-subscriptions/">Auditing &amp; Canceling Hidden Subscriptions (Save €300–€800/Year)</a> · <a href="/pt/guias/audit-cancel-subscriptions/" hreflang="pt-PT">PT-PT: Descobrir e Cancelar Subscrições Escondidas (Poupe 300 € a 800 €/Ano)</a></li>
+            <li><a href="/en/guides/one-page-local-website/">Building a Clean 1-Page Website for a Local Business (Free Hosting)</a> · <a href="/pt/guias/one-page-local-website/" hreflang="pt-PT">PT-PT: Criar um Site Limpo de 1 Página para um Negócio Local (Alojamento Grátis)</a></li>
+            <li><a href="/en/guides/faceless-lofi-ambient-channel/">Starting an Honest Faceless Lo-Fi / Ambient Study Channel</a> · <a href="/pt/guias/faceless-lofi-ambient-channel/" hreflang="pt-PT">PT-PT: Criar um Canal Honesto Sem Mostrar o Rosto (Lo-Fi / Música de Estudo)</a></li>
+            <li><a href="/en/guides/shareable-checklists-guides/">Creating Shareable Checklists &amp; Guides People Actually Use</a> · <a href="/pt/guias/shareable-checklists-guides/" hreflang="pt-PT">PT-PT: Criar Checklists e Guias Partilháveis que as Pessoas Usam Mesmo</a></li>
+            <li><a href="/en/guides/windows-mac-shortcuts-save-30min/">Hidden Free Windows &amp; Mac Shortcuts That Save 30 Minutes a Day</a> · <a href="/pt/guias/windows-mac-shortcuts-save-30min/" hreflang="pt-PT">PT-PT: Atalhos Grátis do Windows e Mac que Poupam 30 Minutos por Dia</a></li>
+            <li><a href="/en/guides/clean-digital-life-unsubscribe-spam/">Clean Up Your Inbox &amp; Unsubscribe From Spam in 10 Minutes</a> · <a href="/pt/guias/clean-digital-life-unsubscribe-spam/" hreflang="pt-PT">PT-PT: Limpar o Email e Cancelar Spam e Newsletters em 10 Minutos</a></li>
+            <li><a href="/en/guides/cut-electricity-bill-smart-plugs/">Cut Your Electricity Bill with Smart Plugs &amp; Simple Automations</a> · <a href="/pt/guias/cut-electricity-bill-smart-plugs/" hreflang="pt-PT">PT-PT: Reduzir a Fatura da Luz com Tomadas Inteligentes e Automações Simples</a></li>
+            <li><a href="/en/guides/personal-productivity-system-zero-euros/">Build a Calm Personal Productivity &amp; Notes System for €0</a> · <a href="/pt/guias/personal-productivity-system-zero-euros/" hreflang="pt-PT">PT-PT: Criar um Sistema Calmo de Produtividade e Notas Pessoais por 0 €</a></li>
+            <!-- NOSCRIPT_GUIDES_END -->
+          </ul>
+        </div>
+      </noscript>
     </section>
-
-    <!-- AdSense Slot Ready -->
-    <div class="adsense-slot" aria-label="Advertisement placeholder">
-      <!-- AdSense Slot Ready: Insert responsive display ad unit here -->
-      <span id="ui-ad-label">Mia AI Academy is 100% free &amp; open for everyone · Clean Sponsor / AdSense Slot Ready</span>
-    </div>
 
     <!-- SCAM SHIELD CTA STRIP -->
     <section class="v3-pro-strip">
@@ -676,13 +756,13 @@
           allLevels: 'All Levels',
           showing: (n, total) => `Showing ${n} of ${total} free guides`,
           minRead: (m) => `${m} min read`,
-          readGuide: 'Read Guide →',
+          readGuide: 'Read full guide →',
           completed: '✓ Completed',
           noResultsTitle: 'No matching guides found',
           noResultsSub: 'Try clearing your search or switching to All Categories.',
           resetBtn: 'Show All 45+ Guides',
-          devilLabel: '😈 Devil’s Trap (What goes wrong)',
-          angelLabel: '😇 Angel’s Truth (Calm reality)',
+          devilLabel: '😈 Devil Mia’s Trap (What goes wrong)',
+          angelLabel: '😇 Angel Mia’s Truth (Calm reality)',
           miaLabel: '✨ Mia’s Golden Rule',
           stepsTitle: 'Step-by-Step Guide',
           checklistTitle: '✅ Quick Action Checklist (Click to tick off)',
@@ -690,8 +770,6 @@
           copied: 'Link Copied!',
           prevGuide: '← Previous Guide',
           nextGuide: 'Next Guide →',
-          adLabel: 'Mia AI Academy is 100% free & open for everyone · Clean Sponsor / AdSense Slot Ready',
-          readerAdLabel: 'Clean Non-Intrusive Sponsor / AdSense Slot Ready',
           stripKicker: '🛡️ Instant Free Protection',
           stripTitle: 'Got a Suspicious SMS, WhatsApp Message, or Link?',
           stripSub: 'Paste it into our 100% private Scam Shield Analyzer — zero data leaves your device.',
@@ -706,13 +784,13 @@
           allLevels: 'Todos os Níveis',
           showing: (n, total) => `A mostrar ${n} de ${total} guias gratuitos`,
           minRead: (m) => `${m} min de leitura`,
-          readGuide: 'Ler Guia →',
+          readGuide: 'Ler guia completo →',
           completed: '✓ Concluído',
           noResultsTitle: 'Nenhum guia encontrado',
           noResultsSub: 'Experimente limpar a pesquisa ou selecionar Todos os Guias.',
           resetBtn: 'Mostrar os 45+ Guias',
-          devilLabel: '😈 Armadilha do Diabo (O que corre mal)',
-          angelLabel: '😇 Verdade do Anjo (A realidade calma)',
+          devilLabel: '😈 Diabo Mia — A Armadilha (O que corre mal)',
+          angelLabel: '😇 Anjo Mia — A Realidade Calma',
           miaLabel: '✨ Regra de Ouro da Mia',
           stepsTitle: 'Guia Passo a Passo',
           checklistTitle: '✅ Checklist Rápida (Clique para marcar)',
@@ -720,8 +798,6 @@
           copied: 'Link Copiado!',
           prevGuide: '← Guia Anterior',
           nextGuide: 'Próximo Guia →',
-          adLabel: 'A Mia AI Academy é 100% grátis e aberta a todos · Espaço Sponsor / AdSense Pronto',
-          readerAdLabel: 'Espaço Sponsor / AdSense Limpo e Não Intrusivo',
           stripKicker: '🛡️ Proteção Gratuita Imediata',
           stripTitle: 'Recebeu um SMS, WhatsApp ou Link Suspeito?',
           stripSub: 'Cole-o no nosso Analisador Escudo Anti-Burlas 100% privado — nenhum dado sai do seu dispositivo.',
@@ -819,7 +895,6 @@
         document.getElementById('ui-modal-large').textContent = t.largeText;
         document.getElementById('ui-diff-all').textContent = t.allLevels;
         document.getElementById('ui-copy-link').textContent = t.copyLink;
-        document.getElementById('ui-ad-label').textContent = t.adLabel;
         document.getElementById('ui-strip-kicker').textContent = t.stripKicker;
         document.getElementById('ui-strip-title').textContent = t.stripTitle;
         document.getElementById('ui-strip-sub').textContent = t.stripSub;
@@ -874,6 +949,7 @@
 
         els.grid.innerHTML = list.map((g) => {
           const done = isGuideCompleted(g);
+          const staticUrl = state.lang === 'pt' ? `/pt/guias/${g.id}/` : `/en/guides/${g.id}/`;
           return `
             <article class="ac-card" tabindex="0" role="button" data-id="${g.id}" aria-label="${escHtml(g.title[state.lang])}">
               <div class="ac-card-top">
@@ -883,8 +959,8 @@
               <h3>${escHtml(g.title[state.lang])}</h3>
               <p>${escHtml(g.summary[state.lang])}</p>
               <div class="ac-card-foot">
-                <span class="ac-read-time">⏱ ${escHtml(t.minRead(g.readMin))}</span>
-                ${done ? `<span class="ac-done-chip">${escHtml(t.completed)}</span>` : `<span class="ac-open-cta">${escHtml(t.readGuide)}</span>`}
+                <span class="ac-read-time">⏱ ${escHtml(t.minRead(g.readMin))}${done ? ` · <span class="ac-done-chip">${escHtml(t.completed)}</span>` : ''}</span>
+                <a class="ac-full-link" href="${staticUrl}">${escHtml(t.readGuide)}</a>
               </div>
             </article>
           `;
@@ -951,13 +1027,9 @@
             }).join('')}
           </div>
 
-          <!-- AdSense Slot Ready -->
-          <div class="adsense-slot" style="margin:20px 0;">
-            ${escHtml(t.readerAdLabel)}
-          </div>
-
           <div class="reader-nav-foot">
             ${prev ? `<button type="button" class="v3-btn v3-btn-ghost" data-jump="${prev.id}">${escHtml(t.prevGuide)}</button>` : '<span></span>'}
+            <a class="v3-btn v3-btn-ghost" href="${state.lang === 'pt' ? `/pt/guias/${guide.id}/` : `/en/guides/${guide.id}/`}">${escHtml(t.readGuide)}</a>
             ${next ? `<button type="button" class="v3-btn v3-btn-primary" data-jump="${next.id}">${escHtml(t.nextGuide)}</button>` : ''}
           </div>
         `;
@@ -1054,6 +1126,7 @@
       });
 
       els.grid.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
         const card = e.target.closest('.ac-card');
         if (card) openGuide(card.dataset.id);
       });

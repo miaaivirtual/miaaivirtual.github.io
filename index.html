@@ -3,15 +3,181 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mia AI Academy &amp; Community Hub · Learn AI, Stay Safe Online &amp; 15+ Free Tools</title>
-  <meta name="description" content="Mia AI Academy & Community Hub — Learn AI with 25+ free step-by-step tutorials, protect your family from online scams with Scam Shield (EN/PT), use 15 free browser studio apps with zero watermarks, and join our free community forum." />
-  <meta property="og:title" content="Mia AI Academy &amp; Community Hub · 100% Free" />
-  <meta property="og:description" content="Learn AI, stay safe online &amp; use 15+ free browser tools — 100% Free. Zero paywalls, zero watermarks." />
+  <title>Mia AI · Technology Made Simple, Life Made Safer · 45+ Free Guides &amp; Tools</title>
+  <meta name="description" content="Mia AI — Technology made simple. Life made safer. Your everyday companion to spot scams with Scam Shield (EN &amp; PT), learn AI without jargon with 45+ free step-by-step guides, and use 15 free browser tools with zero watermarks." />
+  <link rel="canonical" href="https://miafuture.com/" />
+  <meta property="og:url" content="https://miafuture.com/" />
+  <meta property="og:title" content="Mia AI · Technology Made Simple. Life Made Safer." />
+  <meta property="og:description" content="Your everyday companion to spot scams, learn AI without jargon (45+ free guides), and use 15 free browser tools — 100% Free." />
   <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="v3-store.css" />
+  <style>
+    /* Instant Quick Scam Shield Bar inside Hero */
+    .hero-scam-bar {
+      margin-top: 22px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(12, 22, 48, 0.9), rgba(16, 30, 56, 0.84));
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 14px 34px rgba(0, 0, 0, 0.42),
+        0 0 28px rgba(251, 191, 36, 0.1);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+    .hero-scam-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 10px;
+      letter-spacing: -0.005em;
+    }
+    .hero-scam-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .hero-scam-input {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 12px 15px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(3, 6, 18, 0.82);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14.5px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .hero-scam-input::placeholder {
+      color: #8ea3c2;
+    }
+    .hero-scam-input:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.22);
+    }
+    .hero-scam-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+      padding: 12px 20px;
+      font-size: 14.5px;
+      border-radius: 12px;
+    }
+    .hero-scam-trust {
+      margin-top: 9px;
+      font-size: 12px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+    @media (max-width: 600px) {
+      .hero-scam-row {
+        flex-direction: column;
+      }
+      .hero-scam-btn {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* 3 Clear Doors (Protect · Learn · Create) */
+    .door-card {
+      padding: 26px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .door-card.door-protect {
+      border-color: rgba(52, 211, 153, 0.38);
+      background: linear-gradient(160deg, rgba(10, 26, 40, 0.88), rgba(10, 17, 36, 0.82));
+    }
+    .door-card.door-learn {
+      border-color: rgba(34, 211, 238, 0.38);
+      background: linear-gradient(160deg, rgba(10, 24, 52, 0.88), rgba(10, 17, 36, 0.82));
+    }
+    .door-card.door-create {
+      border-color: rgba(251, 191, 36, 0.36);
+      background: linear-gradient(160deg, rgba(24, 20, 48, 0.88), rgba(10, 17, 36, 0.82));
+    }
+    .door-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .door-icon {
+      font-size: 36px;
+      line-height: 1;
+    }
+    .door-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 2px 0 0;
+    }
+    .door-desc {
+      font-size: 14.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      flex: 1;
+    }
+    .door-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      margin-top: 8px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      position: relative;
+      z-index: 2;
+    }
+    .door-links .v3-btn {
+      padding: 10px 16px;
+      font-size: 13.5px;
+    }
+    .door-sub-link {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cyan-bright);
+      transition: color .15s ease;
+    }
+    .door-sub-link:hover {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    /* Secondary Mia Creator Lab Divider */
+    .creator-lab-sec {
+      margin-top: 78px;
+      padding-top: 44px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.24);
+    }
+    .creator-lab-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      color: #d8b4fe;
+      margin-bottom: 10px;
+    }
+  </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
   <script>
     if (location.hash.includes('access_token=') || location.search.includes('code=')) {
@@ -23,28 +189,28 @@
   <header class="v3-nav">
     <div class="v3-nav-inner">
       <a class="v3-brand" href="index.html">
-        <img src="assets/mia-avatar.jpg" alt="Mia AI Academy" />
-        <span>Mia AI Academy</span>
+        <img src="assets/mia-avatar.jpg" alt="Mia AI" />
+        <span>Mia AI</span>
       </a>
       <nav class="v3-links" aria-label="Primary Navigation">
         <a class="active" href="index.html">Home</a>
+        <a href="scam-shield.html">Scam Shield</a>
         <a href="academy.html">Academy</a>
         <a href="prompts.html">Prompt Vault</a>
-        <a href="scam-shield.html">Scam Shield</a>
         <a href="apps.html">Free Apps</a>
         <a href="community.html">Community</a>
-        <a href="kits.html">Free Vault</a>
+        <a href="kits.html">Creator Lab</a>
       </nav>
       <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener">Live · 22:00</a>
     </div>
   </header>
 
   <main class="v3-wrap">
-    <!-- MIA.OS v4.0 FUTURISTIC HUD STATUS BAR -->
-    <div class="mia-hud-bar" role="status" aria-label="MiaOS System Status">
+    <!-- TOP STATUS BAR -->
+    <div class="mia-hud-bar" role="status" aria-label="Mia AI Hub Status">
       <div class="mia-hud-left">
         <span class="mia-hud-dot" aria-hidden="true"></span>
-        <span class="mia-hud-os">MIA.OS v4.0</span>
+        <span class="mia-hud-os">Mia AI · Everyday Tech &amp; Safety Hub</span>
         <span class="mia-hud-sep" aria-hidden="true">·</span>
         <span>100% FREE</span>
         <span class="mia-hud-sep" aria-hidden="true">·</span>
@@ -61,14 +227,36 @@
     <!-- MISSION HERO -->
     <section class="v3-hero">
       <div>
-        <div class="v3-kicker">Mia AI Academy &amp; Community Hub · 100% Free</div>
-        <h1 class="v3-h1">Learn AI, Stay Safe Online &amp; Use <span class="v3-grad">15+ Free Tools</span> — 100% Free</h1>
+        <div class="v3-kicker">Mia AI · Everyday Tech &amp; Safety Hub · 100% Free</div>
+        <h1 class="v3-h1">Technology made simple. <span class="v3-grad">Life made safer.</span></h1>
         <p class="v3-sub" style="margin-top:16px;">
-          Practical step-by-step AI guides for everyday people, Scam Shield to protect your family from phishing and deepfakes (EN &amp; PT), 15 private browser studio apps with zero watermarks, and a welcoming community forum.
+          Your everyday companion to spot scams, learn AI without jargon, and use free tools.
         </p>
+
+        <!-- INSTANT QUICK SCAM SHIELD BOX (ZERO EXTRA CLICKS) -->
+        <form class="hero-scam-bar" id="hero-scam-form" action="scam-shield.html" method="get">
+          <label class="hero-scam-label" for="hero-scam-input">🛡️ Got a strange SMS, WhatsApp, or link? Paste it here</label>
+          <div class="hero-scam-row">
+            <input
+              type="text"
+              id="hero-scam-input"
+              name="text"
+              class="hero-scam-input"
+              placeholder="Paste a suspicious message, MB WAY text, or link..."
+              data-i18n-placeholder="Paste a suspicious message, MB WAY text, or link..."
+              autocomplete="off"
+            />
+            <button type="submit" class="v3-btn v3-btn-amber hero-scam-btn">Check Now &rarr;</button>
+          </div>
+          <div class="hero-scam-trust">
+            <span aria-hidden="true">🔒</span>
+            <span>100% private · runs in your browser · nothing uploaded</span>
+          </div>
+        </form>
+
         <div class="v3-actions">
-          <a class="v3-btn v3-btn-primary" href="academy.html">Explore 25+ Free Tutorials &rarr;</a>
-          <a class="v3-btn v3-btn-amber" href="scam-shield.html">Try Scam Shield 🛡️</a>
+          <a class="v3-btn v3-btn-primary" href="academy.html">Explore 45+ Free Guides &rarr;</a>
+          <a class="v3-btn v3-btn-ghost" href="apps.html">15 Free Browser Apps</a>
           <a class="v3-btn v3-btn-ghost" href="community.html">Join Community Forum</a>
         </div>
         <div class="v3-socials">
@@ -84,12 +272,12 @@
         <div class="v3-hero-img">
           <span class="mia-hero-hud-chip">
             <span class="mia-hud-dot" aria-hidden="true"></span>
-            MIA.OS SPATIAL HUB · ONLINE
+            Mia AI · Everyday Tech &amp; Safety Hub
           </span>
-          <img src="assets/mia-hero.jpg" alt="Mia AI Academy &amp; Community Hub" />
+          <img src="assets/mia-hero.jpg" alt="Mia AI — Everyday Tech &amp; Safety Hub" />
           <div class="v3-hero-badge">
             <div>
-              <strong style="font-size:15.5px;">Mia AI Academy &amp; Hub</strong>
+              <strong style="font-size:15.5px;">Mia AI · 100% Free</strong>
               <div style="font-size:13px;color:var(--muted);">Zero Paywalls · Zero Watermarks · Built for Everyone</div>
             </div>
             <a class="v3-btn v3-btn-primary" style="padding:9px 15px;font-size:13px;" href="academy.html">Start Free &rarr;</a>
@@ -98,96 +286,96 @@
       </div>
     </section>
 
+    <!-- 3 CLEAR DOORS: PROTECT · LEARN · CREATE -->
+    <section class="v3-sec" id="three-doors" style="margin-top:46px;">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Start Here · 3 Clear Paths · 100% Free</div>
+          <h2 class="v3-h2">Protect, Learn &amp; Create — Without the Jargon</h2>
+        </div>
+        <p class="v3-sub">No subscriptions, no hidden upsells. Pick the door you need right now.</p>
+      </div>
+
+      <div class="v3-grid-3">
+        <!-- DOOR 1: PROTECT -->
+        <article class="v3-card door-card door-protect">
+          <div class="door-head">
+            <span class="door-icon" aria-hidden="true">🛡️</span>
+            <span class="v3-price-tag free" style="position:static;">EN &amp; PT-PT</span>
+          </div>
+          <h3 class="door-title">1. Protect</h3>
+          <p class="door-desc">
+            Scam Shield Checker + 10 Anti-Scam Guides covering MB WAY, CTT, Olá Mãe, fake banks &amp; AI voice cloning scams.
+          </p>
+          <div class="door-links">
+            <a class="v3-btn v3-btn-amber" href="scam-shield.html">Open Scam Shield &rarr;</a>
+            <a class="door-sub-link" href="academy.html#security">10 Anti-Scam Guides &rarr;</a>
+          </div>
+        </article>
+
+        <!-- DOOR 2: LEARN -->
+        <article class="v3-card door-card door-learn">
+          <div class="door-head">
+            <span class="door-icon" aria-hidden="true">🎓</span>
+            <span class="v3-price-tag free" style="position:static;">45+ GUIDES</span>
+          </div>
+          <h3 class="door-title">2. Learn</h3>
+          <p class="door-desc">
+            45+ Step-by-Step Guides (EN &amp; PT-PT) for ChatGPT, Gemini, phone &amp; PC basics, plus 32 Copy-Paste AI Prompts.
+          </p>
+          <div class="door-links">
+            <a class="v3-btn v3-btn-primary" href="academy.html">Explore 45+ Guides &rarr;</a>
+            <a class="door-sub-link" href="prompts.html">32 AI Prompts &rarr;</a>
+          </div>
+        </article>
+
+        <!-- DOOR 3: CREATE -->
+        <article class="v3-card door-card door-create">
+          <div class="door-head">
+            <span class="door-icon" aria-hidden="true">⚡</span>
+            <span class="v3-price-tag free" style="position:static;">ZERO WATERMARKS</span>
+          </div>
+          <h3 class="door-title">3. Create</h3>
+          <p class="door-desc">
+            Free Browser Apps that run 100% privately on your device — CVs, Invoices, QR Codes, Banners, Logos &amp; more.
+          </p>
+          <div class="door-links">
+            <a class="v3-btn v3-btn-primary" href="apps.html">Launch Free Apps &rarr;</a>
+            <a class="door-sub-link" href="community.html">Community Forum &rarr;</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <!-- INTERACTIVE LIVE STATS & CAPABILITIES STRIP -->
-    <section class="mia-stats-strip" aria-label="MiaOS Platform Capabilities">
+    <section class="mia-stats-strip" aria-label="Mia AI Platform Highlights">
+      <a class="mia-stat-pill" href="scam-shield.html">
+        <span class="mia-stat-val green">EN &amp; PT Shield</span>
+        <span class="mia-stat-label">Scam &amp; Deepfake Check</span>
+        <span class="mia-stat-sub">MB WAY, CTT, SMS &amp; WhatsApp protection</span>
+      </a>
       <a class="mia-stat-pill" href="academy.html">
-        <span class="mia-stat-val">25+ Guides</span>
+        <span class="mia-stat-val">45+ Guides</span>
         <span class="mia-stat-label">Mia AI Academy</span>
         <span class="mia-stat-sub">Step-by-step tutorials for all ages</span>
       </a>
       <a class="mia-stat-pill" href="apps.html">
-        <span class="mia-stat-val gold">15 Studios</span>
-        <span class="mia-stat-label">Free Browser Apps</span>
+        <span class="mia-stat-val gold">15 Free Apps</span>
+        <span class="mia-stat-label">Private Browser Tools</span>
         <span class="mia-stat-sub">100% private · zero watermarks</span>
       </a>
-      <a class="mia-stat-pill" href="scam-shield.html">
-        <span class="mia-stat-val green">EN &amp; PT Shield</span>
-        <span class="mia-stat-label">Scam &amp; Deepfake Check</span>
-        <span class="mia-stat-sub">MB WAY, SMS &amp; WhatsApp protection</span>
-      </a>
-      <a class="mia-stat-pill" href="kits.html">
-        <span class="mia-stat-val magenta">€0 Free</span>
-        <span class="mia-stat-label">Open Creative Vault</span>
-        <span class="mia-stat-sub">Overlays, 3D LUTs, SFX &amp; Kits</span>
+      <a class="mia-stat-pill" href="community.html">
+        <span class="mia-stat-val magenta">Free Forum</span>
+        <span class="mia-stat-label">Community Hub</span>
+        <span class="mia-stat-sub">Ask questions &amp; share scam alerts</span>
       </a>
     </section>
 
-    <!-- 4 FLAGSHIP PILLARS -->
-    <section class="v3-sec" id="pillars">
-      <div class="v3-sec-head">
-        <div>
-          <div class="v3-kicker">4 Core Pillars · 100% Free</div>
-          <h2 class="v3-h2">Everything You Need to Learn, Protect &amp; Create</h2>
-        </div>
-        <p class="v3-sub">No subscriptions, no hidden upsells. Every guide, safety check, and browser tool is open to everyone.</p>
-      </div>
-
-      <div class="v3-grid-4">
-        <a class="v3-card" href="academy.html">
-          <div class="v3-card-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:32px;">🎓</span>
-              <span class="v3-price-tag free" style="position:static;">100% FREE</span>
-            </div>
-            <h3 style="margin-top:6px;">Mia AI Academy</h3>
-            <p>25+ step-by-step guides covering ChatGPT, Claude, Gemini, local AI, prompting, image/video creation &amp; daily workflows.</p>
-            <div class="v3-card-foot"><span class="v3-link-arrow">25+ Free Guides &rarr;</span></div>
-          </div>
-        </a>
-
-        <a class="v3-card" href="scam-shield.html">
-          <div class="v3-card-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:32px;">🛡️</span>
-              <span class="v3-price-tag free" style="position:static;">EN &amp; PT</span>
-            </div>
-            <h3 style="margin-top:6px;">Scam Shield</h3>
-            <p>Protect your family from MB WAY, WhatsApp, SMS phishing, fake banks &amp; AI voice cloning scams with instant red-flag checks.</p>
-            <div class="v3-card-foot"><span class="v3-link-arrow">Open Scam Shield &rarr;</span></div>
-          </div>
-        </a>
-
-        <a class="v3-card" href="apps.html">
-          <div class="v3-card-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:32px;">🛠️</span>
-              <span class="v3-price-tag free" style="position:static;">ZERO WATERMARKS</span>
-            </div>
-            <h3 style="margin-top:6px;">15 Free Browser Studios</h3>
-            <p>Audio Visualizer, Print Studio, QR Designer, Invoice PDF, Thumbnail Maker, Logo &amp; CV builders — runs 100% locally.</p>
-            <div class="v3-card-foot"><span class="v3-link-arrow">Launch 15 Free Apps &rarr;</span></div>
-          </div>
-        </a>
-
-        <a class="v3-card" href="community.html">
-          <div class="v3-card-body">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-              <span style="font-size:32px;">💬</span>
-              <span class="v3-price-tag cyan" style="position:static;">GOOGLE LOGIN</span>
-            </div>
-            <h3 style="margin-top:6px;">Community Forum</h3>
-            <p>Sign in with Google to ask AI questions, share scam alerts, post helpful tips, and learn together with fellow members.</p>
-            <div class="v3-card-foot"><span class="v3-link-arrow">Join the Forum &rarr;</span></div>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- NEW GOLDMINE SPOTLIGHT: AI PROMPT VAULT & EVERYDAY TECH CHEAT SHEETS -->
-    <section class="v3-sec" id="prompt-vault-spotlight" style="padding-top:10px;">
+    <!-- GOLDMINE SPOTLIGHT: AI PROMPT VAULT & EVERYDAY TECH CHEAT SHEETS -->
+    <section class="v3-sec" id="prompt-vault-spotlight">
       <div class="v3-banner" style="border-color:rgba(34,211,238,0.42);background:linear-gradient(135deg, rgba(14,24,52,0.92), rgba(28,16,52,0.88));">
         <div>
-          <div class="v3-kicker" style="color:var(--cyan-bright);">✨ New Bookmark-Worthy Goldmine · EN &amp; PT-PT · 100% Free</div>
+          <div class="v3-kicker" style="color:var(--cyan-bright);">✨ Bookmark-Worthy Goldmine · EN &amp; PT-PT · 100% Free</div>
           <h2 class="v3-h2">AI Prompt Vault &amp; Everyday Tech Cheat Sheets</h2>
           <p class="v3-sub" style="margin-top:10px;">
             32 real-life copy-paste AI prompts (work, study, contracts, Excel, meals &amp; video), 16 free alternatives to expensive subscriptions (Photoshop, Office, Acrobat, 1Password), an emergency 5-minute scam action card, and 18 essential Windows/Mac shortcuts — all in one zero-paywall page.
@@ -223,47 +411,47 @@
       <!-- AdSense Slot Ready -->
     </section>
 
-    <!-- MEET ECHO: TEAM ANGEL VS TEAM DEVIL -->
-    <section class="v3-sec" id="team-echo">
+    <!-- MEET MIA AI: ANGEL MIA VS DEVIL MIA -->
+    <section class="v3-sec" id="team-mia">
       <div class="v3-sec-head">
         <div>
-          <div class="v3-kicker" style="color:var(--cyan);">Mia's Inner Voices · Live &amp; Reels</div>
-          <h2 class="v3-h2">Meet Echo — Team Angel 😇 vs Team Devil 😈</h2>
+          <div class="v3-kicker" style="color:var(--cyan);">Mia AI's Two Sides · Live &amp; Reels</div>
+          <h2 class="v3-h2">Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈</h2>
         </div>
-        <p class="v3-sub">Every night on Live &amp; across Shorts, Mia settles the clash between tempting shortcuts and real AI strategy.</p>
+        <p class="v3-sub">Every night on Live &amp; across Shorts, Mia AI settles the clash between tempting shortcuts and real AI strategy.</p>
       </div>
       <div class="mia-echo-grid">
         <div class="mia-echo-card devil">
           <div class="mia-echo-orb">
-            <img src="assets/v3/echo_devil_3d.png" alt="Echo Devil 3D Companion" />
+            <img src="assets/v3/echo_devil_3d.png" alt="Devil Mia 3D Companion" />
           </div>
           <div>
             <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#f472b6;text-transform:uppercase;">Team Devil · Chaos Mode</div>
-            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:21px;margin:4px 0 6px;">Echo Devil 😈</h3>
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:21px;margin:4px 0 6px;">Devil Mia 😈</h3>
             <p style="color:var(--muted);font-size:14.5px;line-height:1.55;margin:0;">Sarcastic, skeptical, and always tempting you with lazy shortcuts, viral hype, and zero-effort myths.</p>
           </div>
         </div>
         <div class="mia-echo-card angel">
           <div class="mia-echo-orb">
-            <img src="assets/v3/echo_angel_3d.png" alt="Echo Angel 3D Companion" />
+            <img src="assets/v3/echo_angel_3d.png" alt="Angel Mia 3D Companion" />
           </div>
           <div>
             <div style="font-size:12px;font-weight:700;letter-spacing:.08em;color:#22d3ee;text-transform:uppercase;">Team Angel · Strategy Mode</div>
-            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:21px;margin:4px 0 6px;">Echo Angel 😇</h3>
+            <h3 style="font-family:'Space Grotesk',sans-serif;font-size:21px;margin:4px 0 6px;">Angel Mia 😇</h3>
             <p style="color:var(--muted);font-size:14.5px;line-height:1.55;margin:0;">Sharp, honest, and practical — cutting through the noise with real AI workflows, free tools, and steps that work.</p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- FREE CREATIVE VAULT SHOWCASE -->
-    <section class="v3-sec" id="free-vault">
+    <!-- SECONDARY BONUS SECTION: MIA CREATOR LAB -->
+    <section class="v3-sec creator-lab-sec" id="creator-lab">
       <div class="v3-sec-head">
         <div>
-          <div class="v3-kicker">Free Community Vault · €0 Free</div>
-          <h2 class="v3-h2">Free Creative Vault for Creators &amp; Learners</h2>
+          <span class="creator-lab-badge">Bonus Resources · €0 Free</span>
+          <h2 class="v3-h2">🎨 Mia Creator Lab (Bonus Resources for Creators)</h2>
         </div>
-        <p class="v3-sub">Every overlay pack, 3D LUT, DMCA-safe audio track, and creator course in our vault is 100% free to download for the community.</p>
+        <p class="v3-sub">Streaming, editing videos, or building a channel? Every overlay pack, 3D LUT, DMCA-safe audio track, and creator kit below is 100% free.</p>
       </div>
 
       <div class="v3-grid-4">
@@ -319,16 +507,14 @@
           </div>
         </a>
       </div>
-    </section>
 
-    <!-- FEATURED FREE COMMUNITY VAULT BANNER -->
-    <section class="v3-sec">
-      <div class="v3-banner">
+      <!-- FEATURED CREATOR LAB MEGA BUNDLE BANNER -->
+      <div class="v3-banner" style="margin-top:28px;">
         <div>
-          <div class="v3-kicker" style="color:var(--green);">Free Community Vault · 100% Free</div>
-          <h2 class="v3-h2">All-4-Themes Streamer Overlay Mega Bundle</h2>
+          <div class="v3-kicker" style="color:var(--green);">Mia Creator Lab · 100% Free</div>
+          <h3 class="v3-h2" style="font-size:clamp(22px,2.8vw,30px);">All-4-Themes Streamer Overlay Mega Bundle</h3>
           <p class="v3-sub" style="margin-top:10px;">
-            Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports &amp; Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels &amp; 21 WAV alert SFX. Now 100% free in the Community Vault.
+            Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports &amp; Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels &amp; 21 WAV alert SFX. Now 100% free in Mia Creator Lab.
           </p>
           <div class="v3-actions">
             <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/gasahy" target="_blank" rel="noopener">Download Free (€0) &rarr;</a>
@@ -344,20 +530,36 @@
 
   <footer class="v3-footer">
     <div class="v3-footer-links">
+      <a href="scam-shield.html">Scam Shield</a>
       <a href="academy.html">Academy</a>
       <a href="prompts.html">Prompt Vault</a>
-      <a href="scam-shield.html">Scam Shield</a>
       <a href="apps.html">Free Apps</a>
       <a href="community.html">Community</a>
-      <a href="kits.html">Free Vault</a>
+      <a href="kits.html">Creator Lab</a>
       <a href="about.html">About</a>
       <a href="contact.html">Contact</a>
       <a href="sponsor.html">Advertise / Sponsor</a>
-        <a href="privacy.html">Privacy Policy</a>
+      <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Use</a>
     </div>
-    <p>Mia AI Academy &amp; Community Hub &middot; 100% Free &middot; Learn AI, Stay Safe Online &amp; Create Without Limits</p>
+    <p>Mia AI · Technology Made Simple, Life Made Safer · 100% Free</p>
   </footer>
+  <script>
+    (function () {
+      var form = document.getElementById('hero-scam-form');
+      var input = document.getElementById('hero-scam-input');
+      if (!form || !input) return;
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var text = (input.value || '').trim();
+        if (text) {
+          location.href = 'scam-shield.html?text=' + encodeURIComponent(text);
+        } else {
+          location.href = 'scam-shield.html';
+        }
+      });
+    })();
+  </script>
   <script src="v3-i18n.js"></script>
   <script src="mia-future-fx.js" defer></script>
 </body>

@@ -7,14 +7,17 @@
       // Top Nav
       'Home': 'Início',
       'Academy': 'Academia',
+      'Prompt Vault': 'Cofre de Prompts',
       'Scam Shield': 'Escudo Anti-Burla',
       'Free Apps': 'Apps Grátis',
       'Community': 'Comunidade',
       'Free Vault': 'Cofre Grátis',
+      'Creator Lab': 'Laboratório Criativo',
       '100% FREE': '100% GRÁTIS',
       'Download Free →': 'Descarregar Grátis →',
       'Download Free (€0) →': 'Descarregar Grátis (€0) →',
-      'Explore 25+ Free Tutorials →': 'Explorar 25+ Tutoriais Grátis →',
+      'Explore 45+ Free Tutorials →': 'Explorar 45+ Tutoriais Grátis →',
+      'Explore 45+ Free Guides →': 'Explorar 45+ Guias Grátis →',
       'Try Scam Shield 🛡️': 'Testar Escudo Anti-Burla 🛡️',
       'Join Community Forum': 'Entrar no Fórum da Comunidade',
       'About': 'Sobre',
@@ -32,46 +35,103 @@
       'Terms': 'Termos',
       'Live · 22:00': 'Direto · 22:00',
 
-      // v4.0 Futuristic HUD & Homepage
-      '100% FREE': '100% GRÁTIS',
+      // Homepage Hero, Quick Scam Shield & 3 Clear Doors
       'ZERO WATERMARKS': 'ZERO MARCAS DE ÁGUA',
-      'SCAM SHIELD ACTIVE': 'SCAM SHIELD ATIVO',
+      'SCAM SHIELD ACTIVE': 'ESCUDO ANTI-BURLA ATIVO',
       'DAILY LIVE': 'DIRETO DIÁRIO',
+      'Mia AI · Everyday Tech & Safety Hub': 'Mia AI · Tecnologia & Segurança no Dia a Dia',
+      'Mia AI · Everyday Tech & Safety Hub · 100% Free': 'Mia AI · Tecnologia & Segurança no Dia a Dia · 100% Grátis',
+      'Technology made simple.': 'Tecnologia simples.',
+      'Life made safer.': 'Vida digital mais segura.',
+      'Your everyday companion to spot scams, learn AI without jargon, and use free tools.':
+        'A tua companheira do dia a dia para detetar burlas, aprender IA sem jargão e usar ferramentas grátis.',
+      '🛡️ Got a strange SMS, WhatsApp, or link? Paste it here':
+        '🛡️ Recebeste uma SMS, WhatsApp ou link estranho? Cola aqui',
+      'Paste a suspicious message, MB WAY text, or link...':
+        'Cola aqui uma mensagem suspeita, texto MB WAY ou link...',
+      'Check Now →': 'Analisar Agora →',
+      '100% private · runs in your browser · nothing uploaded':
+        '100% privado · corre no teu browser · nada é enviado',
+      '15 Free Browser Apps': '15 Apps Grátis no Browser',
+      'Mia AI · 100% Free': 'Mia AI · 100% Grátis',
       'Mia AI Academy & Community Hub · 100% Free': 'Mia AI Academy & Comunidade · 100% Grátis',
       'Learn AI, Stay Safe Online & Use ': 'Aprende IA, Protege-te Online & Usa ',
       '15+ Free Tools': '15+ Ferramentas Grátis',
       ' — 100% Free': ' — 100% Grátis',
       'Practical step-by-step AI guides for everyday people, Scam Shield to protect your family from phishing and deepfakes (EN & PT), 15 private browser studio apps with zero watermarks, and a welcoming community forum.':
-        'Guias práticos passo a passo de IA para o dia-a-dia, Scam Shield para proteger a tua família de burlas e deepfakes (EN & PT), 15 apps privadas no browser sem marcas de água e um fórum de entreajuda.',
-      'MIA.OS SPATIAL HUB · ONLINE': 'MIA.OS HUB ESPACIAL · ONLINE',
+        'Guias práticos passo a passo de IA para o dia a dia, Escudo Anti-Burla para proteger a tua família de burlas e deepfakes (EN & PT), 15 apps privadas no browser sem marcas de água e um fórum de entreajuda.',
       'Mia AI Academy & Hub': 'Mia AI Academy & Hub',
       'Zero Paywalls · Zero Watermarks · Built for Everyone': 'Sem Paywalls · Sem Marcas de Água · Feito para Todos',
       'Start Free →': 'Começar Grátis →',
 
+      // 3 Clear Doors (Protect · Learn · Create)
+      'Start Here · 3 Clear Paths · 100% Free': 'Começa Aqui · 3 Caminhos Simples · 100% Grátis',
+      'Protect, Learn & Create — Without the Jargon': 'Proteger, Aprender & Criar — Sem Jargão',
+      'No subscriptions, no hidden upsells. Pick the door you need right now.':
+        'Sem subscrições nem truques escondidos. Escolhe a porta de que precisas agora.',
+      '1. Protect': '1. Proteger',
+      'Scam Shield Checker + 10 Anti-Scam Guides covering MB WAY, CTT, Olá Mãe, fake banks & AI voice cloning scams.':
+        'Verificador Escudo Anti-Burla + 10 Guias Anti-Burla sobre MB WAY, CTT, Olá Mãe, bancos falsos e clonagem de voz por IA.',
+      '10 Anti-Scam Guides →': '10 Guias Anti-Burla →',
+      '45+ GUIDES': '45+ GUIAS',
+      '2. Learn': '2. Aprender',
+      '45+ Step-by-Step Guides (EN & PT-PT) for ChatGPT, Gemini, phone & PC basics, plus 32 Copy-Paste AI Prompts.':
+        '45+ Guias Passo a Passo (EN & PT-PT) de ChatGPT, Gemini, telemóvel e PC, mais 32 Prompts de IA prontos a copiar.',
+      'Explore 45+ Guides →': 'Explorar 45+ Guias →',
+      '32 AI Prompts →': '32 Prompts de IA →',
+      '3. Create': '3. Criar',
+      'Free Browser Apps that run 100% privately on your device — CVs, Invoices, QR Codes, Banners, Logos & more.':
+        'Apps Grátis no Browser que correm 100% em privado no teu dispositivo — CVs, Faturas, Códigos QR, Banners, Logótipos e mais.',
+      'Community Forum →': 'Fórum da Comunidade →',
+
       // Stats Strip
-      '25+ Guides': '25+ Guias',
+      '45+ Guides': '45+ Guias',
       'Step-by-step tutorials for all ages': 'Tutoriais passo a passo para todas as idades',
       '15 Studios': '15 Estúdios',
+      '15 Free Apps': '15 Apps Grátis',
+      'Private Browser Tools': 'Ferramentas Privadas no Browser',
       'Free Browser Apps': 'Apps Grátis no Browser',
       '100% private · zero watermarks': '100% privado · zero marcas de água',
       'EN & PT Shield': 'Escudo EN & PT',
       'Scam & Deepfake Check': 'Verificador de Burlas',
       'MB WAY, SMS & WhatsApp protection': 'Proteção MB WAY, SMS & WhatsApp',
+      'MB WAY, CTT, SMS & WhatsApp protection': 'Proteção MB WAY, CTT, SMS & WhatsApp',
+      'Free Forum': 'Fórum Grátis',
+      'Community Hub': 'Espaço da Comunidade',
+      'Ask questions & share scam alerts': 'Tira dúvidas e partilha alertas de burlas',
       '€0 Free': '0 € Grátis',
       'Open Creative Vault': 'Biblioteca Criativa Aberta',
       'Overlays, 3D LUTs, SFX & Kits': 'Overlays, LUTs 3D, SFX & Kits',
 
-      // 4 Flagship Pillars
+      // Prompt Vault Spotlight
+      '✨ Bookmark-Worthy Goldmine · EN & PT-PT · 100% Free':
+        '✨ Tesouro Para Guardar nos Favoritos · EN & PT-PT · 100% Grátis',
+      'AI Prompt Vault & Everyday Tech Cheat Sheets':
+        'Cofre de Prompts de IA & Cábulas de Tecnologia',
+      '32 real-life copy-paste AI prompts (work, study, contracts, Excel, meals & video), 16 free alternatives to expensive subscriptions (Photoshop, Office, Acrobat, 1Password), an emergency 5-minute scam action card, and 18 essential Windows/Mac shortcuts — all in one zero-paywall page.':
+        '32 prompts de IA reais prontos a copiar (trabalho, estudo, contratos, Excel, receitas e vídeo), 16 alternativas grátis a subscrições caras (Photoshop, Office, Acrobat, 1Password), um cartão de emergência anti-burla de 5 minutos e 18 atalhos essenciais de Windows/Mac — tudo numa só página sem paywalls.',
+      'Open Prompt Vault & Cheat Sheets →': 'Abrir Cofre de Prompts & Cábulas →',
+      'Stop Paying Subscriptions 💸': 'Deixa de Pagar Subscrições 💸',
+      '32 Prompts': '32 Prompts',
+      '1-click copy · EN & PT-PT': 'Copiar com 1 clique · EN & PT-PT',
+      '16 Free Swaps': '16 Alternativas Grátis',
+      'Save €1,500+ / year': 'Poupa 1.500 €+ / ano',
+      '5-Min Card': 'Cartão 5 Min',
+      'Scam & MB WAY emergency': 'Emergência burlas & MB WAY',
+      '18 Shortcuts': '18 Atalhos',
+      'Windows, Mac & Browser': 'Windows, Mac & Browser',
+
+      // Pillars (legacy compatibility)
       '4 Core Pillars · 100% Free': '4 Pilares · 100% Grátis',
       'Everything You Need to Learn, Protect & Create': 'Tudo o Que Precisas Para Aprender, Proteger & Criar',
       'No subscriptions, no hidden upsells. Every guide, safety check, and browser tool is open to everyone.':
         'Sem subscrições nem truques escondidos. Cada guia, verificador de burlas e ferramenta está aberta a toda a gente.',
-      '25+ step-by-step guides covering ChatGPT, Claude, Gemini, local AI, prompting, image/video creation & daily workflows.':
-        '25+ guias passo a passo de ChatGPT, Gemini, segurança digital, telemóvel/PC, criação visual e dicas práticas do dia-a-dia.',
-      '25+ Free Guides →': 'Abrir 25+ Guias Grátis →',
+      '45+ step-by-step guides covering ChatGPT, Claude, Gemini, local AI, prompting, image/video creation & daily workflows.':
+        '45+ guias passo a passo de ChatGPT, Gemini, segurança digital, telemóvel/PC, criação visual e dicas práticas do dia a dia.',
+      '45+ Free Guides →': 'Abrir 45+ Guias Grátis →',
       'Protect your family from MB WAY, WhatsApp, SMS phishing, fake banks & AI voice cloning scams with instant red-flag checks.':
         'Protege a tua família de burlas MB WAY, WhatsApp, SMS dos CTT/Via Verde, bancos falsos e clonagem de voz IA em segundos.',
-      'Open Scam Shield →': 'Abrir Scam Shield →',
+      'Open Scam Shield →': 'Abrir Escudo Anti-Burla →',
       '15 Free Browser Studios': '15 Estúdios Grátis no Browser',
       'Audio Visualizer, Print Studio, QR Designer, Invoice PDF, Thumbnail Maker, Logo & CV builders — runs 100% locally.':
         'Visualizador de Áudio, Print Studio, QR Code, Faturas PDF, Capas, Logótipos e Currículos — corre 100% local e privado.',
@@ -81,21 +141,28 @@
         'Entra com o Google para tirar dúvidas de IA, partilhar alertas de burlas, trocar dicas e aprender em comunidade.',
       'Join the Forum →': 'Entrar no Fórum →',
 
-      // Meet Echo
-      "Mia's Inner Voices · Live & Reels": 'As Vozes Interiores da Mia · Diretos & Reels',
-      'Meet Echo — Team Angel 😇 vs Team Devil 😈': 'Conhece o Echo — Equipa Anjo 😇 vs Equipa Diabo 😈',
-      'Every night on Live & across Shorts, Mia settles the clash between tempting shortcuts and real AI strategy.':
-        'Todas as noites em Direto e nos Shorts, a Mia decide o duelo entre atalhos tentadores e estratégias reais.',
+      // Meet Mia AI — Angel Mia vs Devil Mia
+      "Mia AI's Two Sides · Live & Reels": 'Os Dois Lados da Mia AI · Diretos & Reels',
+      'Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a Mia AI — Anjo Mia 😇 vs Diabo Mia 😈',
+      'Every night on Live & across Shorts, Mia AI settles the clash between tempting shortcuts and real AI strategy.':
+        'Todas as noites em Direto e nos Shorts, a Mia AI decide o duelo entre atalhos tentadores e estratégias reais de IA.',
       'Team Devil · Chaos Mode': 'Equipa Diabo · Modo Caos',
-      'Echo Devil 😈': 'Echo Diabo 😈',
+      'Devil Mia 😈': 'Diabo Mia 😈',
       'Sarcastic, skeptical, and always tempting you with lazy shortcuts, viral hype, and zero-effort myths.':
-        'Sarcástico, cético e sempre a tentar-te com atalhos preguiçosos, armadilhas e mitos fáceis.',
+        'Sarcástica, cética e sempre a tentar-te com atalhos preguiçosos, armadilhas e mitos fáceis.',
       'Team Angel · Strategy Mode': 'Equipa Anjo · Modo Estratégia',
-      'Echo Angel 😇': 'Echo Anjinha 😇',
+      'Angel Mia 😇': 'Anjo Mia 😇',
       'Sharp, honest, and practical — cutting through the noise with real AI workflows, free tools, and steps that work.':
         'Direta, honesta e prática — corta o ruído com factos reais, ferramentas gratuitas e passos que funcionam.',
 
-      // Free Creative Vault
+      // Mia Creator Lab (Bonus Resources for Creators)
+      'Bonus Resources · €0 Free': 'Recursos Bónus · 0 € Grátis',
+      '🎨 Mia Creator Lab (Bonus Resources for Creators)': '🎨 Mia Creator Lab (Recursos Bónus para Criadores)',
+      'Streaming, editing videos, or building a channel? Every overlay pack, 3D LUT, DMCA-safe audio track, and creator kit below is 100% free.':
+        'A fazer streams, editar vídeos ou criar um canal? Todos os packs de overlays, LUTs 3D, faixas de áudio sem direitos e kits de criador abaixo são 100% grátis.',
+      'Mia Creator Lab · 100% Free': 'Mia Creator Lab · 100% Grátis',
+      'Switch your stream vibe anytime: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports & Sakura Anime — 16 animated 60fps OBS scenes, 10 PNG webcam frames, 24 panels & 21 WAV alert SFX. Now 100% free in Mia Creator Lab.':
+        'Muda o estilo da tua live quando quiseres: Cyber-Neon OLED, Cozy Lo-Fi Café, Tactical FPS Esports e Sakura Anime — 16 cenas OBS 60fps, 10 molduras PNG, 24 painéis e 21 alertas WAV. Agora 100% grátis no Mia Creator Lab.',
       'Free Community Vault · €0': 'Biblioteca Gratuita da Comunidade · 0 €',
       'Free Creative Vault for Creators & Learners': 'Biblioteca Criativa Grátis para Criadores & Estudantes',
       'Every overlay pack, 3D LUT, DMCA-safe audio track, and creator course in our vault is 100% free to download for the community.':
@@ -109,6 +176,8 @@
       'Free Community Vault · 100% Free': 'Biblioteca da Comunidade · 100% Grátis',
       'All-4-Themes Streamer Overlay Mega Bundle': 'Mega Pack de Overlays para Stream (4 Temas)',
       'Live Interactive Preview': 'Pré-Visualização Interativa',
+      'Mia AI · Technology Made Simple, Life Made Safer · 100% Free':
+        'Mia AI · Tecnologia Simples, Vida Digital Mais Segura · 100% Grátis',
       'Mia AI Academy & Community Hub · 100% Free · Learn AI, Stay Safe Online & Create Without Limits':
         'Mia AI Academy & Comunidade · 100% Grátis · Aprende IA, Protege-te Online & Cria Sem Limites',
 
@@ -313,7 +382,7 @@
       '100% FREE': '100% GRATIS',
       'Download Free →': 'Descargar Gratis →',
       'Download Free (€0) →': 'Descargar Gratis (€0) →',
-      'Explore 25+ Free Tutorials →': 'Explorar 25+ Tutoriales Gratis →',
+      'Explore 45+ Free Tutorials →': 'Explorar 45+ Tutoriales Gratis →',
       'Try Scam Shield 🛡️': 'Probar Escudo Anti-Estafas 🛡️',
       'Join Community Forum': 'Unirse al Foro Comunitario',
       'About': 'Acerca de',
@@ -544,6 +613,11 @@
           node.nodeValue = info.raw;
         }
       }
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const orig = el.getAttribute('data-i18n-placeholder');
+      if (!orig) return;
+      el.setAttribute('placeholder', lang === 'en' ? orig : (map[orig] || orig));
     });
     document.querySelectorAll('.v3-lang-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.lang === lang);

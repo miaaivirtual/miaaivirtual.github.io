@@ -7,7 +7,7 @@
   <meta name="description" content="100% free, 100% private in-browser Scam Shield analyzer. Paste any suspicious SMS, WhatsApp message, email, or link to detect MB Way, CTT, Olá Mãe, and AI voice scams instantly." />
   <meta property="og:title" content="Scam Shield 🛡️ Free Message &amp; Link Checker" />
   <meta property="og:description" content="Check suspicious SMS, WhatsApp messages, and links 100% locally in your browser — zero data sent to any server." />
-  <meta property="og:image" content="https://miaaivirtual.github.io/assets/mia-hero.jpg" />
+  <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
@@ -188,10 +188,9 @@
       letter-spacing: .06em;
       text-transform: uppercase;
     }
-    .risk-low      { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
-    .risk-caution  { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
-    .risk-high     { background: rgba(249, 115, 22, 0.18); color: #fdba74; border: 1px solid rgba(249, 115, 22, 0.5); }
-    .risk-critical { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.65); }
+    .risk-clear      { background: rgba(52, 211, 153, 0.16); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.45); }
+    .risk-suspicious { background: rgba(251, 191, 36, 0.16); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+    .risk-high       { background: rgba(239, 68, 68, 0.22); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.65); }
 
     .meter-track {
       height: 14px;
@@ -319,6 +318,95 @@
       margin-bottom: 10px;
     }
 
+    /* Permanent Trust Disclaimer */
+    .ss-trust-bar {
+      margin-top: 20px;
+      padding: 15px 20px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .ss-trust-bar strong { color: #e2e8f0; }
+
+    /* Viral WhatsApp Button */
+    .v3-btn-wa {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #041309;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .v3-btn-wa:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    /* Printable Fridge Emergency Card */
+    .fridge-card {
+      margin-top: 28px;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.08), rgba(251, 191, 36, 0.07));
+      border: 1px solid var(--border-hi);
+      border-radius: 22px;
+      padding: 26px;
+    }
+    .fridge-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .fridge-rules {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .fridge-rule {
+      background: rgba(6, 11, 25, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #e2e8f0;
+    }
+    .fridge-rule strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      color: var(--amber);
+      margin-bottom: 4px;
+      font-size: 14.5px;
+    }
+    .fridge-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+    .fridge-url {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      color: var(--cyan);
+      font-size: 15px;
+    }
+
     .footer-links {
       display: flex;
       justify-content: center;
@@ -333,14 +421,41 @@
     body.large-text .flag-desc,
     body.large-text .v-card p,
     body.large-text .action-plan ol,
-    body.large-text .hl-preview { font-size: 17.5px; line-height: 1.7; }
+    body.large-text .hl-preview,
+    body.large-text .fridge-rule,
+    body.large-text .ss-trust-bar { font-size: 17.5px; line-height: 1.7; }
 
     @media (max-width: 960px) {
       .ss-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 600px) {
-      .ss-examples { grid-template-columns: 1fr; }
+      .ss-examples, .fridge-rules { grid-template-columns: 1fr; }
       .ss-hero { padding: 22px 18px; }
+    }
+    @media print {
+      body { background: #ffffff !important; color: #111827 !important; }
+      header, footer, .ss-hero, .ss-grid, .ss-trust-bar, .v3-pro-strip, .no-print { display: none !important; }
+      main.v3-wrap { padding: 0 !important; max-width: 100% !important; margin: 0 !important; }
+      .fridge-card {
+        margin: 0 !important;
+        background: #ffffff !important;
+        border: 3px solid #111827 !important;
+        border-radius: 14px !important;
+        color: #111827 !important;
+        padding: 24px !important;
+        box-shadow: none !important;
+      }
+      .fridge-card .v3-kicker,
+      .fridge-card .v3-h2,
+      .fridge-rule,
+      .fridge-rule strong,
+      .fridge-foot,
+      .fridge-url { color: #111827 !important; }
+      .fridge-rule {
+        background: #f8fafc !important;
+        border: 1.5px solid #cbd5e1 !important;
+      }
+      .fridge-foot { border-top: 2px dashed #94a3b8 !important; }
     }
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
@@ -372,7 +487,7 @@
           <div class="v3-kicker" id="ui-kicker">🛡️ Free Interactive Scam Shield</div>
           <h1 class="v3-h1" id="ui-h1">Check Any Suspicious <span class="v3-grad">SMS, WhatsApp or Link</span></h1>
           <p class="v3-sub" id="ui-sub" style="margin-top:12px;">
-            Paste a strange message, email, or web link below. Scam Shield checks 20+ real fraud patterns (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone &amp; phishing links) in milliseconds.
+            Paste a strange message, email, or web link below. Scam Shield checks 21+ real fraud rules (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone &amp; phishing links) in milliseconds.
           </p>
           <div class="privacy-pill" id="ui-privacy">
             🔒 100% Private · Runs locally in your browser — zero data is ever sent to any server
@@ -415,11 +530,16 @@
           <button type="button" class="ss-ex-btn" data-example="voice" id="ex-voice">📞 AI Voice Clone Call</button>
         </div>
 
-        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
-          <span style="font-size:13px;color:var(--muted);" id="ui-share-hint">Protect your family — share this free tool in your WhatsApp group:</span>
-          <button type="button" class="v3-btn v3-btn-amber" id="shareFamilyBtn" style="padding:10px 16px;font-size:13px;">
-            👨‍👩‍👧‍👦 <span id="ui-share-btn">Share with Parents / Grandparents</span>
-          </button>
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span style="font-size:13px;color:var(--muted);" id="ui-share-hint">Protect your family — send this free tool to your parents or grandparents:</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="v3-btn v3-btn-wa" id="waQuickShareBtn" href="https://wa.me/" target="_blank" rel="noopener" style="padding:10px 15px;font-size:13px;">
+              <span id="ui-wa-quick-btn">📲 Send Family Warning on WhatsApp</span>
+            </a>
+            <button type="button" class="v3-btn v3-btn-ghost" id="shareFamilyBtn" style="padding:10px 14px;font-size:13px;">
+              📋 <span id="ui-share-btn">Copy Link</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -436,11 +556,59 @@
       </div>
     </section>
 
+    <!-- PERMANENT TRUST DISCLAIMER -->
+    <div class="ss-trust-bar" role="note" aria-label="Privacy and safety disclaimer">
+      <span style="font-size:18px;line-height:1.2;" aria-hidden="true">🛡️</span>
+      <div id="ui-trust-disclaimer">
+        <strong>100% Local &amp; Private:</strong> Your message is analyzed entirely inside your browser — nothing is uploaded or saved to any server. <strong>Important:</strong> Seeing "No Obvious Red Flags Detected" does <em>NOT</em> guarantee a message is legitimate. Always verify directly in the official app or website before sharing codes, personal info, or money.
+      </div>
+    </div>
+
+    <!-- PRINTABLE FRIDGE EMERGENCY CARD -->
+    <section class="fridge-card" id="fridge-card" aria-labelledby="ui-fridge-title">
+      <div class="fridge-head">
+        <div>
+          <div class="v3-kicker" style="color:var(--amber);" id="ui-fridge-kicker">🧊 Family Safety · Keep Near the Phone</div>
+          <h2 class="v3-h2" id="ui-fridge-title">Fridge Emergency Card — 4 Golden Family Rules</h2>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;" class="no-print">
+          <button type="button" class="v3-btn v3-btn-amber" id="printFridgeBtn" style="padding:10px 16px;font-size:13.5px;">
+            <span id="ui-fridge-print">🧊 Print Fridge Emergency Card</span>
+          </button>
+          <a class="v3-btn v3-btn-ghost" href="prompts.html#emergency" id="ui-fridge-link" style="padding:10px 16px;font-size:13.5px;">
+            🚨 5-Min Scam Action Card →
+          </a>
+        </div>
+      </div>
+      <div class="fridge-rules">
+        <div class="fridge-rule">
+          <strong id="ui-fr1-t">1. Never Click Links in SMS or WhatsApp</strong>
+          <span id="ui-fr1-d">CTT, Via Verde, banks &amp; tax authorities never ask you to pay €1.99 or update your card via SMS links. Open the official app yourself.</span>
+        </div>
+        <div class="fridge-rule">
+          <strong id="ui-fr2-t">2. Never Use an ATM or Share Codes to Receive Money</strong>
+          <span id="ui-fr2-d">You NEVER need a Multibanco ATM, PIN, or 6-digit SMS / MB Way code to receive a payment from a buyer.</span>
+        </div>
+        <div class="fridge-rule">
+          <strong id="ui-fr3-t">3. "Olá Mãe" or Panic Voice Call? Hang Up &amp; Call Back</strong>
+          <span id="ui-fr3-d">Always call your family member on their OLD saved number (or ask your secret family codeword) before sending a single euro.</span>
+        </div>
+        <div class="fridge-rule">
+          <strong id="ui-fr4-t">4. Pause 60 Seconds &amp; Check It Free</strong>
+          <span id="ui-fr4-d">Scammers rely on panic and secrecy ("don’t tell anyone"). Pause, ask a family member, or check the text at miafuture.com/scam-shield.html.</span>
+        </div>
+      </div>
+      <div class="fridge-foot">
+        <span id="ui-fridge-foot">100% Free &amp; Private Message Checker (Mia AI Academy):</span>
+        <span class="fridge-url">miafuture.com/scam-shield.html</span>
+      </div>
+    </section>
+
     <!-- ACADEMY SCAM GUIDES STRIP -->
     <section class="v3-pro-strip">
       <div>
         <div class="v3-kicker" style="color:var(--cyan);" id="ui-foot-kicker">📚 Want the Full Step-by-Step Defense Playbook?</div>
-        <h2 class="v3-h2" id="ui-foot-title">Read All 6 Scam Shield Guides in Mia AI Academy</h2>
+        <h2 class="v3-h2" id="ui-foot-title">Read All 10 Scam Shield Guides in Mia AI Academy</h2>
         <p class="v3-sub" style="margin-top:6px;" id="ui-foot-sub">
           Simple, 50+ friendly guides with printable checklists for AI voice clones, MB Way, Olá Mãe, CTT SMS, fake bank calls, and virus pop-ups.
         </p>
@@ -465,11 +633,13 @@
     (function () {
       'use strict';
 
+      const SITE_SHIELD_URL = 'https://miafuture.com/scam-shield.html';
+
       const UI = {
         en: {
           kicker: '🛡️ Free Interactive Scam Shield',
           h1: 'Check Any Suspicious <span class="v3-grad">SMS, WhatsApp or Link</span>',
-          sub: 'Paste a strange message, email, or web link below. Scam Shield checks 20+ real fraud patterns (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone & phishing links) in milliseconds.',
+          sub: 'Paste a strange message, email, or web link below. Scam Shield checks 21+ real fraud rules (MB Way, CTT, Via Verde, Olá Mãe, AI Voice Clone & phishing links) in milliseconds.',
           privacy: '🔒 100% Private · Runs locally in your browser — zero data is ever sent to any server',
           largeText: 'Large Text',
           inputLabel: 'Paste Suspicious Text or Link',
@@ -481,37 +651,52 @@
           exOlamae: '💬 "Olá Mãe" WhatsApp',
           exCtt: '📦 Fake CTT €1.99 SMS',
           exVoice: '📞 AI Voice Clone Call',
-          shareHint: 'Protect your family — share this free tool in your WhatsApp group:',
-          shareBtn: 'Share with Parents / Grandparents',
+          shareHint: 'Protect your family — send this free tool to your parents or grandparents:',
+          waQuickBtn: '📲 Send Family Warning on WhatsApp',
+          shareBtn: 'Copy Link',
           shareCopied: 'Copied! Paste in WhatsApp',
           idleTitle: 'Ready to Scan',
           idleSub: 'Paste any suspicious SMS, WhatsApp text, or link on the left — or tap one of the 4 real examples to see Scam Shield in action.',
+          trustDisclaimer: '<strong>100% Local &amp; Private:</strong> Your message is analyzed entirely inside your browser — nothing is uploaded or saved to any server. <strong>Important:</strong> Seeing "No Obvious Red Flags Detected" does <em>NOT</em> guarantee a message is legitimate. Always verify directly in the official app or website before sharing codes, personal info, or money.',
+          fridgeKicker: '🧊 Family Safety · Keep Near the Phone',
+          fridgeTitle: 'Fridge Emergency Card — 4 Golden Family Rules',
+          fridgePrint: '🧊 Print Fridge Emergency Card',
+          fridgeLink: '🚨 5-Min Scam Action Card →',
+          fr1t: '1. Never Click Links in SMS or WhatsApp',
+          fr1d: 'CTT, Via Verde, banks & tax authorities never ask you to pay €1.99 or update your card via SMS links. Open the official app yourself.',
+          fr2t: '2. Never Use an ATM or Share Codes to Receive Money',
+          fr2d: 'You NEVER need a Multibanco ATM, PIN, or 6-digit SMS / MB Way code to receive a payment from a buyer.',
+          fr3t: '3. "Olá Mãe" or Panic Voice Call? Hang Up & Call Back',
+          fr3d: 'Always call your family member on their OLD saved number (or ask your secret family codeword) before sending a single euro.',
+          fr4t: '4. Pause 60 Seconds & Check It Free',
+          fr4d: 'Scammers rely on panic and secrecy ("don’t tell anyone"). Pause, ask a family member, or check the text at miafuture.com/scam-shield.html.',
+          fridgeFoot: '100% Free & Private Message Checker (Mia AI Academy):',
           footKicker: '📚 Want the Full Step-by-Step Defense Playbook?',
-          footTitle: 'Read All 6 Scam Shield Guides in Mia AI Academy',
+          footTitle: 'Read All 10 Scam Shield Guides in Mia AI Academy',
           footSub: 'Simple, 50+ friendly guides with printable checklists for AI voice clones, MB Way, Olá Mãe, CTT SMS, fake bank calls, and virus pop-ups.',
           footCta: 'Open Scam Guides →',
           riskScore: 'Risk Score',
           levels: {
-            low: 'LOW RISK',
-            caution: 'CAUTION',
-            high: 'HIGH RISK',
-            critical: 'CRITICAL SCAM'
+            clear: '🟢 No Obvious Red Flags Detected',
+            suspicious: '🟡 Suspicious',
+            high: '🔴 High Risk'
           },
           highlightedTitle: 'Highlighted Red Flags in Message',
           flagsTitle: 'Detected Warning Signs',
-          noFlagsTitle: 'No classic scam patterns detected',
-          noFlagsDesc: 'This text did not trigger our 21 automated scam rules—however, stay cautious if a stranger asks for money, codes, or personal info.',
-          devilTitle: '😈 Devil’s Angle (What the scammer wants)',
-          angelTitle: '😇 Angel’s Truth (Calm reality)',
-          miaTitle: '✨ Mia’s Verdict',
+          noFlagsTitle: 'No Obvious Red Flags Detected',
+          noFlagsDesc: 'This does NOT guarantee the message is legitimate — always verify in the official app or website before sharing codes, personal info, or money.',
+          devilTitle: '😈 Devil Mia’s Angle (What the scammer wants)',
+          angelTitle: '😇 Angel Mia’s Truth (Calm reality)',
+          miaTitle: '✨ Mia AI’s Verdict',
           actionTitle: '🚨 3-Step Immediate Action Plan',
           learnMore: 'Read Full Guide in Academy →',
+          waResultBtn: '📲 Send Family Warning on WhatsApp',
           shareMessage: '🛡️ Family Safety Tip: If you ever get a strange SMS (CTT, Via Verde, Bank) or WhatsApp ("Olá Mãe", MB Way), NEVER click the link or send money right away. Paste it into this 100% free & private Scam Shield checker first: '
         },
         pt: {
           kicker: '🛡️ Escudo Anti-Burlas Interativo Grátis',
           h1: 'Verifique Qualquer <span class="v3-grad">SMS, WhatsApp ou Link</span> Suspeito',
-          sub: 'Cole abaixo uma mensagem estranha, email ou link. O Escudo Anti-Burlas verifica mais de 20 padrões reais de fraude (MB Way, CTT, Via Verde, Olá Mãe, Voz IA e links falsos) em milissegundos.',
+          sub: 'Cole abaixo uma mensagem estranha, email ou link. O Escudo Anti-Burlas verifica 21+ regras reais de fraude (MB Way, CTT, Via Verde, Olá Mãe, Voz IA e links falsos) em milissegundos.',
           privacy: '🔒 100% Privado · Corre localmente no seu navegador — nenhum dado sai do seu dispositivo',
           largeText: 'Letra Grande',
           inputLabel: 'Cole a Mensagem ou Link Suspeito',
@@ -523,31 +708,46 @@
           exOlamae: '💬 WhatsApp "Olá Mãe"',
           exCtt: '📦 SMS Falso CTT 1,99 €',
           exVoice: '📞 Clonagem de Voz IA',
-          shareHint: 'Proteja a sua família — partilhe esta ferramenta grátis no grupo de WhatsApp:',
-          shareBtn: 'Partilhar com Pais / Avós',
-          shareCopied: 'Copiado! Cole no WhatsApp',
+          shareHint: 'Protege a tua família — envia esta ferramenta grátis aos teus pais ou avós:',
+          waQuickBtn: '📲 Enviar aviso aos pais/avós no WhatsApp',
+          shareBtn: 'Copiar Link',
+          shareCopied: 'Copiado! Cola no WhatsApp',
           idleTitle: 'Pronto para Analisar',
           idleSub: 'Cole qualquer SMS, WhatsApp ou link suspeito à esquerda — ou toque num dos 4 exemplos reais para ver o Escudo Anti-Burlas em ação.',
+          trustDisclaimer: '<strong>100% Local e Privado:</strong> A tua mensagem é analisada inteiramente no teu navegador — nada é enviado nem guardado em nenhum servidor. <strong>Importante:</strong> Ver "Sem Sinais Evidentes Detetados" <em>NÃO</em> garante que a mensagem seja legítima — confirma sempre diretamente na app ou site oficial antes de partilhar códigos, dados pessoais ou dinheiro.',
+          fridgeKicker: '🧊 Segurança Familiar · Guardar Perto do Telefone',
+          fridgeTitle: 'Cartão de Emergência para o Frigorífico — 4 Regras de Ouro',
+          fridgePrint: '🧊 Imprimir Cartão de Emergência para o Frigorífico',
+          fridgeLink: '🚨 Cartão de Ação de 5 Minutos →',
+          fr1t: '1. Nunca Carregues em Links de SMS ou WhatsApp',
+          fr1d: 'CTT, Via Verde, bancos e Finanças nunca pedem para pagar 1,99 € ou atualizar cartões por link de SMS. Abre sempre a app oficial.',
+          fr2t: '2. Nunca Vás ao Multibanco nem Dês Códigos para Receber Dinheiro',
+          fr2d: 'NUNCA precisas de ir ao Multibanco, digitar o PIN ou dar códigos SMS / MB Way de 6 dígitos para receber um pagamento.',
+          fr3t: '3. "Olá Mãe" ou Chamada em Pânico? Desliga e Liga de Volta',
+          fr3d: 'Liga sempre ao teu familiar para o número ANTIGO guardado (ou pede a palavra-chave secreta da família) antes de transferir um cêntimo.',
+          fr4t: '4. Pausa 60 Segundos e Verifica Grátis',
+          fr4d: 'Os burlões usam pressa e segredo ("não digas a ninguém"). Respira fundo, pergunta a um familiar ou verifica em miafuture.com/scam-shield.html.',
+          fridgeFoot: 'Verificador Grátis e Privado de Mensagens (Mia AI Academy):',
           footKicker: '📚 Quer o Guia Completo Passo a Passo?',
-          footTitle: 'Leia os 6 Guias Anti-Burlas na Mia AI Academy',
+          footTitle: 'Leia os 10 Guias Anti-Burlas na Mia AI Academy',
           footSub: 'Guias simples (50+ Friendly) com checklists para clonagem de voz IA, MB Way, Olá Mãe, SMS CTT, chamadas falsas do banco e falsos vírus.',
           footCta: 'Abrir Guias Anti-Burlas →',
           riskScore: 'Índice de Risco',
           levels: {
-            low: 'RISCO BAIXO',
-            caution: 'ATENÇÃO',
-            high: 'RISCO ALTO',
-            critical: 'BURLA CRÍTICA'
+            clear: '🟢 Sem Sinais Evidentes Detetados',
+            suspicious: '🟡 Suspeito',
+            high: '🔴 Risco Elevado'
           },
           highlightedTitle: 'Sinais de Alerta Destacados na Mensagem',
           flagsTitle: 'Sinais de Perigo Detetados',
-          noFlagsTitle: 'Nenhum padrão clássico de burla detetado',
-          noFlagsDesc: 'Este texto não ativou as nossas 21 regras automáticas — ainda assim, desconfie sempre se um desconhecido pedir dinheiro, códigos ou dados pessoais.',
-          devilTitle: '😈 Lado do Diabo (O que o burlão quer)',
-          angelTitle: '😇 Verdade do Anjo (A realidade calma)',
-          miaTitle: '✨ Veredito da Mia',
+          noFlagsTitle: 'Sem Sinais Evidentes Detetados',
+          noFlagsDesc: 'Isto NÃO garante que a mensagem seja legítima — confirma sempre diretamente na app ou site oficial antes de partilhar códigos, dados ou dinheiro.',
+          devilTitle: '😈 Lado do Diabo Mia (O que o burlão quer)',
+          angelTitle: '😇 Verdade do Anjo Mia (A realidade calma)',
+          miaTitle: '✨ Veredito da Mia AI',
           actionTitle: '🚨 Plano de Ação Imediato em 3 Passos',
           learnMore: 'Ler Guia Completo na Academy →',
+          waResultBtn: '📲 Enviar aviso aos pais/avós no WhatsApp',
           shareMessage: '🛡️ Dica de Segurança para a Família: Se receberem um SMS estranho (CTT, Via Verde, Banco) ou WhatsApp ("Olá Mãe", MB Way), NUNCA cliquem no link nem enviem dinheiro à pressa. Colem primeiro neste verificador grátis e privado: '
         }
       };
@@ -806,8 +1006,10 @@
         }
       ];
 
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlLang = urlParams.get('lang');
       const state = {
-        lang: localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en',
+        lang: urlLang === 'pt' || urlLang === 'en' ? urlLang : (localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en'),
         largeText: localStorage.getItem('mia_large_text') === '1',
         lastText: ''
       };
@@ -818,10 +1020,27 @@
         analyzeBtn: document.getElementById('analyzeBtn'),
         clearBtn: document.getElementById('clearBtn'),
         shareBtn: document.getElementById('shareFamilyBtn'),
+        waQuickBtn: document.getElementById('waQuickShareBtn'),
+        printFridgeBtn: document.getElementById('printFridgeBtn'),
         textSizeBtn: document.getElementById('textSizeBtn'),
         idleState: document.getElementById('idleState'),
         resultContent: document.getElementById('resultContent')
       };
+
+      function buildWhatsAppUrl(lang, level, matched) {
+        let msg = '';
+        if (level === 'high' || level === 'suspicious') {
+          const topFlags = (matched || []).slice(0, 2).map((f) => f.title[lang]).join(' + ');
+          if (lang === 'pt') {
+            msg = `🚨 Aviso de Segurança para a Família (${level === 'high' ? 'Risco Elevado' : 'Suspeito'}): Acabei de verificar uma mensagem suspeita${topFlags ? ` (${topFlags})` : ''}. Lembrem-se: NUNCA cliquem em links de SMS/WhatsApp nem enviem códigos ou dinheiro sem confirmar primeiro por chamada! Podem testar qualquer mensagem grátis e 100% privado aqui: ${SITE_SHIELD_URL}`;
+          } else {
+            msg = `🚨 Family Safety Warning (${level === 'high' ? 'High Risk' : 'Suspicious'}): I just checked a suspicious message${topFlags ? ` (${topFlags})` : ''}. Reminder: NEVER click SMS/WhatsApp links or share codes/money before verifying directly! You can check any strange message 100% free & private here: ${SITE_SHIELD_URL}`;
+          }
+        } else {
+          msg = UI[lang].shareMessage + SITE_SHIELD_URL;
+        }
+        return `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      }
 
       function escHtml(str) {
         return String(str)
@@ -856,9 +1075,25 @@
         document.getElementById('ex-ctt').textContent = t.exCtt;
         document.getElementById('ex-voice').textContent = t.exVoice;
         document.getElementById('ui-share-hint').textContent = t.shareHint;
+        document.getElementById('ui-wa-quick-btn').textContent = t.waQuickBtn;
+        els.waQuickBtn.href = buildWhatsAppUrl(state.lang, null, null);
         document.getElementById('ui-share-btn').textContent = t.shareBtn;
         document.getElementById('ui-idle-title').textContent = t.idleTitle;
         document.getElementById('ui-idle-sub').textContent = t.idleSub;
+        document.getElementById('ui-trust-disclaimer').innerHTML = t.trustDisclaimer;
+        document.getElementById('ui-fridge-kicker').textContent = t.fridgeKicker;
+        document.getElementById('ui-fridge-title').textContent = t.fridgeTitle;
+        document.getElementById('ui-fridge-print').textContent = t.fridgePrint;
+        document.getElementById('ui-fridge-link').textContent = t.fridgeLink;
+        document.getElementById('ui-fr1-t').textContent = t.fr1t;
+        document.getElementById('ui-fr1-d').textContent = t.fr1d;
+        document.getElementById('ui-fr2-t').textContent = t.fr2t;
+        document.getElementById('ui-fr2-d').textContent = t.fr2d;
+        document.getElementById('ui-fr3-t').textContent = t.fr3t;
+        document.getElementById('ui-fr3-d').textContent = t.fr3d;
+        document.getElementById('ui-fr4-t').textContent = t.fr4t;
+        document.getElementById('ui-fr4-d').textContent = t.fr4d;
+        document.getElementById('ui-fridge-foot').textContent = t.fridgeFoot;
         document.getElementById('ui-foot-kicker').textContent = t.footKicker;
         document.getElementById('ui-foot-title').textContent = t.footTitle;
         document.getElementById('ui-foot-sub').textContent = t.footSub;
@@ -904,7 +1139,7 @@
       }
 
       function getVerdictAndActions(level, topGuide, lang) {
-        if (level === 'critical' || level === 'high') {
+        if (level === 'high') {
           return {
             devil: lang === 'pt'
               ? 'Esta mensagem usa táticas clássicas de pânico, imitação ou links falsos para o fazer agir em 10 segundos sem pensar.'
@@ -913,8 +1148,8 @@
               ? 'Nenhuma entidade oficial nem familiar verdadeiro precisa que clique num link estranho, dê códigos SMS ou vá ao Multibanco para receber dinheiro.'
               : 'No legitimate company or loved one ever needs you to click a weird link, share an SMS code, or use an ATM to receive money.',
             mia: lang === 'pt'
-              ? 'PARE! Muito provavelmente é BURLA. Não clique, não responda e não envie dinheiro. Confirme sempre por outro canal independente.'
-              : 'STOP! This is very likely a SCAM. Do not click, do not reply, and do not send money. Always verify through an independent channel.',
+              ? '🔴 RISCO ELEVADO: PARE! Muito provavelmente é BURLA. Não clique, não responda e não envie dinheiro. Confirme sempre por outro canal independente.'
+              : '🔴 HIGH RISK: STOP! This is very likely a SCAM. Do not click, do not reply, and do not send money. Always verify through an independent channel.',
             actions: lang === 'pt'
               ? [
                   'NÃO clique em nenhum link, NÃO responda e NÃO envie códigos SMS, MB Way ou transferências.',
@@ -929,7 +1164,7 @@
             guide: topGuide || 'ai-voice-clone-scam'
           };
         }
-        if (level === 'caution') {
+        if (level === 'suspicious') {
           return {
             devil: lang === 'pt'
               ? 'Contém sinais de pressão ou pedidos que muitas vezes antecedem uma tentativa de burla.'
@@ -938,8 +1173,8 @@
               ? 'A calma é a sua melhor proteção: confirmar a origem demora 30 segundos e evita prejuízos.'
               : 'Slowing down is your best defense: verifying the sender takes 30 seconds and prevents costly mistakes.',
             mia: lang === 'pt'
-              ? 'ATENÇÃO: Trate esta mensagem como suspeita até confirmar a identidade da pessoa ou empresa fora desta conversa.'
-              : 'CAUTION: Treat this message as unverified until you confirm the sender independently outside this chat.',
+              ? '🟡 SUSPEITO: Trate esta mensagem com desconfiança até confirmar a identidade da pessoa ou empresa fora desta conversa.'
+              : '🟡 SUSPICIOUS: Treat this message as unverified until you confirm the sender independently outside this chat.',
             actions: lang === 'pt'
               ? [
                   'Não clique em links nem partilhe dados pessoais ou bancários nesta conversa.',
@@ -959,21 +1194,21 @@
             ? 'Mesmo sem palavras-chave óbvias, alguns burlões começam apenas com um "Olá, tudo bem?" simpático.'
             : 'Even without obvious keywords, some scammers start with a harmless, friendly "Hello, how are you?"',
           angel: lang === 'pt'
-            ? 'Não encontrámos sinais clássicos de burla neste texto, mas a regra de ouro continua válida.'
-            : 'We did not detect classic scam patterns in this text, though basic digital safety always applies.',
+            ? 'Não encontrámos sinais evidentes de burla neste texto, mas a regra de ouro continua válida: confirme sempre na fonte oficial.'
+            : 'We did not detect obvious scam patterns in this text, though the golden rule still applies: always verify at the official source.',
           mia: lang === 'pt'
-            ? 'RISCO BAIXO detetado. Ainda assim, nunca partilhe códigos SMS, palavras-passe ou dados de cartão com desconhecidos.'
-            : 'LOW RISK detected. Still, never share SMS codes, passwords, or card details with anyone you have not independently verified.',
+            ? '🟢 Sem Sinais Evidentes Detetados. Isto NÃO garante que a mensagem seja legítima — confirma sempre diretamente na app ou site oficial.'
+            : '🟢 No Obvious Red Flags Detected. This does NOT guarantee the message is legitimate — always verify in the official app or website.',
           actions: lang === 'pt'
             ? [
-                'Se o remetente for desconhecido, confirme quem é antes de dar informações pessoais.',
+                'Se o remetente for desconhecido, confirme quem é diretamente na app ou site oficial antes de partilhar dados.',
                 'Se a conversa evoluir para pedidos de dinheiro, códigos ou links, volte a testar aqui.',
-                'Partilhe esta ferramenta com familiares para prevenir burlas futuras.'
+                'Envie esta ferramenta aos seus pais ou avós no WhatsApp para prevenir burlas futuras.'
               ]
             : [
-                'If the sender is unknown, verify who they are before sharing personal info.',
+                'If the sender is unknown, verify directly in the official app or website before sharing personal info.',
                 'If the conversation later shifts to money, codes, or links, paste the new message here.',
-                'Share Scam Shield with family members so they stay protected too.'
+                'Send Scam Shield to your parents or grandparents on WhatsApp so they stay protected too.'
               ],
           guide: 'strong-passwords-2fa'
         };
@@ -999,16 +1234,13 @@
         });
         score = Math.min(100, score);
 
-        let level = 'low';
+        let level = 'clear';
         let meterColor = 'linear-gradient(90deg, #10b981, #34d399)';
-        if (score >= 70) {
-          level = 'critical';
-          meterColor = 'linear-gradient(90deg, #ef4444, #dc2626)';
-        } else if (score >= 40) {
+        if (score >= 40) {
           level = 'high';
-          meterColor = 'linear-gradient(90deg, #f97316, #ef4444)';
+          meterColor = 'linear-gradient(90deg, #ef4444, #dc2626)';
         } else if (score >= 18) {
-          level = 'caution';
+          level = 'suspicious';
           meterColor = 'linear-gradient(90deg, #fbbf24, #f97316)';
         }
 
@@ -1016,6 +1248,7 @@
         const topGuide = matched.length ? matched[0].guide : null;
         const verdict = getVerdictAndActions(level, topGuide, state.lang);
         const highlighted = highlightText(text, matched);
+        const waHref = buildWhatsAppUrl(state.lang, level, matched);
 
         els.idleState.style.display = 'none';
         els.resultContent.style.display = 'block';
@@ -1048,7 +1281,7 @@
               </div>
             `).join('') : `
               <div class="flag-item warn" style="background:rgba(52,211,153,0.08);border-color:rgba(52,211,153,0.3);">
-                <div class="flag-title" style="color:#6ee7b7;">✅ ${escHtml(t.noFlagsTitle)}</div>
+                <div class="flag-title" style="color:#6ee7b7;">🟢 ${escHtml(t.noFlagsTitle)}</div>
                 <div class="flag-desc">${escHtml(t.noFlagsDesc)}</div>
               </div>
             `}
@@ -1076,9 +1309,14 @@
             </ol>
           </div>
 
-          <a class="v3-btn v3-btn-ghost" href="academy.html#${verdict.guide}" style="width:100%;">
-            📚 ${escHtml(t.learnMore)}
-          </a>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <a class="v3-btn v3-btn-wa" href="${waHref}" target="_blank" rel="noopener" style="width:100%;">
+              ${escHtml(t.waResultBtn)}
+            </a>
+            <a class="v3-btn v3-btn-ghost" href="academy.html#${verdict.guide}" style="width:100%;">
+              📚 ${escHtml(t.learnMore)}
+            </a>
+          </div>
         `;
       }
 
@@ -1125,7 +1363,7 @@
 
       els.shareBtn.addEventListener('click', async () => {
         const t = UI[state.lang];
-        const shareText = t.shareMessage + window.location.href;
+        const shareText = t.shareMessage + SITE_SHIELD_URL;
         try {
           await navigator.clipboard.writeText(shareText);
         } catch (_) {
@@ -1143,8 +1381,20 @@
         }, 2200);
       });
 
+      els.printFridgeBtn.addEventListener('click', () => {
+        window.print();
+      });
+
       syncLargeText();
       syncLanguageUI();
+
+      // Auto-analyze from URL (?text=...) — connects to Homepage Quick Scam Box
+      const initialText = urlParams.get('text');
+      if (initialText && initialText.trim()) {
+        els.input.value = initialText;
+        els.charCount.textContent = `${initialText.length} chars`;
+        analyzeAndRender(initialText);
+      }
     })();
   </script>
   <script src="mia-future-fx.js" defer></script>
