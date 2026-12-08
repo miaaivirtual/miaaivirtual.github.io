@@ -1,4 +1,4 @@
-/* Mia AI Academy — 25 Complete Bilingual Tutorials (EN + PT-PT) */
+/* Mia AI Academy — 45 Complete Bilingual Tutorials (EN + PT-PT) */
 (function (global) {
   'use strict';
 
@@ -8,8 +8,8 @@
       icon: '✨',
       name: { en: 'All Guides', pt: 'Todos os Guias' },
       desc: {
-        en: 'Browse all 25 practical step-by-step guides across digital safety, everyday tech, AI, and creator tools.',
-        pt: 'Explore todos os 25 guias passo a passo sobre segurança digital, tecnologia no dia a dia, IA e ferramentas criativas.'
+        en: 'Browse all 45 practical step-by-step guides across digital safety, everyday tech, AI, and creator tools.',
+        pt: 'Explore todos os 45 guias passo a passo sobre segurança digital, tecnologia no dia a dia, IA e ferramentas criativas.'
       }
     },
     {
@@ -61,7 +61,7 @@
 
   const ACADEMY_TUTORIALS = [
     /* =====================================================================
-       1. SCAM SHIELD & DIGITAL SAFETY (6 TUTORIALS)
+       1. SCAM SHIELD & DIGITAL SAFETY (10 TUTORIALS)
     ===================================================================== */
     {
       id: 'ai-voice-clone-scam',
@@ -436,9 +436,260 @@
         { en: 'I will never install AnyDesk or TeamViewer for someone I do not personally know.', pt: 'Nunca vou instalar AnyDesk ou TeamViewer para alguém que não conheço pessoalmente.' }
       ]
     },
+    {
+      id: 'emergency-clicked-scam-link',
+      cat: 'scam_shield',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Emergency 5-Minute Checklist: "I Clicked a Scam Link — What Now?"',
+        pt: 'Checklist de Emergência de 5 Minutos: "Carreguei num Link Falso — E Agora?"'
+      },
+      summary: {
+        en: 'Heart racing because you tapped a sketchy SMS link or typed your details on a fake page? Stay calm—follow these exact 5 steps in order to stop any damage.',
+        pt: 'Coração acelerado porque carregou num link suspeito de SMS ou colocou dados numa página falsa? Mantenha a calma — siga estes 5 passos por ordem para travar qualquer dano.'
+      },
+      devilTrap: {
+        en: 'Freezing in panic or feeling too embarrassed to tell anyone for hours—giving scammers time to drain your card or change your email password.',
+        pt: 'Ficar paralisado em pânico ou com vergonha de contar a alguém durante horas — dando tempo aos burlões para usar o cartão ou mudar a palavra-passe do email.'
+      },
+      angelTruth: {
+        en: 'Merely tapping a link without typing anything or installing an app rarely compromises a modern updated phone. Even if you DID type details, acting within 5 minutes blocks 95% of theft.',
+        pt: 'Apenas tocar num link sem escrever nada nem instalar apps raramente compromete um telemóvel atualizado. Mesmo que TENHA escrito dados, agir em 5 minutos trava 95% dos roubos.'
+      },
+      miaRule: {
+        en: 'Zero shame, fast action: Close the tab → Freeze the card → Change the password → Turn on 2FA → Report.',
+        pt: 'Zero vergonha, ação rápida: Fechar separador → Bloquear cartão → Mudar palavra-passe → Ativar 2FA → Denunciar.'
+      },
+      steps: [
+        {
+          title: { en: 'Minute 1: Close the tab and do NOT install anything', pt: 'Minuto 1: Feche o separador e NÃO instale nada' },
+          text: {
+            en: 'Immediately close the browser tab. If a file started downloading (like `.apk` on Android or `.exe` on Windows), delete it from your Downloads folder without opening it.',
+            pt: 'Feche imediatamente o separador do navegador. Se começou a transferir um ficheiro (como `.apk` no Android ou `.exe` no Windows), apague-o da pasta Transferências sem o abrir.'
+          }
+        },
+        {
+          title: { en: 'Minute 2: If you entered card details, freeze the card NOW', pt: 'Minuto 2: Se colocou dados do cartão, bloqueie-o JÁ' },
+          text: {
+            en: 'Open your official banking app and tap "Freeze / Cancel Card", then call the emergency line on the back of your physical card. Ask them to cancel any pending authorizations and issue a replacement card.',
+            pt: 'Abra a app oficial do seu banco e toque em "Bloquear / Cancelar Cartão", depois ligue para a linha de emergência no verso do cartão físico. Peça para cancelar autorizações pendentes e emitir novo cartão.'
+          }
+        },
+        {
+          title: { en: 'Minute 3: If you entered a password, change it everywhere you reused it', pt: 'Minuto 3: Se colocou uma palavra-passe, mude-a onde a repetiu' },
+          text: {
+            en: 'Go to the real website (type it manually!) and set a brand-new unique password. If you used that same password on your email or Facebook, change those immediately too and click "Sign out of all other devices".',
+            pt: 'Vá ao site verdadeiro (escreva o endereço à mão!) e defina uma palavra-passe nova e única. Se usava essa mesma senha no email ou Facebook, mude-as já e clique em "Terminar sessão noutros dispositivos".'
+          }
+        },
+        {
+          title: { en: 'Minute 4: Check your email forwarding rules & SMS alerts', pt: 'Minuto 4: Verifique regras de reencaminhamento de email e alertas' },
+          text: {
+            en: 'If your email login was exposed, check Gmail/Outlook Settings > Forwarding to make sure the scammer did not set up silent email forwarding to steal future bank codes.',
+            pt: 'Se o acesso ao email foi exposto, verifique Definições do Gmail/Outlook > Reencaminhamento para garantir que o burlão não ativou cópias silenciosas dos seus emails.'
+          }
+        },
+        {
+          title: { en: 'Minute 5: Save evidence and file a quick report', pt: 'Minuto 5: Guarde provas e faça denúncia' },
+          text: {
+            en: 'Take screenshots of the SMS, phone number, and fake URL before blocking. If money was taken, file a police report (PSP/GNR or Polícia Judiciária `queixaselectronicas.mai.gov.pt` in Portugal) so your bank can process a dispute.',
+            pt: 'Tire capturas de ecrã do SMS, número e link falso antes de bloquear. Se houve dinheiro retirado, apresente queixa na PSP/GNR ou em `queixaselectronicas.mai.gov.pt` para o banco poder abrir reclamação.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I closed the suspicious page and deleted any accidental downloads without opening them.', pt: 'Fechei a página suspeita e apaguei qualquer transferência acidental sem a abrir.' },
+        { en: 'I froze/canceled any bank card whose numbers I typed into the fake page.', pt: 'Bloqueei/cancelei qualquer cartão cujos dados tenham sido escritos na página falsa.' },
+        { en: 'I changed any exposed password and signed out of unknown devices.', pt: 'Mudei qualquer palavra-passe exposta e terminei sessão em dispositivos desconhecidos.' }
+      ]
+    },
+    {
+      id: 'fake-job-task-whatsapp-scam',
+      cat: 'scam_shield',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Fake Job & Crypto "Task" Scams on WhatsApp and Telegram',
+        pt: 'Burlas de Emprego Falso e "Tarefas" Pagas no WhatsApp e Telegram'
+      },
+      summary: {
+        en: 'Got a random WhatsApp message offering €50–€300/day just to "like YouTube videos" or "rate hotels"? Learn how the sneaky "pay to unlock your salary" trap drains thousands.',
+        pt: 'Recebeu um WhatsApp inesperado a oferecer 50 € a 300 €/dia só para "meter gosto em vídeos" ou "avaliar hotéis"? Saiba como a armadilha de pagar para desbloquear ganhos rouba milhares.'
+      },
+      devilTrap: {
+        en: 'They actually send you €10–€20 on day one to earn your trust! Then they move you to a Telegram group full of fake bots cheering their profits and demand €100, €500, then €2,000 in "VIP deposits" to unlock your frozen balance.',
+        pt: 'No primeiro dia até lhe enviam 10 € ou 20 € para ganhar a sua confiança! Depois levam-no para um grupo Telegram cheio de contas falsas e exigem depósitos "VIP" de 100 €, 500 € e 2.000 € para desbloquear o saldo.'
+      },
+      angelTruth: {
+        en: 'No real employer in the world ever pays €200/day to tap "Like" on videos, and NO legitimate job ever asks you to transfer your own money or crypto to "unlock" earnings.',
+        pt: 'Nenhuma empresa real paga 200 €/dia para carregar em "Gosto" em vídeos, e NENHUM emprego legítimo pede que transfira dinheiro seu ou criptomoedas para "desbloquear" salários.'
+      },
+      miaRule: {
+        en: 'Real jobs pay YOU. The moment a "recruiter" asks you to deposit even €1 to unlock a bigger payout, it is 100% a scam—block immediately.',
+        pt: 'Empregos verdadeiros pagam-lhe a SI. No segundo em que um "recrutador" pede 1 € que seja para desbloquear ganhos, é 100% burla — bloqueie já.'
+      },
+      steps: [
+        {
+          title: { en: 'Spot the classic opening script', pt: 'Reconheça a mensagem clássica de abertura' },
+          text: {
+            en: 'Watch for: "Hello! I am an HR recruiter from YouTube/Booking/Temu. Earn €80–€350/day part-time from your phone, only 30 minutes a day." Real companies never cold-message strangers on WhatsApp from foreign numbers.',
+            pt: 'Atenção a frases como: "Olá! Sou recrutadora do YouTube/Booking/Temu. Ganhe 80 € a 350 €/dia a partir do telemóvel, só 30 minutos por dia." Empresas reais não recrutam desconhecidos assim no WhatsApp.'
+          }
+        },
+        {
+          title: { en: 'Understand the "€15 Bait" psychology', pt: 'Perceba a psicologia do "Isco de 15 €"' },
+          text: {
+            en: 'Scammers happily lose €15 on day one because it lowers your guard. The dashboard showing "Your balance: €1,480" is completely fake numbers typed by the scammer.',
+            pt: 'Os burlões perdem de bom grado 15 € no início para baixar a sua guarda. O painel que mostra "O seu saldo: 1.480 €" são apenas números falsos inventados por eles.'
+          }
+        },
+        {
+          title: { en: 'Watch out for "Recovery Scammers" afterward', pt: 'Cuidado com falsos "Recuperadores de Dinheiro" depois' },
+          text: {
+            en: 'If you lost money, never pay strangers on Instagram, Telegram, or email claiming to be "ethical hackers who can recover your crypto". They are the exact same scam ring trying to rob you twice.',
+            pt: 'Se perdeu dinheiro, nunca pague a estranhos no Instagram, Telegram ou email que dizem ser "hackers éticos para recuperar o dinheiro". São burlões a tentar roubá-lo uma segunda vez.'
+          }
+        },
+        {
+          title: { en: 'Block, report, and warn your group chats', pt: 'Bloqueie, denuncie e avise os seus grupos' },
+          text: {
+            en: 'Do not reply "Who are you?"—just tap Report & Block in WhatsApp/Telegram. Also set WhatsApp Settings > Privacy > Groups > "My Contacts" so strangers cannot add you to scam groups.',
+            pt: 'Não responda "Quem é?" — toque logo em Denunciar e Bloquear. Vá também a WhatsApp > Definições > Privacidade > Grupos > "Os meus contactos" para estranhos não o meterem em grupos falsos.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know no real job asks me to deposit money or crypto to unlock a salary.', pt: 'Sei que nenhum emprego verdadeiro pede depósitos de dinheiro ou cripto para libertar salários.' },
+        { en: 'I set WhatsApp Groups privacy to "My Contacts" so scammers cannot add me.', pt: 'Configurei a privacidade de Grupos do WhatsApp para "Os meus contactos".' },
+        { en: 'I block and report unsolicited "easy daily income" messages without replying.', pt: 'Bloqueio e denuncio mensagens não solicitadas de "dinheiro fácil diário" sem responder.' }
+      ]
+    },
+    {
+      id: 'fake-vinted-marketplace-buyer',
+      cat: 'scam_shield',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Fake Vinted, Wallapop & Facebook Marketplace Buyer Scams',
+        pt: 'Burlas na Vinted, Wallapop e Marketplace: Falsos Compradores e Envios'
+      },
+      summary: {
+        en: 'Posted an item for sale and within 2 minutes a buyer asks for your email or WhatsApp to "complete the courier payment"? Here is how to sell secondhand safely.',
+        pt: 'Publicou um artigo à venda e em 2 minutos um comprador pede o seu email ou WhatsApp para "concluir o pagamento da transportadora"? Saiba como vender usados em segurança.'
+      },
+      devilTrap: {
+        en: 'The buyer sends a realistic-looking screenshot or QR code claiming "I already paid on Vinted/DPD! Tap this link and enter your bank card & balance to receive your €45."',
+        pt: 'O comprador envia uma captura de ecrã ou código QR realista a dizer "Já paguei na Vinted/DPD! Carregue neste link e coloque os dados do cartão e saldo para receber os 45 €."'
+      },
+      angelTruth: {
+        en: 'On Vinted and Wallapop, real buyers pay INSIDE the official app and NEVER need your email, phone number, or bank card CVV. All shipping labels appear automatically inside the app.',
+        pt: 'Na Vinted e Wallapop, compradores reais pagam DENTRO da aplicação oficial e NUNCA precisam do seu email, telemóvel ou CVV do cartão. As etiquetas de envio aparecem automaticamente na app.'
+      },
+      miaRule: {
+        en: 'Keep 100% of chat and payments inside the official app—never click external "receive funds" links or scan buyer QR codes.',
+        pt: 'Mantenha 100% da conversa e pagamentos dentro da app oficial — nunca abra links externos para "receber dinheiro" nem leia códigos QR de compradores.'
+      },
+      steps: [
+        {
+          title: { en: 'Refuse requests to move to WhatsApp or email', pt: 'Recuse pedidos para passar para WhatsApp ou email' },
+          text: {
+            en: 'Scammers immediately ask "Send me your email, Vinted is asking for it to verify my payment." That is a lie—they only want to send you a fake phishing email outside Vinted’s safety filters.',
+            pt: 'Os burlões pedem logo "Dá-me o teu email, a Vinted está a pedir para confirmar o pagamento." É mentira — só querem enviar-lhe um email falso fora dos filtros de segurança da Vinted.'
+          }
+        },
+        {
+          title: { en: 'Never enter your card number or account balance to "get paid"', pt: 'Nunca escreva dados de cartão nem o saldo da conta para "receber"' },
+          text: {
+            en: 'Phishing pages disguised as CTT, DPD, InPost, or Vinted ask for your 16-digit card number, expiry, CVV, and even your current bank balance. No courier ever needs those details to pay a seller.',
+            pt: 'Páginas falsas disfarçadas de CTT, DPD, InPost ou Vinted pedem os 16 dígitos do cartão, validade, CVV e até o saldo atual da conta. Nenhuma transportadora precisa disso para lhe pagar.'
+          }
+        },
+        {
+          title: { en: 'Verify real sales only inside your official app balance', pt: 'Confirme vendas reais apenas dentro da app oficial' },
+          text: {
+            en: 'If a buyer truly paid on Vinted, a green "Download shipping label" button appears right inside your Vinted chat automatically—never via an external link or SMS.',
+            pt: 'Se um comprador pagou mesmo na Vinted, aparece automaticamente o botão oficial "Obter etiqueta de envio" na conversa da app — nunca por link externo ou SMS.'
+          }
+        },
+        {
+          title: { en: 'Film expensive items while packing & meet in public for local sales', pt: 'Filme artigos caros ao embalar e combine entregas em locais públicos' },
+          text: {
+            en: 'For items over €50, record a 15-second video showing the working item going into the parcel. For Facebook Marketplace/OLX local handoffs, meet in a busy daytime spot and accept cash or verified instant IBAN.',
+            pt: 'Em artigos acima de 50 €, grave um vídeo de 15 segundos a mostrar o artigo a funcionar a entrar na caixa. Em entregas presenciais (OLX/Marketplace), combine num local movimentado de dia e prefira dinheiro em mão.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I never give my email or phone number to Vinted/Wallapop buyers who claim the app needs it.', pt: 'Nunca dou o meu email ou telemóvel a compradores na Vinted/Wallapop que dizem que a app precisa.' },
+        { en: 'I never type my bank card CVV or scan a QR code to "receive" a payment.', pt: 'Nunca coloco o CVV do cartão nem leio um código QR para "receber" um pagamento.' },
+        { en: 'I verify all shipping labels and payouts directly inside the official app.', pt: 'Confirmo todas as etiquetas de envio e saldos diretamente dentro da aplicação oficial.' }
+      ]
+    },
+    {
+      id: 'family-password-manager-2fa-setup',
+      cat: 'scam_shield',
+      badge: '50+ Friendly',
+      readMin: 6,
+      title: {
+        en: 'Setting Up a Free Password Manager (Bitwarden) + 2FA App for the Family',
+        pt: 'Configurar um Gestor de Palavras-Passe Grátis (Bitwarden) + App 2FA para a Família'
+      },
+      summary: {
+        en: 'Tired of clicking "Forgot Password" every week or worrying about family accounts getting hacked? Set up Bitwarden (100% free, open-source) and an Authenticator app in 10 minutes.',
+        pt: 'Cansado de clicar em "Esqueci-me da palavra-passe" todas as semanas ou preocupado com contas da família? Configure o Bitwarden (100% grátis) e uma app 2FA em 10 minutos.'
+      },
+      devilTrap: {
+        en: 'Saving passwords in an unprotected Word file called `passwords.txt` on the desktop—or relying on SMS codes alone when SIM-swap scams are rising.',
+        pt: 'Guardar palavras-passe num ficheiro Word desprotegido chamado `senhas.txt` no ambiente de trabalho — ou usar sempre a mesma senha por medo de esquecer.'
+      },
+      angelTruth: {
+        en: 'Bitwarden encrypts all your logins with ONE strong Master Passphrase, syncs free across phone and PC, and automatically refuses to autofill passwords on fake phishing websites!',
+        pt: 'O Bitwarden encripta todos os acessos com UMA só Frase-Mestra forte, sincroniza grátis entre telemóvel e PC e recusa-se automaticamente a preencher senhas em sites falsos de phishing!'
+      },
+      miaRule: {
+        en: 'A password manager is also a built-in scam detector: if Bitwarden does not offer to autofill your bank login, STOP—you are probably on a fake lookalike domain.',
+        pt: 'Um gestor de palavras-passe é também um detetor de burlas: se o Bitwarden não oferecer preenchimento automático no site do banco, PARE — pode estar num domínio falso.'
+      },
+      steps: [
+        {
+          title: { en: 'Create your free Bitwarden vault', pt: 'Crie o seu cofre gratuito no Bitwarden' },
+          text: {
+            en: 'Go to `bitwarden.com` (official site) and create a free personal account using a strong 4-word Master Passphrase like `Praia-Cafe-Nuvem-84!`. Write this ONE master phrase on paper and store it safely at home.',
+            pt: 'Aceda a `bitwarden.com` (site oficial) e crie uma conta pessoal gratuita com uma Frase-Mestra de 4 palavras como `Praia-Cafe-Nuvem-84!`. Aponte esta ÚNICA frase em papel e guarde-a em segurança em casa.'
+          }
+        },
+        {
+          title: { en: 'Install the browser extension and phone app', pt: 'Instale a extensão no navegador e a app no telemóvel' },
+          text: {
+            en: 'Add the official Bitwarden extension to Chrome, Edge, Firefox, or Safari, and install Bitwarden from the App Store / Play Store. Turn on Face ID / Fingerprint unlock on your phone for 1-second sign-ins.',
+            pt: 'Adicione a extensão oficial Bitwarden ao Chrome, Edge, Firefox ou Safari, e instale a app oficial no telemóvel. Ative desbloqueio por Face ID ou impressão digital para entrar num segundo.'
+          }
+        },
+        {
+          title: { en: 'Upgrade your top 5 accounts first', pt: 'Atualize primeiro as suas 5 contas mais importantes' },
+          text: {
+            en: 'Do not try to change 100 passwords today. Start with just 5: (1) Main Email, (2) Bank, (3) Apple/Google Account, (4) Portal das Finanças / Gov, (5) WhatsApp/Social. Use Bitwarden’s Generator to give each a unique 16-character password.',
+            pt: 'Não tente mudar 100 senhas hoje. Comece apenas pelas 5 críticas: (1) Email principal, (2) Banco, (3) Conta Apple/Google, (4) Portal das Finanças / Gov, (5) Redes Sociais. Use o Gerador do Bitwarden para criar senhas únicas de 16 caracteres.'
+          }
+        },
+        {
+          title: { en: 'Install a free 2FA Authenticator app (Ente Auth or 2FAS)', pt: 'Instale uma app gratuita de códigos 2FA (Ente Auth ou 2FAS)' },
+          text: {
+            en: 'App-based 6-digit codes are safer than SMS because they work offline and cannot be intercepted. Install free `Ente Auth` or `2FAS` (both support encrypted cloud backup so you never lose codes if you change phones).',
+            pt: 'Códigos de 6 dígitos numa app são mais seguros do que SMS porque funcionam offline. Instale `Ente Auth` ou `2FAS` (ambas grátis e com cópia de segurança encriptada caso troque de telemóvel).'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I created a free Bitwarden vault with a unique 4-word Master Passphrase saved on paper at home.', pt: 'Criei um cofre gratuito Bitwarden com uma Frase-Mestra de 4 palavras guardada em papel seguro em casa.' },
+        { en: 'My top 5 critical accounts now have unique generated passwords.', pt: 'As minhas 5 contas mais críticas têm agora palavras-passe únicas geradas automaticamente.' },
+        { en: 'I turned on 2FA using an Authenticator app (with backup enabled) on my main email.', pt: 'Ativei 2FA com uma app autenticadora (com cópia de segurança ativa) no meu email principal.' }
+      ]
+    },
 
     /* =====================================================================
-       2. SMARTPHONE & PC EVERYDAY MASTERY (5 TUTORIALS)
+       2. SMARTPHONE & PC EVERYDAY MASTERY (9 TUTORIALS)
     ===================================================================== */
     {
       id: 'strong-passwords-2fa',
@@ -745,9 +996,253 @@
         { en: 'I know my Google/Apple account password so I can restore photos on a new phone.', pt: 'Sei a palavra-passe da minha conta Google/Apple para recuperar fotos num telemóvel novo.' }
       ]
     },
+    {
+      id: 'fix-slow-home-wifi',
+      cat: 'everyday_tech',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Fix Slow Home Wi-Fi & Router Placement (Zero Cost)',
+        pt: 'Melhorar Wi-Fi Lento em Casa e Posição do Router (Custo Zero)'
+      },
+      summary: {
+        en: 'Video calls freezing in the bedroom even though you pay for fast fiber? Before buying a pricey booster, try these 4 free router fixes that often double real-world speed.',
+        pt: 'Videochamadas a travar no quarto mesmo pagando fibra rápida? Antes de comprar repetidores caros, aplique estes 4 ajustes gratuitos que muitas vezes duplicam a velocidade real.'
+      },
+      devilTrap: {
+        en: 'Hiding the Wi-Fi router on the floor inside a closed TV cabinet, behind a mirror, or next to the microwave—which kills up to 70% of the wireless signal.',
+        pt: 'Esconder o router Wi-Fi no chão, dentro de um móvel fechado de TV, atrás de um espelho ou ao lado do micro-ondas — o que corta até 70% do sinal sem fios.'
+      },
+      angelTruth: {
+        en: 'Wi-Fi travels like light from a lamp: height, open air, and central placement matter far more than upgrading your internet plan.',
+        pt: 'O Wi-Fi propaga-se como a luz de um candeeiro: altura, espaço aberto e posição central importam muito mais do que pagar um tarifário mais caro.'
+      },
+      miaRule: {
+        en: 'Move your router high, central, and out in the open—and connect stationary devices (TV, desktop PC) with a €3 Ethernet cable.',
+        pt: 'Coloque o router num ponto alto, central e desimpedido — e ligue equipamentos fixos (TV, PC de secretária) com um cabo de rede de 3 €.'
+      },
+      steps: [
+        {
+          title: { en: 'Move the router out of cabinets and off the floor', pt: 'Tire o router de dentro de móveis e do chão' },
+          text: {
+            en: 'Place the router on a shelf or table at waist-to-shoulder height, as close to the center of your home as the fiber cable allows. Keep it away from thick concrete walls, aquariums, mirrors, and microwaves.',
+            pt: 'Coloque o router numa prateleira ou mesa à altura da cintura ou ombro, o mais ao centro possível da casa. Afaste-o de paredes grossas, aquários, espelhos e micro-ondas.'
+          }
+        },
+        {
+          title: { en: 'Understand 5 GHz vs. 2.4 GHz Wi-Fi bands', pt: 'Use a banda certa: 5 GHz vs. 2,4 GHz' },
+          text: {
+            en: 'If your router shows two names (e.g. `HomeWiFi` and `HomeWiFi_5G`), connect phones and laptops near the router to `5G` for maximum speed, and use `2.4 GHz` in far rooms because it passes through walls better.',
+            pt: 'Se o router mostrar dois nomes (ex.: `CasaWiFi` e `CasaWiFi_5G`), ligue telemóveis e portáteis perto do router ao `5G` para máxima velocidade, e use `2,4 GHz` nos quartos mais distantes porque atravessa melhor as paredes.'
+          }
+        },
+        {
+          title: { en: 'Do a clean 30-second router reboot & check speed', pt: 'Faça um reinício limpo de 30 segundos e teste a velocidade' },
+          text: {
+            en: 'Unplug the router power cable, wait 30 full seconds, and plug it back in. This forces the router to pick a less crowded Wi-Fi channel from your neighbors. Test your real speed at `fast.com` (no ads).',
+            pt: 'Desligue o cabo de corrente do router, aguarde 30 segundos completos e volte a ligar. Isto obriga o router a escolher um canal Wi-Fi menos congestionado pelos vizinhos. Teste a velocidade real em `fast.com`.'
+          }
+        },
+        {
+          title: { en: 'Wire your Smart TV or work PC if possible', pt: 'Ligue a Smart TV ou PC de trabalho por cabo se possível' },
+          text: {
+            en: 'Plugging a €3 Cat6 Ethernet cable between the router and your TV/PC gives instant zero-lag speed AND frees up Wi-Fi airspace for every phone in the house.',
+            pt: 'Ligar um cabo de rede Cat6 (custa ~3 €) entre o router e a TV ou computador dá velocidade máxima sem falhas E liberta o Wi-Fi para todos os telemóveis da casa.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'My router is placed in the open above floor level (not inside a cabinet).', pt: 'O meu router está num local aberto e elevado (não dentro de um móvel fechado).' },
+        { en: 'I restarted the router for 30 seconds and checked real speed on fast.com.', pt: 'Reiniciei o router durante 30 segundos e testei a velocidade real em fast.com.' },
+        { en: 'Nearby devices use 5 GHz (or Ethernet cable) while distant rooms use 2.4 GHz.', pt: 'Dispositivos próximos usam 5 GHz (ou cabo) e divisões distantes usam 2,4 GHz.' }
+      ]
+    },
+    {
+      id: 'phone-battery-last-2x-longer',
+      cat: 'everyday_tech',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Make Your Phone Battery Last 2x Longer (Real Science, No Myths)',
+        pt: 'Fazer a Bateria do Telemóvel Durar o Dobro (Ciência Real, Sem Mitos)'
+      },
+      summary: {
+        en: 'Stop swiping away all your apps—that actually drains MORE battery! Learn the 4 scientifically proven habits that extend daily runtime and keep your battery healthy for years.',
+        pt: 'Deixe de fechar todas as apps à mão — isso gasta MAIS bateria! Aprenda os 4 hábitos comprovados que aumentam a autonomia diária e mantêm a bateria saudável durante anos.'
+      },
+      devilTrap: {
+        en: 'Leaving your phone baking in direct sun on a car dashboard, draining it to 0% every night, or installing fake "Battery Saver Pro" apps that run ads in the background.',
+        pt: 'Deixar o telemóvel ao sol no tablier do carro, esgotar a bateria até 0% todas as noites ou instalar apps falsas de "Poupança de Bateria" cheias de anúncios.'
+      },
+      angelTruth: {
+        en: 'Lithium batteries hate only two things: extreme heat and staying pinned at 0% or 100% for hours. Meanwhile, screen brightness and 5G searching cause 70% of daily drain.',
+        pt: 'As baterias de lítio só detestam duas coisas: calor excessivo e ficar presas em 0% ou 100% durante horas. Já o brilho do ecrã e o 5G fraco causam 70% do gasto diário.'
+      },
+      miaRule: {
+        en: 'Follow the 20–80% rule when convenient, turn on Optimized Charging, and keep your phone cool—heat is battery enemy #1.',
+        pt: 'Siga a regra dos 20–80% sempre que possível, ative o Carregamento Otimizado e evite o calor — o calor é o inimigo n.º 1 da bateria.'
+      },
+      steps: [
+        {
+          title: { en: 'Turn on Built-in Battery Protection (80% / Optimized Charging)', pt: 'Ative a Proteção de Bateria incorporada (80% / Otimizado)' },
+          text: {
+            en: 'On iPhone: Settings > Battery > Charging > enable "Optimized Battery Charging" (or 80% Limit on newer models). On Android (Samsung/Pixel/Xiaomi): Settings > Battery > Battery Protection > set to "Adaptive" or "Maximum 80%".',
+            pt: 'No iPhone: Definições > Bateria > Carregamento > ative "Carregamento otimizado" (ou limite 80% nos modelos recentes). No Android: Definições > Bateria > Proteção da bateria > ative "Adaptável" ou "Máximo 80%".'
+          }
+        },
+        {
+          title: { en: 'Use Dark Mode & Auto-Brightness (huge OLED savings)', pt: 'Use Modo Escuro e Brilho Automático (poupança real)' },
+          text: {
+            en: 'Modern OLED screens literally turn black pixels OFF. Switching to Dark Mode and lowering screen auto-lock to 30–60 seconds can add 2+ extra hours of daily battery life effortlessly.',
+            pt: 'Os ecrãs OLED modernos apagam literalmente os píxeis pretos. Ativar o Modo Escuro e definir o bloqueio automático do ecrã para 30–60 segundos acrescenta facilmente mais de 2 horas de bateria por dia.'
+          }
+        },
+        {
+          title: { en: 'Find and silence the top 2 silent battery vampires', pt: 'Descubra e limite as 2 apps que mais gastam em segundo plano' },
+          text: {
+            en: 'Open Settings > Battery to see the exact percentage each app used. Turn off "Background App Refresh" and set Location to "While Using the App" (not "Always") for shopping and social apps.',
+            pt: 'Abra Definições > Bateria para ver a percentagem exata gasta por cada app. Desative "Atualização em segundo plano" e mude a Localização para "Durante a utilização da app" (nunca "Sempre") em lojas e redes sociais.'
+          }
+        },
+        {
+          title: { en: 'Stop force-closing apps & avoid cheap uncertified chargers', pt: 'Deixe de fechar apps à força e evite carregadores sem certificação' },
+          text: {
+            en: 'iOS and Android freeze background apps automatically—relaunching them from scratch uses MORE power. Also use a reputable USB-C charger (original, Anker, UGREEN, IKEA) and never charge under a pillow.',
+            pt: 'O iOS e Android congelam apps em pausa automaticamente — abri-las do zero gasta MAIS energia. Use também um carregador certificado (original, Anker, UGREEN, IKEA) e nunca carregue debaixo da almofada.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'Optimized Battery Charging / 80% Protection is turned ON.', pt: 'O Carregamento Otimizado / Proteção 80% está ATIVADO.' },
+        { en: 'I checked Settings > Battery and restricted location/background use on greedy apps.', pt: 'Verifiquei Definições > Bateria e limitei localização e segundo plano nas apps que gastam mais.' },
+        { en: 'I keep my phone out of direct sun and off soft pillows while charging.', pt: 'Mantenho o telemóvel fora do sol direto e longe de almofadas durante o carregamento.' }
+      ]
+    },
+    {
+      id: 'privacy-settings-android-iphone',
+      cat: 'everyday_tech',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: '7 Privacy Settings Every Android & iPhone User Should Change Today',
+        pt: '7 Definições de Privacidade que Deve Alterar Hoje no Android e iPhone'
+      },
+      summary: {
+        en: 'Out of the box, phones track your precise location, personalize ads across apps, and show private SMS codes right on your lock screen. Lock all 7 down in 6 minutes.',
+        pt: 'De fábrica, os telemóveis seguem a sua localização exata, cruzam anúncios entre apps e mostram códigos SMS privados no ecrã bloqueado. Corrija estes 7 pontos em 6 minutos.'
+      },
+      devilTrap: {
+        en: 'Leaving lock-screen message previews visible—so anyone who picks up your locked phone can read your 6-digit bank and WhatsApp codes without unlocking it.',
+        pt: 'Deixar a pré-visualização de mensagens visível no ecrã bloqueado — permitindo a qualquer pessoa ler os seus códigos SMS de 6 dígitos do banco sem desbloquear o telemóvel.'
+      },
+      angelTruth: {
+        en: 'You do not need to be a cybersecurity expert or buy a special phone. Flipping 7 built-in switches cuts 90% of silent tracking without breaking any app you love.',
+        pt: 'Não precisa de ser especialista em cibersegurança nem comprar telemóveis especiais. Mudar 7 interruptores já incluídos corta 90% do rastreio silencioso sem estragar nenhuma app.'
+      },
+      miaRule: {
+        en: 'Hide lock-screen notification content, turn off cross-app ad tracking, and keep Precise Location only for maps and rides.',
+        pt: 'Esconda o conteúdo das notificações no ecrã bloqueado, desative o rastreio publicitário e deixe a Localização Exata apenas para mapas e transportes.'
+      },
+      steps: [
+        {
+          title: { en: '1–2: Hide sensitive SMS previews on the Lock Screen + Auto-Lock', pt: '1–2: Esconder pré-visualizações no Ecrã Bloqueado + Bloqueio Rápido' },
+          text: {
+            en: 'iPhone: Settings > Notifications > Show Previews > "When Unlocked". Android: Settings > Notifications > Notifications on lock screen > "Hide sensitive content". Set Auto-Lock to 30 or 60 seconds.',
+            pt: 'iPhone: Definições > Notificações > Mostrar pré-visualizações > "Quando desbloqueado". Android: Definições > Notificações > Ecrã de bloqueio > "Ocultar conteúdo sensível". Defina bloqueio automático para 30 ou 60 segundos.'
+          }
+        },
+        {
+          title: { en: '3–4: Shut down Cross-App Ad Tracking & Ad ID', pt: '3–4: Desligar Rastreio Publicitário entre Apps' },
+          text: {
+            en: 'iPhone: Settings > Privacy & Security > Tracking > toggle OFF "Allow Apps to Request to Track". Android: Settings > Privacy > Ads > tap "Delete advertising ID".',
+            pt: 'iPhone: Definições > Privacidade e Segurança > Seguimento > desative "Permitir pedidos de seguimento". Android: Definições > Privacidade > Anúncios > toque em "Eliminar ID de publicidade".'
+          }
+        },
+        {
+          title: { en: '5–6: Turn off "Precise Location" for non-map apps & review Mic/Camera', pt: '5–6: Desligar "Localização Exata" em apps comuns e rever Microfone/Câmara' },
+          text: {
+            en: 'Weather and news apps only need your city, not your exact house number. Turn OFF "Precise Location" for everything except Google Maps, Waze, Uber/Bolt, and emergency services.',
+            pt: 'Apps de meteorologia e notícias só precisam da sua cidade, não do número da sua porta. Desative "Localização exata" em tudo exceto Google Maps, Waze, Uber/Bolt e emergência.'
+          }
+        },
+        {
+          title: { en: '7: Turn on Find My Phone & Private DNS (free ad/tracker shield)', pt: '7: Ativar Encontrar Telemóvel e DNS Privado' },
+          text: {
+            en: 'Confirm "Find My iPhone" or Android "Find My Device" is ON so you can locate or wipe a lost phone. Bonus on Android: Settings > Network > Private DNS > enter `dns.quad9.net` to block known malicious scam domains system-wide for free!',
+            pt: 'Confirme que "Encontrar iPhone" ou "Encontrar o meu dispositivo" (Android) está ATIVO. Bónus no Android: Definições > Rede > DNS Privado > escreva `dns.quad9.net` para bloquear domínios maliciosos grátis em todo o telemóvel!'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'Lock-screen previews are hidden until my phone is unlocked.', pt: 'As pré-visualizações de SMS/mensagens estão ocultas no ecrã bloqueado.' },
+        { en: 'Cross-app ad tracking is disabled (or Advertising ID deleted).', pt: 'O rastreio publicitário entre apps está desativado.' },
+        { en: 'Find My Phone is enabled and Precise Location is limited to maps/transport apps.', pt: 'O modo Encontrar Telemóvel está ativo e a Localização Exata limitada a mapas/transportes.' }
+      ]
+    },
+    {
+      id: 'secure-wifi-guest-network-smart-home',
+      cat: 'everyday_tech',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Secure Home Wi-Fi, Guest Network & Safe Smart Home Devices',
+        pt: 'Wi-Fi Seguro em Casa, Rede de Convidados e Dispositivos Inteligentes'
+      },
+      summary: {
+        en: 'Smart bulbs, robot vacuums, and security cameras often stop receiving security updates. Separate them onto a Guest Wi-Fi network in 5 minutes so your laptops and phones stay isolated.',
+        pt: 'Lâmpadas inteligentes, robôs aspiradores e câmaras deixam muitas vezes de receber atualizações. Separe-os numa Rede Wi-Fi de Convidados em 5 minutos para proteger os seus computadores e telemóveis.'
+      },
+      devilTrap: {
+        en: 'Keeping the default `admin / admin` router password and putting cheap €15 smart cameras on the exact same Wi-Fi network as your home banking computer.',
+        pt: 'Deixar a palavra-passe de fábrica `admin / admin` no router e ligar câmaras baratas de 15 € na mesma rede Wi-Fi do computador onde faz operações bancárias.'
+      },
+      angelTruth: {
+        en: 'Almost every modern home router (MEO, NOS, Vodafone, TP-Link, Asus) has a 1-click "Guest Wi-Fi" toggle that creates a safe digital wall between smart gadgets and your personal devices.',
+        pt: 'Quase todos os routers modernos (MEO, NOS, Vodafone, TP-Link, Asus) têm um botão de "Rede de Convidados" que cria uma parede digital segura entre gadgets inteligentes e os seus aparelhos pessoais.'
+      },
+      miaRule: {
+        en: 'Main Wi-Fi = Phones, Laptops & Work. Guest Wi-Fi = Visitors, Smart Plugs, Robot Vacuums & Cheap Cameras.',
+        pt: 'Wi-Fi Principal = Telemóveis, Portáteis e Trabalho. Wi-Fi Convidados = Visitas, Tomadas Inteligentes, Aspiradores e Câmaras.'
+      },
+      steps: [
+        {
+          title: { en: 'Change the default router admin password & Wi-Fi security', pt: 'Mude a palavra-passe de administrador do router e verifique WPA2/WPA3' },
+          text: {
+            en: 'Open your ISP router app (or type `192.168.1.1` in your browser, using the sticker on the router). Change the router admin login from default, and ensure Wi-Fi security is set to `WPA2-AES` or `WPA3` (never WEP/Open).',
+            pt: 'Abra a app da sua operadora (ou escreva `192.168.1.1` no navegador, usando a etiqueta do router). Mude a palavra-passe de administração de fábrica e confirme que a segurança Wi-Fi está em `WPA2-AES` ou `WPA3`.'
+          }
+        },
+        {
+          title: { en: 'Enable the separate Guest Wi-Fi network', pt: 'Ative a Rede Wi-Fi de Convidados separada' },
+          text: {
+            en: 'Inside router settings, enable "Guest Wi-Fi", give it a clear name like `Casa_Visitas` and a different password, and make sure "Allow guests to see local network" is OFF.',
+            pt: 'Nas definições do router, ative "Wi-Fi Convidados", dê-lhe um nome simples como `Casa_Visitas` com palavra-passe diferente e garanta que "Acesso à rede local" está DESATIVADO.'
+          }
+        },
+        {
+          title: { en: 'Move smart gadgets & choose cameras without forced monthly cloud fees', pt: 'Mova gadgets inteligentes e escolha câmaras sem mensalidades obrigatórias' },
+          text: {
+            en: 'Connect smart plugs, bulbs, and indoor cameras to the Guest network. When buying home security cameras, prefer models with local microSD recording (like Tapo or Eufy) and physical privacy shutters—zero €10/month cloud tax.',
+            pt: 'Ligue tomadas, lâmpadas e câmaras à rede de Convidados. Ao comprar câmaras de vigilância, prefira modelos com gravação local em cartão microSD (como Tapo ou Eufy) e tampa física de privacidade — sem pagar 10 €/mês de nuvem.'
+          }
+        },
+        {
+          title: { en: 'Disable WPS and print a Guest Wi-Fi QR code', pt: 'Desative o WPS e imprima um código QR para visitas' },
+          text: {
+            en: 'Turn OFF "WPS" in router settings (an older, weak shortcut). Then create a clean Wi-Fi QR code for your Guest network so friends can scan to connect without ever seeing your main home password.',
+            pt: 'Desative a opção "WPS" nas definições do router (é um atalho antigo menos seguro). Depois crie um código QR para a rede de Convidados para as visitas se ligarem sem nunca saberem a sua senha principal.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'My router uses WPA2/WPA3 encryption and a non-default admin password.', pt: 'O meu router usa encriptação WPA2/WPA3 e uma palavra-passe de administração alterada.' },
+        { en: 'I turned on a separate Guest Wi-Fi network for visitors and smart home gadgets.', pt: 'Ativei uma Rede Wi-Fi de Convidados separada para visitas e dispositivos inteligentes.' },
+        { en: 'Any indoor cameras I own use strong 2FA accounts and local microSD storage where possible.', pt: 'Quaisquer câmaras interiores que tenho usam contas com 2FA e gravação local quando possível.' }
+      ]
+    },
 
     /* =====================================================================
-       3. AI MADE SIMPLE (6 TUTORIALS)
+       3. AI MADE SIMPLE (10 TUTORIALS)
     ===================================================================== */
     {
       id: 'first-10-ai-prompts',
@@ -1122,9 +1617,253 @@
         { en: 'I click and verify any link AI gives me before sharing it with others.', pt: 'Abro e verifico qualquer link dado pela IA antes de o partilhar.' }
       ]
     },
+    {
+      id: 'excel-google-sheets-formulas-ai',
+      cat: 'ai_simple',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Excel & Google Sheets Formulas Made Effortless with AI',
+        pt: 'Fórmulas de Excel e Google Sheets Sem Esforço com IA'
+      },
+      summary: {
+        en: 'Stop fighting `#REF!` and `#VALUE!` errors for an hour. Describe your spreadsheet columns in plain language and get the exact working formula—plus a clear explanation—in 10 seconds.',
+        pt: 'Deixe de lutar contra erros `#REF!` e `#VALUE!` durante uma hora. Descreva as colunas da folha em português simples e receba a fórmula exata pronta a colar em 10 segundos.'
+      },
+      devilTrap: {
+        en: 'Asking "Give me an Excel formula for sales" without telling AI which columns hold your data or whether your Excel uses commas `,` or Portuguese semicolons `;`.',
+        pt: 'Pedir "Dá-me uma fórmula de Excel para vendas" sem dizer à IA em que colunas estão os dados nem se o seu Excel está em português (com `;` em vez de `,`).'
+      },
+      angelTruth: {
+        en: 'When you tell AI your exact column letters, app (Excel vs. Google Sheets), and language, it writes `XLOOKUP`, `SUMIFS`, and date formulas accurately on the very first try.',
+        pt: 'Quando indica à IA as letras das colunas, o programa (Excel ou Google Sheets) e o idioma, ela escreve `SOMA.SE`, `PROCV` ou `XLOOKUP` certos logo à primeira.'
+      },
+      miaRule: {
+        en: 'Always specify 3 things: App (Excel PT / Excel EN / Google Sheets) + Exact Columns (`A2:A100`) + Desired Result.',
+        pt: 'Indique sempre 3 coisas: Programa (Excel PT / Excel EN / Google Sheets) + Colunas Exatas (`A2:A100`) + Resultado Pretendido.'
+      },
+      steps: [
+        {
+          title: { en: 'Copy this universal Spreadsheet Formula Prompt', pt: 'Copie este Prompt Universal para Fórmulas' },
+          text: {
+            en: 'Prompt: "I am using [Google Sheets / Excel in English]. Column A has Dates (`A2:A50`), Column B has Category (`B2:B50`), Column C has Amount in Euros (`C2:C50`). Write one formula to sum all Groceries expenses from March 2026 and explain how it works in 2 sentences."',
+            pt: 'Pedido: "Estou a usar [Google Sheets / Excel em Português com ponto e vírgula `;`]. A coluna A tem Datas (`A2:A50`), a coluna B tem Categoria (`B2:B50`) e a coluna C tem Valor em Euros (`C2:C50`). Escreve uma fórmula para somar todas as despesas de Supermercado de março de 2026 e explica em 2 frases."'
+          }
+        },
+        {
+          title: { en: 'Fix broken formulas by pasting the exact error', pt: 'Corrija fórmulas partidas colando o erro exato' },
+          text: {
+            en: 'Prompt: "This formula `=VLOOKUP(A2, Sheet2!A:C, 3, FALSE)` returns `#N/A` even though the text looks identical. Give me the 3 most likely causes and a cleaner `IFERROR` version." (Often it is hidden trailing spaces!)',
+            pt: 'Pedido: "Esta fórmula `=PROCV(A2; Folha2!A:C; 3; FALSO)` dá erro `#N/D` mesmo com o texto igual. Diz-me as 3 causas mais prováveis e uma versão mais limpa com `SE.ERRO`." (Muitas vezes são espaços invisíveis!)'
+          }
+        },
+        {
+          title: { en: 'Clean messy lists in seconds', pt: 'Limpe listas desorganizadas em segundos' },
+          text: {
+            en: 'Ask AI for formulas to split "First Last" names into two columns, remove duplicate emails, or highlight overdue invoices automatically using Conditional Formatting rules.',
+            pt: 'Peça fórmulas para separar "Nome Apelido" em duas colunas, remover emails duplicados ou pintar automaticamente faturas vencidas com Formatação Condicional.'
+          }
+        },
+        {
+          title: { en: 'Test on 3 sample rows before trusting a huge sheet', pt: 'Teste em 3 linhas simples antes de confiar na folha toda' },
+          text: {
+            en: 'Always verify the formula’s answer manually on 3 easy rows (e.g. €10 + €20 = €30) so you are 100% sure it is calculating the exact range you meant.',
+            pt: 'Confirme sempre o resultado à mão em 3 linhas fáceis (ex.: 10 € + 20 € = 30 €) para ter 100% de certeza de que está a somar exatamente o intervalo certo.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I specify Excel vs. Google Sheets and my exact column letters in every prompt.', pt: 'Indico sempre Excel vs. Google Sheets, o idioma e as letras exatas das colunas.' },
+        { en: 'I never paste confidential client NIFs or real payroll tables into public AI chats.', pt: 'Nunca colo NIFs confidenciais de clientes nem folhas salariais reais em chats públicos.' },
+        { en: 'I sanity-check every new formula on 3 known rows before using it.', pt: 'Confirmo sempre cada nova fórmula em 3 linhas conhecidas antes de a usar.' }
+      ]
+    },
+    {
+      id: 'learn-any-language-with-ai',
+      cat: 'ai_simple',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Learn Any New Language Free with AI Voice & Roleplay Chat',
+        pt: 'Aprender Qualquer Língua Grátis com IA por Voz e Conversação'
+      },
+      summary: {
+        en: 'Shy about speaking English, French, Spanish, or German out loud? Turn free ChatGPT Voice or Gemini Live into a patient, judgment-free personal tutor available 24/7.',
+        pt: 'Tem vergonha de falar Inglês, Francês, Espanhol ou Alemão em voz alta? Transforme o ChatGPT Voz ou Gemini Live num professor paciente, sem julgamentos e grátis 24/7.'
+      },
+      devilTrap: {
+        en: 'Spending 6 months tapping cartoon flashcards for 5 minutes a day—and still freezing when you need to order coffee or ask for directions in real life.',
+        pt: 'Passar 6 meses a tocar em cartões de vocabulário 5 minutos por dia — e continuar a bloquear na hora de pedir um café ou perguntar direções na vida real.'
+      },
+      angelTruth: {
+        en: 'Speaking real everyday scenarios for just 10 minutes a day builds confidence 5x faster than memorizing isolated word lists—and AI never gets impatient when you ask it to repeat slowly.',
+        pt: 'Praticar cenários reais do dia a dia apenas 10 minutos por dia cria confiança 5x mais depressa do que decorar listas soltas — e a IA nunca perde a paciência quando pede para repetir devagar.'
+      },
+      miaRule: {
+        en: 'Practice ONE real-life scene per day (café, airport, hotel, doctor, job chat) and ask AI to correct only your top 2 mistakes after each reply.',
+        pt: 'Pratique UMA situação real por dia (café, aeroporto, hotel, médico, trabalho) e peça à IA para corrigir apenas os 2 principais erros após cada resposta.'
+      },
+      steps: [
+        {
+          title: { en: 'Start a realistic Roleplay Tutor session', pt: 'Comece uma sessão realista de Roleplay' },
+          text: {
+            en: 'Copy-paste: "Act as a friendly café waiter in Madrid. Speak to me ONLY in slow, simple A2 Spanish (1–2 sentences at a time). Wait for my reply. After each reply, gently fix my biggest mistake in English and continue the scene."',
+            pt: 'Copie e cole: "Atua como um empregado simpático num café em Londres. Fala comigo APENAS em inglês simples e pausado nível A2 (1 a 2 frases de cada vez). Espera pela minha resposta. Depois corrige com simpatia o meu principal erro em PT-PT e continua a conversa."'
+          }
+        },
+        {
+          title: { en: 'Use Voice Mode while walking or making coffee', pt: 'Use o Modo de Voz enquanto caminha ou faz café' },
+          text: {
+            en: 'Tap the microphone / voice wave icon in the free ChatGPT or Gemini mobile app so you actually train your ears and mouth—not just your thumbs.',
+            pt: 'Toque no ícone de microfone / voz na app gratuita do ChatGPT ou Gemini no telemóvel para treinar mesmo os ouvidos e a pronúncia — não apenas os dedos.'
+          }
+        },
+        {
+          title: { en: 'Ask for "The 20% That Covers 80% of Travel"', pt: 'Peça "Os 20% que Resolvem 80% de uma Viagem"' },
+          text: {
+            en: 'Prompt: "Give me the 25 most useful polite phrases for a 5-day trip to Italy, grouped by Restaurant, Train, and Shopping, with phonetic pronunciation."',
+            pt: 'Pedido: "Dá-me as 25 frases educadas mais úteis para uma viagem de 5 dias a Itália, agrupadas por Restaurante, Comboio e Compras, com guia simples de pronúncia."'
+          }
+        },
+        {
+          title: { en: 'Turn your mistakes into a 2-minute mini-quiz', pt: 'Transforme os seus erros num mini-quiz de 2 minutos' },
+          text: {
+            en: 'At the end of every chat, ask: "Give me a quick 5-question fill-in-the-blank quiz based ONLY on the mistakes I made in this conversation."',
+            pt: 'No fim de cada conversa, peça: "Faz-me um mini-quiz de 5 perguntas de preencher espaços baseado APENAS nos erros que cometi nesta conversa."'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I tried one 5-minute roleplay conversation in my target language.', pt: 'Experimentei uma conversa de 5 minutos em roleplay na língua que quero aprender.' },
+        { en: 'I asked AI to keep replies short (1–2 sentences) and match my current level.', pt: 'Pedi à IA para manter respostas curtas (1–2 frases) ajustadas ao meu nível atual.' },
+        { en: 'I finished with a 5-question mini-quiz on my own mistakes.', pt: 'Terminei com um mini-quiz de 5 perguntas focado nos meus erros.' }
+      ]
+    },
+    {
+      id: 'job-interview-cover-letter-ai',
+      cat: 'ai_simple',
+      badge: 'Beginner',
+      readMin: 6,
+      title: {
+        en: 'Nail Job Interviews & Tailored Cover Letters with AI Coaching',
+        pt: 'Preparar Entrevistas de Emprego e Cartas de Apresentação com IA'
+      },
+      summary: {
+        en: 'Applying for a job or switching careers? Use AI to match your real experience to the job ad, draft a sharp 150-word cover letter, and rehearse tough interview questions.',
+        pt: 'Vai candidatar-se a um emprego ou mudar de área? Use a IA para alinhar a sua experiência real ao anúncio, escrever uma carta curta de 150 palavras e treinar perguntas difíceis.'
+      },
+      devilTrap: {
+        en: 'Sending the exact same generic CV to 40 jobs or letting AI write an exaggerated 2-page cover letter full of buzzwords you cannot back up in the interview.',
+        pt: 'Enviar exatamente o mesmo currículo genérico para 40 vagas ou deixar a IA escrever uma carta exagerada cheia de chavões que não consegue defender na entrevista.'
+      },
+      angelTruth: {
+        en: 'Hiring managers look for 3 simple things: Can you do the job? Do you show real examples? Are you pleasant to work with? Rehearsing 6 questions with AI removes 80% of interview nerves.',
+        pt: 'Os recrutadores procuram 3 coisas simples: Sabe fazer o trabalho? Dá exemplos concretos? É fácil trabalhar consigo? Ensaiar 6 perguntas com a IA elimina 80% dos nervos.'
+      },
+      miaRule: {
+        en: 'Never let AI invent experience—feed it YOUR real achievements and the job ad so it helps you tell your true story clearly.',
+        pt: 'Nunca deixe a IA inventar experiência — dê-lhe as SUAS conquistas reais e o anúncio da vaga para contar a sua história verdadeira com clareza.'
+      },
+      steps: [
+        {
+          title: { en: 'Find the hidden keywords in the job description', pt: 'Descubra as palavras-chave essenciais do anúncio' },
+          text: {
+            en: 'Paste the job posting (no private info) and ask: "List the top 6 skills this employer cares about most, and suggest how my real background [paste 3–5 bullet points] connects to them."',
+            pt: 'Cole o anúncio da vaga e peça: "Lista as 6 competências mais importantes que esta empresa procura e sugere como a minha experiência real [cole 3 a 5 pontos] se liga a cada uma."'
+          }
+        },
+        {
+          title: { en: 'Draft a crisp 150-word cover letter or email intro', pt: 'Crie uma carta ou email de apresentação curto de 150 palavras' },
+          text: {
+            en: 'Prompt: "Write a warm, confident, 150-word application email in [English / PT-PT] connecting my 3 real achievements to this role. Zero clichés like ‘dynamic team player’ or ‘passionate synergy’."',
+            pt: 'Pedido: "Escreve um email de candidatura confiante e natural de 150 palavras em Português de Portugal ligando as minhas 3 conquistas reais a esta vaga. Sem clichés nem frases feitas."'
+          }
+        },
+        {
+          title: { en: 'Run a 10-minute Mock Interview with STAR feedback', pt: 'Faça uma Simulação de Entrevista de 10 minutos' },
+          text: {
+            en: 'Prompt: "Act as the hiring manager for this role. Ask me 1 realistic interview question at a time (start with ‘Tell me about yourself’). After each answer I give, score my clarity from 1–10 and show how to tighten it using the STAR method (Situation, Task, Action, Result)."',
+            pt: 'Pedido: "Atua como entrevistador para esta vaga. Faz-me 1 pergunta realista de cada vez (começa por ‘Fale-me um pouco de si’). Após cada resposta minha, avalia a clareza de 1 a 10 e mostra como melhorar usando o método STAR (Situação, Tarefa, Ação, Resultado)."'
+          }
+        },
+        {
+          title: { en: 'Prepare 3 smart questions to ask the interviewer', pt: 'Prepare 3 perguntas inteligentes para fazer ao entrevistador' },
+          text: {
+            en: 'Ask AI: "Give me 3 thoughtful questions I can ask at the end of this interview that show genuine interest in the team’s goals for the first 90 days."',
+            pt: 'Peça à IA: "Dá-me 3 perguntas inteligentes para fazer no fim da entrevista que mostrem interesse genuíno nos objetivos da equipa para os primeiros 90 dias."'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I tailored my CV summary and cover letter to the specific job ad using truthful examples.', pt: 'Adaptei o resumo do currículo e a carta ao anúncio específico usando exemplos verdadeiros.' },
+        { en: 'I rehearsed at least 5 realistic interview questions out loud with AI feedback.', pt: 'Ensaiei pelo menos 5 perguntas realistas de entrevista em voz alta com feedback da IA.' },
+        { en: 'I have 2–3 smart questions ready to ask the interviewer at the end.', pt: 'Tenho 2 a 3 perguntas inteligentes preparadas para fazer no final da entrevista.' }
+      ]
+    },
+    {
+      id: 'turn-voice-notes-meetings-into-actions',
+      cat: 'ai_simple',
+      badge: 'Creator',
+      readMin: 5,
+      title: {
+        en: 'Turn Messy Voice Notes, Meetings & Study Notes into Clear Action Plans',
+        pt: 'Transformar Notas de Voz, Reuniões e Apontamentos em Planos Claros'
+      },
+      summary: {
+        en: 'Got chaotic bullet points from a work meeting, class lecture, or a 3-minute brain-dump voice note? Turn raw mess into clean decisions, deadlines, and flashcards in 15 seconds.',
+        pt: 'Tem apontamentos caóticos de uma reunião, aula ou uma nota de voz de 3 minutos? Transforme o caos em decisões limpas, prazos e cartões de estudo em 15 segundos.'
+      },
+      devilTrap: {
+        en: 'Writing pages of unstructured notes during a meeting or lecture—and never looking at them again because finding the actual action items takes too long.',
+        pt: 'Escrever páginas de notas desorganizadas numa reunião ou aula — e nunca mais olhar para elas porque demora demasiado tempo a encontrar o que há realmente para fazer.'
+      },
+      angelTruth: {
+        en: 'Structuring messy human thoughts into clean tables, action lists, and study questions is literally what AI does best—with near-zero risk of hallucination since YOU supply the source text.',
+        pt: 'Estruturar pensamentos soltos em tabelas limpas, listas de tarefas e perguntas de estudo é literalmente o que a IA faz melhor — com risco quase zero de erro porque a fonte é o SEU texto.'
+      },
+      miaRule: {
+        en: 'Talk freely or jot messy notes first; let AI organize them into Decisions + Next Actions + Owners.',
+        pt: 'Fale à vontade ou aponte sem filtro primeiro; deixe a IA organizar em Decisões + Próximas Ações + Prazos.'
+      },
+      steps: [
+        {
+          title: { en: 'Use the "Brain Dump" voice-to-plan trick', pt: 'Use o truque de "Nota de Voz → Plano do Dia"' },
+          text: {
+            en: 'Tap the microphone icon on your phone keyboard (or inside ChatGPT/Gemini) and ramble for 60 seconds about everything on your mind. Then add: "Organize this brain dump into: (1) Top 3 Must-Do Today, (2) Can Wait This Week, (3) Quick 2-Minute Tasks."',
+            pt: 'Toque no microfone do teclado do telemóvel (ou no ChatGPT/Gemini) e fale livremente 60 segundos sobre tudo o que tem na cabeça. Depois junte: "Organiza isto em: (1) Top 3 Obrigatório Hoje, (2) Pode Esperar Esta Semana, (3) Tarefas Rápidas de 2 Minutos."'
+          }
+        },
+        {
+          title: { en: 'Turn meeting notes into a crisp follow-up email', pt: 'Transforme notas de reunião num email de resumo impecável' },
+          text: {
+            en: 'Paste your rough notes (remove confidential client info) and prompt: "Turn these notes into a clean meeting recap with 3 sections: Key Decisions, Action Items (Who + What + Deadline), and Open Questions."',
+            pt: 'Cole as notas soltas (sem dados confidenciais) e peça: "Transforma estas notas num resumo de reunião com 3 secções: Decisões Principais, Ações a Tomar (Quem + O Quê + Prazo) e Questões em Aberto."'
+          }
+        },
+        {
+          title: { en: 'Convert study notes into active recall flashcards', pt: 'Converta apontamentos de estudo em perguntas de revisão' },
+          text: {
+            en: 'Students & lifelong learners: paste a chapter summary and ask: "Create 10 Q&A study flashcards and 3 real-world examples to test if I truly understand this topic."',
+            pt: 'Para estudantes e autodidatas: cole o resumo de um capítulo e peça: "Cria 10 cartões de Pergunta e Resposta e 3 exemplos práticos para testar se percebi mesmo este tema."'
+          }
+        },
+        {
+          title: { en: 'Always check privacy before recording others', pt: 'Respeite sempre a privacidade antes de gravar outras pessoas' },
+          text: {
+            en: 'Never record a meeting or phone call without everyone’s clear permission. When in doubt, jot short manual keywords and let AI expand only your own notes.',
+            pt: 'Nunca grave uma reunião ou chamada sem autorização clara de todos os participantes. Na dúvida, escreva palavras-chave rápidas e deixe a IA organizar apenas os seus apontamentos.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I tried turning a messy 60-second voice note into a prioritized task list.', pt: 'Experimentei transformar uma nota de voz de 60 segundos numa lista de tarefas priorizada.' },
+        { en: 'I use the Decisions + Action Items + Deadlines format for meeting recaps.', pt: 'Uso o formato Decisões + Ações + Prazos nos resumos de reuniões.' },
+        { en: 'I remove confidential names/data and ask permission before recording anyone.', pt: 'Retiro dados confidenciais e peço sempre autorização antes de gravar alguém.' }
+      ]
+    },
 
     /* =====================================================================
-       4. FREE CREATOR TOOLS MASTERY (4 TUTORIALS)
+       4. FREE CREATOR TOOLS MASTERY (8 TUTORIALS)
     ===================================================================== */
     {
       id: 'pro-logos-carousels-free',
@@ -1370,9 +2109,253 @@
         { en: 'I ran a 30-second test recording and checked audio levels on headphones.', pt: 'Fiz uma gravação de teste de 30 segundos e confirmei o volume com auscultadores.' }
       ]
     },
+    {
+      id: 'edit-merge-sign-pdfs-free',
+      cat: 'creator_tools',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Edit, Merge, Compress & Sign PDFs for Free Without Subscriptions',
+        pt: 'Editar, Juntar, Comprimir e Assinar PDFs Grátis Sem Subscrições'
+      },
+      summary: {
+        en: 'Stop paying €24/month just to combine two PDF pages, shrink a file under 5 MB, or sign a contract. Use these 100% free, safe built-in and local tools instead.',
+        pt: 'Deixe de pagar 24 €/mês só para juntar duas páginas PDF, reduzir um ficheiro abaixo de 5 MB ou assinar um contrato. Use estas ferramentas grátis e seguras.'
+      },
+      devilTrap: {
+        en: 'Uploading your passport, tax return, or bank contract to random "Free PDF" Google Ad websites that steal your data or trap you in a €19.99/week trial at download.',
+        pt: 'Carregar o cartão de cidadão, declaração de IRS ou contrato bancário em sites aleatórios de "PDF Grátis" que guardam os dados ou cobram 19,99 €/semana na hora de descarregar.'
+      },
+      angelTruth: {
+        en: 'Your computer and phone ALREADY include free PDF signing and printing, and open-source tools like PDF24 (offline desktop) or Stirling-PDF handle merging and compressing with zero fees.',
+        pt: 'O seu computador e telemóvel JÁ incluem assinatura e criação de PDFs grátis, e ferramentas como o PDF24 (offline no PC) ou Pré-visualização (Mac) juntam e comprimem sem pagar um cêntimo.'
+      },
+      miaRule: {
+        en: 'For sensitive IDs and tax PDFs, ALWAYS use offline tools on your device (Mac Preview, Edge/Adobe Reader Free, or PDF24 Creator)—never upload private documents to random websites.',
+        pt: 'Para documentos sensíveis (CC, IRS, contratos), use SEMPRE ferramentas offline no seu dispositivo (Pré-visualização no Mac, PDF24 Creator no Windows ou Chave Móvel Digital) — nunca carregue em sites desconhecidos.'
+      },
+      steps: [
+        {
+          title: { en: 'Sign any PDF free in 30 seconds (no printer needed)', pt: 'Assine qualquer PDF grátis em 30 segundos (sem impressora)' },
+          text: {
+            en: 'On Mac: open the PDF in built-in Preview > Markup pen icon > Sign. On Windows: open the PDF in free Adobe Acrobat Reader or Microsoft Edge > Draw tool. In Portugal, for legally binding official signatures, use the free official `Autenticação.gov` app with Chave Móvel Digital!',
+            pt: 'No Mac: abra o PDF na Pré-visualização > ícone Marcador > Assinar. No Windows: abra no Adobe Reader gratuito ou Microsoft Edge > Desenhar. Em Portugal, para assinatura legal oficial, use a app gratuita `Autenticação.gov` com Chave Móvel Digital!'
+          }
+        },
+        {
+          title: { en: 'Merge, split, and compress PDFs offline on Windows', pt: 'Junte, separe e comprima PDFs offline no Windows' },
+          text: {
+            en: 'Install `PDF24 Creator` (100% free, zero watermarks, works completely offline on your PC). Drag multiple PDFs in, reorder pages visually, compress huge 20 MB scans down to 2 MB, and save.',
+            pt: 'Instale o `PDF24 Creator` (100% grátis, sem marca de água, funciona totalmente offline no PC). Arraste vários PDFs, reordene páginas, comprima ficheiros de 20 MB para 2 MB e guarde.'
+          }
+        },
+        {
+          title: { en: 'Merge PDFs in 10 seconds on Mac (zero installs)', pt: 'Junte PDFs em 10 segundos no Mac (sem instalar nada)' },
+          text: {
+            en: 'Open the first PDF in Preview, click View > Thumbnails, and simply drag the second PDF file onto the thumbnail sidebar. Press `Cmd + S`—done!',
+            pt: 'Abra o primeiro PDF na Pré-visualização, clique em Visualização > Miniaturas e arraste o segundo PDF para a barra lateral. Prima `Cmd + S` — pronto!'
+          }
+        },
+        {
+          title: { en: 'Scan paper documents straight to crisp PDF with your phone', pt: 'Digitalize papéis diretamente para PDF nítido com o telemóvel' },
+          text: {
+            en: 'iPhone: open built-in Notes app > Camera icon > "Scan Documents". Android: open Google Drive app > `+` > "Scan". Zero paid scanner apps needed!',
+            pt: 'iPhone: abra a app Notas > ícone Câmara > "Digitalizar documentos". Android: abra o Google Drive > `+` > "Digitalizar". Zero apps pagas de scanner!'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know how to sign a PDF on my device without printing and scanning.', pt: 'Sei assinar um PDF no meu dispositivo sem precisar de imprimir e digitalizar.' },
+        { en: 'I use offline tools (PDF24 / Mac Preview / Autenticação.gov) for sensitive documents.', pt: 'Uso ferramentas offline (PDF24 / Pré-visualização / Autenticação.gov) para documentos sensíveis.' },
+        { en: 'I know how to scan paper receipts directly to PDF using built-in phone apps.', pt: 'Sei digitalizar papéis diretamente para PDF com as apps já incluídas no telemóvel.' }
+      ]
+    },
+    {
+      id: 'free-software-map-zero-subs',
+      cat: 'creator_tools',
+      badge: 'Creator',
+      readMin: 6,
+      title: {
+        en: 'Ditch Expensive Subscriptions: Complete 100% Free Software Map',
+        pt: 'Adeus Subscrições Caras: Mapa Completo de Software 100% Grátis'
+      },
+      summary: {
+        en: 'Paying €60+/month for Office, Photoshop, Premiere, and PDF editors? Here is the trusted, virus-free, 100% free alternative map used by pros worldwide.',
+        pt: 'Paga mais de 60 €/mês por Office, Photoshop, Premiere e editores PDF? Eis o mapa de alternativas 100% gratuitas, seguras e sem vírus usadas por profissionais em todo o mundo.'
+      },
+      devilTrap: {
+        en: 'Downloading "cracked" pirated software from shady sites—which is the #1 way people infect their PCs with password-stealing malware—or paying €700/year for tools you barely use.',
+        pt: 'Descarregar programas "pirateados / cracked" de sites duvidosos — a forma n.º 1 de apanhar vírus que roubam contas — ou pagar 700 €/ano por programas que quase não usa.'
+      },
+      angelTruth: {
+        en: 'Today’s free and open-source software is astonishingly powerful: Hollywood movies are color-graded in free DaVinci Resolve, and browser-based Photopea opens real `.PSD` files instantly.',
+        pt: 'O software gratuito e open-source atual é impressionante: filmes de cinema são editados no DaVinci Resolve gratuito e o Photopea abre ficheiros `.PSD` diretamente no navegador.'
+      },
+      miaRule: {
+        en: 'Never pirate software and never pay a monthly tax until you have outgrown the world-class free alternative.',
+        pt: 'Nunca instale software pirateado e nunca pague mensalidades sem antes experimentar a alternativa gratuita de topo.'
+      },
+      steps: [
+        {
+          title: { en: 'Office & Documents (Replace Microsoft 365)', pt: 'Escritório e Documentos (Substituir Microsoft 365)' },
+          text: {
+            en: 'Use `LibreOffice` (100% free offline desktop suite for Word/Excel/PowerPoint files) or `Google Docs / Sheets / Slides` (free in any browser with real-time collaboration).',
+            pt: 'Use o `LibreOffice` (suite gratuita offline para ficheiros Word/Excel/PowerPoint) ou o `Google Docs / Sheets / Slides` (grátis no navegador com colaboração em tempo real).'
+          }
+        },
+        {
+          title: { en: 'Photo & Graphic Design (Replace Photoshop & Illustrator)', pt: 'Foto e Design Gráfico (Substituir Photoshop e Illustrator)' },
+          text: {
+            en: 'Use `Photopea.com` (runs free in your browser, looks and works just like Photoshop), `GIMP` or `Krita` (offline painting/retouching), and `Inkscape` (free vector logos & SVGs).',
+            pt: 'Use o `Photopea.com` (corre grátis no navegador, igual ao Photoshop), `GIMP` ou `Krita` (edição e pintura offline) e `Inkscape` (logótipos vetoriais e SVGs grátis).'
+          }
+        },
+        {
+          title: { en: 'Video, Audio & Screen Recording (Replace Premiere & Audition)', pt: 'Vídeo, Áudio e Gravação de Ecrã (Substituir Premiere e Audition)' },
+          text: {
+            en: 'Video editing: `DaVinci Resolve` (pro-grade free version) or `Shotcut` (lightweight for older PCs). Audio editing: `Audacity` (100% free). Screen recording & streaming: `OBS Studio`.',
+            pt: 'Edição de vídeo: `DaVinci Resolve` (versão gratuita profissional) ou `Shotcut` (leve para PCs mais antigos). Edição de áudio: `Audacity`. Gravação de ecrã e diretos: `OBS Studio`.'
+          }
+        },
+        {
+          title: { en: 'Everyday Utilities (Video player, Zip, PDF, Notes)', pt: 'Utilitários do Dia a Dia (Vídeo, Zip, PDF, Notas)' },
+          text: {
+            en: 'Media player that plays everything: `VLC`. File compression: `7-Zip`. PDF toolkit: `PDF24`. Private Markdown notes: `Obsidian`. Always download ONLY from each project’s official website.',
+            pt: 'Leitor de vídeo que abre tudo: `VLC`. Comprimir ficheiros: `7-Zip`. PDFs: `PDF24`. Notas privadas: `Obsidian`. Descarregue SEMPRE apenas dos sites oficiais de cada projeto.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I bookmarked at least 2 free alternatives to replace paid subscriptions I use.', pt: 'Guardei pelo menos 2 alternativas gratuitas para substituir subscrições pagas.' },
+        { en: 'I only download free software from the official project website (never ad links or cracks).', pt: 'Descarrego software gratuito apenas do site oficial (nunca de anúncios ou cracks).' },
+        { en: 'I calculated how much money I can save per year by switching.', pt: 'Calculei quanto dinheiro consigo poupar por ano ao fazer a troca.' }
+      ]
+    },
+    {
+      id: 'remove-backgrounds-edit-photos-free',
+      cat: 'creator_tools',
+      badge: 'Creator',
+      readMin: 4,
+      title: {
+        en: 'Remove Backgrounds, Upscale & Retouch Photos Free in Your Browser',
+        pt: 'Remover Fundos, Melhorar e Retocar Fotos Grátis no Navegador'
+      },
+      summary: {
+        en: 'Need a clean product photo for OLX/Vinted, a crisp LinkedIn portrait, or to erase a photobomber from a vacation shot? Do it free in seconds without paying for Photoshop.',
+        pt: 'Precisa de uma foto limpa de produto para o OLX/Vinted, um retrato nítido para o LinkedIn ou apagar um estranho de uma foto de férias? Faça-o grátis em segundos sem pagar Photoshop.'
+      },
+      devilTrap: {
+        en: 'Spending 10 minutes editing a photo on a "free" website, only to hit a paywall asking for €9.99 just to download the HD version without a giant watermark.',
+        pt: 'Passar 10 minutos a editar uma foto num site "grátis" e, na hora de guardar, aparecer um bloqueio a pedir 9,99 € para descarregar sem marca de água gigante.'
+      },
+      angelTruth: {
+        en: 'Your phone already has 1-tap subject cutout built in, and free tools like Photopea, Cleanup.pictures, and Upscayl (offline desktop) deliver clean, watermark-free exports.',
+        pt: 'O seu telemóvel já recorta pessoas e objetos com 1 toque, e ferramentas gratuitas como Photopea, Cleanup.pictures e Upscayl (offline no PC) exportam resultados limpos sem marca de água.'
+      },
+      miaRule: {
+        en: 'Start with great natural daylight when shooting, then use 1-click free cutout and cleanup tools for the final 10% polish.',
+        pt: 'Comece com boa luz natural ao fotografar e use ferramentas gratuitas de recorte e limpeza apenas para o acabamento final.'
+      },
+      steps: [
+        {
+          title: { en: '1-Tap Background Removal built into iPhone & Android', pt: 'Remover fundos com 1 toque no iPhone e Android' },
+          text: {
+            en: 'On iPhone (iOS 16+): open any photo, press and hold the person or product for 1 second until it glows, then tap "Copy" or "Share > Save Image" (transparent PNG!). On Samsung/Pixel: press and hold the subject in Gallery or use Magic Editor.',
+            pt: 'No iPhone (iOS 16+): abra a foto, mantenha o dedo 1 segundo sobre a pessoa ou objeto até brilhar e toque em "Copiar" ou "Partilhar > Guardar imagem" (PNG transparente!). Em Samsung/Pixel: mantenha o dedo sobre o sujeito na Galeria.'
+          }
+        },
+        {
+          title: { en: 'Remove backgrounds & edit layers free on PC with Photopea', pt: 'Remover fundos e editar camadas grátis no PC com Photopea' },
+          text: {
+            en: 'Open `photopea.com` in your browser (runs locally in your tab!), drop your photo in, click `Select > Remove BG`, and export as PNG. You can also place a clean white or pastel background behind products.',
+            pt: 'Abra `photopea.com` no navegador (corre localmente no seu separador!), arraste a foto, clique em `Select > Remove BG` e exporte em PNG. Pode também colocar um fundo branco limpo atrás de produtos.'
+          }
+        },
+        {
+          title: { en: 'Erase unwanted objects & sharpen blurry old family photos', pt: 'Apagar objetos indesejados e melhorar fotos antigas tremidas' },
+          text: {
+            en: 'To erase a trash bin or power line, use Photopea’s `Spot Healing Brush (J)`. To sharpen a low-resolution old family photo privately offline, download `Upscayl` (100% free open-source AI upscaler for Windows/Mac/Linux).',
+            pt: 'Para apagar um caixote ou fio elétrico, use o `Pincel de Correção (J)` no Photopea. Para melhorar a nitidez de fotos antigas de família em privado (offline), instale o `Upscayl` (gratuito e open-source).'
+          }
+        },
+        {
+          title: { en: 'Resize & compress images before posting online', pt: 'Redimensionar e comprimir imagens antes de publicar' },
+          text: {
+            en: 'Use `squoosh.app` (free open-source browser tool by Google Chrome Labs) to shrink a heavy 6 MB photo down to a razor-sharp 250 KB `.webp` or `.jpg` that loads instantly on websites and emails.',
+            pt: 'Use o `squoosh.app` (ferramenta gratuita no navegador) para reduzir uma foto pesada de 6 MB para 250 KB nítidos em `.webp` ou `.jpg` — ideal para sites e emails rápidos.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know how to lift/cut out a subject in 1 tap on my phone or in Photopea.', pt: 'Sei recortar um objeto ou pessoa com 1 toque no telemóvel ou no Photopea.' },
+        { en: 'I compress heavy photos with squoosh.app before uploading them to a website.', pt: 'Comprimo fotos pesadas com o squoosh.app antes de as carregar num site.' },
+        { en: 'I keep a copy of the original unedited photo before making changes.', pt: 'Guardo sempre uma cópia da foto original antes de editar.' }
+      ]
+    },
+    {
+      id: 'clean-subtitles-short-videos-free',
+      cat: 'creator_tools',
+      badge: 'Creator',
+      readMin: 5,
+      title: {
+        en: 'Add Clean Subtitles & Edit Short Videos Free (Zero Watermarks)',
+        pt: 'Adicionar Legendas Limpas e Editar Vídeos Curtos Grátis (Sem Marca de Água)'
+      },
+      summary: {
+        en: 'Over 70% of people watch Reels, TikToks, and YouTube Shorts with the sound muted. Learn a clean, fast, watermark-free workflow for sharp captions and crisp cuts.',
+        pt: 'Mais de 70% das pessoas veem Reels, TikToks e YouTube Shorts sem som. Aprenda um fluxo rápido, limpo e sem marca de água para legendas nítidas e cortes dinâmicos.'
+      },
+      devilTrap: {
+        en: 'Exporting a video with a giant editor watermark, placing subtitles right behind the TikTok/Reels description text at the bottom, or leaving 4 seconds of awkward silence at the start.',
+        pt: 'Exportar vídeos com marca de água gigante, colocar legendas exatamente por trás dos botões no fundo do TikTok/Reels ou deixar 4 segundos de silêncio morto no início.'
+      },
+      angelTruth: {
+        en: 'Tight pacing (cutting dead air) + high-contrast subtitles in the safe center-lower zone instantly makes a phone-recorded video feel professional and watchable.',
+        pt: 'Ritmo ágil (cortar pausas mortas) + legendas de alto contraste na zona segura do ecrã transformam logo um vídeo gravado no telemóvel em conteúdo profissional.'
+      },
+      miaRule: {
+        en: 'Cut the first awkward 2 seconds, keep captions 2–4 words per line inside the safe center zone, and always proofread auto-captions.',
+        pt: 'Corte os primeiros 2 segundos parados, mantenha legendas curtas (2 a 4 palavras por linha) na zona segura e reveja sempre as legendas automáticas.'
+      },
+      steps: [
+        {
+          title: { en: 'Pick a clean watermark-free free editor', pt: 'Escolha um editor gratuito sem marca de água' },
+          text: {
+            en: 'On PC/Mac: `DaVinci Resolve` (free, zero watermarks, pro audio/color) or `Clipchamp` (built into Windows 11, free 1080p export). On Phone: `Edits` (Instagram’s free editor) or `VN Video Editor` (free, clean export—just delete the trailing title clip).',
+            pt: 'No PC/Mac: `DaVinci Resolve` (grátis, sem marca de água) ou `Clipchamp` (incluído no Windows 11, exportação 1080p grátis). No Telemóvel: `VN Video Editor` (grátis e limpo — basta apagar o ecrã final de créditos).'
+          }
+        },
+        {
+          title: { en: 'Trim dead air first ("The J-Cut Rule")', pt: 'Corte as pausas mortas primeiro' },
+          text: {
+            en: 'Zoom into the audio waveform and cut out every "umm...", long pause, and the 2 seconds where you reach to tap Stop. Viewers decide in the first 3 seconds whether to keep watching.',
+            pt: 'Faça zoom na onda de áudio e corte todos os "humm...", pausas longas e os 2 segundos finais a esticar a mão para parar a gravação. O público decide nos primeiros 3 segundos se continua a ver.'
+          }
+        },
+        {
+          title: { en: 'Generate & proofread clean high-contrast subtitles', pt: 'Gere e corrija legendas limpas de alto contraste' },
+          text: {
+            en: 'Use YouTube Studio’s free auto-captions (or Clipchamp/VN/Whisper offline) to generate `.srt` subtitles, then spend 60 seconds fixing names and Portuguese accents (`é, ç, ã`). Style captions white with a dark outline or semi-transparent box.',
+            pt: 'Use legendas automáticas grátis (YouTube Studio, Clipchamp ou Whisper offline) para gerar `.srt`, depois gaste 60 segundos a corrigir nomes e acentos em português (`é, ç, ã`). Use texto branco com contorno escuro.'
+          }
+        },
+        {
+          title: { en: 'Respect the 9:16 Safe Zone', pt: 'Respeite a Zona Segura do formato vertical 9:16' },
+          text: {
+            en: 'Keep subtitles above the bottom 25% of the screen and away from the right-hand 15% edge so Like buttons, captions, and usernames never cover your words.',
+            pt: 'Mantenha as legendas acima dos 25% inferiores do ecrã e longe dos 15% da borda direita para os botões de Gosto e descrições nunca taparem o texto.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I cut dead air at the very beginning and end of my clip.', pt: 'Cortei o silêncio morto no início e no fim do vídeo.' },
+        { en: 'My subtitles sit inside the safe zone with strong contrast and verified spelling.', pt: 'As legendas estão na zona segura, com alto contraste e ortografia revista.' },
+        { en: 'My exported 1080p video has zero editor watermarks.', pt: 'O vídeo exportado em 1080p não tem qualquer marca de água do editor.' }
+      ]
+    },
 
     /* =====================================================================
-       5. HONEST DIGITAL SKILLS & SAVING MONEY (4 TUTORIALS)
+       5. HONEST DIGITAL SKILLS & SAVING MONEY (8 TUTORIALS)
     ===================================================================== */
     {
       id: 'audit-cancel-subscriptions',
@@ -1616,6 +2599,250 @@
         { en: 'My checklist solves one specific real-world problem on 1 printable page.', pt: 'A minha checklist resolve um problema real específico numa única página imprimível.' },
         { en: 'Every item is short, action-oriented, and easy to read in black-and-white.', pt: 'Cada ponto é curto, prático e fácil de ler mesmo a preto e branco.' },
         { en: 'I exported it as a clean PDF and tested how it looks on mobile.', pt: 'Exportei em PDF limpo e confirmei como fica no telemóvel.' }
+      ]
+    },
+    {
+      id: 'windows-mac-shortcuts-save-30min',
+      cat: 'digital_skills',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Hidden Free Windows & Mac Shortcuts That Save 30 Minutes a Day',
+        pt: 'Atalhos Grátis do Windows e Mac que Poupam 30 Minutos por Dia'
+      },
+      summary: {
+        en: 'Still right-clicking to copy, hunting for accidentally closed tabs, or pasting weird giant fonts? Master these 8 built-in shortcuts and feel twice as fast on any computer.',
+        pt: 'Ainda clica com o botão direito para copiar, perde separadores fechados por engano ou cola letras gigantes? Domine estes 8 atalhos nativos e trabalhe duas vezes mais depressa.'
+      },
+      devilTrap: {
+        en: 'Accidentally closing an important browser tab and spending 5 minutes digging through history—or pasting text into an email that brings ugly gray boxes and huge fonts along.',
+        pt: 'Fechar sem querer um separador importante e perder 5 minutos no histórico — ou colar texto num email que traz fundos cinzentos e letras enormes.'
+      },
+      angelTruth: {
+        en: 'You do not need to memorize 100 shortcuts. Just 8 everyday keyboard combos—already built into every Windows PC and Mac—eliminate hundreds of repetitive mouse clicks every week.',
+        pt: 'Não precisa de decorar 100 atalhos. Apenas 8 combinações simples — já incluídas em qualquer Windows ou Mac — eliminam centenas de cliques repetitivos todas as semanas.'
+      },
+      miaRule: {
+        en: 'Learn just 2 new shortcuts this week (start with Clipboard History and Paste Without Formatting) and they become effortless muscle memory.',
+        pt: 'Aprenda apenas 2 atalhos novos esta semana (comece pelo Histórico da Área de Transferência e Colar Sem Formatação) e passam a sair automaticamente.'
+      },
+      steps: [
+        {
+          title: { en: 'Paste clean text without ugly fonts & colors', pt: 'Colar texto limpo sem fontes nem cores estranhas' },
+          text: {
+            en: 'Windows: `Ctrl + Shift + V`. Mac: `Cmd + Shift + Option + V`. This pastes plain text matching your document’s exact font—a lifesaver for emails, Word, and Google Docs.',
+            pt: 'Windows: `Ctrl + Shift + V`. Mac: `Cmd + Shift + Option + V`. Cola texto simples com o tipo de letra exato do seu documento — salva-vidas para emails, Word e Google Docs.'
+          }
+        },
+        {
+          title: { en: 'Reopen an accidentally closed browser tab instantly', pt: 'Reabrir instantaneamente um separador fechado por engano' },
+          text: {
+            en: 'Windows: `Ctrl + Shift + T`. Mac: `Cmd + Shift + T`. Press it once for the last closed tab, or keep pressing to bring back an entire closed window!',
+            pt: 'Windows: `Ctrl + Shift + T`. Mac: `Cmd + Shift + T`. Prima uma vez para recuperar o último separador fechado — ou várias vezes para recuperar uma janela inteira!'
+          }
+        },
+        {
+          title: { en: 'Unlock Multi-Item Clipboard History (Windows secret weapon)', pt: 'Ativar o Histórico de Cópia (arma secreta do Windows)' },
+          text: {
+            en: 'Press `Win + V` on Windows and click "Turn on". Now your PC remembers the last 25 things you copied (links, addresses, emails) so you can paste any of them with one click. (On Mac, free `Maccy` adds this same superpower.)',
+            pt: 'Prima `Win + V` no Windows e clique em "Ativar". Agora o PC lembra-se das últimas 25 coisas que copiou (links, moradas, emails) para colar qualquer uma num clique. (No Mac, a app grátis `Maccy` faz o mesmo.)'
+          }
+        },
+        {
+          title: { en: 'Instant Screenshots, Emoji Picker & Window Snapping', pt: 'Capturas de Ecrã, Emojis e Dividir Ecrã num Segundo' },
+          text: {
+            en: 'Select-area screenshot: `Win + Shift + S` (Windows) or `Cmd + Shift + 4` (Mac). Emoji picker anywhere: `Win + .` (Windows) or `Ctrl + Cmd + Space` (Mac). Snap two windows side-by-side on Windows: `Win + Left/Right Arrow`.',
+            pt: 'Captura de área do ecrã: `Win + Shift + S` (Windows) ou `Cmd + Shift + 4` (Mac). Teclado de emojis: `Win + .` (Windows) ou `Ctrl + Cmd + Espaço` (Mac). Duas janelas lado a lado no Windows: `Win + Seta Esquerda/Direita`.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I tried Paste Without Formatting (Ctrl+Shift+V) and Reopen Tab (Ctrl+Shift+T).', pt: 'Experimentei Colar Sem Formatação (Ctrl+Shift+V) e Reabrir Separador (Ctrl+Shift+T).' },
+        { en: 'I turned on Clipboard History (Win+V on Windows) or tried instant area screenshots.', pt: 'Ativei o Histórico de Cópia (Win+V no Windows) ou experimentei capturas rápidas de ecrã.' },
+        { en: 'I picked 2 favorite shortcuts to use every day this week.', pt: 'Escolhi 2 atalhos favoritos para usar todos os dias esta semana.' }
+      ]
+    },
+    {
+      id: 'clean-digital-life-unsubscribe-spam',
+      cat: 'digital_skills',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Clean Up Your Inbox & Unsubscribe From Spam in 10 Minutes',
+        pt: 'Limpar o Email e Cancelar Spam e Newsletters em 10 Minutos'
+      },
+      summary: {
+        en: 'Drowning in 8,400 unread promotional emails and running out of free Gmail storage? Use these 4 search tricks to wipe years of clutter safely without deleting anything important.',
+        pt: 'Afogado em 8.400 emails promocionais por ler e quase sem espaço grátis no Gmail? Use estes 4 truques de pesquisa para limpar anos de lixo sem apagar nada importante.'
+      },
+      devilTrap: {
+        en: 'Deleting emails one by one for hours—or clicking "Unsubscribe" inside obvious scam emails, which only confirms to spammers that your email address is active!',
+        pt: 'Apagar emails um a um durante horas — ou clicar em "Cancelar subscrição" dentro de emails claramente fraudulentos, o que só confirma aos burlões que o seu email está ativo!'
+      },
+      angelTruth: {
+        en: 'Just 3 Gmail/Outlook search filters find 80% of your junk and giant 10 MB attachments in 30 seconds—freeing gigabytes of storage for €0.',
+        pt: 'Apenas 3 filtros de pesquisa no Gmail/Outlook encontram 80% do lixo e anexos gigantes de 10 MB em 30 segundos — libertando gigabytes de espaço por 0 €.'
+      },
+      miaRule: {
+        en: 'Unsubscribe from real stores you recognize; mark unknown sketchy senders as "Report Spam" instead of clicking links inside them.',
+        pt: 'Cancele a subscrição de lojas reais que reconhece; em remetentes estranhos, clique em "Denunciar spam" em vez de abrir links dentro do email.'
+      },
+      steps: [
+        {
+          title: { en: 'Use the `unsubscribe` search bomb to bulk-delete promos', pt: 'Use a pesquisa `unsubscribe` para limpar promoções em massa' },
+          text: {
+            en: 'In Gmail, type `unsubscribe older_than:1y` in the search bar. You will see thousands of old store newsletters. Scan quickly, uncheck anything important, select all, and delete!',
+            pt: 'No Gmail, escreva `unsubscribe older_than:1y` na barra de pesquisa. Vai ver milhares de newsletters antigas de lojas. Confirme rapidamente, selecione todas e apague!'
+          }
+        },
+        {
+          title: { en: 'Reclaim gigabytes with the `larger:10M` storage trick', pt: 'Recupere gigabytes com o truque `larger:10M`' },
+          text: {
+            en: 'Type `has:attachment larger:10M` in Gmail (or sort by Size in Outlook). Deleting just 20 old emails with huge video or PDF attachments often frees 500 MB–2 GB instantly. Remember to empty the Trash folder afterward!',
+            pt: 'Escreva `has:attachment larger:10M` no Gmail (ou ordene por Tamanho no Outlook). Apagar apenas 20 emails antigos com anexos pesados liberta logo 500 MB a 2 GB. Lembre-se de esvaziar o Lixo depois!'
+          }
+        },
+        {
+          title: { en: 'Unsubscribe from 5 real senders every morning for 1 week', pt: 'Cancele 5 newsletters reais por manhã durante 1 semana' },
+          text: {
+            en: 'Instead of unsubscribing from everything at once, simply tap the official "Unsubscribe" button next to the sender name at the top of Gmail/Apple Mail on 5 promos each morning. In 7 days your inbox becomes peaceful.',
+            pt: 'Em vez de tentar cancelar tudo num dia, toque no botão oficial "Anular subscrição" no topo do Gmail/Apple Mail em 5 promoções por manhã. Em 7 dias a sua caixa de entrada fica tranquila.'
+          }
+        },
+        {
+          title: { en: 'Create a free "Junk / Shopping" alias for store sign-ups', pt: 'Use um truque de filtro grátis para registos em lojas' },
+          text: {
+            en: 'In Gmail, adding `+lojas` before `@gmail.com` (e.g. `maria+lojas@gmail.com`) still delivers to your inbox—and lets you create a 1-click filter to auto-label or skip the inbox for every store promo.',
+            pt: 'No Gmail, juntar `+lojas` antes de `@gmail.com` (ex.: `maria+lojas@gmail.com`) continua a chegar ao seu email — e permite criar um filtro automático para arrumar promoções fora da caixa principal.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I searched `has:attachment larger:10M` and cleared giant old attachments I no longer need.', pt: 'Pesquisei `has:attachment larger:10M` e apaguei anexos antigos pesados sem utilidade.' },
+        { en: 'I unsubscribed from real newsletters and marked sketchy unknown emails as Spam.', pt: 'Cancelei newsletters de lojas reais e marquei emails duvidosos como Spam.' },
+        { en: 'I emptied the email Trash/Bin folder to actually reclaim my free storage.', pt: 'Esvaziei a pasta Lixo do email para libertar realmente o espaço gratuito.' }
+      ]
+    },
+    {
+      id: 'cut-electricity-bill-smart-plugs',
+      cat: 'digital_skills',
+      badge: '50+ Friendly',
+      readMin: 5,
+      title: {
+        en: 'Cut Your Electricity Bill with Smart Plugs & Simple Automations',
+        pt: 'Reduzir a Fatura da Luz com Tomadas Inteligentes e Automações Simples'
+      },
+      summary: {
+        en: 'Electric water heaters, space heaters, and always-on TV/gaming corners silently add €20–€50/month to your bill. Learn how €12 energy-monitoring smart plugs pay for themselves fast.',
+        pt: 'Termoacumuladores, aquecedores e cantos de TV/consolas sempre ligados somam 20 € a 50 €/mês à fatura sem dar conta. Veja como tomadas inteligentes de 12 € se pagam a si próprias.'
+      },
+      devilTrap: {
+        en: 'Plugging a high-wattage space heater (2500W) into a cheap unrated 10A smart plug (fire hazard!), or buying smart bulbs expecting huge savings while ignoring your water heater.',
+        pt: 'Ligar um aquecedor potente (2500W) numa tomada barata de apenas 10A (perigo de sobreaquecimento!), ou comprar lâmpadas inteligentes a ignorar o termoacumulador.'
+      },
+      angelTruth: {
+        en: 'Heating and cooling account for over 60% of home electricity bills. A single 16A energy-monitoring smart plug shows you exact euro costs in real time and automates off-peak schedules.',
+        pt: 'Aquecimento e arrefecimento representam mais de 60% da fatura de luz. Uma única tomada inteligente de 16A com medição de energia mostra o custo real em euros e automatiza horários económicos.'
+      },
+      miaRule: {
+        en: 'Measure first, automate the biggest energy hogs (water heater, dehumidifier, entertainment strip), and ALWAYS verify the plug is rated 16A / 3680W for heavy appliances.',
+        pt: 'Meça primeiro, automatize os maiores consumidores (termoacumulador, desumidificador, extensão de TV/PC) e confirme SEMPRE se a tomada suporta 16A / 3680W em aparelhos potentes.'
+      },
+      steps: [
+        {
+          title: { en: 'Buy ONE 16A Energy-Monitoring Smart Plug first (~€10–€15)', pt: 'Compre primeiro UMA Tomada Inteligente 16A com Medição (~10 €–15 €)' },
+          text: {
+            en: 'Look for a certified CE 16A / 3680W plug with energy monitoring (such as TP-Link Tapo P110 or Shelly Plug S). Move that ONE plug around the house for a week to discover your true electricity vampires.',
+            pt: 'Procure uma tomada certificada CE de 16A / 3680W com medição de consumo (como TP-Link Tapo P110 ou Shelly Plug S). Passe essa tomada por vários aparelhos durante uma semana para descobrir os verdadeiros gastadores.'
+          }
+        },
+        {
+          title: { en: 'Schedule your electric water heater or towel warmer', pt: 'Programe o termoacumulador ou toalheiro elétrico' },
+          text: {
+            en: 'If you have a bi-hourly tariff (tarifa bi-horária in Portugal), schedule your electric water heater (within the plug’s watt limit!) or dehumidifier to run during cheap night/off-peak hours instead of peak evening rates.',
+            pt: 'Se tem tarifa bi-horária, programe o termoacumulador (confirmando a potência em Watts!) ou desumidificador para trabalhar nas horas de vazio mais baratas em vez das horas de ponta.'
+          }
+        },
+        {
+          title: { en: 'Kill overnight "vampire" standby power on TV & PC desks', pt: 'Corte o consumo fantasma noturno na zona de TV e PC' },
+          text: {
+            en: 'Plug your TV box, soundbar, game console, and desk monitors into one power strip connected to a smart plug. Set an automatic schedule: OFF at 01:00, ON at 07:30—zero effort, lower bill every month.',
+            pt: 'Ligue a box de TV, coluna, consola e monitores numa extensão ligada a uma tomada inteligente. Crie um horário automático: DESLIGAR à 01h00, LIGAR às 07h30 — zero esforço, fatura mais baixa todos os meses.'
+          }
+        },
+        {
+          title: { en: 'Compare your electricity tariff once a year (ERSE simulator)', pt: 'Compare o seu tarifário de luz uma vez por ano (Simulador ERSE)' },
+          text: {
+            en: 'In Portugal, use the 100% official free simulator at `simulador.precos.erse.pt` with your last electricity bill. Switching from an outdated tariff often saves €150–€300/year in 10 minutes.',
+            pt: 'Em Portugal, use o simulador oficial gratuito da ERSE em `simulador.precos.erse.pt` com a sua última fatura. Trocar um tarifário desatualizado poupa muitas vezes 150 € a 300 €/ano em 10 minutos.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I verified that any smart plug used on heaters/appliances is certified 16A / 3680W.', pt: 'Confirmei que qualquer tomada usada em aparelhos potentes é certificada 16A / 3680W.' },
+        { en: 'I measured standby or appliance consumption and set at least one automatic off-schedule.', pt: 'Medi o consumo de um aparelho e criei pelo menos um horário automático de desligar.' },
+        { en: 'I compared my electricity tariff on my country’s official regulator simulator (e.g., ERSE).', pt: 'Comparei o meu tarifário de eletricidade no simulador oficial da ERSE.' }
+      ]
+    },
+    {
+      id: 'personal-productivity-system-zero-euros',
+      cat: 'digital_skills',
+      badge: 'Beginner',
+      readMin: 5,
+      title: {
+        en: 'Build a Calm Personal Productivity & Notes System for €0',
+        pt: 'Criar um Sistema Calmo de Produtividade e Notas Pessoais por 0 €'
+      },
+      summary: {
+        en: 'Sticky notes everywhere, forgotten appointments, and 5 half-used paid productivity apps? Build a rock-solid 3-tool system (Calendar + Tasks + Notes) that costs €0 and actually sticks.',
+        pt: 'Post-its espalhados, compromissos esquecidos e 5 apps pagas usadas a meias? Crie um sistema simples de 3 ferramentas (Calendário + Tarefas + Notas) que custa 0 € e funciona mesmo.'
+      },
+      devilTrap: {
+        en: 'Spending 3 weekends building an overly complicated Notion dashboard with 14 color-coded databases—then abandoning it on Monday because adding a simple grocery item takes 6 clicks.',
+        pt: 'Passar 3 fins de semana a montar um sistema super complexo com 14 bases de dados — e abandoná-lo na segunda-feira porque apontar "comprar leite" demora 6 cliques.'
+      },
+      angelTruth: {
+        en: 'The best productivity system is the simplest one you actually open every morning: ONE Calendar for dates, ONE list for tasks, and ONE searchable place for notes.',
+        pt: 'O melhor sistema de produtividade é o mais simples que abre realmente todas as manhãs: UM Calendário para datas, UMA lista para tarefas e UM local pesquisável para notas.'
+      },
+      miaRule: {
+        en: 'Your brain is for having ideas, not holding them. Capture everything in under 5 seconds into one trusted inbox, and pick just 3 priorities each morning.',
+        pt: 'O cérebro serve para ter ideias, não para decorar recados. Aponte tudo em menos de 5 segundos num único sítio e escolha apenas 3 prioridades todas as manhãs.'
+      },
+      steps: [
+        {
+          title: { en: 'Tool 1 — ONE Calendar for everything with a date/time', pt: 'Ferramenta 1 — UM Calendário para tudo o que tem data/hora' },
+          text: {
+            en: 'Use free `Google Calendar` or `Apple Calendar`. Put doctor visits, bill due dates, car inspections (IPO), and birthdays in it with a 1-day-before reminder. Share one "Family Calendar" so everyone stays aligned.',
+            pt: 'Use o `Google Calendar` ou `Calendário Apple` (grátis). Registe consultas, prazos de faturas, inspeção do carro e aniversários com alerta 1 dia antes. Partilhe um "Calendário Familiar" para todos estarem alinhados.'
+          }
+        },
+        {
+          title: { en: 'Tool 2 — ONE simple Task List (Rule of 3)', pt: 'Ferramenta 2 — UMA Lista de Tarefas simples (Regra dos 3)' },
+          text: {
+            en: 'Use free `Google Tasks`, `Apple Reminders`, or `Microsoft To Do`. Every morning, pick ONLY 3 "Must-Do" tasks for today. Finishing 3 real priorities beats staring at an overwhelming list of 27 items.',
+            pt: 'Use `Google Tasks`, `Lembretes Apple` ou `Microsoft To Do` (tudo grátis). Todas as manhãs escolha APENAS 3 tarefas obrigatórias para hoje. Concluir 3 prioridades reais vence olhar para uma lista gigante de 27 coisas.'
+          }
+        },
+        {
+          title: { en: 'Tool 3 — ONE Searchable Notes App', pt: 'Ferramenta 3 — UMA App de Notas com Pesquisa Rápida' },
+          text: {
+            en: 'Use `Apple Notes` (iPhone/Mac), `Google Keep` (fast visual notes), or `Obsidian` (100% free offline private files). Create 4 pinned notes: Home Maintenance, Medical Info, Gift Ideas, and Travel Checklist.',
+            pt: 'Use `Notas Apple`, `Google Keep` (notas rápidas) ou `Obsidian` (ficheiros privados offline 100% grátis). Fixe 4 notas úteis no topo: Manutenção da Casa, Dados de Saúde, Ideias de Prendas e Lista de Viagem.'
+          }
+        },
+        {
+          title: { en: 'Do a 10-minute Sunday Reset', pt: 'Faça um Reset de 10 minutos ao Domingo' },
+          text: {
+            en: 'Every Sunday evening with a cup of tea, glance at next week’s calendar, clear random phone screenshots/notes, and pick Monday’s Top 3. You will start Monday calm instead of reactive.',
+            pt: 'Todos os domingos à noite, com um chá ou café, espreite o calendário da semana seguinte, limpe notas soltas e escolha o Top 3 de segunda-feira. Vai começar a semana calmo e no controlo.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'All my appointments and recurring annual deadlines live in ONE digital calendar.', pt: 'Todos os meus compromissos e prazos anuais estão num ÚNICO calendário digital.' },
+        { en: 'I use the Rule of 3 to choose my daily priorities without overwhelm.', pt: 'Uso a Regra dos 3 para escolher as prioridades do dia sem stress.' },
+        { en: 'I scheduled a 10-minute weekly Sunday Reset to stay organized effortlessly.', pt: 'Agendei um Reset semanal de 10 minutos ao domingo para manter tudo organizado.' }
       ]
     }
   ];

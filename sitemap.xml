@@ -11,6 +11,11 @@
     <priority>0.95</priority>
   </url>
   <url>
+    <loc>https://miafuture.com/prompts.html</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
     <loc>https://miafuture.com/scam-shield.html</loc>
     <changefreq>weekly</changefreq>
     <priority>0.95</priority>

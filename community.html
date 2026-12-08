@@ -215,6 +215,12 @@
       padding: 1px 7px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
       background: linear-gradient(90deg, var(--cyan), var(--violet)); color: #fff;
     }
+    .cm-admin-badge {
+      display: inline-flex; align-items: center; gap: 3px;
+      padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700;
+      background: rgba(251, 191, 36, 0.14); border: 1px solid rgba(251, 191, 36, 0.4); color: #fde68a;
+      white-space: nowrap;
+    }
     .cm-dot { opacity: .5; }
     .cm-reply-stat { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
     .cm-reply-stat strong { color: var(--text); }
@@ -249,6 +255,24 @@
 
     .cm-detail-title { font-family: 'Space Grotesk', sans-serif; font-size: 24px; line-height: 1.25; margin: 12px 0; padding-right: 36px; }
     .cm-detail-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    .cm-detail-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .cm-action-btn {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 9px; font-size: 12px; font-weight: 600;
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border); color: var(--muted);
+      cursor: pointer; transition: all .15s ease; font-family: inherit;
+    }
+    .cm-action-btn:hover { border-color: var(--cyan); color: var(--text); background: rgba(56, 189, 248, 0.12); }
+    .cm-action-btn.active { border-color: rgba(168, 85, 247, 0.55); color: #d8b4fe; background: rgba(168, 85, 247, 0.16); }
+    .cm-action-btn.danger:hover { border-color: rgba(248, 113, 113, 0.6); color: #fca5a5; background: rgba(248, 113, 113, 0.14); }
+    .cm-inline-edit-form {
+      display: flex; flex-direction: column; gap: 12px;
+      margin: 14px 0 20px; padding: 16px; border-radius: 14px;
+      background: rgba(5, 8, 20, 0.72); border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+    .cm-reply-card .cm-inline-edit-form { margin: 8px 0 2px; padding: 12px; }
+    .cm-reply-card .cm-action-btn { padding: 3px 9px; font-size: 11.5px; border-radius: 8px; }
     .cm-upvote-inline {
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 10px;
       background: var(--surface-2); border: 1px solid var(--border); color: var(--text); font-weight: 700; cursor: pointer;
@@ -270,7 +294,7 @@
     }
     .cm-reply-card.solution { border-color: rgba(52, 211, 153, 0.5); background: rgba(52, 211, 153, 0.06); }
     .cm-reply-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 12.5px; color: var(--muted); margin-bottom: 8px; }
-    .cm-reply-actions { display: flex; align-items: center; gap: 8px; }
+    .cm-reply-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .cm-solution-btn {
       border: 1px solid var(--border); background: transparent; color: var(--muted);
       font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 8px; cursor: pointer;
@@ -540,7 +564,7 @@
 
   <!-- Supabase v2 CDN (used automatically when keys are configured in community.js) -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="community.js?v=2"></script>
+  <script src="community.js?v=3"></script>
   <script src="mia-future-fx.js" defer></script>
 </body>
 </html>

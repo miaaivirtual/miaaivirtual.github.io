@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Prompt Vault &amp; Everyday Tech Cheat Sheets · Mia AI Academy (100% Free)</title>
+  <meta name="description" content="32 real-life copy-paste AI prompts (EN &amp; PT-PT), 16 free alternatives to expensive subscriptions, an emergency 5-minute scam action card, and 18 essential Windows, Mac &amp; Browser shortcuts — 100% free forever." />
+  <meta property="og:title" content="AI Prompt Vault &amp; Everyday Tech Cheat Sheets · 100% Free Forever" />
+  <meta property="og:description" content="32 ready-to-paste AI prompts (EN/PT-PT), free subscription alternatives, 5-minute scam emergency card &amp; 18 power-user shortcuts. Bookmark this goldmine." />
+  <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
+  <style>
+    /* ========================================================================
+     * PROMPT VAULT & CHEAT SHEETS — MiaOS v4.0 Spatial Glass Extensions
+     * ======================================================================== */
+    .pv-hero {
+      padding: 36px 0 28px;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    .pv-lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pv-lang-toggle {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(10, 17, 36, 0.92);
+      border: 1px solid rgba(34, 211, 238, 0.38);
+      box-shadow: 0 0 22px rgba(34, 211, 238, 0.14);
+    }
+
+    .pv-lang-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 0.04em;
+      padding: 7px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pv-lang-btn.active {
+      background: linear-gradient(135deg, var(--cyan), #38bdf8);
+      color: #030612;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    }
+
+    .pv-quick-jumps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .pv-jump-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(16, 26, 52, 0.78);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .pv-jump-pill:hover {
+      border-color: var(--cyan);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(34, 211, 238, 0.16);
+    }
+
+    .pv-hero-card {
+      background: linear-gradient(155deg, rgba(16, 26, 52, 0.9), rgba(10, 17, 36, 0.82));
+      border: 1px solid rgba(34, 211, 238, 0.28);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .pv-hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .pv-metric {
+      background: rgba(3, 6, 18, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .pv-metric strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      line-height: 1.15;
+      color: var(--cyan-bright);
+    }
+
+    .pv-metric strong.gold { color: var(--gold); }
+    .pv-metric strong.green { color: var(--green); }
+    .pv-metric strong.pink { color: var(--pink); }
+
+    .pv-metric span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Controls bar (Search + Filter Tabs) */
+    .pv-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 24px;
+      padding: 18px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+    }
+
+    .pv-search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pv-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .pv-search-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .pv-search {
+      width: 100%;
+      padding: 13px 16px 13px 44px;
+      border-radius: 14px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(3, 6, 18, 0.8);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pv-search:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+    }
+
+    .pv-search::placeholder { color: #8da2bf; }
+
+    .pv-count-pill {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--cyan-bright);
+      background: rgba(34, 211, 238, 0.1);
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      padding: 9px 14px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .pv-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pv-tab {
+      border: 1px solid var(--border);
+      background: rgba(16, 26, 52, 0.6);
+      color: var(--text-soft);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pv-tab:hover {
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #fff;
+    }
+
+    .pv-tab.active {
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.22), rgba(168, 85, 247, 0.2));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.2);
+    }
+
+    /* Prompt Grid & Cards */
+    .pv-prompt-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .pv-prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .pv-prompt-card:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-2px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+    }
+
+    .pv-prompt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pv-cat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan-bright);
+      border: 1px solid rgba(34, 211, 238, 0.28);
+    }
+
+    .pv-cat-badge.study { background: rgba(168, 85, 247, 0.14); color: #d8b4fe; border-color: rgba(168, 85, 247, 0.34); }
+    .pv-cat-badge.money { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border-color: rgba(52, 211, 153, 0.34); }
+    .pv-cat-badge.coding { background: rgba(251, 191, 36, 0.14); color: #fde68a; border-color: rgba(251, 191, 36, 0.34); }
+    .pv-cat-badge.life { background: rgba(56, 189, 248, 0.14); color: #bae6fd; border-color: rgba(56, 189, 248, 0.34); }
+    .pv-cat-badge.creative { background: rgba(236, 72, 153, 0.14); color: #f9a8d4; border-color: rgba(236, 72, 153, 0.34); }
+
+    .pv-prompt-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 18px;
+      line-height: 1.3;
+      color: var(--text);
+      margin: 2px 0 0;
+    }
+
+    .pv-when {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .pv-when strong { color: var(--text-soft); }
+
+    .pv-prompt-box {
+      background: rgba(2, 4, 13, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 14px 15px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.8px;
+      line-height: 1.62;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+      flex: 1;
+    }
+
+    .pv-bracket {
+      display: inline;
+      color: #fde68a;
+      background: rgba(251, 191, 36, 0.13);
+      padding: 1px 5px;
+      border-radius: 5px;
+      font-weight: 600;
+    }
+
+    .pv-card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .pv-works-with {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .pv-copy-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: linear-gradient(135deg, rgba(34, 211, 238, 0.18), rgba(56, 189, 248, 0.1));
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13.5px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .pv-copy-btn:hover {
+      background: linear-gradient(135deg, var(--cyan), #38bdf8);
+      color: #030612;
+      box-shadow: 0 0 20px rgba(34, 211, 238, 0.4);
+    }
+
+    .pv-copy-btn.copied {
+      background: linear-gradient(135deg, var(--green), #10b981);
+      border-color: var(--green);
+      color: #022c22;
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.45);
+    }
+
+    /* Section 2: Free Alternatives Table */
+    .pv-savings-banner {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 14px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .pv-table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .pv-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    .pv-table th {
+      text-align: left;
+      padding: 15px 18px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--cyan-bright);
+      background: rgba(3, 6, 18, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pv-table td {
+      padding: 15px 18px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+      vertical-align: top;
+      font-size: 14.5px;
+      color: var(--text-soft);
+    }
+
+    .pv-table tbody tr:last-child td { border-bottom: 0; }
+    .pv-table tbody tr:hover { background: rgba(34, 211, 238, 0.045); }
+
+    .pv-paid-name {
+      font-weight: 700;
+      color: #fda4af;
+      display: block;
+    }
+
+    .pv-paid-cost {
+      font-size: 12.5px;
+      color: #94a3b8;
+      text-decoration: line-through;
+    }
+
+    .pv-free-name {
+      font-weight: 700;
+      color: #6ee7b7;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pv-free-name:hover { text-decoration: underline; }
+
+    .pv-plat-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--text-soft);
+      white-space: nowrap;
+    }
+
+    /* Section 3: Emergency 5-Minute Scam Action Card */
+    .pv-emergency-card {
+      background: linear-gradient(145deg, rgba(45, 10, 24, 0.88), rgba(14, 17, 36, 0.94));
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      border-radius: var(--radius-xl);
+      padding: 30px;
+      box-shadow: 0 22px 60px rgba(244, 63, 94, 0.14);
+    }
+
+    .pv-emergency-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .pv-alert-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(244, 63, 94, 0.18);
+      border: 1px solid rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+      font-size: 12.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .pv-steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pv-step {
+      background: rgba(3, 6, 18, 0.72);
+      border: 1px solid rgba(244, 63, 94, 0.28);
+      border-radius: 18px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .pv-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      color: #fbbf24;
+    }
+
+    .pv-step-num span.badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #f43f5e, #fb7185);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+    }
+
+    .pv-step h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      line-height: 1.3;
+      color: #fff;
+    }
+
+    .pv-step p {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #d1d9e6;
+    }
+
+    .pv-emergency-foot {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(244, 63, 94, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .pv-hotlines {
+      font-size: 13.5px;
+      color: #fde68a;
+      line-height: 1.5;
+    }
+
+    /* Section 4: Shortcuts Cheat Sheet */
+    .pv-shortcuts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .pv-sc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pv-sc-card:hover {
+      border-color: var(--border-hi);
+      transform: translateY(-2px);
+    }
+
+    .pv-sc-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pv-sc-desc {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .pv-kbd-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 4px;
+    }
+
+    .pv-kbd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .pv-kbd-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    kbd {
+      display: inline-block;
+      padding: 3px 8px;
+      font-family: 'Space Grotesk', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: linear-gradient(180deg, #1e293b, #0f172a);
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      border-bottom-width: 3px;
+      border-radius: 7px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    /* Empty State & Toast */
+    .pv-empty {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+      color: var(--muted);
+      grid-column: 1 / -1;
+    }
+
+    .pv-toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 120;
+      background: linear-gradient(135deg, #065f46, #047857);
+      color: #ecfdf5;
+      border: 1px solid rgba(52, 211, 153, 0.6);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+    }
+
+    .pv-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    @media (max-width: 1080px) {
+      .pv-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .pv-shortcuts-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 860px) {
+      .pv-hero { grid-template-columns: 1fr; }
+      .pv-prompt-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 600px) {
+      .pv-steps-grid { grid-template-columns: 1fr; }
+      .pv-shortcuts-grid { grid-template-columns: 1fr; }
+      .pv-emergency-card { padding: 20px; }
+    }
+
+    @media print {
+      body { background: #fff !important; color: #111 !important; }
+      header, footer, .mia-hud-bar, .pv-hero, #prompt-vault, #free-alternatives, #shortcuts-sheet, .pv-toast, .v3-ad-slot { display: none !important; }
+      .pv-emergency-card { background: #fff !important; border: 2px solid #dc2626 !important; color: #111 !important; box-shadow: none !important; }
+      .pv-step { background: #fff !important; border: 1px solid #999 !important; color: #111 !important; }
+      .pv-step h3, .pv-step p, .pv-hotlines { color: #111 !important; }
+      .pv-steps-grid { grid-template-columns: 1fr !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="Mia AI Academy" />
+        <span>Mia AI Academy</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html" data-i18n="navHome">Home</a>
+        <a href="academy.html" data-i18n="navAcademy">Academy</a>
+        <a class="active" href="prompts.html" data-i18n="navPrompts">Prompt Vault</a>
+        <a href="scam-shield.html" data-i18n="navScam">Scam Shield</a>
+        <a href="apps.html" data-i18n="navApps">Free Apps</a>
+        <a href="community.html" data-i18n="navCommunity">Community</a>
+      </nav>
+      <a class="v3-live" href="https://www.youtube.com/@MiaAiVirtual" target="_blank" rel="noopener" data-i18n="navLive">Live · 22:00</a>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <!-- MIA.OS v4.0 HUD BAR -->
+    <div class="mia-hud-bar" role="status" aria-label="MiaOS Prompt Vault Status">
+      <div class="mia-hud-left">
+        <span class="mia-hud-dot" aria-hidden="true"></span>
+        <span class="mia-hud-os">MIA.OS v4.0</span>
+        <span class="mia-hud-sep" aria-hidden="true">·</span>
+        <span data-i18n="hudVault">PROMPT VAULT &amp; CHEAT SHEETS</span>
+        <span class="mia-hud-sep" aria-hidden="true">·</span>
+        <span class="mia-hud-pill-ok" data-i18n="hudFree">100% FREE FOREVER</span>
+      </div>
+      <div class="mia-hud-right">
+        <span data-i18n="hudBookmark">BOOKMARK THIS PAGE</span>
+        <strong class="mia-hud-live-time">Ctrl+D</strong>
+      </div>
+    </div>
+
+    <!-- HERO -->
+    <section class="pv-hero">
+      <div>
+        <div class="pv-lang-bar">
+          <div class="v3-kicker" style="margin:0;" data-i18n="heroKicker">Goldmine Resource · EN &amp; PT-PT</div>
+          <div class="pv-lang-toggle" role="group" aria-label="Language Switcher">
+            <button type="button" class="pv-lang-btn active" id="btn-lang-en" aria-pressed="true">🇬🇧 English</button>
+            <button type="button" class="pv-lang-btn" id="btn-lang-pt" aria-pressed="false">🇵🇹 Português (PT)</button>
+          </div>
+        </div>
+
+        <h1 class="v3-h1" data-i18n-html="heroTitle">
+          AI Prompt Vault &amp; <span class="v3-grad">Everyday Tech Cheat Sheets</span>
+        </h1>
+        <p class="v3-sub" style="margin-top:14px;" data-i18n="heroSub">
+          Everything worth bookmarking in one clean, zero-paywall page: 32 ready-to-paste AI prompts, 16 free alternatives to expensive subscriptions, an emergency 5-minute scam card, and 18 power-user shortcuts.
+        </p>
+
+        <div class="pv-quick-jumps">
+          <a class="pv-jump-pill" href="#prompt-vault" data-i18n="jumpPrompts">⚡ 32 AI Prompts</a>
+          <a class="pv-jump-pill" href="#free-alternatives" data-i18n="jumpAlts">💸 Free Alternatives</a>
+          <a class="pv-jump-pill" href="#scam-emergency" data-i18n="jumpScam">🚨 5-Min Scam Card</a>
+          <a class="pv-jump-pill" href="#shortcuts-sheet" data-i18n="jumpShortcuts">⌨️ 18 Shortcuts</a>
+        </div>
+      </div>
+
+      <aside class="pv-hero-card" aria-label="Vault Highlights">
+        <div style="font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan-bright);" data-i18n="cardLabel">Inside This Bookmark</div>
+        <div class="pv-hero-metrics">
+          <div class="pv-metric">
+            <strong>32</strong>
+            <span data-i18n="mPrompts">Copy-Paste AI Prompts</span>
+          </div>
+          <div class="pv-metric">
+            <strong class="green">16+</strong>
+            <span data-i18n="mAlts">Free Tool Swaps</span>
+          </div>
+          <div class="pv-metric">
+            <strong class="pink">5 Min</strong>
+            <span data-i18n="mScam">Scam Emergency Plan</span>
+          </div>
+          <div class="pv-metric">
+            <strong class="gold">18</strong>
+            <span data-i18n="mShortcuts">Power Shortcuts</span>
+          </div>
+        </div>
+        <p style="margin-top:14px;font-size:13px;color:var(--muted);line-height:1.5;" data-i18n="cardTip">
+          Works with ChatGPT, Claude, Gemini &amp; local AI. Just click Copy, replace the [BRACKETS], and paste.
+        </p>
+      </aside>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 1: 32 REAL-LIFE COPY-PASTE AI PROMPTS
+         ==================================================================== -->
+    <section class="v3-sec" id="prompt-vault">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker" data-i18n="s1Kicker">Section 01 · Copy-Paste Templates</div>
+          <h2 class="v3-h2" data-i18n="s1Title">32 Real-Life AI Prompts That Actually Work</h2>
+        </div>
+        <p class="v3-sub" data-i18n="s1Sub">Filter by life area or search any keyword. Highlighted [BRACKETS] show exactly what to swap with your own details.</p>
+      </div>
+
+      <div class="pv-controls">
+        <div class="pv-search-row">
+          <div class="pv-search-wrap">
+            <span class="pv-search-icon" aria-hidden="true">🔍</span>
+            <input type="search" id="prompt-search" class="pv-search" autocomplete="off" placeholder="Search 32 prompts (e.g. email, Excel, contract, CV, meal, video)..." aria-label="Search AI prompts" />
+          </div>
+          <div class="pv-count-pill" id="prompt-count">32 / 32 prompts</div>
+        </div>
+        <div class="pv-tabs" id="prompt-tabs" role="tablist" aria-label="Prompt Categories"></div>
+      </div>
+
+      <div class="pv-prompt-grid" id="prompt-grid"></div>
+    </section>
+
+    <!-- AdSense Slot Ready -->
+    <section class="v3-ad-slot" id="adsense-slot-prompts" aria-label="Sponsored"></section>
+
+    <!-- ====================================================================
+         SECTION 2: STOP PAYING SUBSCRIPTIONS — FREE ALTERNATIVES
+         ==================================================================== -->
+    <section class="v3-sec" id="free-alternatives">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker" style="color:var(--green);" data-i18n="s2Kicker">Section 02 · Stop Paying Subscriptions</div>
+          <h2 class="v3-h2" data-i18n="s2Title">Free, Trusted Alternatives to Expensive Software</h2>
+        </div>
+        <div class="pv-savings-banner" data-i18n="s2Savings">💰 Potential Savings: €1,500+ / year</div>
+      </div>
+
+      <div class="pv-controls">
+        <div class="pv-search-row">
+          <div class="pv-search-wrap">
+            <span class="pv-search-icon" aria-hidden="true">💸</span>
+            <input type="search" id="alt-search" class="pv-search" autocomplete="off" placeholder="Search paid software (e.g. Photoshop, Office, Acrobat, Canva, 1Password)..." aria-label="Search free alternatives" />
+          </div>
+          <div class="pv-count-pill" id="alt-count">16 / 16 tools</div>
+        </div>
+        <div class="pv-tabs" id="alt-tabs" role="tablist" aria-label="Software Categories"></div>
+      </div>
+
+      <div class="pv-table-wrap">
+        <table class="pv-table" aria-label="Free software alternatives table">
+          <thead>
+            <tr>
+              <th data-i18n="thPaid">Paid Software</th>
+              <th data-i18n="thFree">100% Free Alternative</th>
+              <th data-i18n="thPlat">Platform</th>
+              <th data-i18n="thWhy">Why People Switch</th>
+            </tr>
+          </thead>
+          <tbody id="alt-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 3: EMERGENCY 5-MINUTE SCAM ACTION CARD
+         ==================================================================== -->
+    <section class="v3-sec" id="scam-emergency">
+      <div class="pv-emergency-card">
+        <div class="pv-emergency-head">
+          <div>
+            <span class="pv-alert-pill" data-i18n="s3Badge">🚨 Emergency 5-Minute Action Card</span>
+            <h2 class="v3-h2" style="margin-top:10px;" data-i18n="s3Title">Clicked a Link, Gave Your Card, or Sent MB WAY?</h2>
+            <p class="v3-sub" style="margin-top:8px;max-width:740px;" data-i18n="s3Sub">
+              Take one deep breath — fast, calm action in the first 5 minutes can stop almost all damage. Follow these 5 steps in exact order.
+            </p>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="v3-btn v3-btn-amber" href="scam-shield.html" data-i18n="s3Cta">🛡️ Open Scam Shield &rarr;</a>
+            <button type="button" class="v3-btn v3-btn-ghost" id="btn-print-card" data-i18n="s3Print">🖨️ Print Card</button>
+          </div>
+        </div>
+
+        <div class="pv-steps-grid" id="emergency-steps"></div>
+
+        <div class="pv-emergency-foot">
+          <div class="pv-hotlines" data-i18n-html="s3Hotlines">
+            <strong>Portugal Quick Contacts:</strong> Bank 24h Line (on the back of your card) · <strong>Polícia Judiciária / MAI Online:</strong> queixaselectronicas.mai.gov.pt · <strong>CNCS:</strong> cert.pt
+          </div>
+          <a class="v3-btn v3-btn-primary" href="scam-shield.html" data-i18n="s3Analyze">Analyze Suspicious Message Now &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         SECTION 4: 18 ESSENTIAL WINDOWS, MAC & BROWSER SHORTCUTS
+         ==================================================================== -->
+    <section class="v3-sec" id="shortcuts-sheet">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker" style="color:var(--gold);" data-i18n="s4Kicker">Section 04 · Instant Power-User Cheat Sheet</div>
+          <h2 class="v3-h2" data-i18n="s4Title">18 Windows, Mac &amp; Browser Shortcuts Everyone Should Know</h2>
+        </div>
+        <p class="v3-sub" data-i18n="s4Sub">Master just 5 of these and you will save hours every single month.</p>
+      </div>
+
+      <div class="pv-controls" style="padding:14px 18px;">
+        <div class="pv-tabs" id="shortcut-tabs" role="tablist" aria-label="Shortcut Platform Filter"></div>
+      </div>
+
+      <div class="pv-shortcuts-grid" id="shortcuts-grid"></div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="v3-footer-links">
+      <a href="index.html" data-i18n="navHome">Home</a>
+      <a href="academy.html" data-i18n="navAcademy">Academy</a>
+      <a href="prompts.html" data-i18n="navPrompts">Prompt Vault</a>
+      <a href="scam-shield.html" data-i18n="navScam">Scam Shield</a>
+      <a href="apps.html" data-i18n="navApps">Free Apps</a>
+      <a href="community.html" data-i18n="navCommunity">Community</a>
+      <a href="kits.html" data-i18n="navVault">Free Vault</a>
+      <a href="about.html" data-i18n="navAbout">About</a>
+      <a href="contact.html" data-i18n="navContact">Contact</a>
+      <a href="privacy.html" data-i18n="navPrivacy">Privacy Policy</a>
+      <a href="terms.html" data-i18n="navTerms">Terms of Use</a>
+    </div>
+    <p data-i18n="footerTag">Mia AI Academy &amp; Community Hub · 100% Free Forever · Learn AI, Stay Safe Online &amp; Create Without Limits</p>
+  </footer>
+
+  <div class="pv-toast" id="pv-toast" role="status" aria-live="polite">✓ Prompt copied!</div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ======================================================================
+     * UI COPY (EN & PT-PT)
+     * ====================================================================== */
+    const UI = {
+      en: {
+        navHome: 'Home', navAcademy: 'Academy', navPrompts: 'Prompt Vault', navScam: 'Scam Shield',
+        navApps: 'Free Apps', navCommunity: 'Community', navVault: 'Free Vault', navLive: 'Live · 22:00',
+        navAbout: 'About', navContact: 'Contact', navPrivacy: 'Privacy Policy', navTerms: 'Terms of Use',
+        hudVault: 'PROMPT VAULT & CHEAT SHEETS', hudFree: '100% FREE FOREVER', hudBookmark: 'BOOKMARK THIS PAGE',
+        heroKicker: 'Goldmine Resource · EN & PT-PT',
+        heroTitle: 'AI Prompt Vault &amp; <span class="v3-grad">Everyday Tech Cheat Sheets</span>',
+        heroSub: 'Everything worth bookmarking in one clean, zero-paywall page: 32 ready-to-paste AI prompts, 16 free alternatives to expensive subscriptions, an emergency 5-minute scam card, and 18 power-user shortcuts.',
+        jumpPrompts: '⚡ 32 AI Prompts', jumpAlts: '💸 Free Alternatives', jumpScam: '🚨 5-Min Scam Card', jumpShortcuts: '⌨️ 18 Shortcuts',
+        cardLabel: 'Inside This Bookmark', mPrompts: 'Copy-Paste AI Prompts', mAlts: 'Free Tool Swaps',
+        mScam: 'Scam Emergency Plan', mShortcuts: 'Power Shortcuts',
+        cardTip: 'Works with ChatGPT, Claude, Gemini & local AI. Just click Copy, replace the [BRACKETS], and paste.',
+        s1Kicker: 'Section 01 · Copy-Paste Templates', s1Title: '32 Real-Life AI Prompts That Actually Work',
+        s1Sub: 'Filter by life area or search any keyword. Highlighted [BRACKETS] show exactly what to swap with your own details.',
+        promptSearchPh: 'Search 32 prompts (e.g. email, Excel, contract, CV, meal, video)...',
+        whenLabel: 'When to use:', worksWith: 'Works in ChatGPT · Claude · Gemini',
+        copyBtn: '📋 Copy Prompt', copiedBtn: '✓ Copied!', toastCopied: '✓ Prompt copied! Replace the [BRACKETS] and paste.',
+        emptyPrompts: 'No prompts match your search. Try a different keyword or switch back to "All".',
+        s2Kicker: 'Section 02 · Stop Paying Subscriptions', s2Title: 'Free, Trusted Alternatives to Expensive Software',
+        s2Savings: '💰 Potential Savings: €1,500+ / year',
+        altSearchPh: 'Search paid software (e.g. Photoshop, Office, Acrobat, Canva, 1Password)...',
+        thPaid: 'Paid Software', thFree: '100% Free Alternative', thPlat: 'Platform', thWhy: 'Why People Switch',
+        emptyAlts: 'No matching tools found. Try clearing your search.',
+        s3Badge: '🚨 Emergency 5-Minute Action Card',
+        s3Title: 'Clicked a Link, Gave Your Card, or Sent MB WAY?',
+        s3Sub: 'Take one deep breath — fast, calm action in the first 5 minutes can stop almost all damage. Follow these 5 steps in exact order.',
+        s3Cta: '🛡️ Open Scam Shield →', s3Print: '🖨️ Print Card',
+        s3Hotlines: '<strong>Portugal Quick Contacts:</strong> Bank 24h Line (on the back of your card) · <strong>Polícia Judiciária / MAI Online:</strong> queixaselectronicas.mai.gov.pt · <strong>CNCS:</strong> cert.pt',
+        s3Analyze: 'Analyze Suspicious Message Now →',
+        s4Kicker: 'Section 04 · Instant Power-User Cheat Sheet',
+        s4Title: '18 Windows, Mac & Browser Shortcuts Everyone Should Know',
+        s4Sub: 'Master just 5 of these and you will save hours every single month.',
+        winLabel: 'Windows', macLabel: 'macOS',
+        footerTag: 'Mia AI Academy & Community Hub · 100% Free Forever · Learn AI, Stay Safe Online & Create Without Limits',
+        countPrompts: (n, total) => `${n} / ${total} prompts`,
+        countAlts: (n, total) => `${n} / ${total} tools`
+      },
+      pt: {
+        navHome: 'Início', navAcademy: 'Academia', navPrompts: 'Cofre de Prompts', navScam: 'Escudo Anti-Burla',
+        navApps: 'Apps Grátis', navCommunity: 'Comunidade', navVault: 'Cofre Grátis', navLive: 'Direto · 22:00',
+        navAbout: 'Sobre', navContact: 'Contacto', navPrivacy: 'Política de Privacidade', navTerms: 'Termos de Utilização',
+        hudVault: 'COFRE DE PROMPTS & CÁBULAS TECH', hudFree: '100% GRÁTIS PARA SEMPRE', hudBookmark: 'GUARDA NOS FAVORITOS',
+        heroKicker: 'Recurso de Ouro · EN & PT-PT',
+        heroTitle: 'Cofre de Prompts de IA &amp; <span class="v3-grad">Cábulas Tech do Dia-a-Dia</span>',
+        heroSub: 'Tudo o que vale a pena guardar nos favoritos numa só página 100% gratuita: 32 prompts prontos a copiar, 16 alternativas grátis a subscrições caras, cartão de emergência anti-burla de 5 minutos e 18 atalhos essenciais.',
+        jumpPrompts: '⚡ 32 Prompts de IA', jumpAlts: '💸 Alternativas Grátis', jumpScam: '🚨 Cartão Anti-Burla', jumpShortcuts: '⌨️ 18 Atalhos',
+        cardLabel: 'O Que Encontras Aqui', mPrompts: 'Prompts Prontos a Copiar', mAlts: 'Trocas por Apps Grátis',
+        mScam: 'Plano Anti-Burla', mShortcuts: 'Atalhos Essenciais',
+        cardTip: 'Funciona no ChatGPT, Claude, Gemini e IA local. Clica em Copiar, substitui os [PARÊNTESES] e cola.',
+        s1Kicker: 'Secção 01 · Modelos Prontos a Colar', s1Title: '32 Prompts de IA para a Vida Real que Funcionam Mesmo',
+        s1Sub: 'Filtra por categoria ou pesquisa qualquer palavra-chave. Os [PARÊNTESES] destacados mostram exatamente o que deves adaptar.',
+        promptSearchPh: 'Pesquisar 32 prompts (ex: email, Excel, contrato, CV, jantar, vídeo)...',
+        whenLabel: 'Quando usar:', worksWith: 'Funciona no ChatGPT · Claude · Gemini',
+        copyBtn: '📋 Copiar Prompt', copiedBtn: '✓ Copiado!', toastCopied: '✓ Prompt copiado! Substitui os [PARÊNTESES] e cola na IA.',
+        emptyPrompts: 'Nenhum prompt encontrado para essa pesquisa. Tenta outra palavra ou seleciona "Todos".',
+        s2Kicker: 'Secção 02 · Chega de Pagar Subscrições', s2Title: 'Alternativas Grátis e de Confiança a Software Pago',
+        s2Savings: '💰 Poupança Potencial: +1.500 € / ano',
+        altSearchPh: 'Pesquisar software pago (ex: Photoshop, Office, Acrobat, Canva, 1Password)...',
+        thPaid: 'Software Pago', thFree: 'Alternativa 100% Grátis', thPlat: 'Plataforma', thWhy: 'Porque Vale a Pena Trocar',
+        emptyAlts: 'Nenhuma ferramenta encontrada. Limpa a pesquisa para ver todas.',
+        s3Badge: '🚨 Cartão de Emergência — 5 Minutos',
+        s3Title: 'Clicaste num Link, Deste o Cartão ou Enviaste MB WAY?',
+        s3Sub: 'Respira fundo — agir rápido e com calma nos primeiros 5 minutos trava quase todo o prejuízo. Segue estes 5 passos pela ordem exata.',
+        s3Cta: '🛡️ Abrir Scam Shield →', s3Print: '🖨️ Imprimir Cartão',
+        s3Hotlines: '<strong>Contactos Rápidos em Portugal:</strong> Linha 24h do teu Banco (verso do cartão) · <strong>Queixa Eletrónica MAI / PJ:</strong> queixaselectronicas.mai.gov.pt · <strong>CNCS:</strong> cert.pt',
+        s3Analyze: 'Analisar Mensagem Suspeita Agora →',
+        s4Kicker: 'Secção 04 · Cábula Instantânea de Produtividade',
+        s4Title: '18 Atalhos de Windows, Mac e Browser que Todos Deviam Saber',
+        s4Sub: 'Domina apenas 5 destes atalhos e vais poupar horas todos os meses.',
+        winLabel: 'Windows', macLabel: 'macOS',
+        footerTag: 'Mia AI Academy & Comunidade · 100% Grátis para Sempre · Aprende IA, Protege-te Online e Cria Sem Limites',
+        countPrompts: (n, total) => `${n} / ${total} prompts`,
+        countAlts: (n, total) => `${n} / ${total} ferramentas`
+      }
+    };
+
+    /* ======================================================================
+     * SECTION 1 DATA: 32 REAL-LIFE COPY-PASTE AI PROMPTS (EN + PT-PT)
+     * ====================================================================== */
+    const PROMPT_CATS = [
+      { id: 'all', icon: '✨', en: 'All', pt: 'Todos' },
+      { id: 'work', icon: '💼', en: 'Work & Emails', pt: 'Trabalho & Emails' },
+      { id: 'study', icon: '🎓', en: 'Study & Learning', pt: 'Estudo & Aprender' },
+      { id: 'money', icon: '💶', en: 'Money & Contracts', pt: 'Dinheiro & Contratos' },
+      { id: 'coding', icon: '💻', en: 'Coding & Excel', pt: 'Código & Excel' },
+      { id: 'life', icon: '🏡', en: 'Everyday Life', pt: 'Dia-a-Dia' },
+      { id: 'creative', icon: '🎬', en: 'Creativity & Video', pt: 'Criatividade & Vídeo' }
+    ];
+
+    const PROMPTS = [
+      // WORK & EMAILS (6)
+      {
+        cat: 'work',
+        en: {
+          title: 'Polite "No" Without Burning Bridges',
+          when: 'Declining extra work, a meeting, or a favor while staying warm and professional.',
+          text: 'Write a short, warm, and firm email declining [REQUEST OR INVITATION] because of [BRIEF REASON / CURRENT PRIORITIES]. Keep it under 100 words, sound respectful without over-apologizing, and offer [OPTIONAL ALTERNATIVE OR "no alternative"]. Tone: [FRIENDLY / PROFESSIONAL].'
+        },
+        pt: {
+          title: 'Dizer "Não" com Educação Sem Estragar Relações',
+          when: 'Recusar trabalho extra, uma reunião ou um favor mantendo a simpatia e o profissionalismo.',
+          text: 'Escreve um email curto, educado e firme em português de Portugal a recusar [PEDIDO OU CONVITE] devido a [MOTIVO BREVE / PRIORIDADES ATUAIS]. Mantém abaixo de 100 palavras, sem pedir desculpa em excesso, e sugere [ALTERNATIVA OPCIONAL OU "sem alternativa"]. Tom: [CORDIAL / PROFISSIONAL].'
+        }
+      },
+      {
+        cat: 'work',
+        en: {
+          title: 'Turn Messy Meeting Notes Into Action Items',
+          when: 'Right after a call when your notes are chaotic and everyone needs clear next steps.',
+          text: 'Turn the messy meeting notes below into a clean recap with 3 sections: 1) Key Decisions Made, 2) Action Items table (Owner | Task | Deadline), and 3) Open Questions. Keep it concise enough to paste into Slack or email.\n\nNotes:\n[PASTE RAW NOTES HERE]'
+        },
+        pt: {
+          title: 'Transformar Notas Caóticas de Reunião em Tarefas',
+          when: 'Logo após uma chamada quando tens apontamentos soltos e precisas de passos claros.',
+          text: 'Transforma as notas de reunião abaixo num resumo limpo em português de Portugal com 3 secções: 1) Decisões Tomadas, 2) Tabela de Ações (Responsável | Tarefa | Prazo) e 3) Questões em Aberto. Mantém curto para colar diretamente num email.\n\nNotas:\n[COLA AQUI AS NOTAS]'
+        }
+      },
+      {
+        cat: 'work',
+        en: {
+          title: 'ATS-Friendly CV & Cover Letter Tailor',
+          when: 'Applying to a specific job and wanting your experience to match the listing honestly.',
+          text: 'Act as a senior recruiter. Compare my CV with the job description below. 1) List the top 8 keywords I am missing, 2) Rewrite my top 5 bullet points using measurable results without inventing facts, and 3) Draft a 150-word human-sounding cover email.\n\nJob Description: [PASTE JOB AD]\nMy CV: [PASTE CV]'
+        },
+        pt: {
+          title: 'Adaptar CV e Carta de Apresentação à Vaga (ATS)',
+          when: 'Candidaturas a emprego em que queres destacar a tua experiência real para passar nos filtros.',
+          text: 'Atua como recrutador sénior. Compara o meu CV com o anúncio de emprego abaixo. 1) Lista as 8 palavras-chave que me faltam, 2) Reescreve os meus 5 pontos principais com foco em resultados reais sem inventar factos e 3) Escreve um email de candidatura humano de 150 palavras em PT-PT.\n\nAnúncio: [COLA O ANÚNCIO]\nO meu CV: [COLA O TEU CV]'
+        }
+      },
+      {
+        cat: 'work',
+        en: {
+          title: 'Calm Down an Angry Client or Boss Email',
+          when: 'You received a tense message and want to reply calmly, clearly, and protect yourself.',
+          text: 'I received this tense message: "[PASTE MESSAGE]". Help me write a calm, de-escalating reply that acknowledges their frustration without taking unfair blame, states the exact facts: [YOUR FACTS], and proposes this clear next step: [PROPOSED SOLUTION]. Keep it under 120 words.'
+        },
+        pt: {
+          title: 'Responder com Calma a um Email Tenso ou Reclamação',
+          when: 'Recebeste uma mensagem agressiva e queres responder com serenidade, clareza e firmeza.',
+          text: 'Recebi esta mensagem tensa: "[COLA A MENSAGEM]". Ajuda-me a escrever uma resposta calma em PT-PT que reconheça a frustração sem assumir culpas injustas, apresente os factos: [OS TEUS FACTOS] e proponha o próximo passo: [SOLUÇÃO PROPOSTA]. Máximo 120 palavras.'
+        }
+      },
+      {
+        cat: 'work',
+        en: {
+          title: 'Zero-Awkwardness Follow-Up After Silence',
+          when: 'Someone ghosted your quote, application, or proposal and you need a crisp nudge.',
+          text: 'Write a 3-sentence follow-up email to [NAME/COMPANY] about [TOPIC SENT ON DATE]. Make it polite, zero guilt-tripping, and end with an easy yes/no question so they can reply in 10 seconds.'
+        },
+        pt: {
+          title: 'Email de Follow-Up Sem Ser Chato Após Silêncio',
+          when: 'Enviaste um orçamento, proposta ou candidatura e ninguém respondeu.',
+          text: 'Escreve um email de follow-up de apenas 3 frases em PT-PT para [NOME/EMPRESA] sobre [ASSUNTO ENVIADO NA DATA]. Deve ser leve, simpático, sem pressionar e terminar com uma pergunta simples de sim/não fácil de responder em 10 segundos.'
+        }
+      },
+      {
+        cat: 'work',
+        en: {
+          title: 'Executive Summary in 5 Bullet Points',
+          when: 'You have a 10-page report, PDF, or long email thread and need the core truth fast.',
+          text: 'Summarize the text below into: 1) One-sentence bottom line, 2) Top 5 key takeaways (max 15 words each), 3) Any hidden risks or deadlines mentioned.\n\nText:\n[PASTE DOCUMENT OR EMAIL THREAD]'
+        },
+        pt: {
+          title: 'Resumo Executivo em 5 Pontos-Chave',
+          when: 'Tens um relatório gigante, PDF ou troca longa de emails e precisas do essencial já.',
+          text: 'Resume o texto abaixo em português de Portugal em: 1) A conclusão principal numa só frase, 2) Os 5 pontos-chave (máximo 15 palavras cada) e 3) Quaisquer riscos, custos ou prazos escondidos.\n\nTexto:\n[COLA O DOCUMENTO OU EMAILS]'
+        }
+      },
+
+      // STUDY & LEARNING (5)
+      {
+        cat: 'study',
+        en: {
+          title: 'Explain Anything Simply (Feynman Technique)',
+          when: 'A topic feels confusing or full of jargon and you want it to finally click.',
+          text: 'Explain [COMPLEX TOPIC] to me as if I am a smart 12-year-old. Use one everyday real-life analogy, avoid jargon (or define it in 5 words), and finish with 3 quick questions to test if I truly understood it.'
+        },
+        pt: {
+          title: 'Explicar Qualquer Tema de Forma Simples (Feynman)',
+          when: 'Um tema parece complicado ou cheio de termos técnicos e queres percebê-lo de vez.',
+          text: 'Explica-me [TEMA COMPLEXO] em português de Portugal como se eu tivesse 12 anos. Usa uma analogia do dia-a-dia, evita jargão técnico (ou traduz em 5 palavras) e termina com 3 perguntas rápidas para testar se percebi mesmo.'
+        }
+      },
+      {
+        cat: 'study',
+        en: {
+          title: 'Turn Study Notes Into a Quiz & Flashcards',
+          when: 'Preparing for a test or certification and wanting active recall instead of passive reading.',
+          text: 'Using ONLY the study notes below, create: 1) 10 flashcard Q&A pairs, and 2) 5 tricky multiple-choice exam questions with the correct answer and a 1-sentence explanation hidden at the bottom.\n\nNotes:\n[PASTE STUDY NOTES]'
+        },
+        pt: {
+          title: 'Transformar Apontamentos em Quiz e Flashcards',
+          when: 'A estudar para um exame ou frequência e queres testar a memória de forma ativa.',
+          text: 'Usando APENAS os apontamentos abaixo, cria em PT-PT: 1) 10 cartões de pergunta/resposta (flashcards) e 2) 5 perguntas difíceis de escolha múltipla com as respostas certas e explicação de 1 frase apenas no final.\n\nApontamentos:\n[COLA OS APONTAMENTOS]'
+        }
+      },
+      {
+        cat: 'study',
+        en: {
+          title: 'Realistic 7-Day Exam or Skill Study Plan',
+          when: 'You have limited hours per day and need a structured schedule you will actually follow.',
+          text: 'Build a realistic [NUMBER]-day study plan to learn [SUBJECT OR EXAM]. I have [HOURS PER DAY] available and my current level is [BEGINNER / INTERMEDIATE]. Break each day into: 20% theory, 60% hands-on practice, and 20% self-testing.'
+        },
+        pt: {
+          title: 'Plano de Estudo Realista de 7 Dias',
+          when: 'Tens poucas horas livres por dia e precisas de um plano estruturado que consigas cumprir.',
+          text: 'Cria um plano de estudo realista de [NÚMERO] dias em PT-PT para aprender [MATÉRIA OU EXAME]. Tenho [HORAS POR DIA] disponíveis e o meu nível atual é [INICIANTE / INTERMÉDIO]. Divide cada dia em: 20% teoria, 60% prática e 20% autoavaliação.'
+        }
+      },
+      {
+        cat: 'study',
+        en: {
+          title: 'Interactive Language Conversation Partner',
+          when: 'Practicing English, Spanish, French, or German without embarrassment.',
+          text: 'Act as a friendly native [TARGET LANGUAGE] speaker at [LEVEL: A2/B1/B2]. Roleplay this scenario with me: [ORDERING AT A CAFÉ / JOB INTERVIEW / HOTEL CHECK-IN]. Reply in [TARGET LANGUAGE] (max 2 sentences), wait for my answer, and gently correct my mistakes at the end of each turn.'
+        },
+        pt: {
+          title: 'Parceiro de Conversação para Praticar Línguas',
+          when: 'Queres treinar inglês, espanhol, francês ou alemão sem vergonha e com correções úteis.',
+          text: 'Atua como um falante nativo simpático de [IDIOMA] no nível [A2/B1/B2]. Faz roleplay comigo neste cenário: [PEDIR NUM CAFÉ / ENTREVISTA DE EMPREGO / AEROPORTO]. Responde em [IDIOMA] (máximo 2 frases), espera pela minha resposta e corrige os meus erros em português de forma gentil.'
+        }
+      },
+      {
+        cat: 'study',
+        en: {
+          title: 'Paper / Textbook Chapter Simplifier',
+          when: 'Reading dense academic or technical material and needing a clear mental map.',
+          text: 'Break down the chapter/article below into: 1) Core thesis in 2 sentences, 2) Key concepts & definitions, 3) Real-world examples, and 4) What a professor or interviewer is most likely to ask about this.\n\nContent:\n[PASTE TEXT]'
+        },
+        pt: {
+          title: 'Descomplicar Artigos Científicos ou Capítulos Densos',
+          when: 'Estás a ler um texto académico pesado e precisas de um mapa mental claro.',
+          text: 'Desmonta o capítulo ou artigo abaixo em PT-PT em: 1) Ideia central em 2 frases, 2) Conceitos-chave e definições, 3) Exemplos reais e 4) O que um professor tem mais probabilidade de perguntar no exame.\n\nTexto:\n[COLA O TEXTO]'
+        }
+      },
+
+      // MONEY & CONTRACTS (5)
+      {
+        cat: 'money',
+        en: {
+          title: 'Red-Flag Contract & Lease Scanner',
+          when: 'Before signing a rental lease, freelance contract, gym membership, or terms of service.',
+          text: 'Review the contract below in plain English (not legal advice). Highlight: 1) Hidden fees or auto-renewal traps, 2) Penalty or cancellation clauses, 3) Unfair one-sided obligations, and 4) 3 specific questions I should ask before signing.\n\nContract:\n[PASTE CONTRACT TEXT]'
+        },
+        pt: {
+          title: 'Detetor de Armadilhas em Contratos e Arrendamentos',
+          when: 'Antes de assinar um contrato de arrendamento, ginásio, telecomunicações ou prestação de serviços.',
+          text: 'Analisa o contrato abaixo em linguagem simples de PT-PT (nota: não substitui um advogado). Destaca: 1) Taxas escondidas ou renovações automáticas, 2) Cláusulas de fidelização ou penalizações, 3) Obrigações desequilibradas e 4) 3 perguntas que devo fazer antes de assinar.\n\nContrato:\n[COLA O TEXTO DO CONTRATO]'
+        }
+      },
+      {
+        cat: 'money',
+        en: {
+          title: 'Negotiate a Lower Monthly Bill (Phone / Internet)',
+          when: 'Your loyalty period is ending or your monthly bill jumped and you want a retention discount.',
+          text: 'Write a polite, confident phone script and email to [PROVIDER NAME] to lower my [INTERNET/MOBILE/INSURANCE] bill from [CURRENT PRICE] to around [TARGET PRICE]. I have been a customer for [YEARS] and saw [COMPETITOR OFFER]. Include calm responses if they first say no.'
+        },
+        pt: {
+          title: 'Baixar a Fatura da Net, Telemóvel ou Seguro',
+          when: 'A fidelização está a acabar ou a mensalidade subiu e queres negociar com a linha de retenção.',
+          text: 'Cria um guião de chamada e um email firme mas educado em PT-PT para a [OPERADORA/SEGURADORA] baixar a minha fatura de [PREÇO ATUAL] para cerca de [PREÇO ALVO]. Sou cliente há [ANOS] e vi [OFERTA DA CONCORRÊNCIA]. Inclui respostas calmas caso digam "não" à primeira.'
+        }
+      },
+      {
+        cat: 'money',
+        en: {
+          title: 'Salary Raise Negotiation Script',
+          when: 'Preparing for a performance review or asking for fair market compensation.',
+          text: 'Help me prepare a 3-minute script to ask for a [PERCENTAGE OR AMOUNT] raise as a [JOB TITLE]. My key wins over the past year are: [LIST 3 ACHIEVEMENTS]. Give me: 1) The opening pitch, 2) 3 likely objections from my manager + strong replies, and 3) A fallback option if budget is frozen.'
+        },
+        pt: {
+          title: 'Guião para Pedir Aumento Salarial com Segurança',
+          when: 'A preparar a avaliação anual ou uma conversa para atualizar o teu salário.',
+          text: 'Ajuda-me a preparar um guião de 3 minutos em PT-PT para pedir um aumento de [PERCENTAGEM OU VALOR] como [CARGO]. As minhas 3 maiores conquistas este ano foram: [LISTA 3 RESULTADOS]. Dá-me: 1) Abertura confiante, 2) 3 objeções prováveis + boas respostas e 3) Plano B se o orçamento estiver congelado.'
+        }
+      },
+      {
+        cat: 'money',
+        en: {
+          title: 'Monthly Budget Leak Finder (50/30/20 Audit)',
+          when: 'You want to see where money disappears every month without feeling judged.',
+          text: 'Analyze my monthly income of [NET INCOME] and expenses below using the 50/30/20 rule (Needs / Wants / Savings). Show my exact percentages, flag the top 3 money leaks, and suggest 3 painless cuts that save at least [SAVINGS GOAL] per month.\n\nExpenses:\n[LIST EXPENSES]'
+        },
+        pt: {
+          title: 'Raio-X ao Orçamento Mensal (Regra 50/30/20)',
+          when: 'Queres perceber para onde vai o dinheiro todos os meses e cortar desperdícios sem sofrer.',
+          text: 'Analisa o meu rendimento líquido mensal de [RENDIMENTO] e as despesas abaixo usando a regra 50/30/20 (Essenciais / Lazer / Poupança). Mostra as percentagens, identifica as 3 maiores fugas de dinheiro e sugere 3 cortes fáceis para poupar pelo menos [META] por mês.\n\nDespesas:\n[LISTA AS DESPESAS]'
+        }
+      },
+      {
+        cat: 'money',
+        en: {
+          title: 'Formal Consumer Complaint / Refund Letter',
+          when: 'A flight was delayed, a product arrived broken, or a service failed to deliver.',
+          text: 'Write a firm, formal consumer complaint letter to [COMPANY] regarding [ISSUE / ORDER # / DATE]. Clearly state the timeline, cite my right to a [REFUND / REPLACEMENT / COMPENSATION OF AMOUNT], set a reasonable [10-DAY] deadline to respond, and note that I will escalate to the consumer protection authority if unresolved.'
+        },
+        pt: {
+          title: 'Reclamação Formal ou Pedido de Reembolso (Livro de Reclamações)',
+          when: 'Um produto veio com defeito, um voo atrasou ou um serviço não cumpriu o prometido.',
+          text: 'Redige uma reclamação formal e firme em PT-PT dirigida à [EMPRESA] sobre [PROBLEMA / ENCOMENDA Nº / DATA]. Apresenta os factos por ordem cronológica, exige [REEMBOLSO / REPARAÇÃO / INDEMNIZAÇÃO DE VALOR], dá um prazo de [10 DIAS ÚTEIS] e indica que avançarei para o Livro de Reclamações / Centro de Arbitragem se não houver solução.'
+        }
+      },
+
+      // CODING & EXCEL (6)
+      {
+        cat: 'coding',
+        en: {
+          title: 'Excel & Google Sheets Formula Builder',
+          when: 'You know what you want the spreadsheet to calculate, but hate wrestling with formula syntax.',
+          text: 'Write an [EXCEL / GOOGLE SHEETS] formula that does the following: [DESCRIBE GOAL, e.g., sum column C only when column A is "Paid" and column B is in March]. Explain how the formula works in 2 simple lines and show how to avoid #N/A or #DIV/0! errors.'
+        },
+        pt: {
+          title: 'Gerador de Fórmulas de Excel e Google Sheets',
+          when: 'Sabes o que queres calcular na folha de cálculo mas não te lembras da sintaxe exata.',
+          text: 'Escreve uma fórmula para [EXCEL EM PORTUGUÊS / EXCEL EM INGLÊS / GOOGLE SHEETS] que faça o seguinte: [DESCREVE O OBJETIVO, ex: somar a coluna C apenas quando a coluna A diz "Pago"]. Explica em 2 linhas simples como funciona e como evitar erros #N/D ou #DIV/0!.'
+        }
+      },
+      {
+        cat: 'coding',
+        en: {
+          title: 'Debug Any Error Message Step-by-Step',
+          when: 'Your code, script, or app threw a cryptic error and you want the real root cause.',
+          text: 'I am using [LANGUAGE / FRAMEWORK]. I got this error:\n[PASTE ERROR MESSAGE]\n\nHere is the relevant code:\n[PASTE CODE]\n\nExplain in plain language: 1) Why this happened, 2) The exact minimal fix, and 3) How to prevent it next time.'
+        },
+        pt: {
+          title: 'Resolver Qualquer Mensagem de Erro Passo a Passo',
+          when: 'O teu código, script ou aplicação deu um erro estranho e queres perceber a causa real.',
+          text: 'Estou a usar [LINGUAGEM / FRAMEWORK] e recebi este erro:\n[COLA O ERRO]\n\nAqui está o código:\n[COLA O CÓDIGO]\n\nExplica em PT-PT simples: 1) Porque aconteceu, 2) A correção exata mais limpa e 3) Como evitar este erro no futuro.'
+        }
+      },
+      {
+        cat: 'coding',
+        en: {
+          title: 'Explain Unfamiliar Code Line by Line',
+          when: 'You inherited someone else’s script or found a snippet online and want to verify it is safe.',
+          text: 'Explain what this code does line by line in plain language. Also flag any potential bugs, security risks, or hidden side effects (like deleting files or sending data online).\n\nCode:\n[PASTE CODE]'
+        },
+        pt: {
+          title: 'Explicar Código Desconhecido Linha a Linha',
+          when: 'Encontraste um script na internet ou herdaste código de outra pessoa e queres garantir que é seguro.',
+          text: 'Explica em português simples o que este código faz linha a linha. Sinaliza também possíveis bugs, riscos de segurança ou efeitos escondidos (como apagar ficheiros ou enviar dados para fora).\n\nCódigo:\n[COLA O CÓDIGO]'
+        }
+      },
+      {
+        cat: 'coding',
+        en: {
+          title: 'Clean & Structure Messy Data Into a Table',
+          when: 'You copied chaotic text, addresses, or invoices and need clean CSV columns.',
+          text: 'Extract and clean the messy text below into a neat Markdown table AND a copy-ready CSV block with these exact columns: [COLUMN 1, COLUMN 2, COLUMN 3]. Standardize dates to YYYY-MM-DD and fix obvious typos without inventing missing values (use "N/A").\n\nData:\n[PASTE MESSY TEXT]'
+        },
+        pt: {
+          title: 'Limpar e Organizar Dados Caóticos numa Tabela CSV',
+          when: 'Copiaste texto desorganizado, moradas ou faturas e precisas de colunas limpas para Excel.',
+          text: 'Extrai e limpa o texto abaixo numa tabela organizada E num bloco CSV pronto a copiar com estas colunas exatas: [COLUNA 1, COLUNA 2, COLUNA 3]. Padroniza datas para AAAA-MM-DD e usa "N/A" se faltar algum dado sem inventar.\n\nDados:\n[COLA O TEXTO]'
+        }
+      },
+      {
+        cat: 'coding',
+        en: {
+          title: 'Safe Everyday Automation Script (Python / PowerShell)',
+          when: 'You want to batch-rename 200 files, resize images, or merge CSVs in 5 seconds.',
+          text: 'Write a clean, beginner-safe [PYTHON / POWERSHELL / BASH] script that [DESCRIBE TASK, e.g., renames all .jpg files in a folder by date]. Include a DRY_RUN = True safety mode by default so I can preview changes before anything is modified, plus step-by-step instructions to run it.'
+        },
+        pt: {
+          title: 'Script Seguro para Automatizar Tarefas Chatas',
+          when: 'Queres renomear 200 ficheiros, redimensionar fotos ou juntar CSVs em 5 segundos.',
+          text: 'Escreve um script simples e seguro em [PYTHON / POWERSHELL / BASH] que faça [DESCREVE A TAREFA, ex: renomear todos os .jpg de uma pasta por data]. Inclui um modo de simulação DRY_RUN = True por defeito para eu pré-visualizar antes de alterar qualquer ficheiro, e explica passo a passo como correr.'
+        }
+      },
+      {
+        cat: 'coding',
+        en: {
+          title: 'SQL Query Writer From Plain Language',
+          when: 'You need a clean SQL query with JOINs or GROUP BY without spending 30 minutes debugging.',
+          text: 'Write an optimized [POSTGRESQL / MYSQL / SQLITE] query for this question: [PLAIN LANGUAGE QUESTION]. Here are my table schemas: [TABLE_NAME(col1, col2, ...)]. Add brief inline comments explaining each JOIN or filter.'
+        },
+        pt: {
+          title: 'Gerador de Queries SQL a Partir de Português Simples',
+          when: 'Precisas de uma query SQL limpa com JOINs ou GROUP BY sem perder 30 minutos.',
+          text: 'Escreve uma query otimizada em [POSTGRESQL / MYSQL / SQLITE] para responder a: [PERGUNTA EM PORTUGUÊS]. Aqui estão as minhas tabelas: [TABELA(col1, col2, ...)]. Adiciona comentários breves em PT-PT a explicar cada JOIN ou filtro.'
+        }
+      },
+
+      // EVERYDAY LIFE (5)
+      {
+        cat: 'life',
+        en: {
+          title: 'Fridge-to-Dinner Meal Planner (Zero Waste)',
+          when: 'It is 7 PM, you do not want to order takeout, and you only have random ingredients.',
+          text: 'I have these ingredients in my kitchen: [LIST INGREDIENTS]. Suggest 3 quick, tasty dinners I can make in under [25 MINUTES] using mostly what I already have (max 2 pantry staples). Include step-by-step instructions and prep time for each.'
+        },
+        pt: {
+          title: 'Jantar Rápido com o Que Tens no Frigorífico',
+          when: 'São 19h30, não queres mandar vir comida e tens ingredientes soltos em casa.',
+          text: 'Tenho estes ingredientes em casa: [LISTA DE INGREDIENTES]. Sugere 3 jantares rápidos e saborosos em PT-PT que eu consiga fazer em menos de [25 MINUTOS] sem ir às compras. Inclui passos simples e tempo de preparação para cada um.'
+        }
+      },
+      {
+        cat: 'life',
+        en: {
+          title: 'Day-by-Day Travel Itinerary on a Real Budget',
+          when: 'Planning a weekend getaway or vacation without tourist traps or crazy schedules.',
+          text: 'Plan a realistic [NUMBER]-day itinerary for [DESTINATION] for [WHO: e.g., couple / family with kids / solo] on a [BUDGET LEVEL] budget in [MONTH]. Group spots by neighborhood to avoid wasting time in transit, include 1 local food pick per day, and avoid overrated tourist traps.'
+        },
+        pt: {
+          title: 'Roteiro de Viagem Dia-a-Dia com Orçamento Real',
+          when: 'A planear uma escapadinha ou férias sem armadilhas para turistas nem correrias.',
+          text: 'Cria um roteiro realista de [NÚMERO] dias para [DESTINO] para [CASAL / FAMÍLIA / SOZINHO] com orçamento [ECONÓMICO / MÉDIO] no mês de [MÊS]. Agrupa locais por zona para não perder tempo em transportes, sugere 1 restaurante local por dia e evita armadilhas turísticas.'
+        }
+      },
+      {
+        cat: 'life',
+        en: {
+          title: 'Tough Conversation Prep & Roleplay',
+          when: 'Setting a boundary with a neighbor, family member, roommate, or friend.',
+          text: 'I need to have a difficult conversation with [RELATIONSHIP] about [ISSUE]. My goal is to stay kind, clear, and firm without starting a fight. Give me: 1) A gentle opening sentence, 2) How to state my boundary using "I" statements, and 3) A calm reply if they get defensive.'
+        },
+        pt: {
+          title: 'Preparar uma Conversa Difícil com Calma',
+          when: 'Precisas de definir limites com um vizinho, familiar, colega de casa ou amigo.',
+          text: 'Preciso de ter uma conversa difícil com [RELAÇÃO] sobre [ASSUNTO]. Quero ser claro, firme e educado sem começar uma discussão. Dá-me em PT-PT: 1) Uma frase calma para abrir a conversa, 2) Como explicar o meu limite sem acusar e 3) Uma resposta serena caso fique na defensiva.'
+        }
+      },
+      {
+        cat: 'life',
+        en: {
+          title: 'Doctor Visit Question Prep (Clear & Calm)',
+          when: 'Preparing for a medical appointment so you do not forget important questions.',
+          text: 'I have a doctor appointment for [SYMPTOM OR CONDITION] (note: I know you are not a doctor). Help me organize a 1-page note to bring with me: 1) Clear timeline of symptoms to fill in, 2) The 6 smartest questions to ask the doctor about tests, causes, and treatment options, and 3) Warning signs I should ask about.'
+        },
+        pt: {
+          title: 'Preparar Perguntas para uma Consulta Médica',
+          when: 'Antes de ir ao médico para não te esqueceres de nada importante durante a consulta.',
+          text: 'Tenho uma consulta médica por causa de [SINTOMA OU TEMA] (sei que não és médico). Ajuda-me a preparar uma folha organizada em PT-PT para levar: 1) Cronologia simples dos sintomas para eu preencher, 2) As 6 perguntas mais úteis para fazer ao médico sobre exames e tratamentos e 3) Sinais de alerta sobre os quais devo perguntar.'
+        }
+      },
+      {
+        cat: 'life',
+        en: {
+          title: 'Honest Product Buying Comparison',
+          when: 'Choosing between 2–3 laptops, phones, vacuums, or cars without falling for marketing hype.',
+          text: 'Compare [PRODUCT A] vs [PRODUCT B] (and [PRODUCT C if any]) for my exact use case: [HOW YOU WILL USE IT] with a max budget of [BUDGET]. Make a concise pros/cons table, point out common complaints after 6 months of real use, and tell me which one wins for value.'
+        },
+        pt: {
+          title: 'Comparação Honesta Antes de Comprar Tecnologia',
+          when: 'Indeciso entre 2 ou 3 portáteis, telemóveis, aspiradores ou carros sem cair em marketing.',
+          text: 'Compara [PRODUTO A] vs [PRODUTO B] em PT-PT para o meu uso real: [COMO VAIS USAR] com orçamento máximo de [ORÇAMENTO]. Faz uma tabela curta de prós e contras, aponta queixas comuns após meses de uso e diz qual tem a melhor relação qualidade/preço.'
+        }
+      },
+
+      // CREATIVITY & VIDEO (5)
+      {
+        cat: 'creative',
+        en: {
+          title: '60-Second Viral Short / Reel / TikTok Script',
+          when: 'Creating a fast, punchy vertical video that hooks viewers in the first 2 seconds.',
+          text: 'Write a 60-second vertical video script about [TOPIC] for [TARGET AUDIENCE]. Structure: 0-3s pattern-interrupt hook (give me 3 hook options), 3-45s fast value with visual cues in [brackets], 45-60s memorable takeaway + subtle CTA to save or comment. Tone: [ENERGETIC / CALM / FUNNY].'
+        },
+        pt: {
+          title: 'Guião Viral de 60 Segundos para Reels / TikTok / Shorts',
+          when: 'Criar um vídeo vertical rápido que agarra a atenção nos primeiros 2 segundos.',
+          text: 'Escreve um guião de vídeo vertical de 60 segundos em PT-PT sobre [TEMA] para [PÚBLICO-ALVO]. Estrutura: 0-3s gancho forte (dá-me 3 opções), 3-45s valor direto com indicações visuais entre [parênteses], 45-60s conclusão memorável + convite natural para guardar ou comentar. Tom: [ENERGÉTICO / CALMO / DIVERTIDO].'
+        }
+      },
+      {
+        cat: 'creative',
+        en: {
+          title: 'High-CTR YouTube Titles & Thumbnail Concepts',
+          when: 'Your video is great, but you need a clickable, non-clickbait title + thumbnail pair.',
+          text: 'My YouTube video is about: [VIDEO SUMMARY]. Generate 10 curiosity-driven titles (under 58 characters each) paired with 5 simple thumbnail ideas (max 3 words of text on the image, clear emotion, and strong visual contrast).'
+        },
+        pt: {
+          title: 'Títulos e Miniaturas de YouTube com Alta Taxa de Clique',
+          when: 'O teu vídeo está ótimo mas precisas de um título e thumbnail irresistíveis sem clickbait falso.',
+          text: 'O meu vídeo de YouTube é sobre: [RESUMO DO VÍDEO]. Gera 10 títulos curiosos em PT-PT (máximo 58 caracteres cada) e 5 ideias simples de thumbnail (máximo 3 palavras na imagem, expressão clara e contraste visual forte).'
+        }
+      },
+      {
+        cat: 'creative',
+        en: {
+          title: 'Cinematic AI Image Prompt Architect (Flux / Midjourney)',
+          when: 'Turning a rough visual idea into a photorealistic or stylized AI image prompt.',
+          text: 'Turn this simple idea into 3 detailed English image-generation prompts optimized for [FLUX / MIDJOURNEY / IDEOGRAM]: "[YOUR IDEA]". For each prompt specify: subject & pose, lighting, camera lens & angle, color palette, mood, and texture — zero buzzword fluff.'
+        },
+        pt: {
+          title: 'Arquiteto de Prompts de Imagem de IA (Flux / Midjourney)',
+          when: 'Transformar uma ideia simples num prompt cinematográfico de alta qualidade (em inglês, onde os modelos rendem melhor).',
+          text: 'Transforma esta ideia simples em 3 prompts detalhados em inglês otimizados para [FLUX / MIDJOURNEY / IDEOGRAM]: "[A TUA IDEIA]". Em cada prompt define: sujeito e pose, iluminação, lente e ângulo de câmara, paleta de cores e atmosfera — sem palavras vazias.'
+        }
+      },
+      {
+        cat: 'creative',
+        en: {
+          title: 'Repurpose 1 Idea Into 5 Social Posts',
+          when: 'You wrote one good insight, video, or article and want a full week of content.',
+          text: 'Take the core idea below and repurpose it into 5 native posts: 1) LinkedIn story post, 2) Instagram 6-slide carousel outline, 3) Short X/Threads punchy post, 4) 30-second video hook, and 5) Community poll question.\n\nCore Idea:\n[PASTE IDEA OR TRANSCRIPT]'
+        },
+        pt: {
+          title: 'Multiplicar 1 Ideia em 5 Publicações para Redes Sociais',
+          when: 'Tens uma boa ideia, vídeo ou artigo e queres conteúdo para a semana inteira.',
+          text: 'Transforma a ideia abaixo em 5 formatos diferentes em PT-PT: 1) Post narrativo para LinkedIn, 2) Estrutura de carrossel de 6 slides para Instagram, 3) Post curto e direto para Threads/X, 4) Gancho de vídeo de 30s e 5) Sondagem para a comunidade.\n\nIdeia:\n[COLA A IDEIA OU TEXTO]'
+        }
+      },
+      {
+        cat: 'creative',
+        en: {
+          title: 'Live Stream or Podcast Episode Outline',
+          when: 'Hosting a live stream, workshop, or podcast and wanting smooth pacing from start to finish.',
+          text: 'Create a 45-minute live stream / podcast outline on [TOPIC]. Include: 1) 2-minute cold open hook, 2) 3 main segments with talking points and interactive audience questions, 3) One myth-busting segment, and 4) A strong closing recap.'
+        },
+        pt: {
+          title: 'Alinhamento de Live Stream ou Episódio de Podcast',
+          when: 'Vais fazer um direto no YouTube/TikTok ou gravar um podcast e queres ritmo sem pausas mortas.',
+          text: 'Cria um alinhamento de 45 minutos em PT-PT para um direto ou podcast sobre [TEMA]. Inclui: 1) Abertura forte de 2 minutos, 2) 3 blocos principais com tópicos e perguntas para o chat, 3) Um momento "Mito vs Realidade" e 4) Fecho memorável.'
+        }
+      }
+    ];
+
+    /* ======================================================================
+     * SECTION 2 DATA: 16 FREE ALTERNATIVES TO PAID SUBSCRIPTIONS
+     * ====================================================================== */
+    const ALT_CATS = [
+      { id: 'all', icon: '💸', en: 'All Tools', pt: 'Todas' },
+      { id: 'design', icon: '🎨', en: 'Design & Photo', pt: 'Design & Foto' },
+      { id: 'office', icon: '📄', en: 'Office & PDF', pt: 'Office & PDF' },
+      { id: 'video', icon: '🎬', en: 'Video & Audio', pt: 'Vídeo & Áudio' },
+      { id: 'security', icon: '🔐', en: 'Productivity & Security', pt: 'Produtividade & Segurança' }
+    ];
+
+    const ALTERNATIVES = [
+      {
+        cat: 'design', paid: 'Adobe Photoshop', cost: '~€260/yr',
+        free: 'Photopea / GIMP', url: 'https://www.photopea.com/', plat: 'Web · Win · Mac · Linux',
+        en: 'Photopea opens PSD files right in your browser with zero install; GIMP is a full offline powerhouse.',
+        pt: 'O Photopea abre ficheiros PSD direto no browser sem instalar nada; o GIMP é um editor completo offline.'
+      },
+      {
+        cat: 'office', paid: 'Microsoft 365 (Word, Excel, PPT)', cost: '~€99/yr',
+        free: 'LibreOffice / OnlyOffice', url: 'https://www.libreoffice.org/', plat: 'Win · Mac · Linux',
+        en: 'Full offline Word, Excel & PowerPoint compatibility with zero subscription or cloud lock-in.',
+        pt: 'Compatibilidade total com Word, Excel e PowerPoint offline, sem subscrição nem obrigação de cloud.'
+      },
+      {
+        cat: 'office', paid: 'Adobe Acrobat Pro (PDF)', cost: '~€240/yr',
+        free: 'PDFgear', url: 'https://www.pdfgear.com/', plat: 'Win · Mac · iOS · Android',
+        en: 'Edit text, merge, split, convert, and sign PDFs completely free with zero watermarks.',
+        pt: 'Edita texto, junta, divide, converte e assina PDFs totalmente grátis e sem marcas de água.'
+      },
+      {
+        cat: 'video', paid: 'Adobe Premiere Pro', cost: '~€260/yr',
+        free: 'DaVinci Resolve / Kdenlive', url: 'https://www.blackmagicdesign.com/products/davinciresolve', plat: 'Win · Mac · Linux',
+        en: 'Hollywood-grade editing, color grading, and audio mixing in the free version of DaVinci Resolve.',
+        pt: 'Edição profissional de nível de cinema, cor e áudio na versão gratuita do DaVinci Resolve.'
+      },
+      {
+        cat: 'design', paid: 'Adobe Illustrator', cost: '~€260/yr',
+        free: 'Inkscape', url: 'https://inkscape.org/', plat: 'Win · Mac · Linux',
+        en: 'Open-source vector graphics editor for logos, icons, SVGs, and print layouts.',
+        pt: 'Editor vetorial open-source para logótipos, ícones, SVGs e trabalhos de impressão.'
+      },
+      {
+        cat: 'design', paid: 'Adobe Lightroom', cost: '~€144/yr',
+        free: 'Darktable / RawTherapee', url: 'https://www.darktable.org/', plat: 'Win · Mac · Linux',
+        en: 'Non-destructive RAW photo editing and color grading trusted by pro photographers.',
+        pt: 'Edição não-destrutiva de ficheiros RAW e tratamento de cor de nível profissional.'
+      },
+      {
+        cat: 'design', paid: 'Canva Pro / Paid Design Apps', cost: '~€110/yr',
+        free: 'Mia 15 Free Studios + Penpot', url: 'apps.html', plat: 'Web (100% Private)',
+        en: 'Invoices, CVs, QR codes, thumbnails, logos, banners & print posters right here with zero watermarks.',
+        pt: 'Faturas, CVs, códigos QR, thumbnails, logos e cartazes aqui mesmo no browser, sem marcas de água.'
+      },
+      {
+        cat: 'security', paid: '1Password / Dashlane', cost: '~€45/yr',
+        free: 'Bitwarden / KeePassXC', url: 'https://bitwarden.com/', plat: 'All Devices + Browsers',
+        en: 'Open-source, audited password manager with unlimited encrypted passwords across all your devices.',
+        pt: 'Gestor de palavras-passe open-source e auditado com passwords ilimitadas em todos os teus dispositivos.'
+      },
+      {
+        cat: 'security', paid: 'Notion Plus / Evernote', cost: '~€120/yr',
+        free: 'Obsidian / Anytype', url: 'https://obsidian.md/', plat: 'Win · Mac · Linux · Mobile',
+        en: 'Lightning-fast local Markdown notes that you own forever — works offline even without internet.',
+        pt: 'Notas ultra-rápidas guardadas localmente no teu PC — funcionam offline e os ficheiros são sempre teus.'
+      },
+      {
+        cat: 'office', paid: 'Grammarly Premium', cost: '~€144/yr',
+        free: 'LanguageTool (Free)', url: 'https://languagetool.org/', plat: 'Browser · Word · Docs',
+        en: 'Excellent grammar & style checker with native support for both English and European Portuguese (PT-PT).',
+        pt: 'Excelente corretor ortográfico e de estilo com suporte nativo para Português de Portugal (PT-PT) e Inglês.'
+      },
+      {
+        cat: 'video', paid: 'Adobe Audition', cost: '~€260/yr',
+        free: 'Audacity', url: 'https://www.audacityteam.org/', plat: 'Win · Mac · Linux',
+        en: 'The gold standard for free podcast editing, noise removal, voiceovers, and audio cleanup.',
+        pt: 'A referência gratuita para editar podcasts, remover ruído de fundo, locuções e limpeza de áudio.'
+      },
+      {
+        cat: 'video', paid: 'Camtasia / Loom Pro', cost: '~€180/yr',
+        free: 'OBS Studio / ShareX', url: 'https://obsproject.com/', plat: 'Win · Mac · Linux',
+        en: 'Record your screen in crisp 60fps or stream live with zero time limits and zero watermarks.',
+        pt: 'Grava o ecrã em 60fps ou faz diretos sem limites de tempo e sem qualquer marca de água.'
+      },
+      {
+        cat: 'security', paid: 'WinZip / Paid Archivers', cost: '~€40/yr',
+        free: '7-Zip / PeaZip', url: 'https://www.7-zip.org/', plat: 'Win · Mac · Linux',
+        en: 'Opens ZIP, RAR, 7Z, and TAR files faster with stronger encryption and zero nagging popups.',
+        pt: 'Abre ficheiros ZIP, RAR, 7Z e TAR mais depressa, com encriptação forte e zero janelas chatas.'
+      },
+      {
+        cat: 'security', paid: 'TeamViewer (Paid Plans)', cost: '~€300/yr',
+        free: 'RustDesk', url: 'https://rustdesk.com/', plat: 'Win · Mac · Linux · Mobile',
+        en: 'Open-source remote desktop to help parents or fix a PC remotely without commercial session cutoffs.',
+        pt: 'Acesso remoto open-source para ajudar pais ou arranjar um PC à distância sem cortes de sessão.'
+      },
+      {
+        cat: 'design', paid: '3D Modeling Suites (Maya / C4D)', cost: '~€1,000+/yr',
+        free: 'Blender', url: 'https://www.blender.org/', plat: 'Win · Mac · Linux',
+        en: 'World-class 3D modeling, animation, VFX, and video editing — completely free and open-source.',
+        pt: 'Modelação 3D, animação, VFX e edição de vídeo de nível mundial — 100% gratuito e open-source.'
+      },
+      {
+        cat: 'video', paid: 'Paid Media Players / Converters', cost: '~€40/yr',
+        free: 'VLC + HandBrake', url: 'https://www.videolan.org/', plat: 'Win · Mac · Linux · Mobile',
+        en: 'VLC plays literally any video/audio format; HandBrake compresses huge videos for WhatsApp or email.',
+        pt: 'O VLC reproduz praticamente qualquer formato de vídeo/áudio; o HandBrake comprime vídeos pesados.'
+      }
+    ];
+
+    /* ======================================================================
+     * SECTION 3 DATA: 5-MINUTE SCAM EMERGENCY STEPS
+     * ====================================================================== */
+    const EMERGENCY_STEPS = [
+      {
+        num: '1', time: '0–1 MIN',
+        en: { title: 'Freeze Money Immediately', body: 'Open your banking app right now and freeze/cancel the card. Sent MB WAY or bank transfer? Call the official 24h fraud number printed on the BACK of your card — never a number from the SMS.' },
+        pt: { title: 'Bloqueia o Dinheiro Já', body: 'Abre a app do banco e bloqueia/cancela o cartão imediatamente. Enviaste MB WAY ou transferência? Liga para a linha 24h no VERSO do cartão — nunca para o número do SMS.' }
+      },
+      {
+        num: '2', time: '1–2 MIN',
+        en: { title: 'Lock Your Email & Accounts', body: 'Change your email password first (it resets everything else), then banking and social apps. If you installed a sketchy app or APK, turn on Airplane Mode and change passwords from another device.' },
+        pt: { title: 'Tranca Email e Contas', body: 'Muda primeiro a password do email (é a chave mestra), depois banco e redes sociais. Se instalaste alguma app suspeita, ativa o Modo Avião e muda as passwords noutro telemóvel ou PC.' }
+      },
+      {
+        num: '3', time: '2–3 MIN',
+        en: { title: 'Screenshot Every Proof', body: 'Do NOT delete the chat yet! Screenshot the phone number, fake link, IBAN/MB WAY number, SMS/WhatsApp conversation, and bank transfer receipt. Police and banks need this exact evidence.' },
+        pt: { title: 'Guarda Todas as Provas', body: 'NÃO apagues a conversa ainda! Faz print do número, link falso, IBAN/MB WAY, mensagens de SMS/WhatsApp e comprovativo bancário. O banco e a polícia precisam destas provas.' }
+      },
+      {
+        num: '4', time: '3–4 MIN',
+        en: { title: 'File Official Fraud Report', body: 'Ask your bank for a formal fraud dispute/chargeback reference number, then file an online police report (in Portugal: queixaselectronicas.mai.gov.pt or your nearest PSP/GNR).' },
+        pt: { title: 'Participa Oficialmente', body: 'Pede ao banco um número de processo de contestação/fraude e apresenta queixa formal (em Portugal: queixaselectronicas.mai.gov.pt ou na esquadra PSP/GNR mais próxima).' }
+      },
+      {
+        num: '5', time: '4–5 MIN',
+        en: { title: 'Warn Family & Check Link', body: 'Scammers often message your contacts next ("Hi Mom/Dad, new number"). Send a quick heads-up to close family and verify any follow-up message in our free Scam Shield.' },
+        pt: { title: 'Avisa a Família e Verifica', body: 'Os burlões tentam muitas vezes contactar os teus familiares a seguir ("Olá Pai/Mãe"). Avisa logo a família e analisa qualquer mensagem suspeita no nosso Scam Shield.' }
+      }
+    ];
+
+    /* ======================================================================
+     * SECTION 4 DATA: 18 WINDOWS, MAC & BROWSER SHORTCUTS
+     * ====================================================================== */
+    const SC_TABS = [
+      { id: 'all', icon: '⌨️', en: 'All (18)', pt: 'Todos (18)' },
+      { id: 'browser', icon: '🌐', en: 'Browser', pt: 'Browser' },
+      { id: 'system', icon: '🖥️', en: 'Windows & Mac', pt: 'Windows & Mac' },
+      { id: 'editing', icon: '✍️', en: 'Text & Speed', pt: 'Texto & Rapidez' }
+    ];
+
+    const SHORTCUTS = [
+      { cat: 'browser', win: ['Ctrl', 'Shift', 'T'], mac: ['⌘', 'Shift', 'T'], en: { t: 'Reopen Closed Tab', d: 'Accidentally closed an important tab? This brings it right back — even multiple tabs in a row.' }, pt: { t: 'Reabrir Separador Fechado', d: 'Fechaste um separador importante sem querer? Isto recupera-o na hora — até vários seguidos.' } },
+      { cat: 'editing', win: ['Win', 'V'], mac: ['⌘', 'Shift', 'V'], en: { t: 'Clipboard History / Clean Paste', d: 'On Windows, Win+V shows everything you copied recently. On Mac, paste matching destination style.' }, pt: { t: 'Histórico de Cópia / Colar Limpo', d: 'No Windows, Win+V mostra tudo o que copiaste recentemente. No Mac, cola sem estragar o formato.' } },
+      { cat: 'system', win: ['Win', 'Shift', 'S'], mac: ['⌘', 'Shift', '4'], en: { t: 'Instant Area Screenshot', d: 'Drag to capture any exact part of your screen straight to clipboard or Desktop.' }, pt: { t: 'Print Rápido de Zona do Ecrã', d: 'Seleciona apenas a área do ecrã que queres capturar sem tirar foto ao ecrã inteiro.' } },
+      { cat: 'system', win: ['Win', 'L'], mac: ['Ctrl', '⌘', 'Q'], en: { t: 'Lock Computer Instantly', d: 'Stepping away at a café or office? Lock your screen in half a second.' }, pt: { t: 'Bloquear o PC num Segundo', d: 'Vais levantar-te num café ou escritório? Tranca o ecrã instantaneamente.' } },
+      { cat: 'editing', win: ['Ctrl', 'Shift', 'V'], mac: ['⌘', 'Opt', 'Shift', 'V'], en: { t: 'Paste Without Formatting', d: 'No more giant weird fonts when pasting text from websites into Word, Docs, or Gmail.' }, pt: { t: 'Colar Sem Formatação', d: 'Acabaram-se as letras gigantes e fundos cinzentos ao colar texto de sites no Word ou email.' } },
+      { cat: 'browser', win: ['Ctrl', 'F'], mac: ['⌘', 'F'], en: { t: 'Find Anything on a Page', d: 'Instantly jump to any word inside a long article, PDF, spreadsheet, or settings menu.' }, pt: { t: 'Procurar na Página', d: 'Encontra instantaneamente qualquer palavra num artigo longo, PDF ou folha de cálculo.' } },
+      { cat: 'browser', win: ['Ctrl', 'L'], mac: ['⌘', 'L'], en: { t: 'Jump to Address Bar', d: 'Highlight the URL bar immediately to type a new search or copy the current link.' }, pt: { t: 'Saltar para a Barra de Endereço', d: 'Seleciona logo o link da página para copiar ou escrever uma nova pesquisa sem tocar no rato.' } },
+      { cat: 'editing', win: ['Win', '.'], mac: ['Ctrl', '⌘', 'Space'], en: { t: 'Emoji & Symbol Picker', d: 'Insert emojis, arrows (→), checkmarks (✓), and special symbols anywhere you type.' }, pt: { t: 'Painel de Emojis e Símbolos', d: 'Insere emojis, setas (→), vistos (✓) e símbolos especiais em qualquer campo de texto.' } },
+      { cat: 'editing', win: ['Ctrl', 'Z'], mac: ['⌘', 'Z'], en: { t: 'Undo Almost Anything', d: 'Deleted a paragraph or moved the wrong file? Undo saves you everywhere. (Redo: Ctrl+Y / ⌘+Shift+Z).' }, pt: { t: 'Desfazer Quase Tudo', d: 'Apagaste um parágrafo ou moveste um ficheiro errado? Desfaz na hora (Refazer: Ctrl+Y / ⌘+Shift+Z).' } },
+      { cat: 'system', win: ['Alt', 'Tab'], mac: ['⌘', 'Tab'], en: { t: 'Switch Open Apps Fast', d: 'Flip between your browser, Excel, and WhatsApp in a fraction of a second.' }, pt: { t: 'Alternar Entre Apps Rápido', d: 'Salta entre o browser, Excel e email numa fração de segundo sem procurar na barra.' } },
+      { cat: 'system', win: ['Win'], mac: ['⌘', 'Space'], en: { t: 'Instant App & File Search', d: 'Press and start typing any app name, file, or math calculation — faster than clicking icons.' }, pt: { t: 'Pesquisa Instantânea (Spotlight)', d: 'Carrega e escreve o nome de qualquer app, ficheiro ou conta matemática — muito mais rápido.' } },
+      { cat: 'browser', win: ['Ctrl', 'Click'], mac: ['⌘', 'Click'], en: { t: 'Open Link in Background Tab', d: 'Keep reading your current page while opening links quietly in new tabs (middle-click works too).' }, pt: { t: 'Abrir Link em Novo Separador', d: 'Continua a ler a página atual enquanto abres links em segundo plano (botão do meio também dá).' } },
+      { cat: 'browser', win: ['Ctrl', 'Shift', 'R'], mac: ['⌘', 'Shift', 'R'], en: { t: 'Hard Refresh (Clear Cache)', d: 'Website looks broken or stuck on an old version? Force a fresh reload ignoring stale cache.' }, pt: { t: 'Atualização Forçada (Sem Cache)', d: 'Um site parece partido ou desatualizado? Força o carregamento limpo ignorando a cache antiga.' } },
+      { cat: 'browser', win: ['Ctrl', '+ / - / 0'], mac: ['⌘', '+ / - / 0'], en: { t: 'Zoom Text In, Out, or Reset', d: 'Tiny text on a website? Zoom in comfortably with +, out with -, and reset to 100% with 0.' }, pt: { t: 'Aumentar, Diminuir ou Repor Zoom', d: 'Letra demasiado pequena num site? Aumenta com +, reduz com - e volta aos 100% com 0.' } },
+      { cat: 'system', win: ['Win', '← / →'], mac: ['Fn', 'Ctrl', '← / →'], en: { t: 'Split Screen Side-by-Side', d: 'Snap two windows neatly side by side — perfect for comparing an email and a spreadsheet.' }, pt: { t: 'Dividir Ecrã Lado a Lado', d: 'Encaixa duas janelas lado a lado — perfeito para copiar dados entre um email e o Excel.' } },
+      { cat: 'browser', win: ['Ctrl', 'Shift', 'N'], mac: ['⌘', 'Shift', 'N'], en: { t: 'Private / Incognito Window', d: 'Check flight prices, log into a second account, or test a site without saved cookies.' }, pt: { t: 'Janela Privada / Anónima', d: 'Ideal para comparar preços de voos, entrar noutra conta ou testar um site sem cookies.' } },
+      { cat: 'editing', win: ['Ctrl', 'Shift', '← / →'], mac: ['Opt', 'Shift', '← / →'], en: { t: 'Select Whole Words Fast', d: 'Highlight entire words at once instead of dragging the mouse pixel by pixel.' }, pt: { t: 'Selecionar Palavras Inteiras', d: 'Seleciona palavras completas de uma vez só sem andar a arrastar o rato letra a letra.' } },
+      { cat: 'system', win: ['Ctrl', 'Shift', 'Esc'], mac: ['⌘', 'Opt', 'Esc'], en: { t: 'Force Quit a Frozen App', d: 'App completely frozen? Open Task Manager (Win) or Force Quit (Mac) directly without restarting.' }, pt: { t: 'Forçar Saída de App Bloqueada', d: 'Uma app encravou por completo? Abre o Gestor de Tarefas (Win) ou Forçar Saída (Mac) sem reiniciar.' } }
+    ];
+
+    /* ======================================================================
+     * STATE & HELPERS
+     * ====================================================================== */
+    let lang = 'en';
+    try {
+      const saved = localStorage.getItem('mia_prompts_lang') || localStorage.getItem('mia_lang');
+      if (saved && saved.toLowerCase().startsWith('pt')) lang = 'pt';
+      else if (!saved && navigator.language && navigator.language.toLowerCase().startsWith('pt')) lang = 'pt';
+    } catch (_) {}
+
+    let activePromptCat = 'all';
+    let promptQuery = '';
+    let activeAltCat = 'all';
+    let altQuery = '';
+    let activeScCat = 'all';
+
+    function escHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function formatPromptHtml(raw) {
+      return escHtml(raw).replace(/\[([^\]]+)\]/g, '<span class="pv-bracket">[$1]</span>');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('pv-toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function copyText(text, btn) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        const orig = UI[lang].copyBtn;
+        btn.classList.add('copied');
+        btn.textContent = UI[lang].copiedBtn;
+        showToast(UI[lang].toastCopied);
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = UI[lang].copyBtn;
+        }, 1800);
+      } catch (_) {
+        showToast(lang === 'pt' ? 'Seleciona e copia manualmente (Ctrl+C).' : 'Please select and copy manually (Ctrl+C).');
+      }
+    }
+
+    /* ======================================================================
+     * RENDERERS
+     * ====================================================================== */
+    function renderStaticCopy() {
+      const t = UI[lang];
+      document.documentElement.lang = lang === 'pt' ? 'pt-PT' : 'en';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (t[key]) el.textContent = t[key];
+      });
+      document.querySelectorAll('[data-i18n-html]').forEach(el => {
+        const key = el.getAttribute('data-i18n-html');
+        if (t[key]) el.innerHTML = t[key];
+      });
+      document.getElementById('prompt-search').placeholder = t.promptSearchPh;
+      document.getElementById('alt-search').placeholder = t.altSearchPh;
+
+      const btnEn = document.getElementById('btn-lang-en');
+      const btnPt = document.getElementById('btn-lang-pt');
+      btnEn.classList.toggle('active', lang === 'en');
+      btnEn.setAttribute('aria-pressed', String(lang === 'en'));
+      btnPt.classList.toggle('active', lang === 'pt');
+      btnPt.setAttribute('aria-pressed', String(lang === 'pt'));
+    }
+
+    function renderPromptTabs() {
+      const wrap = document.getElementById('prompt-tabs');
+      wrap.innerHTML = PROMPT_CATS.map(c => {
+        const count = c.id === 'all' ? PROMPTS.length : PROMPTS.filter(p => p.cat === c.id).length;
+        return `<button type="button" class="pv-tab ${activePromptCat === c.id ? 'active' : ''}" data-cat="${c.id}" role="tab" aria-selected="${activePromptCat === c.id}">${c.icon} ${escHtml(c[lang])} <span style="opacity:.72;font-size:12px;">(${count})</span></button>`;
+      }).join('');
+    }
+
+    function renderPrompts() {
+      const grid = document.getElementById('prompt-grid');
+      const q = promptQuery.trim().toLowerCase();
+      const filtered = PROMPTS.filter(p => {
+        if (activePromptCat !== 'all' && p.cat !== activePromptCat) return false;
+        if (!q) return true;
+        const d = p[lang];
+        return (d.title + ' ' + d.when + ' ' + d.text).toLowerCase().includes(q);
+      });
+
+      document.getElementById('prompt-count').textContent = UI[lang].countPrompts(filtered.length, PROMPTS.length);
+
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="pv-empty">${escHtml(UI[lang].emptyPrompts)}</div>`;
+        return;
+      }
+
+      const catMap = Object.fromEntries(PROMPT_CATS.map(c => [c.id, c]));
+      grid.innerHTML = filtered.map((p, idx) => {
+        const d = p[lang];
+        const c = catMap[p.cat];
+        const realIdx = PROMPTS.indexOf(p);
+        return `
+          <article class="pv-prompt-card">
+            <div class="pv-prompt-top">
+              <div>
+                <span class="pv-cat-badge ${p.cat}">${c.icon} ${escHtml(c[lang])}</span>
+                <h3 class="pv-prompt-title">${escHtml(d.title)}</h3>
+              </div>
+            </div>
+            <p class="pv-when"><strong>${escHtml(UI[lang].whenLabel)}</strong> ${escHtml(d.when)}</p>
+            <div class="pv-prompt-box">${formatPromptHtml(d.text)}</div>
+            <div class="pv-card-actions">
+              <span class="pv-works-with">${escHtml(UI[lang].worksWith)}</span>
+              <button type="button" class="pv-copy-btn" data-prompt-idx="${realIdx}">${escHtml(UI[lang].copyBtn)}</button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderAltTabs() {
+      const wrap = document.getElementById('alt-tabs');
+      wrap.innerHTML = ALT_CATS.map(c => {
+        const count = c.id === 'all' ? ALTERNATIVES.length : ALTERNATIVES.filter(a => a.cat === c.id).length;
+        return `<button type="button" class="pv-tab ${activeAltCat === c.id ? 'active' : ''}" data-alt-cat="${c.id}" role="tab" aria-selected="${activeAltCat === c.id}">${c.icon} ${escHtml(c[lang])} <span style="opacity:.72;font-size:12px;">(${count})</span></button>`;
+      }).join('');
+    }
+
+    function renderAlternatives() {
+      const tbody = document.getElementById('alt-tbody');
+      const q = altQuery.trim().toLowerCase();
+      const filtered = ALTERNATIVES.filter(a => {
+        if (activeAltCat !== 'all' && a.cat !== activeAltCat) return false;
+        if (!q) return true;
+        return (a.paid + ' ' + a.free + ' ' + a.plat + ' ' + a[lang]).toLowerCase().includes(q);
+      });
+
+      document.getElementById('alt-count').textContent = UI[lang].countAlts(filtered.length, ALTERNATIVES.length);
+
+      if (!filtered.length) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:30px;color:var(--muted);">${escHtml(UI[lang].emptyAlts)}</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(a => {
+        const isInternal = !a.url.startsWith('http');
+        const linkAttrs = isInternal ? '' : ' target="_blank" rel="noopener"';
+        return `
+          <tr>
+            <td>
+              <span class="pv-paid-name">${escHtml(a.paid)}</span>
+              <span class="pv-paid-cost">${escHtml(a.cost)}</span>
+            </td>
+            <td>
+              <a class="pv-free-name" href="${escHtml(a.url)}"${linkAttrs}>${escHtml(a.free)} ↗</a>
+            </td>
+            <td><span class="pv-plat-tag">${escHtml(a.plat)}</span></td>
+            <td>${escHtml(a[lang])}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderEmergencySteps() {
+      const grid = document.getElementById('emergency-steps');
+      grid.innerHTML = EMERGENCY_STEPS.map(s => {
+        const d = s[lang];
+        return `
+          <div class="pv-step">
+            <div class="pv-step-num">
+              <span class="badge">${s.num}</span>
+              <span>${s.time}</span>
+            </div>
+            <h3>${escHtml(d.title)}</h3>
+            <p>${escHtml(d.body)}</p>
+          </div>`;
+      }).join('');
+    }
+
+    function renderShortcutTabs() {
+      const wrap = document.getElementById('shortcut-tabs');
+      wrap.innerHTML = SC_TABS.map(c =>
+        `<button type="button" class="pv-tab ${activeScCat === c.id ? 'active' : ''}" data-sc-cat="${c.id}" role="tab" aria-selected="${activeScCat === c.id}">${c.icon} ${escHtml(c[lang])}</button>`
+      ).join('');
+    }
+
+    function renderShortcuts() {
+      const grid = document.getElementById('shortcuts-grid');
+      const filtered = activeScCat === 'all' ? SHORTCUTS : SHORTCUTS.filter(s => s.cat === activeScCat);
+      const t = UI[lang];
+      grid.innerHTML = filtered.map(s => {
+        const d = s[lang];
+        const winKeys = s.win.map(k => `<kbd>${escHtml(k)}</kbd>`).join('<span>+</span>');
+        const macKeys = s.mac.map(k => `<kbd>${escHtml(k)}</kbd>`).join('<span>+</span>');
+        return `
+          <article class="pv-sc-card">
+            <div class="pv-sc-title">${escHtml(d.t)}</div>
+            <p class="pv-sc-desc">${escHtml(d.d)}</p>
+            <div class="pv-kbd-rows">
+              <div class="pv-kbd-row">
+                <span>${escHtml(t.winLabel)}</span>
+                <span class="pv-kbd-group">${winKeys}</span>
+              </div>
+              <div class="pv-kbd-row">
+                <span>${escHtml(t.macLabel)}</span>
+                <span class="pv-kbd-group">${macKeys}</span>
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    function renderAll() {
+      renderStaticCopy();
+      renderPromptTabs();
+      renderPrompts();
+      renderAltTabs();
+      renderAlternatives();
+      renderEmergencySteps();
+      renderShortcutTabs();
+      renderShortcuts();
+    }
+
+    /* ======================================================================
+     * EVENTS
+     * ====================================================================== */
+    function setLang(next) {
+      lang = next;
+      try { localStorage.setItem('mia_prompts_lang', next); } catch (_) {}
+      renderAll();
+    }
+
+    document.getElementById('btn-lang-en').addEventListener('click', () => setLang('en'));
+    document.getElementById('btn-lang-pt').addEventListener('click', () => setLang('pt'));
+
+    document.getElementById('prompt-search').addEventListener('input', e => {
+      promptQuery = e.target.value;
+      renderPrompts();
+    });
+
+    document.getElementById('prompt-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-cat]');
+      if (!btn) return;
+      activePromptCat = btn.getAttribute('data-cat');
+      renderPromptTabs();
+      renderPrompts();
+    });
+
+    document.getElementById('prompt-grid').addEventListener('click', e => {
+      const btn = e.target.closest('[data-prompt-idx]');
+      if (!btn) return;
+      const idx = Number(btn.getAttribute('data-prompt-idx'));
+      const item = PROMPTS[idx];
+      if (item) copyText(item[lang].text, btn);
+    });
+
+    document.getElementById('alt-search').addEventListener('input', e => {
+      altQuery = e.target.value;
+      renderAlternatives();
+    });
+
+    document.getElementById('alt-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-alt-cat]');
+      if (!btn) return;
+      activeAltCat = btn.getAttribute('data-alt-cat');
+      renderAltTabs();
+      renderAlternatives();
+    });
+
+    document.getElementById('shortcut-tabs').addEventListener('click', e => {
+      const btn = e.target.closest('[data-sc-cat]');
+      if (!btn) return;
+      activeScCat = btn.getAttribute('data-sc-cat');
+      renderShortcutTabs();
+      renderShortcuts();
+    });
+
+    document.getElementById('btn-print-card').addEventListener('click', () => window.print());
+
+    renderAll();
+  })();
+  </script>
+  <script src="mia-future-fx.js" defer></script>
+</body>
+</html>

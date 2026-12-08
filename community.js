@@ -93,10 +93,23 @@ const I18N = {
     signInToReply: 'Sign in with Google to post a reply',
     markSolution: 'Mark as Solution',
     unmarkSolution: 'Remove Solution',
+    edit: 'Edit',
+    delete: 'Delete',
+    pin: 'Pin',
+    unpin: 'Unpin',
+    saveChanges: 'Save Changes',
     postedBy: 'Posted by',
     toastPosted: 'Discussion published!',
     toastReplied: 'Reply added!',
     toastUpvoted: 'Upvoted!',
+    toastThreadUpdated: 'Post updated!',
+    toastThreadDeleted: 'Post deleted!',
+    toastReplyUpdated: 'Reply updated!',
+    toastReplyDeleted: 'Reply deleted!',
+    toastPinned: 'Post pinned!',
+    toastUnpinned: 'Post unpinned!',
+    confirmDeleteThread: 'Are you sure you want to delete this post? This cannot be undone.',
+    confirmDeleteReply: 'Are you sure you want to delete this reply?',
     toastSignInRequired: 'Please sign in with Google first.',
     toastPreviewAuth: 'Preview Mode active — you can post & upvote locally right now! Add Supabase keys in community.js for real Google Sign-In.',
     toastError: 'Something went wrong. Please try again.',
@@ -175,10 +188,23 @@ const I18N = {
     signInToReply: 'Inicia sessão com Google para responder',
     markSolution: 'Marcar como Solução',
     unmarkSolution: 'Remover Solução',
+    edit: 'Editar',
+    delete: 'Apagar',
+    pin: 'Fixar',
+    unpin: 'Desafixar',
+    saveChanges: 'Guardar alterações',
     postedBy: 'Publicado por',
     toastPosted: 'Discussão publicada!',
     toastReplied: 'Resposta adicionada!',
     toastUpvoted: 'Voto registado!',
+    toastThreadUpdated: 'Publicação atualizada!',
+    toastThreadDeleted: 'Publicação apagada!',
+    toastReplyUpdated: 'Resposta atualizada!',
+    toastReplyDeleted: 'Resposta apagada!',
+    toastPinned: 'Publicação fixada!',
+    toastUnpinned: 'Publicação desafixada!',
+    confirmDeleteThread: 'Tem a certeza que pretende apagar esta publicação? Esta ação não pode ser anulada.',
+    confirmDeleteReply: 'Tem a certeza que pretende apagar esta resposta?',
     toastSignInRequired: 'Por favor, inicia sessão com Google primeiro.',
     toastPreviewAuth: 'Modo de Pré-visualização ativo — podes publicar e votar localmente já! Adiciona as chaves Supabase em community.js para Login Google real.',
     toastError: 'Ocorreu um erro. Por favor, tenta novamente.',
@@ -524,6 +550,8 @@ const state = {
   threads: [],
   upvotedIds: new Set(),
   activeThreadId: null,
+  editingThread: false,
+  editingReplyId: null,
   loading: false
 };
 
@@ -976,6 +1004,159 @@ async function toggleReplySolution(threadId, replyId) {
   renderThreadModal(thread);
 }
 
+async function togglePinThread(threadId) {
+  if (!canPinThread()) return;
+  const thread = state.threads.find((th) => th.id === threadId);
+  if (!thread) return;
+
+  const nextVal = !thread.is_pinned;
+
+  if (state.isLive && state.supabase) {
+    const { data, error } = await state.supabase
+      .from('threads')
+      .update({ is_pinned: nextVal })
+      .eq('id', threadId)
+      .select()
+      .single();
+    if (error) {
+      console.error('Toggle pin error:', error);
+      showToast(t('toastError'), true);
+      return;
+    }
+    thread.is_pinned = data?.is_pinned ?? nextVal;
+  } else {
+    thread.is_pinned = nextVal;
+    saveLocalData();
+  }
+
+  showToast(nextVal ? t('toastPinned') : t('toastUnpinned'));
+  renderFeed();
+  if (state.activeThreadId === threadId) {
+    renderThreadModal(thread);
+  }
+}
+
+async function updateThread(threadId, { category, title, body }) {
+  const thread = state.threads.find((th) => th.id === threadId);
+  if (!thread || !canEditOrDeleteThread(thread)) return false;
+
+  if (state.isLive && state.supabase) {
+    const { data, error } = await state.supabase
+      .from('threads')
+      .update({ category, title, body })
+      .eq('id', threadId)
+      .select()
+      .single();
+    if (error) {
+      console.error('Update thread error:', error);
+      showToast(t('toastError'), true);
+      return false;
+    }
+    Object.assign(thread, data, { replies: thread.replies || [] });
+  } else {
+    thread.category = category;
+    thread.title = title;
+    thread.body = body;
+    saveLocalData();
+  }
+
+  state.editingThread = false;
+  showToast(t('toastThreadUpdated'));
+  renderCategories();
+  renderFeed();
+  renderThreadModal(thread);
+  return true;
+}
+
+async function deleteThread(threadId) {
+  const thread = state.threads.find((th) => th.id === threadId);
+  if (!thread || !canEditOrDeleteThread(thread)) return;
+  if (!window.confirm(t('confirmDeleteThread'))) return;
+
+  if (state.isLive && state.supabase) {
+    const { error } = await state.supabase
+      .from('threads')
+      .delete()
+      .eq('id', threadId);
+    if (error) {
+      console.error('Delete thread error:', error);
+      showToast(t('toastError'), true);
+      return;
+    }
+  }
+
+  state.threads = state.threads.filter((th) => th.id !== threadId);
+  state.upvotedIds.delete(threadId);
+  if (!state.isLive) saveLocalData();
+
+  closeThreadModal();
+  showToast(t('toastThreadDeleted'));
+  renderStats();
+  renderCategories();
+  renderFeed();
+}
+
+async function updateReply(threadId, replyId, body) {
+  const thread = state.threads.find((th) => th.id === threadId);
+  if (!thread || !thread.replies) return false;
+  const reply = thread.replies.find((r) => r.id === replyId);
+  if (!reply || !canEditOrDeleteReply(reply)) return false;
+
+  if (state.isLive && state.supabase) {
+    const { data, error } = await state.supabase
+      .from('replies')
+      .update({ body })
+      .eq('id', replyId)
+      .select()
+      .single();
+    if (error) {
+      console.error('Update reply error:', error);
+      showToast(t('toastError'), true);
+      return false;
+    }
+    Object.assign(reply, data);
+  } else {
+    reply.body = body;
+    saveLocalData();
+  }
+
+  state.editingReplyId = null;
+  showToast(t('toastReplyUpdated'));
+  renderThreadModal(thread);
+  return true;
+}
+
+async function deleteReply(threadId, replyId) {
+  const thread = state.threads.find((th) => th.id === threadId);
+  if (!thread || !thread.replies) return;
+  const reply = thread.replies.find((r) => r.id === replyId);
+  if (!reply || !canEditOrDeleteReply(reply)) return;
+  if (!window.confirm(t('confirmDeleteReply'))) return;
+
+  if (state.isLive && state.supabase) {
+    const { error } = await state.supabase
+      .from('replies')
+      .delete()
+      .eq('id', replyId);
+    if (error) {
+      console.error('Delete reply error:', error);
+      showToast(t('toastError'), true);
+      return;
+    }
+  }
+
+  thread.replies = thread.replies.filter((r) => r.id !== replyId);
+  thread.replies_count = Math.max(0, (thread.replies_count || 1) - 1);
+  thread.is_solved = thread.replies.some((r) => r.is_solution);
+  if (state.editingReplyId === replyId) state.editingReplyId = null;
+  if (!state.isLive) saveLocalData();
+
+  showToast(t('toastReplyDeleted'));
+  renderStats();
+  renderFeed();
+  renderThreadModal(thread);
+}
+
 // ----------------------------------------------------------------------------
 // FILTERING & SORTING
 // ----------------------------------------------------------------------------
@@ -1050,10 +1231,12 @@ function renderModeAndAuth() {
   if (state.isLive && state.user) {
     const name = state.profile?.display_name || state.user.user_metadata?.full_name || 'Member';
     const avatar = state.profile?.avatar_url || state.user.user_metadata?.avatar_url || null;
+    const isAdmin = state.profile?.role === 'admin';
     authSlot.innerHTML = `
       <div class="cm-user-pill">
         ${renderAvatar(name, avatar, 26)}
         <span class="cm-user-name">${escapeHtml(name)}</span>
+        ${isAdmin ? '<span class="cm-admin-badge">👑 Admin</span>' : ''}
         <button type="button" class="cm-signout-btn" id="cm-signout-btn">${escapeHtml(t('signOut'))}</button>
       </div>
     `;
@@ -1206,6 +1389,8 @@ async function openThreadModal(threadId) {
   if (!thread) return;
 
   state.activeThreadId = threadId;
+  state.editingThread = false;
+  state.editingReplyId = null;
   const modal = document.getElementById('cm-thread-modal');
   if (!modal) return;
 
@@ -1223,6 +1408,8 @@ function closeThreadModal() {
   const modal = document.getElementById('cm-thread-modal');
   if (modal) modal.classList.remove('open');
   state.activeThreadId = null;
+  state.editingThread = false;
+  state.editingReplyId = null;
   document.body.style.overflow = '';
 }
 
@@ -1232,6 +1419,25 @@ function canMarkSolution(thread) {
   return state.user.id === thread.author_id || ['admin', 'mod'].includes(state.profile?.role);
 }
 
+function canEditOrDeleteThread(thread) {
+  if (!state.isLive) return true;
+  return Boolean(state.user && (state.user.id === thread.author_id || ['admin', 'mod'].includes(state.profile?.role)));
+}
+
+function canEditOrDeleteReply(reply) {
+  if (!state.isLive) return true;
+  return Boolean(state.user && (state.user.id === reply.author_id || ['admin', 'mod'].includes(state.profile?.role)));
+}
+
+function canPinThread() {
+  if (!state.isLive) return true;
+  return Boolean(state.user && ['admin', 'mod'].includes(state.profile?.role));
+}
+
+function isCurrentUserAdmin(authorId) {
+  return Boolean(state.isLive && state.user && state.profile?.role === 'admin' && authorId === state.user.id);
+}
+
 function renderThreadModal(thread) {
   const bodyEl = document.getElementById('cm-thread-modal-body');
   if (!bodyEl) return;
@@ -1239,7 +1445,13 @@ function renderThreadModal(thread) {
   const upvoted = state.upvotedIds.has(thread.id);
   const replies = thread.replies || [];
   const allowSolution = canMarkSolution(thread);
+  const allowThreadEdit = canEditOrDeleteThread(thread);
+  const allowPin = canPinThread();
   const savedGuest = localStorage.getItem(STORAGE_KEYS.guestName) || '';
+
+  const categoryOptionsHtml = Object.entries(CATEGORY_META)
+    .map(([key, meta]) => `<option value="${key}" ${thread.category === key ? 'selected' : ''}>${meta.emoji} ${escapeHtml(t(meta.i18nKey))}</option>`)
+    .join('');
 
   bodyEl.innerHTML = `
     <div class="cm-detail-head">
@@ -1255,38 +1467,82 @@ function renderThreadModal(thread) {
           ${renderAvatar(thread.author_name, thread.author_avatar, 28)}
           <span>${escapeHtml(t('postedBy'))} <strong>${escapeHtml(thread.author_name)}</strong></span>
           ${thread.author_badge === 'Official' ? '<span class="cm-official-tag">Mia AI</span>' : ''}
+          ${isCurrentUserAdmin(thread.author_id) && thread.author_badge !== 'Official' ? '<span class="cm-admin-badge">👑 Admin</span>' : ''}
           <span class="cm-dot">·</span>
           <span>${escapeHtml(formatRelativeTime(thread.created_at))}</span>
         </div>
-        <button type="button" class="cm-upvote-inline ${upvoted ? 'upvoted' : ''}" id="cm-modal-upvote">
-          ▲ <span>${thread.upvotes_count || 0}</span>
-        </button>
+        <div class="cm-detail-actions">
+          ${allowPin ? `<button type="button" class="cm-action-btn ${thread.is_pinned ? 'active' : ''}" id="cm-modal-pin">📌 ${escapeHtml(thread.is_pinned ? t('unpin') : t('pin'))}</button>` : ''}
+          ${allowThreadEdit ? `<button type="button" class="cm-action-btn ${state.editingThread ? 'active' : ''}" id="cm-modal-edit">✏️ ${escapeHtml(t('edit'))}</button>` : ''}
+          ${allowThreadEdit ? `<button type="button" class="cm-action-btn danger" id="cm-modal-delete">🗑️ ${escapeHtml(t('delete'))}</button>` : ''}
+          <button type="button" class="cm-upvote-inline ${upvoted ? 'upvoted' : ''}" id="cm-modal-upvote">
+            ▲ <span>${thread.upvotes_count || 0}</span>
+          </button>
+        </div>
       </div>
     </div>
 
-    <div class="cm-detail-body">${formatBodyHtml(thread.body)}</div>
+    ${state.editingThread && allowThreadEdit ? `
+      <form class="cm-inline-edit-form" id="cm-edit-thread-form">
+        <div class="cm-field">
+          <label for="cm-edit-thread-category">${escapeHtml(t('fieldCategory'))}</label>
+          <select id="cm-edit-thread-category" class="cm-select">${categoryOptionsHtml}</select>
+        </div>
+        <div class="cm-field">
+          <label for="cm-edit-thread-title">${escapeHtml(t('fieldTitle'))}</label>
+          <input type="text" id="cm-edit-thread-title" class="cm-input" required minlength="4" maxlength="180" value="${escapeHtml(thread.title)}" />
+        </div>
+        <div class="cm-field">
+          <label for="cm-edit-thread-body">${escapeHtml(t('fieldBody'))}</label>
+          <textarea id="cm-edit-thread-body" class="cm-textarea" rows="5" required minlength="10" maxlength="8000">${escapeHtml(thread.body)}</textarea>
+        </div>
+        <div class="cm-form-actions">
+          <button type="button" class="v3-btn v3-btn-ghost" id="cm-edit-thread-cancel">${escapeHtml(t('cancel'))}</button>
+          <button type="submit" class="v3-btn v3-btn-primary">${escapeHtml(t('saveChanges'))}</button>
+        </div>
+      </form>
+    ` : `
+      <div class="cm-detail-body">${formatBodyHtml(thread.body)}</div>
+    `}
 
     <div class="cm-replies-section">
       <h4 class="cm-replies-heading">💬 ${replies.length} ${escapeHtml(replies.length === 1 ? t('replySingular') : t('repliesLabel'))}</h4>
       <div class="cm-replies-list">
-        ${replies.length ? replies.map((rep) => `
+        ${replies.length ? replies.map((rep) => {
+          const allowReplyEdit = canEditOrDeleteReply(rep);
+          const isEditingThisReply = state.editingReplyId === rep.id && allowReplyEdit;
+          return `
           <div class="cm-reply-card ${rep.is_solution ? 'solution' : ''}">
             <div class="cm-reply-head">
               <div class="cm-author-row">
                 ${renderAvatar(rep.author_name, rep.author_avatar, 24)}
                 <strong>${escapeHtml(rep.author_name)}</strong>
                 ${rep.author_badge === 'Official' ? '<span class="cm-official-tag">Mia AI</span>' : ''}
+                ${isCurrentUserAdmin(rep.author_id) && rep.author_badge !== 'Official' ? '<span class="cm-admin-badge">👑 Admin</span>' : ''}
                 <span class="cm-dot">·</span>
                 <span>${escapeHtml(formatRelativeTime(rep.created_at))}</span>
               </div>
               <div class="cm-reply-actions">
                 ${rep.is_solution ? `<span class="cm-badge-solved">✅ ${escapeHtml(t('solution'))}</span>` : ''}
                 ${allowSolution ? `<button type="button" class="cm-solution-btn" data-solution-id="${escapeHtml(rep.id)}">${escapeHtml(rep.is_solution ? t('unmarkSolution') : t('markSolution'))}</button>` : ''}
+                ${allowReplyEdit ? `<button type="button" class="cm-action-btn ${isEditingThisReply ? 'active' : ''}" data-edit-reply-id="${escapeHtml(rep.id)}">✏️ ${escapeHtml(t('edit'))}</button>` : ''}
+                ${allowReplyEdit ? `<button type="button" class="cm-action-btn danger" data-delete-reply-id="${escapeHtml(rep.id)}">🗑️ ${escapeHtml(t('delete'))}</button>` : ''}
               </div>
             </div>
-            <div class="cm-reply-body">${formatBodyHtml(rep.body)}</div>
+            ${isEditingThisReply ? `
+              <form class="cm-inline-edit-form" data-reply-edit-form="${escapeHtml(rep.id)}">
+                <textarea class="cm-textarea cm-edit-reply-text" rows="3" required minlength="2" maxlength="5000">${escapeHtml(rep.body)}</textarea>
+                <div class="cm-form-actions">
+                  <button type="button" class="v3-btn v3-btn-ghost" data-cancel-reply-edit>${escapeHtml(t('cancel'))}</button>
+                  <button type="submit" class="v3-btn v3-btn-primary">${escapeHtml(t('saveChanges'))}</button>
+                </div>
+              </form>
+            ` : `
+              <div class="cm-reply-body">${formatBodyHtml(rep.body)}</div>
+            `}
           </div>
-        `).join('') : `<p class="cm-no-replies">${state.lang === 'pt' ? 'Ainda sem respostas. Sê o primeiro a ajudar!' : 'No replies yet. Be the first to chime in!'}</p>`}
+        `;
+        }).join('') : `<p class="cm-no-replies">${state.lang === 'pt' ? 'Ainda sem respostas. Sê o primeiro a ajudar!' : 'No replies yet. Be the first to chime in!'}</p>`}
       </div>
 
       ${state.isLive && !state.user ? `
@@ -1308,10 +1564,59 @@ function renderThreadModal(thread) {
   `;
 
   document.getElementById('cm-modal-upvote')?.addEventListener('click', () => toggleUpvote(thread.id));
+  document.getElementById('cm-modal-pin')?.addEventListener('click', () => togglePinThread(thread.id));
+  document.getElementById('cm-modal-edit')?.addEventListener('click', () => {
+    state.editingThread = !state.editingThread;
+    renderThreadModal(thread);
+  });
+  document.getElementById('cm-modal-delete')?.addEventListener('click', () => deleteThread(thread.id));
   document.getElementById('cm-reply-google-btn')?.addEventListener('click', signInWithGoogle);
+
+  document.getElementById('cm-edit-thread-cancel')?.addEventListener('click', () => {
+    state.editingThread = false;
+    renderThreadModal(thread);
+  });
+
+  document.getElementById('cm-edit-thread-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const category = document.getElementById('cm-edit-thread-category')?.value || thread.category;
+    const title = (document.getElementById('cm-edit-thread-title')?.value || '').trim();
+    const body = (document.getElementById('cm-edit-thread-body')?.value || '').trim();
+    if (title.length < 4 || body.length < 10) return;
+    await updateThread(thread.id, { category, title, body });
+  });
 
   bodyEl.querySelectorAll('[data-solution-id]').forEach((btn) => {
     btn.addEventListener('click', () => toggleReplySolution(thread.id, btn.getAttribute('data-solution-id')));
+  });
+
+  bodyEl.querySelectorAll('[data-edit-reply-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const replyId = btn.getAttribute('data-edit-reply-id');
+      state.editingReplyId = state.editingReplyId === replyId ? null : replyId;
+      renderThreadModal(thread);
+    });
+  });
+
+  bodyEl.querySelectorAll('[data-delete-reply-id]').forEach((btn) => {
+    btn.addEventListener('click', () => deleteReply(thread.id, btn.getAttribute('data-delete-reply-id')));
+  });
+
+  bodyEl.querySelectorAll('[data-cancel-reply-edit]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.editingReplyId = null;
+      renderThreadModal(thread);
+    });
+  });
+
+  bodyEl.querySelectorAll('[data-reply-edit-form]').forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const replyId = form.getAttribute('data-reply-edit-form');
+      const text = (form.querySelector('.cm-edit-reply-text')?.value || '').trim();
+      if (text.length < 2) return;
+      await updateReply(thread.id, replyId, text);
+    });
   });
 
   document.getElementById('cm-reply-form')?.addEventListener('submit', async (e) => {
