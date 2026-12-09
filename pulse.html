@@ -70,7 +70,7 @@
         </div>
       </div>
       <div class="v3-banner-media">
-        <img src="assets/v3/dept_scam_shield.jpg" alt="AI and Tech Sentiment Pulse Intelligence" />
+        <img src="assets/v3/overlay_cyber_neon.jpg" alt="AI and Tech Sentiment Pulse Intelligence" />
       </div>
     </section>
 
@@ -136,8 +136,8 @@
         </article>
       `).join('');
     }
-    fetch('data/pulse-feed.json')
-      .then(r => r.json())
+    fetch('data/pulse-feed.json?v=20261209')
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(d => {
         document.getElementById('overall-score').textContent = d.overall_sentiment.score + '/100';
         document.getElementById('overall-label').textContent = d.overall_sentiment.label;
@@ -152,6 +152,10 @@
         `).join('');
         allEvents = d.events || [];
         renderEvents('all');
+      })
+      .catch(err => {
+        document.getElementById('overall-label').textContent = 'Feed temporarily unavailable';
+        document.getElementById('overall-summary').textContent = 'Refresh in a few seconds (' + err.message + ').';
       });
     document.querySelectorAll('#pulse-filters .v3-pill').forEach(btn => {
       btn.addEventListener('click', () => {
