@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-08 23:20",
+  "atualizado": "2026-12-09 05:22",
   "dispatches": [
+    {
+      "badge": "AI Dispatch",
+      "data": "",
+      "titulo": "🚨 BREAKING FROM THE MIA FUTURE DESK:",
+      "resumo": "YouTube just announced that 100% AI-generated music tracks will no longer earn YouTube Premium (Red) royalties — confirmed directly by DistroKid. Ad royalties still count, and Spotify/Apple Music are unchanged. 😇 ANGEL: ",
+      "fb_copy": "🚨 BREAKING FROM THE MIA FUTURE DESK:\n\nYouTube just announced that 100% AI-generated music tracks will no longer earn YouTube Premium (Red) royalties — confirmed directly by DistroKid. Ad royalties still count, and Spotify/Apple Music are unchanged.\n\n😇 ANGEL: Smart creators never rely on one platform payout. Build your own audience, monetize your videos directly, and own your brand.\n😈 DEVIL: Funny how YouTube still ha",
+      "link": "guides/local-ai-video-masterclass.html",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI Guide",
       "data": "2026-12-08",
@@ -43,15 +52,6 @@
       "titulo": "AI Tool Tip: ComfyUI",
       "resumo": "ComfyUI is available as a cloud-based tool, with no setup needed. You can load a ready-made workflow and update it using your own images or text prompts.",
       "fb_copy": "AI Tool Tip: ComfyUI\n\nComfyUI is available as a cloud-based tool, with no setup needed.\nYou can load a ready-made workflow and update it using your own images or text prompts.\nIt comes with pre-installed models and custom nodes, helping users get started without managing local installations.\nTeam collaboration is also among its cloud features.\n\n👉 Try ComfyUI: https://www.comfy.org?via=mia-ai (on Instagram: link in bi",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-05",
-      "titulo": "A neural network machine was built back in 1951.",
-      "resumo": "Marvin Minsky and Dean Edmonds built SNARC, a machine that simulated a network of 40 artificial neurons. It was made of vacuum tubes and wires.",
-      "fb_copy": "Did you know…? A neural network machine was built back in 1951.\n\nMarvin Minsky and Dean Edmonds built SNARC, a machine that simulated a network of 40 artificial neurons.\nIt was made of vacuum tubes and wires.\nWhat would you have built with that?\n\n#AI #AIHistory #DidYouKnow #MiaAI\n\nSource: Stochastic neural analog reinforcement calculator (SNARC): https://en.wikipedia.org/wiki/Stochastic_neural_analog_reinforcement_ca",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
