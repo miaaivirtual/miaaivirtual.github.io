@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free Twitch, Discord &amp; WhatsApp Streamer Emotes Pack (12 Emotes) · MIA FUTURE</title>
+  <meta name="description" content="100% Free Community Vault: Download 12 transparent 3D Streamer Emotes (Angel Mia, Devil Mia &amp; Cyberpunk) in Twitch 112/56/28px PNG, Discord 512px PNG &amp; WhatsApp WebP sticker formats." />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261209c" />
+  <style>
+    .emote-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 22px;
+    }
+    .emote-bg-toggles { display: flex; flex-wrap: wrap; gap: 8px; }
+    .emote-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px;
+    }
+    @media (max-width: 1024px) { .emote-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 720px) { .emote-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .emote-card {
+      background: var(--surface, rgba(14, 18, 30, 0.82));
+      border: 1px solid var(--border, rgba(255,255,255,0.09));
+      border-radius: 18px; overflow: hidden; display: flex; flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .emote-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.45); }
+    .emote-stage {
+      position: relative; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center;
+      padding: 20px; transition: background 0.2s ease;
+      background: radial-gradient(circle at 50% 45%, #161d31 0%, #090d18 100%);
+    }
+    .emote-grid[data-bg="light"] .emote-stage { background: #f4f6fb; }
+    .emote-grid[data-bg="checker"] .emote-stage {
+      background-color: #1a2030;
+      background-image: linear-gradient(45deg, #232b40 25%, transparent 25%),
+        linear-gradient(-45deg, #232b40 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #232b40 75%),
+        linear-gradient(-45deg, transparent 75%, #232b40 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+    .emote-stage img {
+      width: 78%; height: 78%; object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.35));
+      transition: transform 0.2s ease;
+    }
+    .emote-card:hover .emote-stage img { transform: scale(1.07); }
+    .emote-sizes {
+      display: flex; align-items: flex-end; justify-content: center; gap: 10px;
+      padding: 10px 12px; border-top: 1px solid rgba(255,255,255,0.06);
+      background: rgba(5, 8, 16, 0.45);
+    }
+    .emote-sizes span {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10px; color: var(--muted, #94a3b8);
+    }
+    .emote-meta { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .emote-meta h3 { font-size: 16px; margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .emote-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+      padding: 2px 7px; border-radius: 6px; background: rgba(56,189,248,0.12); color: #7dd3fc;
+    }
+    .emote-actions { display: flex; gap: 8px; margin-top: auto; }
+    .emote-actions .v3-btn { flex: 1; padding: 8px 10px; font-size: 12.5px; text-align: center; }
+
+    /* Live Chat Simulator */
+    .chat-sim-wrap {
+      display: grid; grid-template-columns: 1.2fr 1fr; gap: 20px; align-items: stretch;
+    }
+    @media (max-width: 860px) { .chat-sim-wrap { grid-template-columns: 1fr; } }
+    .chat-box {
+      border-radius: 18px; border: 1px solid var(--border-hi, rgba(255,255,255,0.14));
+      background: #0e0e12; overflow: hidden; display: flex; flex-direction: column;
+    }
+    .chat-box.light-mode { background: #ffffff; color: #18181b; }
+    .chat-head {
+      padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 700;
+    }
+    .chat-box.light-mode .chat-head { border-bottom-color: #e4e4e7; }
+    .chat-feed {
+      padding: 16px; display: flex; flex-direction: column; gap: 10px;
+      min-height: 240px; max-height: 310px; overflow-y: auto; font-size: 14px;
+    }
+    .chat-msg { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; line-height: 1.4; }
+    .chat-user { font-weight: 700; }
+    .chat-emote { width: 30px; height: 30px; vertical-align: middle; object-fit: contain; }
+    .chat-picker {
+      border-radius: 18px; border: 1px solid var(--border, rgba(255,255,255,0.09));
+      background: rgba(14, 18, 30, 0.72); padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .picker-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+    @media (max-width: 520px) { .picker-grid { grid-template-columns: repeat(4, 1fr); } }
+    .picker-btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px; padding: 8px; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .picker-btn:hover { transform: scale(1.08); border-color: #38bdf8; background: rgba(56,189,248,0.12); }
+    .picker-btn img { width: 100%; aspect-ratio: 1/1; object-fit: contain; display: block; }
+    .guide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 820px) { .guide-grid { grid-template-columns: 1fr; } }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <span>MIA FUTURE</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="lens.html">Optical Lens</a>
+        <a href="scam-shield.html">Scam Shield</a>
+        <a href="academy.html">Academy</a>
+        <a href="prompts.html">Prompts</a>
+        <a href="apps.html">Apps</a>
+        <a href="community.html">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <nav class="v3-vault-nav" aria-label="Free Vault Categories">
+      <a href="kits.html">Courses &amp; Kits</a>
+      <a href="overlays.html">Streamer Overlays</a>
+      <a class="active" href="emotes.html">Streamer Emotes</a>
+      <a href="luts.html">3D LUTs &amp; Presets</a>
+      <a href="audio.html">Audio &amp; SFX</a>
+    </nav>
+
+    <!-- HERO BANNER -->
+    <section class="v3-banner">
+      <div>
+        <div class="v3-kicker" style="color:var(--green);">Free Community Vault · 100% FREE (€0)</div>
+        <h1 class="v3-h1" style="font-size:clamp(28px,3.8vw,44px);">Free Twitch, Discord &amp; WhatsApp <span class="v3-grad">Streamer Emotes</span></h1>
+        <p class="v3-sub" style="margin-top:10px;">
+          12 transparent 3D vinyl-sticker emotes — <strong>Angel Mia 😇</strong>, <strong>Devil Mia 😈</strong> &amp; <strong>Cyberpunk Essentials</strong>. Pre-exported in every official size: Twitch (<code>112×112</code>, <code>56×56</code>, <code>28×28</code>), Discord/YouTube (<code>512×512</code> PNG) &amp; WhatsApp Stickers (<code>512×512</code> WebP). Zero signup required.
+        </p>
+        <div class="v3-actions">
+          <a class="v3-btn v3-btn-primary" href="assets/packs/mia_future_streamer_emotes_pack.zip" download>Download All 12 Emotes ZIP (60 Files · €0) &darr;</a>
+          <a class="v3-btn v3-btn-ghost" href="#live-chat-sim">Test in Live Chat &darr;</a>
+        </div>
+      </div>
+      <div class="v3-banner-media">
+        <img src="assets/v3/emotes_pack_cover.jpg" alt="12 Free Streamer Emotes Pack — Angel Mia, Devil Mia and Cyberpunk" />
+      </div>
+    </section>
+
+    <!-- 12 EMOTES INTERACTIVE GALLERY -->
+    <section class="v3-sec" id="emote-gallery">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Transparent PNG + WebP · 100% Royalty-Free</div>
+          <h2 class="v3-h2">Preview &amp; Download All 12 Emotes</h2>
+        </div>
+        <p class="v3-sub">Switch between Dark Chat, Light Chat, or Checkerboard to verify transparency before downloading.</p>
+      </div>
+
+      <div class="emote-toolbar">
+        <div class="v3-pills" id="cat-filters" style="margin:0;">
+          <button type="button" class="v3-pill active" data-cat="all">All 12 Emotes</button>
+          <button type="button" class="v3-pill" data-cat="angel">😇 Angel Mia (4)</button>
+          <button type="button" class="v3-pill" data-cat="devil">😈 Devil Mia (4)</button>
+          <button type="button" class="v3-pill" data-cat="cyber">⚡ Cyberpunk (4)</button>
+        </div>
+        <div class="emote-bg-toggles" id="bg-toggles">
+          <button type="button" class="v3-pill active" data-bg="dark">Dark Chat</button>
+          <button type="button" class="v3-pill" data-bg="light">Light Chat</button>
+          <button type="button" class="v3-pill" data-bg="checker">Transparent Grid</button>
+        </div>
+      </div>
+
+      <div class="emote-grid" id="emote-grid" data-bg="dark"></div>
+    </section>
+
+    <!-- LIVE TWITCH & DISCORD CHAT SIMULATOR -->
+    <section class="v3-sec" id="live-chat-sim">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Interactive 28px &amp; 30px Readability Test</div>
+          <h2 class="v3-h2">Test Your Emotes in Live Stream Chat</h2>
+        </div>
+        <p class="v3-sub">Click any emote on the right to drop it into chat and check real-world contrast on dark &amp; light themes.</p>
+      </div>
+
+      <div class="chat-sim-wrap">
+        <div class="chat-box" id="chat-box">
+          <div class="chat-head">
+            <span>💬 Stream Chat Preview (Live)</span>
+            <button type="button" class="v3-pill" id="chat-theme-btn" style="padding:4px 10px;font-size:11.5px;">Switch to Light Chat</button>
+          </div>
+          <div class="chat-feed" id="chat-feed">
+            <div class="chat-msg">
+              <span class="chat-user" style="color:#38bdf8;">NovaFPS:</span>
+              <span>Clutch round!!</span>
+              <img class="chat-emote" src="assets/packs/emotes/cyber_w.png" alt="W" />
+              <img class="chat-emote" src="assets/packs/emotes/angel_gg.png" alt="GG" />
+            </div>
+            <div class="chat-msg">
+              <span class="chat-user" style="color:#f472b6;">KiraLoFi:</span>
+              <span>Wait that link looks super shady</span>
+              <img class="chat-emote" src="assets/packs/emotes/devil_sus.png" alt="SUS" />
+              <img class="chat-emote" src="assets/packs/emotes/cyber_scam.png" alt="SCAM" />
+            </div>
+            <div class="chat-msg">
+              <span class="chat-user" style="color:#a78bfa;">EchoMod:</span>
+              <span>Grab your coffee, stream is live!</span>
+              <img class="chat-emote" src="assets/packs/emotes/angel_cozy.png" alt="COZY" />
+              <img class="chat-emote" src="assets/packs/emotes/angel_hype.png" alt="HYPE" />
+            </div>
+          </div>
+        </div>
+
+        <div class="chat-picker">
+          <div style="font-weight:700;font-size:14px;">Click an emote to spam chat:</div>
+          <div class="picker-grid" id="picker-grid"></div>
+          <a class="v3-btn v3-btn-primary" style="text-align:center;margin-top:auto;" href="assets/packs/mia_future_streamer_emotes_pack.zip" download>Download Full ZIP Pack (Twitch + Discord + WhatsApp) &darr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 30-SECOND SETUP GUIDE -->
+    <section class="v3-sec">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker">Zero Friction · Works Everywhere</div>
+          <h2 class="v3-h2">How to Upload in 30 Seconds</h2>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <article class="v3-card">
+          <div class="v3-card-body">
+            <h3>🟣 Twitch &amp; Kick</h3>
+            <p>Open <strong>Creator Dashboard → Viewer Rewards → Emotes</strong>. Upload the <code>512×512</code> PNG (Auto-Resize mode) or use our pre-sized <code>112px</code>, <code>56px</code> &amp; <code>28px</code> folders for crisp pixel control.</p>
+          </div>
+        </article>
+        <article class="v3-card">
+          <div class="v3-card-body">
+            <h3>💬 Discord &amp; YouTube</h3>
+            <p>In Discord go to <strong>Server Settings → Emoji → Upload Emoji</strong> (use <code>112×112</code> or <code>512×512</code>). On YouTube Studio go to <strong>Earn → Memberships → Badges &amp; Emoji</strong>.</p>
+          </div>
+        </article>
+        <article class="v3-card">
+          <div class="v3-card-body">
+            <h3>🟢 WhatsApp Stickers</h3>
+            <p>Unzip the <code>05_WhatsApp_Stickers_WebP</code> folder on your phone. Use WhatsApp's built-in <strong>Stickers → Create</strong> tool, or import all 12 into <strong>Sticker.ly</strong> for a 1-click shareable pack.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VERIFIED AFFILIATE STACK -->
+    <section class="mia-stack-sec" id="tools-mia-uses">
+      <div class="v3-sec-head" style="margin-bottom:22px;">
+        <div>
+          <div class="v3-kicker" style="color:var(--cyan-bright);">Recommended Creator Stack</div>
+          <h2 class="v3-h2" style="font-size:clamp(20px,2.5vw,28px);">⚡ Tools Mia Actually Uses</h2>
+        </div>
+        <p class="v3-sub">Four tools we actually use every week — voice, video, cloud GPU &amp; creator gear.</p>
+      </div>
+      <div class="v3-grid-4 mia-stack-grid">
+        <article class="v3-card mia-stack-card">
+          <div class="mia-stack-head"><span class="mia-stack-ico">🎙️</span><span class="mia-stack-badge">AI Voice</span></div>
+          <h3 class="mia-stack-title">ElevenLabs</h3>
+          <p class="mia-stack-desc">Studio-grade AI voiceovers, dubbing &amp; stream alert SFX.</p>
+          <a class="v3-btn v3-btn-ghost mia-stack-btn" href="https://try.elevenlabs.io/u1p0xesps2eb" target="_blank" rel="noopener sponsored nofollow">Try ElevenLabs &rarr;</a>
+        </article>
+        <article class="v3-card mia-stack-card">
+          <div class="mia-stack-head"><span class="mia-stack-ico">🎬</span><span class="mia-stack-badge">AI Video</span></div>
+          <h3 class="mia-stack-title">Higgsfield AI</h3>
+          <p class="mia-stack-desc">Cinematic AI video with director camera motion.</p>
+          <a class="v3-btn v3-btn-ghost mia-stack-btn" href="https://higgsfield.ai/?fpr=pedro-9f5ec1" target="_blank" rel="noopener sponsored nofollow">Explore Higgsfield &rarr;</a>
+        </article>
+        <article class="v3-card mia-stack-card">
+          <div class="mia-stack-head"><span class="mia-stack-ico">🧩</span><span class="mia-stack-badge">Cloud GPU</span></div>
+          <h3 class="mia-stack-title">ComfyUI Cloud</h3>
+          <p class="mia-stack-desc">Pro AI workflows in the browser — zero RTX needed.</p>
+          <a class="v3-btn v3-btn-ghost mia-stack-btn" href="https://comfy.org/?via=mia-ai" target="_blank" rel="noopener sponsored nofollow">Launch ComfyUI &rarr;</a>
+        </article>
+        <article class="v3-card mia-stack-card">
+          <div class="mia-stack-head"><span class="mia-stack-ico">🎒</span><span class="mia-stack-badge">Amazon</span></div>
+          <h3 class="mia-stack-title">Creator Gear</h3>
+          <p class="mia-stack-desc">Compact mics, GaN chargers &amp; stream desk tech picks.</p>
+          <a class="v3-btn v3-btn-ghost mia-stack-btn" href="https://www.amazon.com/s?k=travel+tech+gadgets&amp;tag=miaaivirtual-20" target="_blank" rel="noopener sponsored nofollow">Amazon Picks &rarr;</a>
+        </article>
+      </div>
+      <p class="mia-stack-disclosure"><strong>Partner Disclosure:</strong> As an Amazon Associate &amp; software partner, MIA FUTURE earns a small commission from qualifying links at no extra cost to you.</p>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="v3-footer-links">
+      <a href="academy.html">Academy</a>
+      <a href="scam-shield.html">Scam Shield</a>
+      <a href="apps.html">Free Apps</a>
+      <a href="community.html">Community</a>
+      <a href="kits.html">Free Vault</a>
+      <a href="about.html">About</a>
+      <a href="contact.html">Contact</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+    </div>
+    <p>&copy; 2026 MIA FUTURE &middot; miafuture.com &middot; Free Community Vault · Streamer Emotes &middot; 100% Free Royalty-Free License</p>
+  </footer>
+
+  <script>
+    const EMOTES = [
+      { slug: 'angel_gg',   name: 'Angel GG',       code: ':miaGG:',   cat: 'angel', msg: 'GG everyone, what a match!' },
+      { slug: 'angel_love', name: 'Angel Love',     code: ':miaLove:', cat: 'angel', msg: 'Huge love to the community!' },
+      { slug: 'angel_hype', name: 'Angel Hype',     code: ':miaHype:', cat: 'angel', msg: 'LET\'S GOOO!! Hype train!' },
+      { slug: 'angel_cozy', name: 'Angel Cozy',     code: ':miaCozy:', cat: 'angel', msg: 'Cozy coffee vibes tonight' },
+      { slug: 'devil_nope', name: 'Devil NOPE',     code: ':miaNope:', cat: 'devil', msg: 'Hard pass on that deal' },
+      { slug: 'devil_rage', name: 'Devil Rage',     code: ':miaRage:', cat: 'devil', msg: 'NO WAY THAT JUST HAPPENED' },
+      { slug: 'devil_lol',  name: 'Devil LOL',      code: ':miaLOL:',  cat: 'devil', msg: 'Actually crying laughing rn' },
+      { slug: 'devil_sus',  name: 'Devil SUS',      code: ':miaSus:',  cat: 'devil', msg: 'Hmm... seems a bit sus' },
+      { slug: 'cyber_w',    name: 'Cyber Crown W',  code: ':miaW:',    cat: 'cyber', msg: 'Absolute massive W' },
+      { slug: 'cyber_l',    name: 'Cyber Cracked L',code: ':miaL:',    cat: 'cyber', msg: 'Oof, take the L and queue again' },
+      { slug: 'cyber_rip',  name: 'Cyber RIP',      code: ':miaRIP:',  cat: 'cyber', msg: 'Press F in the chat' },
+      { slug: 'cyber_scam', name: 'SCAM! Shield',   code: ':miaScam:', cat: 'cyber', msg: 'Do NOT click that DM link!' }
+    ];
+
+    const grid = document.getElementById('emote-grid');
+    const picker = document.getElementById('picker-grid');
+    const feed = document.getElementById('chat-feed');
+    const users = [
+      { n: 'MiaViewer', c: '#38bdf8' }, { n: 'CyberAce', c: '#f472b6' },
+      { n: 'PixelKnight', c: '#a78bfa' }, { n: 'ZeroLagTV', c: '#34d399' }
+    ];
+
+    function renderGrid(filter = 'all') {
+      const list = filter === 'all' ? EMOTES : EMOTES.filter(e => e.cat === filter);
+      grid.innerHTML = list.map(e => {
+        const src = `assets/packs/emotes/${e.slug}.png`;
+        return `
+          <article class="emote-card">
+            <div class="emote-stage">
+              <img src="${src}" alt="${e.name} transparent streamer emote" loading="lazy" />
+            </div>
+            <div class="emote-sizes" aria-label="Twitch preview sizes">
+              <span><img src="${src}" width="42" height="42" alt="" />56px</span>
+              <span><img src="${src}" width="28" height="28" alt="" />28px</span>
+            </div>
+            <div class="emote-meta">
+              <h3><span>${e.name}</span><span class="emote-code">${e.code}</span></h3>
+              <div class="emote-actions">
+                <button type="button" class="v3-btn v3-btn-ghost" onclick="dropEmote('${e.slug}')">💬 Test</button>
+                <a class="v3-btn v3-btn-primary" href="${src}" download="${e.slug}_512.png">PNG &darr;</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    window.dropEmote = function(slug) {
+      const e = EMOTES.find(x => x.slug === slug);
+      if (!e) return;
+      const u = users[Math.floor(Math.random() * users.length)];
+      const row = document.createElement('div');
+      row.className = 'chat-msg';
+      row.innerHTML = `<span class="chat-user" style="color:${u.c};">${u.n}:</span><span>${e.msg}</span><img class="chat-emote" src="assets/packs/emotes/${e.slug}.png" alt="${e.name}" />`;
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+      document.getElementById('live-chat-sim').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    picker.innerHTML = EMOTES.map(e => `
+      <button type="button" class="picker-btn" title="Send ${e.name}" onclick="dropEmote('${e.slug}')">
+        <img src="assets/packs/emotes/${e.slug}.png" alt="${e.name}" />
+      </button>
+    `).join('');
+
+    document.querySelectorAll('#cat-filters .v3-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#cat-filters .v3-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderGrid(btn.dataset.cat);
+      });
+    });
+
+    document.querySelectorAll('#bg-toggles .v3-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#bg-toggles .v3-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        grid.dataset.bg = btn.dataset.bg;
+      });
+    });
+
+    const chatBox = document.getElementById('chat-box');
+    const chatThemeBtn = document.getElementById('chat-theme-btn');
+    chatThemeBtn.addEventListener('click', () => {
+      const isLight = chatBox.classList.toggle('light-mode');
+      chatThemeBtn.textContent = isLight ? 'Switch to Dark Chat' : 'Switch to Light Chat';
+    });
+
+    renderGrid('all');
+  </script>
+  <script src="v3-i18n.js?v=20261209"></script>
+  <script src="mia-future-fx.js?v=20261209"></script>
+</body>
+</html>
