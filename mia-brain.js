@@ -229,7 +229,7 @@
           { label: '🛡️ Scam Shield →', url: 'scam-shield.html' },
           { label: '🛠️ Free Browser Apps →', url: 'apps.html' },
         ],
-        followups: ['When is your next Live?', 'Best AI voice tool?', 'Best local AI video model?'],
+        followups: ['Free Streamer Emotes?', 'Best AI voice tool?', 'Best local AI video model?'],
       },
       pt: {
         text: `Explora o ecossistema **Mia AI Academy** & **Apps Grátis** (100% Grátis):\n\n` +
@@ -241,7 +241,7 @@
           { label: '🛡️ Scam Shield →', url: 'scam-shield.html' },
           { label: '🛠️ Apps Grátis →', url: 'apps.html' },
         ],
-        followups: ['Quando é a próxima Live?', 'Melhor ferramenta de voz IA?', 'Melhor modelo de vídeo IA local?'],
+        followups: ['Emotes grátis para streamers?', 'Melhor ferramenta de voz IA?', 'Melhor modelo de vídeo IA local?'],
       },
     },
     {
@@ -250,7 +250,7 @@
       weight: 1.6,
       en: {
         text: `I'm **Mia** ✨ I share practical AI workflows, tech history stories (like 1951's SNARC neural machine!), minimalist setups, and creative experiments.\n\n` +
-          `Catch my **Live sessions on YouTube at 21:45 WET**, or scroll down to my **Vlog & Dispatches** section right on this page!`,
+          `Watch my **daily Shorts & YouTube episodes on @MiaFuture**, or explore our **Free AI Tools & Streamer Emotes** right here on miafuture.com!`,
         ctas: [
           { label: '▶ Mia on YouTube →', url: 'https://www.youtube.com/@MiaFuture' },
           { label: '🎬 Open Mia Vlog ↓', url: '#vlog' },
@@ -259,7 +259,7 @@
       },
       pt: {
         text: `Sou a **Mia** ✨ Partilho workflows práticos de IA, curiosidades de história da tecnologia (como a máquina neuronal SNARC de 1951!), setups minimalistas e experiências criativas.\n\n` +
-          `Apanha-me em **Live no YouTube às 21:45 WET**, ou vê a nova secção **Vlog & Diário** aqui na página!`,
+          `Vê os meus **Shorts diários e episódios no YouTube (@MiaFuture)**, ou explora as **Ferramentas Grátis e Emotes** aqui no miafuture.com!`,
         ctas: [
           { label: '▶ Mia no YouTube →', url: 'https://www.youtube.com/@MiaFuture' },
           { label: '🎬 Ver Vlog da Mia ↓', url: '#vlog' },

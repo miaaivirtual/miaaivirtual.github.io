@@ -156,14 +156,11 @@
       'Join the Forum →': 'Entrar no Fórum →',
 
       // Meet MIA FUTURE — Angel Mia vs Devil Mia
-      "MIA FUTURE's Two Sides · Live & Reels": 'Os Dois Lados da MIA FUTURE · Diretos & Reels',
-      "Mia AI's Two Sides · Live & Reels": 'Os Dois Lados da MIA FUTURE · Diretos & Reels',
+      "MIA FUTURE's Two Sides · Episodes & Shorts": 'Os Dois Lados da MIA FUTURE · Episódios & Shorts',
       'Meet MIA FUTURE — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a MIA FUTURE — Anjo Mia 😇 vs Diabo Mia 😈',
       'Meet Mia AI — Angel Mia 😇 vs Devil Mia 😈': 'Conhece a MIA FUTURE — Anjo Mia 😇 vs Diabo Mia 😈',
-      'Every night on Live & across Shorts, MIA FUTURE settles the clash between tempting shortcuts and real AI strategy.':
-        'Todas as noites em Direto e nos Shorts, a MIA FUTURE decide o duelo entre atalhos tentadores e estratégias reais de IA.',
-      'Every night on Live & across Shorts, Mia AI settles the clash between tempting shortcuts and real AI strategy.':
-        'Todas as noites em Direto e nos Shorts, a MIA FUTURE decide o duelo entre atalhos tentadores e estratégias reais de IA.',
+      'Across daily Shorts & episodes, MIA FUTURE settles the clash between tempting shortcuts and real AI strategy.':
+        'Nos Shorts diários e episódios, a MIA FUTURE decide o duelo entre atalhos tentadores e estratégias reais de IA.',
       'Team Devil · Chaos Mode': 'Equipa Diabo · Modo Caos',
       'Devil Mia 😈': 'Diabo Mia 😈',
       'Sarcastic, skeptical, and always tempting you with lazy shortcuts, viral hype, and zero-effort myths.':

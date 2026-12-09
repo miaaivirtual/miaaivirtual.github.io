@@ -1142,13 +1142,13 @@
       keywords: 'contact email support help'
     },
     {
-      title: 'Watch Mia Live on YouTube (22:00 Lisbon)',
-      desc: 'Daily live streams, Q&A and Angel Mia vs Devil Mia battles',
+      title: 'Watch MIA FUTURE on YouTube (@MiaFuture)',
+      desc: 'Daily AI Shorts, deep-dive episodes and Angel Mia vs Devil Mia battles',
       url: 'https://www.youtube.com/@MiaFuture',
       external: true,
       icon: '▶',
-      badge: 'LIVE',
-      keywords: 'youtube live stream watch video channel'
+      badge: 'YOUTUBE',
+      keywords: 'youtube shorts episodes watch video channel'
     }
   ];
 
