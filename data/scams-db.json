@@ -1,0 +1,56 @@
+[
+  {
+    "slug": "usps-package-delivery-text-scam",
+    "date": "2026-12-09",
+    "channel": "SMS / Text (Smishing)",
+    "risk": "High",
+    "title": "Is the USPS 'Incomplete Address / Redelivery Fee' Text a Scam?",
+    "example": "\"USPS: Your package has been suspended due to an incomplete street number. Update your address within 12 hours to avoid return: usps-track-redeliver[.]top\"",
+    "red_flags": [
+      "Lookalike domain (.top, .xyz, .info, or misspelled usps-*) instead of official usps.com.",
+      "Artificial urgency ('12 hours' or 'package will be returned today') designed to rush you.",
+      "Asks for a small '$0.30–$3.00 redelivery fee' by credit card — the real goal is stealing your card details."
+    ],
+    "steps": [
+      "Do NOT tap the link or reply 'Y' (replying confirms your number is active).",
+      "Check any real deliveries directly by typing usps.com manually into your browser.",
+      "Report and delete the message (forward spam SMS to 7726 in the US/UK) and block the sender."
+    ]
+  },
+  {
+    "slug": "ai-voice-clone-family-emergency-scam",
+    "date": "2026-12-09",
+    "channel": "Phone Call / WhatsApp Voice",
+    "risk": "Critical",
+    "title": "AI Voice-Clone 'Mom / Dad I Need Help' Emergency Call Scam",
+    "example": "A panicked voice sounding almost identical to your child or relative calls from an unknown number claiming they had a car accident or lost their phone and need an instant wire, Zelle, or crypto transfer.",
+    "red_flags": [
+      "Caller insists on secrecy ('don't tell anyone') or extreme panic so you cannot think clearly.",
+      "Call comes from an unfamiliar number, private ID, or a 'lawyer / police officer' taking over the phone.",
+      "Payment requested via irreversible methods: Zelle, Venmo, gift cards, crypto, or instant wire."
+    ],
+    "steps": [
+      "Hang up immediately—even if the voice sounds 99% real (scammers only need 3 seconds of public social audio).",
+      "Call your family member back directly on their saved phone number.",
+      "Set a simple offline family safe-word today so any real emergency can be verified in 2 seconds."
+    ]
+  },
+  {
+    "slug": "fake-invoice-paypal-renewal-scam",
+    "date": "2026-12-09",
+    "channel": "Email / Fake PDF Invoice",
+    "risk": "High",
+    "title": "Fake PayPal, Geek Squad or McAfee '$499 Auto-Renewal' Invoice Scam",
+    "example": "\"Thank you for renewing your annual protection plan ($499.99 will be charged today). If you did not authorize this charge, call our billing desk immediately at +1-888-XXX-XXXX.\"",
+    "red_flags": [
+      "Sent from a free Gmail/Outlook address or via a real PayPal invoice request created by a scammer.",
+      "Prominent phone number urging you to call to 'cancel and get a refund' (callback phishing).",
+      "Once you call, the fake agent asks you to install remote-access software (AnyDesk / TeamViewer) to 'process the refund'."
+    ],
+    "steps": [
+      "Never call the phone number inside an unexpected invoice email.",
+      "Log in directly to your bank or PayPal account via the official app to confirm no charge exists.",
+      "Never install remote-desktop software for any 'billing support' caller."
+    ]
+  }
+]
