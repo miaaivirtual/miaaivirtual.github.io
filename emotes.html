@@ -144,8 +144,8 @@
           12 transparent 3D vinyl-sticker emotes — <strong>Angel Mia 😇</strong>, <strong>Devil Mia 😈</strong> &amp; <strong>Cyberpunk Essentials</strong>. Pre-exported in every official size: Twitch (<code>112×112</code>, <code>56×56</code>, <code>28×28</code>), Discord/YouTube (<code>512×512</code> PNG) &amp; WhatsApp Stickers (<code>512×512</code> WebP). Zero signup required.
         </p>
         <div class="v3-actions">
-          <a class="v3-btn v3-btn-primary" href="assets/packs/mia_future_streamer_emotes_pack.zip" download>Download All 12 Emotes ZIP (60 Files · €0) &darr;</a>
-          <a class="v3-btn v3-btn-ghost" href="#live-chat-sim">Test in Live Chat &darr;</a>
+          <a class="v3-btn v3-btn-primary" href="assets/packs/mia_future_angel_devil_official_emotes.zip" download>Download Official Angel &amp; Devil Pack #2 (40 Files · €0) &darr;</a>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_future_streamer_emotes_pack.zip" download>Pack #1 Chibi + Cyber (60 Files) &darr;</a>
         </div>
       </div>
       <div class="v3-banner-media">
@@ -165,9 +165,10 @@
 
       <div class="emote-toolbar">
         <div class="v3-pills" id="cat-filters" style="margin:0;">
-          <button type="button" class="v3-pill active" data-cat="all">All 12 Emotes</button>
-          <button type="button" class="v3-pill" data-cat="angel">😇 Angel Mia (4)</button>
-          <button type="button" class="v3-pill" data-cat="devil">😈 Devil Mia (4)</button>
+          <button type="button" class="v3-pill active" data-cat="all">All 20 Emotes</button>
+          <button type="button" class="v3-pill" data-cat="official">✨ Official Angel &amp; Devil (8)</button>
+          <button type="button" class="v3-pill" data-cat="angel">😇 Chibi Angel (4)</button>
+          <button type="button" class="v3-pill" data-cat="devil">😈 Chibi Devil (4)</button>
           <button type="button" class="v3-pill" data-cat="cyber">⚡ Cyberpunk (4)</button>
         </div>
         <div class="emote-bg-toggles" id="bg-toggles">
@@ -312,18 +313,26 @@
 
   <script>
     const EMOTES = [
-      { slug: 'angel_gg',   name: 'Angel GG',       code: ':miaGG:',   cat: 'angel', msg: 'GG everyone, what a match!' },
-      { slug: 'angel_love', name: 'Angel Love',     code: ':miaLove:', cat: 'angel', msg: 'Huge love to the community!' },
-      { slug: 'angel_hype', name: 'Angel Hype',     code: ':miaHype:', cat: 'angel', msg: 'LET\'S GOOO!! Hype train!' },
-      { slug: 'angel_cozy', name: 'Angel Cozy',     code: ':miaCozy:', cat: 'angel', msg: 'Cozy coffee vibes tonight' },
-      { slug: 'devil_nope', name: 'Devil NOPE',     code: ':miaNope:', cat: 'devil', msg: 'Hard pass on that deal' },
-      { slug: 'devil_rage', name: 'Devil Rage',     code: ':miaRage:', cat: 'devil', msg: 'NO WAY THAT JUST HAPPENED' },
-      { slug: 'devil_lol',  name: 'Devil LOL',      code: ':miaLOL:',  cat: 'devil', msg: 'Actually crying laughing rn' },
-      { slug: 'devil_sus',  name: 'Devil SUS',      code: ':miaSus:',  cat: 'devil', msg: 'Hmm... seems a bit sus' },
-      { slug: 'cyber_w',    name: 'Cyber Crown W',  code: ':miaW:',    cat: 'cyber', msg: 'Absolute massive W' },
-      { slug: 'cyber_l',    name: 'Cyber Cracked L',code: ':miaL:',    cat: 'cyber', msg: 'Oof, take the L and queue again' },
-      { slug: 'cyber_rip',  name: 'Cyber RIP',      code: ':miaRIP:',  cat: 'cyber', msg: 'Press F in the chat' },
-      { slug: 'cyber_scam', name: 'SCAM! Shield',   code: ':miaScam:', cat: 'cyber', msg: 'Do NOT click that DM link!' }
+      { slug: 'orig_angel_gg',    dir: 'emotes_orig', name: 'Official Angel GG',    code: ':miaAngelGG:',  cat: 'official', msg: 'GG everyone, cleanest win!' },
+      { slug: 'orig_angel_love',  dir: 'emotes_orig', name: 'Official Angel Love',  code: ':miaHeart:',    cat: 'official', msg: 'Huge love to this chat!' },
+      { slug: 'orig_angel_hype',  dir: 'emotes_orig', name: 'Official Angel Hype',  code: ':miaParty:',    cat: 'official', msg: 'LET\'S GOOO!! Hype!' },
+      { slug: 'orig_angel_shock', dir: 'emotes_orig', name: 'Official Angel Shock', code: ':miaShock:',    cat: 'official', msg: 'WAIT WHAT JUST HAPPENED?!' },
+      { slug: 'orig_devil_nope',  dir: 'emotes_orig', name: 'Official Devil NOPE',  code: ':miaDevilNo:',  cat: 'official', msg: 'Absolute NOPE from me' },
+      { slug: 'orig_devil_lol',   dir: 'emotes_orig', name: 'Official Devil LOL',   code: ':miaDevilLOL:', cat: 'official', msg: 'HAHAHA I can\'t breathe' },
+      { slug: 'orig_devil_rage',  dir: 'emotes_orig', name: 'Official Devil Rage',  code: ':miaFire:',     cat: 'official', msg: 'UNBELIEVABLE!!' },
+      { slug: 'orig_devil_sus',   dir: 'emotes_orig', name: 'Official Devil SUS',   code: ':miaDevilSus:', cat: 'official', msg: 'That looks super sus...' },
+      { slug: 'angel_gg',   dir: 'emotes', name: 'Angel GG',       code: ':miaGG:',   cat: 'angel', msg: 'GG everyone, what a match!' },
+      { slug: 'angel_love', dir: 'emotes', name: 'Angel Love',     code: ':miaLove:', cat: 'angel', msg: 'Huge love to the community!' },
+      { slug: 'angel_hype', dir: 'emotes', name: 'Angel Hype',     code: ':miaHype:', cat: 'angel', msg: 'LET\'S GOOO!! Hype train!' },
+      { slug: 'angel_cozy', dir: 'emotes', name: 'Angel Cozy',     code: ':miaCozy:', cat: 'angel', msg: 'Cozy coffee vibes tonight' },
+      { slug: 'devil_nope', dir: 'emotes', name: 'Devil NOPE',     code: ':miaNope:', cat: 'devil', msg: 'Hard pass on that deal' },
+      { slug: 'devil_rage', dir: 'emotes', name: 'Devil Rage',     code: ':miaRage:', cat: 'devil', msg: 'NO WAY THAT JUST HAPPENED' },
+      { slug: 'devil_lol',  dir: 'emotes', name: 'Devil LOL',      code: ':miaLOL:',  cat: 'devil', msg: 'Actually crying laughing rn' },
+      { slug: 'devil_sus',  dir: 'emotes', name: 'Devil SUS',      code: ':miaSus:',  cat: 'devil', msg: 'Hmm... seems a bit sus' },
+      { slug: 'cyber_w',    dir: 'emotes', name: 'Cyber Crown W',  code: ':miaW:',    cat: 'cyber', msg: 'Absolute massive W' },
+      { slug: 'cyber_l',    dir: 'emotes', name: 'Cyber Cracked L',code: ':miaL:',    cat: 'cyber', msg: 'Oof, take the L and queue again' },
+      { slug: 'cyber_rip',  dir: 'emotes', name: 'Cyber RIP',      code: ':miaRIP:',  cat: 'cyber', msg: 'Press F in the chat' },
+      { slug: 'cyber_scam', dir: 'emotes', name: 'SCAM! Shield',   code: ':miaScam:', cat: 'cyber', msg: 'Do NOT click that DM link!' }
     ];
 
     const grid = document.getElementById('emote-grid');
@@ -337,7 +346,7 @@
     function renderGrid(filter = 'all') {
       const list = filter === 'all' ? EMOTES : EMOTES.filter(e => e.cat === filter);
       grid.innerHTML = list.map(e => {
-        const src = `assets/packs/emotes/${e.slug}.png`;
+        const src = `assets/packs/${e.dir}/${e.slug}.png`;
         return `
           <article class="emote-card">
             <div class="emote-stage">
@@ -365,7 +374,7 @@
       const u = users[Math.floor(Math.random() * users.length)];
       const row = document.createElement('div');
       row.className = 'chat-msg';
-      row.innerHTML = `<span class="chat-user" style="color:${u.c};">${u.n}:</span><span>${e.msg}</span><img class="chat-emote" src="assets/packs/emotes/${e.slug}.png" alt="${e.name}" />`;
+      row.innerHTML = `<span class="chat-user" style="color:${u.c};">${u.n}:</span><span>${e.msg}</span><img class="chat-emote" src="assets/packs/${e.dir}/${e.slug}.png" alt="${e.name}" />`;
       feed.appendChild(row);
       feed.scrollTop = feed.scrollHeight;
       document.getElementById('live-chat-sim').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -373,7 +382,7 @@
 
     picker.innerHTML = EMOTES.map(e => `
       <button type="button" class="picker-btn" title="Send ${e.name}" onclick="dropEmote('${e.slug}')">
-        <img src="assets/packs/emotes/${e.slug}.png" alt="${e.name}" />
+        <img src="assets/packs/${e.dir}/${e.slug}.png" alt="${e.name}" />
       </button>
     `).join('');
 
