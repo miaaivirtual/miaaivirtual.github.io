@@ -938,30 +938,43 @@
   async function runWhisperAutoCaption() {
     const st = document.getElementById('whisperStatus'); st.classList.add('show');
     if (!S.videoEl) { st.textContent = '⚠️ Load a video in the Media tab first.'; return; }
-    st.textContent = '⏳ Loading Whisper AI in browser (cached after 1st run)...';
+    st.textContent = '⏳ Loading Whisper Base AI (~75MB once, cached locally)...';
     try {
       const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0');
       env.allowLocalModels = false;
-      const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-tiny', { dtype: 'q8' });
-      st.textContent = '🎙️ Decoding video audio track locally (16kHz)...';
+      const transcriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-base', { dtype: 'q8' });
+      st.textContent = '🎙️ Resampling audio to exact 16kHz + Vocal Isolation Filter...';
       const resp = await fetch(S.videoEl.src);
       const ab = await resp.arrayBuffer();
-      const actx = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
-      const decoded = await actx.decodeAudioData(ab);
-      const pcm = decoded.getChannelData(0);
+      const rawCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await rawCtx.decodeAudioData(ab.slice(0));
+      try { rawCtx.close(); } catch (e) {}
+
+      // Exact 16kHz mono resampling via OfflineAudioContext (fixes 48kHz/16kHz 3x drift!)
+      // + Vocal Band-Pass filter (200Hz..4200Hz) so Whisper hears voice over heavy music/drums
+      const targetLen = Math.ceil(decoded.duration * 16000);
+      const offCtx = new OfflineAudioContext(1, targetLen, 16000);
+      const src = offCtx.createBufferSource();
+      src.buffer = decoded;
+      const hp = offCtx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 200;
+      const lp = offCtx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 4200;
+      src.connect(hp); hp.connect(lp); lp.connect(offCtx.destination);
+      src.start(0);
+      const resampled = await offCtx.startRendering();
+      const pcm = resampled.getChannelData(0);
+
       const langVal = (document.getElementById('whisperLang') || {}).value || 'english';
       const opts = {
         return_timestamps: 'word',
-        chunk_length_s: 20,
-        stride_length_s: 4,
+        chunk_length_s: 30,
+        stride_length_s: 5,
         no_repeat_ngram_size: 3,
-        repetition_penalty: 1.25
+        repetition_penalty: 1.2
       };
       if (langVal !== 'auto') { opts.language = langVal; opts.task = 'transcribe'; }
-      st.textContent = '🧠 Transcribing word-by-word & cutting CapCut blocks...';
+      st.textContent = '🧠 Transcribing exact word timestamps (16kHz synced)...';
       const out = await transcriber(pcm, opts);
 
-      // Build clean 3–4 word CapCut subtitle blocks + anti-hallucination loop guard
       const rawChunks = (out && Array.isArray(out.chunks)) ? out.chunks : [];
       const built = [];
       let bucket = [], bStart = null, bEnd = 0, lastText = '', repeatCount = 0;
@@ -972,8 +985,8 @@
         if (!txt) { bucket = []; return; }
         if (txt === lastText) { repeatCount++; if (repeatCount >= 1) { bucket = []; return; } }
         else { lastText = txt; repeatCount = 0; }
-        const s = Math.max(0, Math.min(S.duration - 0.3, bStart || 0));
-        const e = Math.max(s + 0.45, Math.min(S.duration, bEnd || (s + 1.6)));
+        const s = Math.max(0, Math.min(S.duration - 0.25, bStart || 0));
+        const e = Math.max(s + 0.35, Math.min(S.duration, bEnd || (s + 1.4)));
         built.push({ start: +s.toFixed(2), end: +e.toFixed(2), text: txt });
         bucket = []; bStart = null;
       };
@@ -982,14 +995,14 @@
         const words = String(ch.text || '').trim().split(/\s+/).filter(Boolean);
         if (!words.length) continue;
         const ts0 = (ch.timestamp && typeof ch.timestamp[0] === 'number') ? ch.timestamp[0] : bEnd;
-        const ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number') ? ch.timestamp[1] : (ts0 + 0.45 * words.length);
-        const wStep = (ts1 - ts0) / Math.max(1, words.length);
+        const ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number') ? ch.timestamp[1] : (ts0 + 0.35 * words.length);
+        const wStep = Math.max(0.12, (ts1 - ts0) / Math.max(1, words.length));
         words.forEach((w, wi) => {
           const ws = ts0 + wi * wStep, we = ws + wStep;
           if (bStart === null) bStart = ws;
           bucket.push(w);
           bEnd = we;
-          if (bucket.length >= 4 || /[.!?]$/.test(w) || (bEnd - bStart) >= 2.4) flushBucket();
+          if (bucket.length >= 4 || /[.!?]$/.test(w) || (bEnd - bStart) >= 2.2) flushBucket();
         });
       }
       flushBucket();
@@ -1000,12 +1013,12 @@
         renderAllTimeline();
         renderCueEditor();
         seekTo(built[0].start);
-        st.textContent = `✅ Created ${built.length} clean CapCut caption blocks along the track!`;
+        st.textContent = `✅ Synced ${built.length} CapCut caption blocks at exact 16kHz!`;
       } else {
         st.textContent = '⚠️ Loud music / no clear speech detected — import .SRT or click + Add Cue.';
       }
     } catch (e) {
-      st.textContent = '⚠️ Browser blocked AI model download — use Import .SRT or drag cues on timeline.';
+      st.textContent = '⚠️ Whisper error — use Import .SRT or drag cues on timeline.';
     }
   }
 
