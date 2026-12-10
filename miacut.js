@@ -60,6 +60,8 @@
     bri: 100, con: 100, sat: 100, vig: 25, zoom: 100,
     chroma: false, chromaSens: 55,
     topText: '', handle: '', progBar: true, waveBar: true,
+    stickers: [], // { text, x (0..1), y (0..1), bg, color, scale }
+    voicePro: false, hpNode: null, eqNode: null, compNode: null,
     // Cutout Studio
     cutOrigImg: null,
     cutResultCanvas: null,
@@ -123,6 +125,11 @@
       S.mediaDest = S.audioCtx.createMediaStreamDestination();
       S.analyser.connect(S.audioCtx.destination);
       S.analyser.connect(S.mediaDest);
+      // Studio Voice Enhancer chain (High-Pass 90Hz + Vocal Clarity +4.5dB @ 3.2kHz + Compressor)
+      S.hpNode = S.audioCtx.createBiquadFilter(); S.hpNode.type = 'highpass'; S.hpNode.frequency.value = 90;
+      S.eqNode = S.audioCtx.createBiquadFilter(); S.eqNode.type = 'peaking'; S.eqNode.frequency.value = 3200; S.eqNode.gain.value = 4.5;
+      S.compNode = S.audioCtx.createDynamicsCompressor(); S.compNode.threshold.value = -20; S.compNode.ratio.value = 4;
+      S.hpNode.connect(S.eqNode); S.eqNode.connect(S.compNode); S.compNode.connect(S.analyser);
     }
     if (S.audioCtx.state === 'suspended') S.audioCtx.resume();
   }
@@ -232,6 +239,126 @@
     };
     vfxGrid.appendChild(b);
   });
+
+  // 12 One-Click Viral Templates (CapCut-Style)
+  const TPL_LIB = [
+    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
+    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
+    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
+    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
+    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
+    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
+    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
+    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
+    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
+    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
+    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
+    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
+  ];
+  const tplGrid = document.getElementById('tplGrid');
+  TPL_LIB.forEach(tpl => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-tpl-card';
+    b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
+    b.onclick = () => {
+      pushUndo();
+      setRatio(tpl.ratio);
+      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
+      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
+      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
+      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
+      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
+      renderAllTimeline(); drawFrame(S.curTime);
+    };
+    tplGrid.appendChild(b);
+  });
+
+  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
+  const STK_PRESETS = [
+    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
+    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
+    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
+    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
+    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
+    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
+    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
+    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
+    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
+    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
+  ];
+  function addSticker(text, color, bg) {
+    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
+    drawFrame(S.curTime);
+  }
+  const stkGrid = document.getElementById('stkGrid');
+  STK_PRESETS.forEach(([txt, col, bg]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
+    b.onclick = () => addSticker(txt, col, bg);
+    stkGrid.appendChild(b);
+  });
+  document.getElementById('btnAddCustomStk').onclick = () => {
+    const inp = document.getElementById('stkCustom');
+    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
+  };
+  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
+
+  // Drag stickers directly on the video canvas!
+  let dragStk = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!S.stickers.length) return;
+    const r = canvas.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    let best = null, bestD = 0.14;
+    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
+    dragStk = best;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragStk) return;
+    const r = canvas.getBoundingClientRect();
+    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    drawFrame(S.curTime);
+  });
+  window.addEventListener('pointerup', () => { dragStk = null; });
+
+  // 1-Click AutoCut Dead Silences (CapCut Magic)
+  document.getElementById('btnAutoCut').onclick = () => {
+    if (!S.wavePeaks) {
+      document.getElementById('tlInfo').textContent = '⚠️ Load a real video first so MIACUT can detect silent pauses!';
+      return;
+    }
+    pushUndo();
+    const n = S.wavePeaks.length, secPerBucket = S.duration / n, thresh = 0.12;
+    const segs = []; let inSeg = false, sStart = 0;
+    for (let i = 0; i < n; i++) {
+      const loud = S.wavePeaks[i] >= thresh;
+      if (loud && !inSeg) { inSeg = true; sStart = Math.max(0, i * secPerBucket - 0.12); }
+      else if (!loud && inSeg) {
+        const sEnd = Math.min(S.duration, i * secPerBucket + 0.12);
+        if (sEnd - sStart >= 0.45) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +sEnd.toFixed(2), transIn: 'none' });
+        inSeg = false;
+      }
+    }
+    if (inSeg) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +S.duration.toFixed(2), transIn: 'none' });
+    if (segs.length) {
+      S.clips = segs;
+      document.getElementById('tlInfo').textContent = `✂️ AutoCut kept ${segs.length} active audio segments & removed silent pauses!`;
+      renderAllTimeline(); seekTo(segs[0].start);
+    } else {
+      document.getElementById('tlInfo').textContent = '✓ Audio is already continuous — no silent gaps found!';
+    }
+  };
+
+  // Studio Voice Enhancer Toggle
+  document.getElementById('chkVoicePro').onchange = (e) => {
+    S.voicePro = e.target.checked;
+    if (S.vidGain && S.hpNode && S.analyser) {
+      try {
+        S.vidGain.disconnect();
+        if (S.voicePro) S.vidGain.connect(S.hpNode);
+        else S.vidGain.connect(S.analyser);
+      } catch (err) {}
+    }
+  };
 
   drawTimelineWave();
     } catch (e) {}
@@ -712,6 +839,30 @@
     drawAudioBars(t);
     drawKineticCaption(t);
 
+    // Draggable Funny Stickers & Meme Callouts
+    if (S.stickers.length) {
+      S.stickers.forEach(st => {
+        const sx = st.x * S.w, sy = st.y * S.h;
+        const pop = 1 + Math.sin(t * 6) * 0.04;
+        const fs = Math.round(S.w * 0.032 * (st.scale || 1));
+        ctx.save();
+        ctx.translate(sx, sy); ctx.scale(pop, pop);
+        ctx.font = `900 ${fs}px Inter, system-ui, sans-serif`;
+        const tw = ctx.measureText(st.text).width;
+        const padX = fs * 0.45, padY = fs * 0.28;
+        ctx.fillStyle = st.bg || 'rgba(9,9,9,0.88)';
+        ctx.strokeStyle = st.color || '#e8c97e';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(-tw / 2 - padX, -fs / 2 - padY, tw + padX * 2, fs + padY * 2, 14);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = st.color || '#ffffff';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(st.text, 0, 1);
+        ctx.restore();
+      });
+    }
+
     if (S.progBar) {
       const span = Math.max(0.1, S.trimOut - S.trimIn);
       const p = Math.max(0, Math.min(1, (t - S.trimIn) / span));
@@ -1113,6 +1264,126 @@
     vfxGrid.appendChild(b);
   });
 
+  // 12 One-Click Viral Templates (CapCut-Style)
+  const TPL_LIB = [
+    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
+    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
+    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
+    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
+    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
+    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
+    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
+    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
+    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
+    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
+    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
+    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
+  ];
+  const tplGrid = document.getElementById('tplGrid');
+  TPL_LIB.forEach(tpl => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-tpl-card';
+    b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
+    b.onclick = () => {
+      pushUndo();
+      setRatio(tpl.ratio);
+      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
+      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
+      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
+      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
+      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
+      renderAllTimeline(); drawFrame(S.curTime);
+    };
+    tplGrid.appendChild(b);
+  });
+
+  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
+  const STK_PRESETS = [
+    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
+    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
+    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
+    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
+    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
+    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
+    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
+    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
+    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
+    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
+  ];
+  function addSticker(text, color, bg) {
+    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
+    drawFrame(S.curTime);
+  }
+  const stkGrid = document.getElementById('stkGrid');
+  STK_PRESETS.forEach(([txt, col, bg]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
+    b.onclick = () => addSticker(txt, col, bg);
+    stkGrid.appendChild(b);
+  });
+  document.getElementById('btnAddCustomStk').onclick = () => {
+    const inp = document.getElementById('stkCustom');
+    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
+  };
+  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
+
+  // Drag stickers directly on the video canvas!
+  let dragStk = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!S.stickers.length) return;
+    const r = canvas.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    let best = null, bestD = 0.14;
+    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
+    dragStk = best;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragStk) return;
+    const r = canvas.getBoundingClientRect();
+    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    drawFrame(S.curTime);
+  });
+  window.addEventListener('pointerup', () => { dragStk = null; });
+
+  // 1-Click AutoCut Dead Silences (CapCut Magic)
+  document.getElementById('btnAutoCut').onclick = () => {
+    if (!S.wavePeaks) {
+      document.getElementById('tlInfo').textContent = '⚠️ Load a real video first so MIACUT can detect silent pauses!';
+      return;
+    }
+    pushUndo();
+    const n = S.wavePeaks.length, secPerBucket = S.duration / n, thresh = 0.12;
+    const segs = []; let inSeg = false, sStart = 0;
+    for (let i = 0; i < n; i++) {
+      const loud = S.wavePeaks[i] >= thresh;
+      if (loud && !inSeg) { inSeg = true; sStart = Math.max(0, i * secPerBucket - 0.12); }
+      else if (!loud && inSeg) {
+        const sEnd = Math.min(S.duration, i * secPerBucket + 0.12);
+        if (sEnd - sStart >= 0.45) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +sEnd.toFixed(2), transIn: 'none' });
+        inSeg = false;
+      }
+    }
+    if (inSeg) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +S.duration.toFixed(2), transIn: 'none' });
+    if (segs.length) {
+      S.clips = segs;
+      document.getElementById('tlInfo').textContent = `✂️ AutoCut kept ${segs.length} active audio segments & removed silent pauses!`;
+      renderAllTimeline(); seekTo(segs[0].start);
+    } else {
+      document.getElementById('tlInfo').textContent = '✓ Audio is already continuous — no silent gaps found!';
+    }
+  };
+
+  // Studio Voice Enhancer Toggle
+  document.getElementById('chkVoicePro').onchange = (e) => {
+    S.voicePro = e.target.checked;
+    if (S.vidGain && S.hpNode && S.analyser) {
+      try {
+        S.vidGain.disconnect();
+        if (S.voicePro) S.vidGain.connect(S.hpNode);
+        else S.vidGain.connect(S.analyser);
+      } catch (err) {}
+    }
+  };
+
   drawTimelineWave(); renderAllTimeline(); seekTo(0); togglePlay(true);
   };
   document.getElementById('trimIn').oninput = e => { S.trimIn = Math.min(S.trimOut - 0.5, parseFloat(e.target.value)); document.getElementById('lblTrimIn').textContent = S.trimIn.toFixed(1) + 's'; if (S.clips[0]) { S.clips[0].start = S.trimIn; renderAllTimeline(); } };
@@ -1236,6 +1507,126 @@
     };
     vfxGrid.appendChild(b);
   });
+
+  // 12 One-Click Viral Templates (CapCut-Style)
+  const TPL_LIB = [
+    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
+    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
+    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
+    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
+    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
+    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
+    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
+    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
+    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
+    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
+    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
+    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
+  ];
+  const tplGrid = document.getElementById('tplGrid');
+  TPL_LIB.forEach(tpl => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-tpl-card';
+    b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
+    b.onclick = () => {
+      pushUndo();
+      setRatio(tpl.ratio);
+      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
+      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
+      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
+      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
+      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
+      renderAllTimeline(); drawFrame(S.curTime);
+    };
+    tplGrid.appendChild(b);
+  });
+
+  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
+  const STK_PRESETS = [
+    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
+    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
+    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
+    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
+    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
+    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
+    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
+    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
+    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
+    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
+  ];
+  function addSticker(text, color, bg) {
+    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
+    drawFrame(S.curTime);
+  }
+  const stkGrid = document.getElementById('stkGrid');
+  STK_PRESETS.forEach(([txt, col, bg]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
+    b.onclick = () => addSticker(txt, col, bg);
+    stkGrid.appendChild(b);
+  });
+  document.getElementById('btnAddCustomStk').onclick = () => {
+    const inp = document.getElementById('stkCustom');
+    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
+  };
+  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
+
+  // Drag stickers directly on the video canvas!
+  let dragStk = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!S.stickers.length) return;
+    const r = canvas.getBoundingClientRect();
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    let best = null, bestD = 0.14;
+    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
+    dragStk = best;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragStk) return;
+    const r = canvas.getBoundingClientRect();
+    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    drawFrame(S.curTime);
+  });
+  window.addEventListener('pointerup', () => { dragStk = null; });
+
+  // 1-Click AutoCut Dead Silences (CapCut Magic)
+  document.getElementById('btnAutoCut').onclick = () => {
+    if (!S.wavePeaks) {
+      document.getElementById('tlInfo').textContent = '⚠️ Load a real video first so MIACUT can detect silent pauses!';
+      return;
+    }
+    pushUndo();
+    const n = S.wavePeaks.length, secPerBucket = S.duration / n, thresh = 0.12;
+    const segs = []; let inSeg = false, sStart = 0;
+    for (let i = 0; i < n; i++) {
+      const loud = S.wavePeaks[i] >= thresh;
+      if (loud && !inSeg) { inSeg = true; sStart = Math.max(0, i * secPerBucket - 0.12); }
+      else if (!loud && inSeg) {
+        const sEnd = Math.min(S.duration, i * secPerBucket + 0.12);
+        if (sEnd - sStart >= 0.45) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +sEnd.toFixed(2), transIn: 'none' });
+        inSeg = false;
+      }
+    }
+    if (inSeg) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +S.duration.toFixed(2), transIn: 'none' });
+    if (segs.length) {
+      S.clips = segs;
+      document.getElementById('tlInfo').textContent = `✂️ AutoCut kept ${segs.length} active audio segments & removed silent pauses!`;
+      renderAllTimeline(); seekTo(segs[0].start);
+    } else {
+      document.getElementById('tlInfo').textContent = '✓ Audio is already continuous — no silent gaps found!';
+    }
+  };
+
+  // Studio Voice Enhancer Toggle
+  document.getElementById('chkVoicePro').onchange = (e) => {
+    S.voicePro = e.target.checked;
+    if (S.vidGain && S.hpNode && S.analyser) {
+      try {
+        S.vidGain.disconnect();
+        if (S.voicePro) S.vidGain.connect(S.hpNode);
+        else S.vidGain.connect(S.analyser);
+      } catch (err) {}
+    }
+  };
 
   drawTimelineWave();
   renderCueEditor();
