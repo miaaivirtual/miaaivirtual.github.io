@@ -3,34 +3,331 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Free Twitch &amp; OBS Streamer Overlays (4 Themes + Bundle) · MIA FUTURE</title>
-  <meta name="description" content="100% Free Community Vault: 4 animated 60fps HTML5 OBS Streamer Overlay Packs for Twitch, YouTube Live & Kick — Cyber-Neon OLED, Cozy Lo-Fi Cafe, Tactical FPS Esports & Sakura Anime." />
+  <title>25 Pro OBS &amp; Twitch Streamer Overlays (60fps + 5 Seasons) · MIA FUTURE</title>
+  <meta name="description" content="25 studio-grade 60fps decorated OBS Streamer Overlay Packs (Girls/Kawaii, Gamers/FPS, Gothic/Horror, Cyberpunk/2035+, Christmas &amp; Seasons) with interactive 4-scene Live Demo &amp; Buy 1 Get 3 Bundles (€1–€8)." />
+  <link rel="canonical" href="https://miafuture.com/overlays.html" />
   <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="v3-store.css?v=20261210e" />
   <style>
+    /* ========================================================================
+     * OVERLAYS STUDIO SHOWCASE — COHERENT B&W + ANGEL GOLD / DEVIL CRIMSON
+     * ======================================================================== */
+    .ov-hero {
+      padding: 36px 32px;
+      border-radius: 16px;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.14);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(280px, 0.75fr);
+      gap: 32px;
+      align-items: center;
+      margin-top: 16px;
+    }
+    @media (max-width: 860px) { .ov-hero { grid-template-columns: 1fr; padding: 24px 20px; } }
+
+    .ov-h1 {
+      margin: 10px 0 12px;
+      font-size: clamp(28px, 3.8vw, 46px);
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+    }
+    .ov-h1 em {
+      font-family: 'Lora', Georgia, serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--mia-angel, #e8c97e);
+    }
+
+    /* LIVE 4-SCENE OBS SIMULATOR */
+    .sim-wrap {
+      margin-top: 32px;
+      padding: 24px;
+      border-radius: 16px;
+      background: #0f0f10;
+      border: 1px solid rgba(232, 201, 126, 0.34);
+    }
+    .sim-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .sim-scene-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .sim-tab {
+      padding: 7px 13px;
+      border-radius: 6px;
+      background: #090909;
+      border: 1px solid rgba(247, 249, 250, 0.18);
+      color: #8a8b8e;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .sim-tab.active {
+      background: #f7f9fa;
+      border-color: #f7f9fa;
+      color: #090909;
+      font-weight: 600;
+    }
+    .sim-alert-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      background: rgba(224, 72, 86, 0.14);
+      border: 1px solid #e04856;
+      color: #f7f9fa;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .sim-alert-btn:hover { background: #e04856; color: #fff; }
+
     .sim-stage {
-      position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden;
-      border: 1px solid var(--border-hi); background: #030612; margin-top: 16px;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid rgba(247, 249, 250, 0.22);
     }
-    .sim-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .sim-overlay {
-      position: relative; z-index: 2; width: 100%; height: 100%;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; padding: 24px;
+    .sim-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: opacity 0.25s ease;
     }
-    .sim-badge {
-      padding: 7px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
-      letter-spacing: .16em; text-transform: uppercase; border: 1.5px solid var(--cyan); color: var(--cyan);
-      background: rgba(5, 8, 20, 0.72);
+    .sim-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(6, 6, 10, 0.32) 0%, rgba(6, 6, 10, 0.72) 100%);
     }
-    .sim-title {
-      font-family: 'Space Grotesk', sans-serif; font-size: clamp(26px, 4.5vw, 56px);
-      font-weight: 700; margin-top: 14px; letter-spacing: .04em;
+    .sim-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
     }
-    .sim-sub { color: #cbd5e1; font-size: clamp(13px, 1.6vw, 18px); margin-top: 8px; }
+    .sim-layer {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .sim-hud-top {
+      margin: 0 auto;
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: rgba(9, 9, 12, 0.86);
+      border: 1.5px solid var(--sim-c1, #e8c97e);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: #f7f9fa;
+    }
+    .sim-hud-top b { color: var(--sim-c1, #e8c97e); }
+
+    .sim-center-box {
+      position: relative;
+      margin: auto;
+      padding: 28px 36px;
+      border-radius: 14px;
+      text-align: center;
+      background: rgba(9, 9, 12, 0.80);
+      border: 2px solid var(--sim-c1, #e8c97e);
+      max-width: 78%;
+    }
+    .sim-orn {
+      position: absolute;
+      width: 44px;
+      height: 44px;
+      pointer-events: none;
+    }
+    .sim-orn.tl { top: -10px; left: -10px; }
+    .sim-orn.tr { top: -10px; right: -10px; transform: scaleX(-1); }
+    .sim-orn.bl { bottom: -10px; left: -10px; transform: scaleY(-1); }
+    .sim-orn.br { bottom: -10px; right: -10px; transform: scale(-1); }
+    .sim-orn svg { width: 100%; height: 100%; }
+
+    .sim-hud-bottom {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .sim-cam {
+      position: relative;
+      width: min(34%, 280px);
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 2px solid var(--sim-c1, #e8c97e);
+      background: rgba(9, 9, 12, 0.52);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: rgba(247, 249, 250, 0.72);
+    }
+    .sim-cam-tag {
+      position: absolute;
+      bottom: -10px;
+      left: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #090909;
+      border: 1px solid var(--sim-c1, #e8c97e);
+      color: var(--sim-c1, #e8c97e);
+      font-size: 9.5px;
+      font-weight: 700;
+    }
+    .sim-chat {
+      width: min(30%, 240px);
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(9, 9, 12, 0.84);
+      border: 1px solid var(--sim-c1, #e8c97e);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #e4e4e7;
+    }
+    @media (max-width: 640px) { .sim-chat { display: none; } .sim-cam { width: 52%; } }
+
+    .sim-alert-toast {
+      position: absolute;
+      top: 58px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.3s ease;
+      z-index: 6;
+      padding: 10px 24px;
+      border-radius: 12px;
+      background: rgba(9, 9, 12, 0.94);
+      border: 2px solid var(--sim-c1, #e8c97e);
+      text-align: center;
+    }
+    .sim-alert-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* BUNDLES ("BUY 1, GET 3") */
+    .ov-bundles {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    @media (max-width: 1020px) { .ov-bundles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 580px) { .ov-bundles { grid-template-columns: 1fr; } }
+
+    .ov-bundle-card {
+      padding: 20px;
+      border-radius: 14px;
+      background: #0f0f10;
+      border: 1px solid rgba(232, 201, 126, 0.32);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ov-bundle-card.is-season { border-color: rgba(224, 72, 86, 0.45); }
+    .ov-bundle-pill {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 4px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: rgba(232, 201, 126, 0.12);
+      color: var(--mia-angel, #e8c97e);
+      border: 1px solid rgba(232, 201, 126, 0.32);
+    }
+    .ov-bundle-card.is-season .ov-bundle-pill {
+      background: rgba(224, 72, 86, 0.14);
+      color: #e04856;
+      border-color: rgba(224, 72, 86, 0.40);
+    }
+
+    /* 25-PACK CATALOG GRID */
+    .ov-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-top: 20px;
+    }
+    @media (max-width: 980px) { .ov-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .ov-grid { grid-template-columns: 1fr; } }
+
+    .ov-card {
+      border-radius: 14px;
+      overflow: hidden;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.14);
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.18s ease;
+    }
+    .ov-card:hover { border-color: rgba(232, 201, 126, 0.52); }
+    .ov-card-img {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      background: #050507;
+      cursor: pointer;
+    }
+    .ov-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ov-card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+    .ov-card-body h3 { margin: 0; font-size: 16.5px; font-weight: 600; color: #f7f9fa; }
+    .ov-card-body p { margin: 0; font-size: 13px; color: #8a8b8e; line-height: 1.5; flex: 1; }
+    .ov-card-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+    /* 4-STEP OBS INSTALLATION GUIDE */
+    .ov-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 920px) { .ov-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .ov-steps { grid-template-columns: 1fr; } }
+    .ov-step {
+      padding: 20px;
+      border-radius: 14px;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.14);
+    }
+    .ov-step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      color: var(--mia-angel, #e8c97e);
+      margin-bottom: 8px;
+    }
+    .ov-step h3 { margin: 0 0 6px; font-size: 15px; }
+    .ov-step p { margin: 0; font-size: 13px; color: #8a8b8e; line-height: 1.5; }
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
   <link rel="stylesheet" href="mia-theme.css?v=20261210f" />
@@ -42,199 +339,458 @@
         <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
         <span>MIA FUTURE</span>
       </a>
-      <nav class="v3-links" aria-label="Primary Navigation">
-        <a href="index.html">Home</a>
-        <a href="lens.html">Optical Lens</a>
-        <a href="scam-shield.html">Scam Shield</a>
-        <a href="academy.html">Academy</a>
-        <a href="prompts.html">Prompts</a>
-        <a href="apps.html">Apps</a>
-        <a href="community.html">Community</a>
+      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
+        <a href="index.html" data-nav-id="home">Home</a>
+        <a href="scam-shield.html" data-nav-id="protect">Protect</a>
+        <a href="academy.html" data-nav-id="learn">Learn</a>
+        <a href="apps.html" data-nav-id="tools">Tools</a>
+        <a class="active" href="kits.html" data-nav-id="vault">Vault</a>
+        <a href="community.html" data-nav-id="community">Community</a>
       </nav>
     </div>
   </header>
 
   <main class="v3-wrap">
-    <nav class="v3-vault-nav" aria-label="Free Vault Categories">
+    <nav class="v3-vault-nav" aria-label="Creator Vault Categories">
       <a href="kits.html">Courses &amp; Kits</a>
-      <a class="active" href="overlays.html">Streamer Overlays</a>
+      <a class="active" href="overlays.html">25 OBS Overlays</a>
       <a href="emotes.html">Streamer Emotes</a>
       <a href="luts.html">3D LUTs &amp; Presets</a>
       <a href="audio.html">Audio &amp; SFX</a>
     </nav>
 
-    <!-- MEGA BUNDLE HERO -->
-    <section class="v3-banner">
+    <!-- HERO -->
+    <section class="ov-hero">
       <div>
-        <div class="v3-kicker" style="color:var(--green);">Free Community Vault · 100% FREE</div>
-        <h1 class="v3-h1" style="font-size:clamp(28px,3.8vw,44px);">Free Twitch &amp; OBS <span class="v3-grad">Streamer Overlays</span></h1>
-        <p class="v3-sub" style="margin-top:10px;">
-          60fps HTML5 Browser Source scenes, transparent 1920×1080 PNG webcam frames, matching channel panels &amp; WAV alert SFX. Zero heavy video bloat — works in OBS, Streamlabs, Twitch, YouTube &amp; Kick. 100% Free in our Community Vault.
+        <div class="v3-kicker" data-ov-i18n="kicker">25 DECORATED 60FPS OBS PACKS · €1 TO €8 · BUY 1 GET 3 BUNDLES</div>
+        <h1 class="ov-h1" data-ov-i18n="h1">Studio-Grade <em>OBS &amp; Twitch</em> Overlays</h1>
+        <p class="v3-sub" data-ov-i18n="sub">
+          Every pack includes 6 animated 60fps HTML5 scenes, custom themed corner ornaments (holly &amp; snowflakes, sakura blossoms, gothic filigree, cat ears, tactical sights), 2 transparent PNG webcam frames, 6 Twitch/Kick panels &amp; 4 WAV alert SFX.
         </p>
-        <div class="v3-actions">
-          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/gasahy" target="_blank" rel="noopener">Download All-4-Themes Bundle Free (€0) &rarr;</a>
-          <a class="v3-btn v3-btn-ghost" href="#live-sim">Test Live Preview &darr;</a>
+        <div class="v3-actions" style="margin-top:18px;">
+          <a class="v3-btn v3-btn-primary" href="#live-sim" data-ov-i18n="ctaDemo">▶ Test All 25 Live Now</a>
+          <a class="v3-btn v3-btn-ghost" href="#bundles" data-ov-i18n="ctaBundles">Buy 1, Get 3 Bundles (€7–€8) &darr;</a>
+          <a class="v3-btn v3-btn-ghost" href="#obs-setup" data-ov-i18n="ctaSetup">How to Install in OBS (2 min)</a>
         </div>
       </div>
-      <div class="v3-banner-media">
-        <img src="assets/v3/overlay_mega_bundle.jpg" alt="All 4 Streamer Overlay Themes Mega Bundle" />
+      <div>
+        <img src="assets/overlays/ov_21.jpg" alt="Winter Christmas Luxury OBS Overlay Preview" style="width:100%;border-radius:12px;border:1px solid rgba(232,201,126,0.34);display:block;" />
       </div>
     </section>
 
-    <!-- 4 INDIVIDUAL PACKS -->
-    <section class="v3-sec">
+    <!-- 1. INTERACTIVE 25-THEME LIVE 4-SCENE OBS SIMULATOR -->
+    <section class="sim-wrap" id="live-sim" aria-label="Interactive Live OBS Demo">
+      <div class="sim-bar">
+        <div>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:#e8c97e;" id="sim-kicker">LIVE OBS STUDIO SIMULATOR · 60FPS</div>
+          <h2 style="margin:4px 0 0;font-size:20px;" id="sim-active-name">01 · Sakura Dream VTuber (€4)</h2>
+        </div>
+        <div class="sim-scene-tabs">
+          <button type="button" class="sim-tab active" data-scene="hud" data-ov-i18n="scHud">In-Game HUD</button>
+          <button type="button" class="sim-tab" data-scene="starting" data-ov-i18n="scStart">Starting Soon</button>
+          <button type="button" class="sim-tab" data-scene="chatting" data-ov-i18n="scChat">Just Chatting</button>
+          <button type="button" class="sim-tab" data-scene="brb">BRB</button>
+          <button type="button" class="sim-alert-btn" id="sim-fire-alert" data-ov-i18n="btnAlert">🔔 Test Alert + SFX</button>
+        </div>
+      </div>
+
+      <div class="sim-stage" id="sim-stage">
+        <img class="sim-bg" id="sim-bg" src="assets/overlays/bg_01.jpg" alt="Overlay Live Background" />
+        <div class="sim-scrim"></div>
+        <canvas class="sim-canvas" id="sim-canvas"></canvas>
+
+        <div class="sim-alert-toast" id="sim-toast">
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.16em;color:var(--sim-c1,#e8c97e);">★ NEW SUBSCRIBER</div>
+          <div style="font-size:14px;font-weight:600;color:#fff;margin-top:2px;">ShadowKnight subscribed for 3 months!</div>
+        </div>
+
+        <div class="sim-layer" id="sim-layer">
+          <div class="sim-hud-top" id="sim-hud-top">
+            <span><b>FOLLOW</b> Alex_GG</span>
+            <span><b>SUB</b> LunaVibes</span>
+            <span><b>GOAL</b> 74 / 100</span>
+          </div>
+
+          <div class="sim-center-box" id="sim-center" style="display:none;">
+            <span class="sim-orn tl" data-orn="1"></span>
+            <span class="sim-orn tr" data-orn="1"></span>
+            <span class="sim-orn bl" data-orn="1"></span>
+            <span class="sim-orn br" data-orn="1"></span>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:0.16em;color:var(--sim-c1,#e8c97e);" id="sim-c-badge">● LIVE SOON</div>
+            <div style="font-size:clamp(22px,3.6vw,44px);font-weight:700;margin:8px 0 4px;" id="sim-c-title">STARTING SOON</div>
+            <div style="font-size:13.5px;opacity:0.84;" id="sim-c-sub">Stream begins in a moment · Grab a drink</div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:700;color:var(--sim-c2,#fff);margin-top:10px;" id="sim-cd">04:59</div>
+          </div>
+
+          <div class="sim-hud-bottom" id="sim-hud-bottom">
+            <div class="sim-cam">
+              <span class="sim-orn tl" data-orn="1" style="width:34px;height:34px;"></span>
+              <span class="sim-orn tr" data-orn="1" style="width:34px;height:34px;"></span>
+              <span class="sim-orn bl" data-orn="1" style="width:34px;height:34px;"></span>
+              <span class="sim-orn br" data-orn="1" style="width:34px;height:34px;"></span>
+              <span>WEBCAM 16:9</span>
+              <span class="sim-cam-tag" id="sim-cam-tag">● LIVE</span>
+            </div>
+            <div class="sim-chat">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:0.14em;color:var(--sim-c1,#e8c97e);margin-bottom:6px;">LIVE CHAT</div>
+              <div><b style="color:var(--sim-c2,#fff);">Kai99:</b> This overlay looks insane!!</div>
+              <div><b style="color:var(--sim-c2,#fff);">Nova:</b> Love the corner decorations</div>
+              <div><b style="color:var(--sim-c2,#fff);">Miko:</b> Cleanest stream HUD!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BUY 1 GET 3 THEMED BUNDLES (€7 - €8) -->
+    <section class="v3-sec" id="bundles" style="margin-top:42px;">
       <div class="v3-sec-head">
         <div>
-          <div class="v3-kicker">Free Community Vault · 4 Distinct Aesthetics</div>
-          <h2 class="v3-h2">Choose Your Stream Identity</h2>
+          <div class="v3-kicker" data-ov-i18n="bKicker">SAVE UP TO 65% · THEMED BUNDLES</div>
+          <h2 class="v3-h2" data-ov-i18n="bTitle">Buy 1, Get 3 Bundles &amp; Seasons Pack</h2>
         </div>
-        <p class="v3-sub">Every pack is a complete instant €0 ZIP download with royalty-free usage and a 2-minute OBS setup guide.</p>
       </div>
 
-      <div class="v3-grid-2">
-        <article class="v3-card">
-          <div class="v3-card-media">
-            <img src="assets/v3/overlay_cyber_neon.jpg" alt="Cyber-Neon &amp; OLED Streamer Overlay Pack" />
-            <span class="v3-tag">Community Favorite</span>
-            <span class="v3-price-tag free">100% FREE</span>
+      <div class="ov-bundles">
+        <article class="ov-bundle-card">
+          <div>
+            <span class="ov-bundle-pill">BUY 1, GET 3 · €7</span>
+            <h3 style="margin:10px 0 6px;font-size:16.5px;">Girls &amp; Cozy 4-Pack</h3>
+            <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Sakura Dream + Starlight Kawaii + Cozy Lo-Fi Café + Rose Gold Glam. <s style="opacity:.6">€16</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <div class="v3-card-body">
-            <h3>Cyber-Neon &amp; OLED Streamer Pack</h3>
-            <p>True-black OLED &amp; glowing cyan/magenta futuristic HUD. Includes 4 animated HTML5 OBS scenes, 4 transparent PNG webcam frames, 6 Twitch panels &amp; 6 WAV alert SFX.</p>
-            <div class="v3-card-foot">
-              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('cyber')">▶ Live Demo</button>
-              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/lbaxsu" target="_blank" rel="noopener">Download Free &rarr;</a>
-            </div>
-          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-girls">Get 4-Pack (€7) &rarr;</a>
         </article>
 
-        <article class="v3-card">
-          <div class="v3-card-media">
-            <img src="assets/v3/overlay_cozy_lofi.jpg" alt="Cozy Lo-Fi &amp; Warm Cafe Streamer Overlay Pack" />
-            <span class="v3-tag">Just Chatting · Cozy</span>
-            <span class="v3-price-tag free">100% FREE</span>
+        <article class="ov-bundle-card">
+          <div>
+            <span class="ov-bundle-pill">BUY 1, GET 3 · €7</span>
+            <h3 style="margin:10px 0 6px;font-size:16.5px;">Pro Gamer &amp; Cyber 4-Pack</h3>
+            <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Tactical Carbon FPS + Apex Mecha + Shadow Ninja + Cyberpunk 2099. <s style="opacity:.6">€19</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <div class="v3-card-body">
-            <h3>Cozy Lo-Fi &amp; Warm Café Pack</h3>
-            <p>Warm amber, cream &amp; rainy-night café vibe for Just Chatting, Study &amp; Cozy Gaming. 4 animated OBS scenes, 2 rounded cam frames, 6 panels &amp; 5 warm chime WAV SFX.</p>
-            <div class="v3-card-foot">
-              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('cozy')">▶ Live Demo</button>
-              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/eegsgp" target="_blank" rel="noopener">Download Free &rarr;</a>
-            </div>
-          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-gamers">Get 4-Pack (€7) &rarr;</a>
         </article>
 
-        <article class="v3-card">
-          <div class="v3-card-media">
-            <img src="assets/v3/overlay_tactical_fps.jpg" alt="Tactical FPS &amp; Esports Carbon Streamer Pack" />
-            <span class="v3-tag">Valorant · CS2 · FPS</span>
-            <span class="v3-price-tag free">100% FREE</span>
+        <article class="ov-bundle-card">
+          <div>
+            <span class="ov-bundle-pill">BUY 1, GET 3 · €7</span>
+            <h3 style="margin:10px 0 6px;font-size:16.5px;">Gothic &amp; Horror 4-Pack</h3>
+            <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Crimson Vampire + Obsidian Witch + Eldritch Soulslike + VHS Horror. <s style="opacity:.6">€17</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <div class="v3-card-body">
-            <h3>Tactical FPS &amp; Esports Carbon Pack</h3>
-            <p>Zero-clutter dark carbon &amp; crimson competitive HUD built for FPS streamers. 4 animated OBS scenes, 2 angular tactical cam frames, 6 panels &amp; 5 crisp WAV SFX.</p>
-            <div class="v3-card-foot">
-              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('fps')">▶ Live Demo</button>
-              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/ilwqws" target="_blank" rel="noopener">Download Free &rarr;</a>
-            </div>
-          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-gothic">Get 4-Pack (€7) &rarr;</a>
         </article>
 
-        <article class="v3-card">
-          <div class="v3-card-media">
-            <img src="assets/v3/overlay_sakura_anime.jpg" alt="Sakura &amp; Pastel Anime Streamer Overlay Pack" />
-            <span class="v3-tag">VTuber · Anime</span>
-            <span class="v3-price-tag free">100% FREE</span>
+        <article class="ov-bundle-card is-season">
+          <div>
+            <span class="ov-bundle-pill">🎄 ALL-5 SEASONS · €8</span>
+            <h3 style="margin:10px 0 6px;font-size:16.5px;">5 Holiday Seasons Pack</h3>
+            <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Christmas + New Year's Eve + Halloween + Valentine's + Summer Beach. <s style="opacity:.6">€22</s> → <b style="color:#e04856;">€8</b></p>
           </div>
-          <div class="v3-card-body">
-            <h3>Sakura &amp; Pastel Anime Pack</h3>
-            <p>Dreamy cherry-blossom petals &amp; lavender glassmorphic UI for VTubers, Anime &amp; Art streams. 4 animated OBS scenes, 2 pastel cam frames, 6 panels &amp; 5 bell SFX.</p>
-            <div class="v3-card-foot">
-              <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;" onclick="jumpDemo('sakura')">▶ Live Demo</button>
-              <a class="v3-btn v3-btn-primary" style="flex:1;" href="https://miaaivirtual.gumroad.com/l/pcvchp" target="_blank" rel="noopener">Download Free &rarr;</a>
-            </div>
-          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-seasons">Get 5 Seasons (€8) &rarr;</a>
         </article>
       </div>
     </section>
 
-    <!-- INTERACTIVE 4-THEME LIVE OBS SIMULATOR -->
-    <section class="v3-sec" id="live-sim">
+    <!-- 3. FULL 25-OVERLAY CATALOG WITH CATEGORY FILTERS -->
+    <section class="v3-sec" id="catalog" style="margin-top:44px;">
       <div class="v3-sec-head">
         <div>
-          <div class="v3-kicker">Interactive Live Preview</div>
-          <h2 class="v3-h2">Test All 4 OBS Themes in Real Time</h2>
+          <div class="v3-kicker" data-ov-i18n="catKicker">INDIVIDUAL PACKS · €1 TO €6</div>
+          <h2 class="v3-h2" data-ov-i18n="catTitle">Explore All 25 Decorated Themes</h2>
         </div>
       </div>
-      <div class="v3-pills" id="sim-tabs">
-        <button class="v3-pill active" data-t="cyber">Cyber-Neon OLED</button>
-        <button class="v3-pill" data-t="cozy">Cozy Lo-Fi Café</button>
-        <button class="v3-pill" data-t="fps">Tactical FPS</button>
-        <button class="v3-pill" data-t="sakura">Sakura Anime</button>
+
+      <div class="v3-pills" id="ov-filters" style="margin-bottom:8px;">
+        <button class="v3-pill active" data-cat="all" data-ov-i18n="fAll">All 25 Themes</button>
+        <button class="v3-pill" data-cat="seasons" data-ov-i18n="fSeasons">🎄 Seasons &amp; Holidays (5)</button>
+        <button class="v3-pill" data-cat="girls" data-ov-i18n="fGirls">Girls, Kawaii &amp; Cozy (4)</button>
+        <button class="v3-pill" data-cat="gamers" data-ov-i18n="fGamers">Gamers, FPS &amp; Mecha (4)</button>
+        <button class="v3-pill" data-cat="gothic" data-ov-i18n="fGothic">Gothic &amp; Horror (4)</button>
+        <button class="v3-pill" data-cat="futuristic" data-ov-i18n="fFuturistic">Cyberpunk &amp; 2035+ (4)</button>
+        <button class="v3-pill" data-cat="signature" data-ov-i18n="fSig">Signature &amp; Retro (4)</button>
       </div>
-      <div class="sim-stage">
-        <canvas id="sim-canvas" width="1280" height="720"></canvas>
-        <div class="sim-overlay">
-          <div class="sim-badge" id="sim-badge">● LIVE SOON</div>
-          <div class="sim-title" id="sim-title">STARTING SOON</div>
-          <div class="sim-sub" id="sim-sub">Grab a coffee — stream begins in a moment</div>
+
+      <div class="ov-grid" id="ov-grid"></div>
+    </section>
+
+    <!-- 4. CRYSTAL-CLEAR 4-STEP OBS / STREAMLABS INSTALLATION GUIDE -->
+    <section class="v3-sec" id="obs-setup" style="margin-top:48px;">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker" data-ov-i18n="gKicker">PLUG &amp; PLAY · ZERO HEAVY PLUGINS</div>
+          <h2 class="v3-h2" data-ov-i18n="gTitle">How to Install &amp; Use in OBS Studio / Streamlabs (2 Minutes)</h2>
+        </div>
+      </div>
+
+      <div class="ov-steps">
+        <div class="ov-step">
+          <div class="ov-step-num">STEP 01</div>
+          <h3 data-ov-i18n="s1t">Unzip Your Pack</h3>
+          <p data-ov-i18n="s1d">Extract the downloaded ZIP into a permanent folder on your PC (e.g. <code>Documents/OBS-Overlays/</code>) so OBS always finds the files.</p>
+        </div>
+        <div class="ov-step">
+          <div class="ov-step-num">STEP 02</div>
+          <h3 data-ov-i18n="s2t">Add Browser Source</h3>
+          <p data-ov-i18n="s2d">In OBS Studio or Streamlabs, click <b>+</b> under Sources &rarr; <b>Browser Source</b> &rarr; check <b>"Local file"</b> and select <code>02_live_gameplay_hud.html</code> (transparent over your game!) or <code>01_starting_soon.html</code>.</p>
+        </div>
+        <div class="ov-step">
+          <div class="ov-step-num">STEP 03</div>
+          <h3 data-ov-i18n="s3t">Set 1920×1080 @ 60fps</h3>
+          <p data-ov-i18n="s3d">Set Width = <code>1920</code>, Height = <code>1080</code>, FPS = <code>60</code>. For the countdown timer, add <code>?mins=5</code> at the end of the URL or customize directly inside the file.</p>
+        </div>
+        <div class="ov-step">
+          <div class="ov-step-num">STEP 04</div>
+          <h3 data-ov-i18n="s4t">Add PNG Frames &amp; SFX</h3>
+          <p data-ov-i18n="s4d">Prefer static frames? Add <code>/webcam/webcam_frame_16x9.png</code> as an Image Source above your camera, upload <code>/panels/*.png</code> to Twitch/Kick, and drop <code>/sfx/*.wav</code> into StreamElements/Streamlabs Alerts.</p>
         </div>
       </div>
     </section>
+
+    <section class="v3-ad-slot" aria-label="Sponsored"></section>
   </main>
 
   <footer class="v3-footer">
     <div class="v3-footer-links">
-      <a href="academy.html">Academy</a>
+      <a href="index.html">Home</a>
       <a href="scam-shield.html">Scam Shield</a>
+      <a href="academy.html">Academy</a>
       <a href="apps.html">Free Apps</a>
-      <a href="community.html">Community</a>
-      <a href="kits.html">Free Vault</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
+      <a href="emotes.html">Emotes</a>
+      <a href="kits.html">Vault</a>
       <a href="privacy.html">Privacy Policy</a>
       <a href="terms.html">Terms of Use</a>
     </div>
-    <p>&copy; 2026 MIA FUTURE &middot; miafuture.com &middot; Free Community Vault · Streamer Overlays &middot; 100% Free Royalty-Free License</p>
+    <p>&copy; 2026 MIA FUTURE &middot; miafuture.com &middot; 25 Decorated 60fps OBS Overlay Packs · 100% Royalty-Free Stream License</p>
   </footer>
+
   <script>
-    const THEMES = {
-      cyber:  { bg:'rgba(4,7,18,0.28)', p:'rgba(56,189,248,0.65)', acc:'#38bdf8', vy:-0.7, badge:'● LIVE SOON', title:'STARTING SOON', sub:'Cyber-Neon & True-Black OLED · 60fps HTML5' },
-      cozy:   { bg:'rgba(24,18,15,0.28)', p:'rgba(253,230,138,0.6)', acc:'#f59e0b', vy:-0.45, badge:'☕ COZY LIVE', title:'WARM CAFE', sub:'Rainy night lo-fi stream · Grab a warm drink' },
-      fps:    { bg:'rgba(9,10,13,0.34)', p:'rgba(239,68,68,0.6)', acc:'#ef4444', vy:1.5, badge:'🎯 MATCH LIVE', title:'TACTICAL HUD', sub:'Queueing ranked · Zero clutter esports overlay' },
-      sakura: { bg:'rgba(28,17,36,0.28)', p:'rgba(251,207,232,0.75)', acc:'#f472b6', vy:0.9, badge:'🌸 SAKURA LIVE', title:'STARTING SOON', sub:'Floating cherry blossoms · Pastel glassmorphic UI' }
-    };
-    let cur = THEMES.cyber;
-    const c = document.getElementById('sim-canvas'), ctx = c.getContext('2d');
-    const pts = Array.from({length:60}, ()=>({x:Math.random()*1280,y:Math.random()*720,r:2+Math.random()*5,vx:(Math.random()-.5)*1.1}));
-    function tick() {
-      ctx.fillStyle = cur.bg; ctx.fillRect(0,0,1280,720);
-      for (const o of pts) {
-        o.x += o.vx; o.y += cur.vy;
-        if (o.y > 730) o.y = -10; if (o.y < -10) o.y = 730;
-        if (o.x > 1290) o.x = -10; if (o.x < -10) o.x = 1290;
-        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI*2);
-        ctx.fillStyle = cur.p; ctx.fill();
+    (function () {
+      'use strict';
+
+      const OVERLAYS = [
+        { num:1, id:'01_sakura_dream', name:'Sakura Dream VTuber', cat:'girls', label:'Girls · VTuber · Anime', price:4, c1:'#ff8fab', c2:'#ffd6e0', orn:'sakura', pt:'petals', desc:'Cherry-blossom corner ornaments, animated floating petals, pearl-rose HUD & Japanese chime SFX.', ptDesc:'Flores de cerejeira ornamentadas nos cantos, pétalas animadas, HUD rosa-pérola e sinos suaves.' },
+        { num:2, id:'02_starlight_kawaii', name:'Starlight Kawaii Pastel', cat:'girls', label:'Girls · Kawaii · Pastel', price:4, c1:'#c084fc', c2:'#7dd3fc', orn:'kawaii', pt:'stars', desc:'Cute cat-ear webcam crown, 4-point twinkling star ornaments & pastel lavender cloud animations.', ptDesc:'Orelhinhas de gato na webcam, estrelas cintilantes ornamentadas e nuvens pastel lavanda.' },
+        { num:3, id:'03_cozy_lofi_cafe', name:'Cozy Lo-Fi Rain Café', cat:'girls', label:'Cozy · Study · Chatting', price:3, c1:'#f59e0b', c2:'#fde68a', orn:'botanical', pt:'rain', desc:'Botanical corner leaves, warm amber café rain scene & soft cream panels for Just Chatting.', ptDesc:'Folhas botânicas nos cantos, chuva quente de café âmbar e painéis creme para Just Chatting.' },
+        { num:4, id:'04_rose_gold_glam', name:'Rose Gold Luxury Glam', cat:'girls', label:'Girls · Beauty · ASMR', price:5, c1:'#e8a598', c2:'#f7d6ce', orn:'artdeco', pt:'bokeh', desc:'Art-Deco rose-gold diamond filigree corners, obsidian marble veins & champagne bokeh.', ptDesc:'Filigrana diamante em ouro rosa, mármore obsidiana e bokeh champanhe de luxo.' },
+        { num:5, id:'05_tactical_carbon_fps', name:'Tactical Carbon FPS', cat:'gamers', label:'FPS · Valorant · CS2', price:4, c1:'#ef4444', c2:'#f8fafc', orn:'tactical', pt:'radar', desc:'Crosshair corner sights, armored tactical plates & crimson telemetry built for competitive FPS.', ptDesc:'Miras táticas nos cantos, placas blindadas e telemetria carmesim para Valorant, CS2 e Warzone.' },
+        { num:6, id:'06_apex_mecha_titan', name:'Apex Mecha Titan', cat:'gamers', label:'Gamers · Sci-Fi · Mecha', price:5, c1:'#f97316', c2:'#38bdf8', orn:'tactical', pt:'sparks', desc:'Chamfered titanium cockpit brackets, hazard energy chevrons & hangar reactor atmosphere.', ptDesc:'Suportes chanfrados de cockpit em titânio, chevrons de energia e hangar mecha.' },
+        { num:7, id:'07_hyperdrive_racing', name:'Hyperdrive Street Racing', cat:'gamers', label:'Racing · GTA RP · Sim', price:4, c1:'#00d4ff', c2:'#ff6b00', orn:'tactical', pt:'speed', desc:'Nitro RPM speed chevrons, twin-turbo cyan/orange HUD & night tunnel light trails.', ptDesc:'Chevrons de velocidade nitro RPM, HUD ciano/laranja e rastos luminosos noturnos.' },
+        { num:8, id:'08_shadow_ninja_katana', name:'Shadow Ninja Katana', cat:'gamers', label:'Gamers · Samurai · Action', price:5, c1:'#dc2626', c2:'#e5e5e5', orn:'gothic', pt:'embers', desc:'Crossed katana corner crests, blood-moon bamboo mist & rising crimson embers.', ptDesc:'Brasões de katana nos cantos, floresta de bambu sob lua de sangue e brasas carmesim.' },
+        { num:9, id:'09_crimson_vampire_gothic', name:'Crimson Vampire Cathedral', cat:'gothic', label:'Gothic · Dark Aesthetic', price:5, c1:'#b91c1c', c2:'#d4d4d8', orn:'gothic', pt:'embers', desc:'Ornate cathedral spire filigree, crimson stained-glass arches & floating vampire embers.', ptDesc:'Filigrana gótica de catedral ornamentada, arcos de vitral carmesim e brasas noturnas.' },
+        { num:10, id:'10_obsidian_witch_coven', name:'Obsidian Witch Coven', cat:'gothic', label:'Gothic · Mystic · Tarot', price:4, c1:'#d4af37', c2:'#a855f7', orn:'mystic', pt:'stars', desc:'Golden crescent moon crests, arcane star geometry & velvet midnight mist for RPG & Tarot.', ptDesc:'Luas crescentes douradas nos cantos, estrelas arcanas e névoa mística para RPG e Tarot.' },
+        { num:11, id:'11_eldritch_soulslike', name:'Eldritch Soulslike Iron', cat:'gothic', label:'Dark Fantasy · RPG · Souls', price:5, c1:'#ca8a04', c2:'#a8a29e', orn:'gothic', pt:'embers', desc:'Forged medieval iron crest borders, bonfire embers & epic dark-fantasy atmosphere.', ptDesc:'Bordas de ferro forjado medieval ornamentadas, brasas de fogueira e atmosfera dark-fantasy.' },
+        { num:12, id:'12_vhs_analog_horror', name:'VHS Analog Horror', cat:'gothic', label:'Horror · Found Footage', price:3, c1:'#ef4444', c2:'#a3e635', orn:'tactical', pt:'static', desc:'Camcorder viewfinder brackets, blinking REC ● indicator & eerie CRT scanlines for Horror.', ptDesc:'Visor de câmara VHS, indicador REC ● a piscar e scanlines CRT para streams de terror.' },
+        { num:13, id:'13_cyberpunk_2099', name:'Cyberpunk Neo-Tokyo 2099', cat:'futuristic', label:'Cyberpunk · OLED · Neon', price:5, c1:'#00f0ff', c2:'#ff007f', orn:'tactical', pt:'grid', desc:'Holographic circuit corner nodes, rain-soaked Neo-Tokyo skyline & neon cyan/magenta HUD.', ptDesc:'Conectores holográficos nos cantos, cidade Neo-Tokyo chuvosa e HUD neon ciano/magenta.' },
+        { num:14, id:'14_orbital_starship', name:'Orbital Starship Command', cat:'futuristic', label:'Sci-Fi · Space · Futuristic', price:5, c1:'#38bdf8', c2:'#bae6fd', orn:'artdeco', pt:'stars', desc:'Orbital ring telemetry crests, starship bridge deck view & precision ice-blue glass HUD.', ptDesc:'Anéis orbitais de telemetria, vista de ponte espacial e painéis vidro azul-gelo.' },
+        { num:15, id:'15_matrix_zero_day', name:'Matrix Zero-Day Terminal', cat:'futuristic', label:'Hacker · Dev · Starter €1', price:1, c1:'#22c55e', c2:'#86efac', orn:'tactical', pt:'matrix', desc:'€1 Starter Edition: Cyber server vault, phosphor-green code rain & CLI terminal brackets.', ptDesc:'Edição Entrada €1: Cofre cibernético, chuva de código verde-fósforo e molduras CLI.' },
+        { num:16, id:'16_holographic_chrome_2035', name:'Holographic Chrome 2035', cat:'futuristic', label:'Futuristic · 2035+ · Luxe', price:6, c1:'#e2e8f0', c2:'#93c5fd', orn:'artdeco', pt:'bokeh', desc:'Liquid chrome specular sculpture, architectural silver-prism corners & 2035+ studio luxe.', ptDesc:'Escultura de crómio líquido, cantos prismáticos prateados e estética futurista 2035+.' },
+        { num:17, id:'17_angel_devil_signature', name:'Angel & Devil Signature', cat:'signature', label:'MIA Exclusive · Dual Theme', price:6, c1:'#e8c97e', c2:'#e04856', orn:'dual', pt:'dual', desc:'MIA Signature Edition: Angel Gold halo crest + Devil Crimson flame trim over obsidian light.', ptDesc:'Edição Assinatura MIA: Auréola Dourada Anjinha + chamas Carmesim Diabinho em estúdio obsidiana.' },
+        { num:18, id:'18_midnight_noir_minimal', name:'Midnight Noir Minimal Pro', cat:'signature', label:'Minimal · Podcast · Pro', price:2, c1:'#f7f9fa', c2:'#a1a1aa', orn:'artdeco', pt:'bokeh', desc:'Swiss-editorial brushed titanium studio with razor-sharp white corner crests for Pro Creators.', ptDesc:'Estúdio editorial em titânio escuro com detalhes brancos de precisão para Criadores Pro.' },
+        { num:19, id:'19_synthwave_1984_outrun', name:'Synthwave 1984 Outrun', cat:'signature', label:'Retro · 80s · Music', price:4, c1:'#ff2a85', c2:'#ffb703', orn:'tactical', pt:'grid', desc:'Retro 80s striped sunset horizon, neon laser mountain grid & cassette-era HUD ornaments.', ptDesc:'Pôr-do-sol retro riscado anos 80, montanhas laser neon e ornamentos de estúdio synthwave.' },
+        { num:20, id:'20_pixel_arcade_16bit', name:'Pixel Arcade 16-Bit', cat:'signature', label:'Retro · Pixel Art · Indie', price:2, c1:'#facc15', c2:'#4ade80', orn:'pixel', pt:'stars', desc:'Authentic stepped pixel-art corner blocks, retro heart/HP bar & 8-bit chiptune alert sounds.', ptDesc:'Cantos pixel-art em degraus autênticos, barra de vidas retro e alertas chiptune 8-bit.' },
+        { num:21, id:'21_winter_christmas', name:'Winter Christmas Luxury', cat:'seasons', label:'🎄 Season · Christmas · Winter', price:5, c1:'#e8c97e', c2:'#dc2626', orn:'christmas', pt:'snow', desc:'Holly leaves & red berries, crystal snowflake corner ornaments, fireplace cabin & gentle snow.', ptDesc:'Azevinho com bagas vermelhas, flocos de neve cristalinos nos cantos, cabana com lareira e neve.' },
+        { num:22, id:'22_new_year_fireworks', name:"New Year's Eve Fireworks", cat:'seasons', label:'🎆 Season · New Year · Gala', price:5, c1:'#f5d07a', c2:'#ffffff', orn:'artdeco', pt:'stars', desc:'Golden Art-Deco gala arches, midnight skyline fireworks & sparkling champagne confetti.', ptDesc:'Arcos Art-Déco dourados de gala, fogo-de-artifício à meia-noite e confetes champanhe.' },
+        { num:23, id:'23_halloween_manor', name:'Halloween Haunted Manor', cat:'seasons', label:'🎃 Season · Halloween · Spooky', price:4, c1:'#f97316', c2:'#a855f7', orn:'halloween', pt:'embers', desc:'Corner spiderwebs & bat silhouettes, haunted harvest-moon manor & glowing pumpkin mist.', ptDesc:'Teias de aranha e morcegos nos cantos, mansão assombrada sob lua cheia e abóboras iluminadas.' },
+        { num:24, id:'24_valentine_velvet', name:"Valentine's Rose & Velvet", cat:'seasons', label:'🌹 Season · Valentine · Romance', price:4, c1:'#f43f5e', c2:'#f5d07a', orn:'valentine', pt:'petals', desc:'Golden filigree hearts & rose corners, candlelit dark velvet salon & drifting crimson petals.', ptDesc:'Corações em filigrana dourada nos cantos, salão de veludo à luz de velas e pétalas de rosa.' },
+        { num:25, id:'25_summer_beach_club', name:'Summer Neon Beach Club', cat:'seasons', label:'☀️ Season · Summer · Tropical', price:4, c1:'#fb923c', c2:'#2dd4bf', orn:'botanical', pt:'bokeh', desc:'Tropical palm-leaf corner crests, golden-coral infinity pool sunset & warm summer vibes.', ptDesc:'Folhas de palmeira tropicais nos cantos, pôr-do-sol coral na piscina e energia de verão.' }
+      ];
+
+      function ornSVG(kind, c1, c2) {
+        if (kind === 'christmas') return `<svg viewBox="0 0 80 80" fill="none"><path d="M6 42C10 18 24 8 46 6C36 22 24 34 6 42Z" fill="#166534" stroke="${c1}" stroke-width="1.8"/><path d="M16 58C18 36 32 22 56 18C46 36 32 48 16 58Z" fill="#15803d" stroke="${c1}" stroke-width="1.5"/><circle cx="20" cy="20" r="5" fill="${c2}"/><circle cx="30" cy="15" r="4" fill="${c2}"/><path d="M58 10L60 18L68 20L60 22L58 30L56 22L48 20L56 18Z" fill="${c1}"/></svg>`;
+        if (kind === 'sakura') return `<svg viewBox="0 0 80 80" fill="none"><path d="M4 50Q20 20 56 8" stroke="${c1}" stroke-width="2.5"/><g transform="translate(22,22)"><ellipse cx="0" cy="-10" rx="5" ry="9" fill="${c1}"/><ellipse cx="9" cy="-3" rx="5" ry="9" transform="rotate(72)" fill="${c2}"/><ellipse cx="6" cy="8" rx="5" ry="9" transform="rotate(144)" fill="${c1}"/><ellipse cx="-6" cy="8" rx="5" ry="9" transform="rotate(216)" fill="${c2}"/><ellipse cx="-9" cy="-3" rx="5" ry="9" transform="rotate(288)" fill="${c1}"/><circle cx="0" cy="0" r="3.5" fill="#fffbeb"/></g></svg>`;
+        if (kind === 'kawaii') return `<svg viewBox="0 0 80 80" fill="none"><path d="M8 44L18 8L44 24Z" fill="${c1}" fill-opacity=".35" stroke="${c1}" stroke-width="2.5"/><path d="M56 12L59 20L67 23L59 26L56 34L53 26L45 23L53 20Z" fill="${c2}"/></svg>`;
+        if (kind === 'halloween') return `<svg viewBox="0 0 80 80" fill="none"><path d="M2 2L74 2M2 2L2 74M2 2L54 54M2 2L66 28M2 2L28 66" stroke="${c2}" stroke-width="1.3"/><path d="M2 22Q16 18 22 2M2 42Q28 34 42 2" stroke="${c2}" stroke-width="1.2"/><path d="M36 22C40 16 46 18 48 22C50 18 56 16 60 22C56 26 54 24 48 30C42 24 40 26 36 22Z" fill="${c1}"/></svg>`;
+        if (kind === 'valentine') return `<svg viewBox="0 0 80 80" fill="none"><path d="M26 36C26 36 10 26 10 16C10 10 15 7 20 10C23 12 26 16 26 16C26 16 29 12 32 10C37 7 42 10 42 16C42 26 26 36 26 36Z" fill="${c1}" stroke="${c2}" stroke-width="1.8"/></svg>`;
+        if (kind === 'gothic') return `<svg viewBox="0 0 80 80" fill="none"><path d="M4 72L4 18Q4 4 18 4L72 4" stroke="${c1}" stroke-width="3"/><path d="M16 16L34 16L24 26L16 34Z" fill="${c1}" stroke="${c2}" stroke-width="1.2"/></svg>`;
+        if (kind === 'mystic') return `<svg viewBox="0 0 80 80" fill="none"><path d="M32 12A16 16 0 1 0 32 42A12 12 0 1 1 32 12Z" fill="${c1}"/><path d="M50 10L53 19L62 22L53 25L50 34L47 25L38 22L47 19Z" fill="${c2}"/></svg>`;
+        if (kind === 'dual') return `<svg viewBox="0 0 80 80" fill="none"><ellipse cx="28" cy="16" rx="18" ry="6" stroke="${c1}" stroke-width="2.5"/><path d="M4 66L4 24L24 4L66 4" stroke="${c1}" stroke-width="2.5"/><path d="M12 50L12 28L28 12L50 12" stroke="${c2}" stroke-width="1.8"/></svg>`;
+        if (kind === 'pixel') return `<svg viewBox="0 0 80 80" fill="none"><rect x="4" y="4" width="12" height="12" fill="${c1}"/><rect x="16" y="4" width="12" height="12" fill="${c2}"/><rect x="4" y="16" width="12" height="12" fill="${c2}"/></svg>`;
+        return `<svg viewBox="0 0 80 80" fill="none"><path d="M4 64L4 4L64 4" stroke="${c1}" stroke-width="3"/><polygon points="20,20 34,10 20,34 10,20" fill="${c2}"/></svg>`;
       }
-      requestAnimationFrame(tick);
-    }
-    tick();
-    window.jumpDemo = function(themeKey) {
-      const btn = document.querySelector(`#sim-tabs .v3-pill[data-t="${themeKey}"]`);
-      if (btn) btn.click();
-      document.getElementById('live-sim')?.scrollIntoView({behavior:'smooth'});
-    };
-    document.querySelectorAll('#sim-tabs .v3-pill').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('#sim-tabs .v3-pill').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        cur = THEMES[btn.dataset.t];
-        const b = document.getElementById('sim-badge');
-        b.textContent = cur.badge; b.style.borderColor = cur.acc; b.style.color = cur.acc;
-        document.getElementById('sim-title').textContent = cur.title;
-        document.getElementById('sim-sub').textContent = cur.sub;
+
+      function getLang() {
+        try { return (localStorage.getItem('mia_lang') || (navigator.language || 'en')).toLowerCase().startsWith('pt') ? 'pt' : 'en'; }
+        catch (e) { return 'en'; }
+      }
+
+      let curOv = OVERLAYS[0], curScene = 'hud', curCat = 'all';
+      const stage = document.getElementById('sim-stage');
+      const bgImg = document.getElementById('sim-bg');
+      const activeName = document.getElementById('sim-active-name');
+      const hudTop = document.getElementById('sim-hud-top');
+      const hudBot = document.getElementById('sim-hud-bottom');
+      const centerBox = document.getElementById('sim-center');
+      const cBadge = document.getElementById('sim-c-badge');
+      const cTitle = document.getElementById('sim-c-title');
+      const cSub = document.getElementById('sim-c-sub');
+      const cCd = document.getElementById('sim-cd');
+      const camTag = document.getElementById('sim-cam-tag');
+      const toast = document.getElementById('sim-toast');
+
+      function applyDemo() {
+        const pad = String(curOv.num).padStart(2, '0');
+        stage.style.setProperty('--sim-c1', curOv.c1);
+        stage.style.setProperty('--sim-c2', curOv.c2);
+        bgImg.src = `assets/overlays/bg_${pad}.jpg`;
+        activeName.textContent = `${pad} · ${curOv.name} (€${curOv.price})`;
+        camTag.textContent = `● LIVE · ${curOv.name.toUpperCase()}`;
+        const svg = ornSVG(curOv.orn, curOv.c1, curOv.c2);
+        stage.querySelectorAll('[data-orn]').forEach(el => { el.innerHTML = svg; });
+
+        const isHud = curScene === 'hud';
+        const isChat = curScene === 'chatting';
+        hudTop.style.display = (isHud || isChat) ? 'inline-flex' : 'none';
+        hudBot.style.display = (isHud || isChat) ? 'flex' : 'none';
+        centerBox.style.display = (isHud || isChat) ? 'none' : 'block';
+        if (curScene === 'starting') {
+          cBadge.textContent = `● ${curOv.name.toUpperCase()}`;
+          cTitle.textContent = 'STARTING SOON';
+          cSub.textContent = 'Stream begins in a moment · Grab a drink';
+          cCd.style.display = 'block';
+        } else if (curScene === 'brb') {
+          cBadge.textContent = `● ${curOv.name.toUpperCase()}`;
+          cTitle.textContent = 'BE RIGHT BACK';
+          cSub.textContent = 'Quick break — stay in chat, returning shortly';
+          cCd.style.display = 'none';
+        }
+        document.querySelectorAll('.sim-tab').forEach(b => b.classList.toggle('active', b.dataset.scene === curScene));
+      }
+
+      /* Live 60fps Canvas Particles inside Simulator */
+      const canvas = document.getElementById('sim-canvas');
+      const ctx = canvas.getContext('2d');
+      function resizeSim() { canvas.width = canvas.clientWidth || 960; canvas.height = canvas.clientHeight || 540; }
+      resizeSim(); window.addEventListener('resize', resizeSim);
+      const pts = Array.from({ length: 48 }, () => ({ x: Math.random() * 960, y: Math.random() * 540, vx: (Math.random() - 0.5) * 0.9, vy: 0.4 + Math.random() * 1.2, r: 1.5 + Math.random() * 2.8, a: 0.3 + Math.random() * 0.55 }));
+      function tickSim() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const m = curOv.pt;
+        pts.forEach((p, i) => {
+          if (m === 'embers') { p.y -= p.vy; p.x += Math.sin(p.y * 0.02) * 0.6; if (p.y < -8) p.y = canvas.height + 8; }
+          else if (m === 'rain' || m === 'matrix') { p.y += p.vy * 3.8; if (p.y > canvas.height + 16) p.y = -16; }
+          else if (m === 'speed') { p.x += p.vy * 7; if (p.x > canvas.width + 30) p.x = -30; }
+          else { p.y += p.vy; p.x += p.vx; if (p.y > canvas.height + 8) p.y = -8; if (p.x < -8) p.x = canvas.width + 8; if (p.x > canvas.width + 8) p.x = -8; }
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = i % 2 === 0 ? curOv.c1 : curOv.c2;
+          if (m === 'rain') ctx.fillRect(p.x, p.y, 1.5, 14);
+          else if (m === 'speed') ctx.fillRect(p.x, p.y, 34, 2);
+          else if (m === 'petals') { ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r * 1.8, p.r * 0.9, p.y * 0.02, 0, 6.28); ctx.fill(); }
+          else { ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.28); ctx.fill(); }
+        });
+        ctx.globalAlpha = 1;
+        requestAnimationFrame(tickSim);
+      }
+      tickSim();
+
+      /* Countdown ticker */
+      let cdSec = 299;
+      setInterval(() => {
+        if (cdSec > 0) cdSec--; else cdSec = 299;
+        cCd.textContent = String(Math.floor(cdSec / 60)).padStart(2, '0') + ':' + String(cdSec % 60).padStart(2, '0');
+      }, 1000);
+
+      /* WebAudio Alert Chime + Toast */
+      document.getElementById('sim-fire-alert').addEventListener('click', () => {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 3200);
+        try {
+          const ac = new (window.AudioContext || window.webkitAudioContext)();
+          [523.25, 659.25, 783.99].forEach((f, i) => {
+            const o = ac.createOscillator(), g = ac.createGain();
+            o.type = 'sine'; o.frequency.value = f;
+            g.gain.setValueAtTime(0.001, ac.currentTime + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.12, ac.currentTime + i * 0.07 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + i * 0.07 + 0.35);
+            o.connect(g); g.connect(ac.destination);
+            o.start(ac.currentTime + i * 0.07); o.stop(ac.currentTime + i * 0.07 + 0.38);
+          });
+        } catch (e) {}
       });
-    });
+
+      document.querySelectorAll('.sim-tab').forEach(b => b.addEventListener('click', () => { curScene = b.dataset.scene; applyDemo(); }));
+
+      /* Render 25-Overlay Catalog */
+      const grid = document.getElementById('ov-grid');
+      function renderGrid() {
+        const lang = getLang();
+        const items = curCat === 'all' ? OVERLAYS : OVERLAYS.filter(o => o.cat === curCat);
+        grid.innerHTML = items.map(o => {
+          const pad = String(o.num).padStart(2, '0');
+          const desc = lang === 'pt' ? o.ptDesc : o.desc;
+          const buyLbl = lang === 'pt' ? `Comprar €${o.price} →` : `Get Pack €${o.price} →`;
+          return `<article class="ov-card">
+            <div class="ov-card-img" data-preview="${o.num}">
+              <img src="assets/overlays/ov_${pad}.jpg" alt="${o.name}" loading="lazy" />
+            </div>
+            <div class="ov-card-body">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:${o.c1};">${o.label}</div>
+              <h3>${o.name}</h3>
+              <p>${desc}</p>
+              <div class="ov-card-actions">
+                <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;padding:9px 10px;font-size:12.5px;" data-preview="${o.num}">▶ Live Demo</button>
+                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">${buyLbl}</a>
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+        grid.querySelectorAll('[data-preview]').forEach(el => {
+          el.addEventListener('click', () => {
+            const num = Number(el.dataset.preview);
+            curOv = OVERLAYS.find(x => x.num === num) || OVERLAYS[0];
+            applyDemo();
+            document.getElementById('live-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      document.querySelectorAll('#ov-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          curCat = btn.dataset.cat;
+          document.querySelectorAll('#ov-filters button').forEach(b => b.classList.toggle('active', b === btn));
+          renderGrid();
+        });
+      });
+
+      const PT_UI = {
+        kicker: '25 PACKS OBS 60FPS DECORADOS · €1 A €8 · BUNDLES COMPRA 1 LEVA 3',
+        h1: 'Overlays <em>OBS &amp; Twitch</em> de Estúdio',
+        sub: 'Cada pack inclui 6 cenas HTML5 animadas a 60fps, ornamentos temáticos reais nos cantos (azevinho e flocos de Natal, flores de sakura, filigrana gótica, orelhas kawaii, miras táticas), 2 molduras PNG transparentes, 6 painéis Twitch/Kick e 4 alertas WAV.',
+        ctaDemo: '▶ Testar os 25 ao Vivo',
+        ctaBundles: 'Bundles Compra 1, Leva 3 (€7–€8) ↓',
+        ctaSetup: 'Como Instalar no OBS (2 min)',
+        scHud: 'HUD In-Game', scStart: 'A Começar', scChat: 'Just Chatting', btnAlert: '🔔 Testar Alerta + Som',
+        bKicker: 'POUPA ATÉ 65% · BUNDLES TEMÁTICOS',
+        bTitle: 'Bundles Compra 1, Leva 3 &amp; Pack Sazonal',
+        catKicker: 'PACKS INDEPENDENTES · €1 A €6',
+        catTitle: 'Explora Todos os 25 Temas Decorados',
+        fAll: 'Todos os 25 Temas', fSeasons: '🎄 Seasons & Festas (5)', fGirls: 'Meninas, Kawaii & Cozy (4)',
+        fGamers: 'Gamers, FPS & Mecha (4)', fGothic: 'Gótico & Terror (4)', fFuturistic: 'Cyberpunk & 2035+ (4)', fSig: 'Assinatura & Retro (4)',
+        gKicker: 'PLUG & PLAY · ZERO PLUGINS PESADOS',
+        gTitle: 'Como Instalar e Usar no OBS Studio / Streamlabs (2 Minutos)',
+        s1t: '1. Extrai o ZIP',
+        s1d: 'Extrai o ficheiro ZIP para uma pasta permanente no teu PC (ex.: <code>Documentos/OBS-Overlays/</code>) para o OBS encontrar sempre os ficheiros.',
+        s2t: '2. Adiciona Browser Source',
+        s2d: 'No OBS Studio ou Streamlabs clica em <b>+</b> em Fontes &rarr; <b>Fonte de Navegador (Browser Source)</b> &rarr; marca <b>"Ficheiro local"</b> e escolhe <code>02_live_gameplay_hud.html</code> (transparente por cima do jogo!) ou <code>01_starting_soon.html</code>.',
+        s3t: '3. Define 1920×1080 a 60fps',
+        s3d: 'Coloca Largura = <code>1920</code>, Altura = <code>1080</code> e FPS = <code>60</code>. Para alterar o contador regressivo adiciona <code>?mins=5</code> no fim.',
+        s4t: '4. Molduras PNG &amp; Alertas WAV',
+        s4d: 'Queres moldura estática? Adiciona <code>/webcam/webcam_frame_16x9.png</code> como Imagem por cima da câmara, carrega <code>/panels/*.png</code> na Twitch/Kick e usa <code>/sfx/*.wav</code> nos alertas do StreamElements/Streamlabs.'
+      };
+
+      function syncOvLang() {
+        if (getLang() === 'pt') {
+          document.querySelectorAll('[data-ov-i18n]').forEach(el => {
+            const k = el.getAttribute('data-ov-i18n');
+            if (PT_UI[k]) el.innerHTML = PT_UI[k];
+          });
+        }
+        renderGrid();
+      }
+      window.addEventListener('click', e => {
+        if (e.target && e.target.closest && e.target.closest('.v3-lang-btn')) setTimeout(syncOvLang, 40);
+      });
+      applyDemo();
+      syncOvLang();
+    })();
   </script>
   <script src="v3-i18n.js?v=20261210f"></script>
   <script src="mia-future-fx.js?v=20261210e" defer></script>
