@@ -6,12 +6,34 @@
     pt: {
       // Top Nav
       'Home': 'Início',
+      'Protect': 'Proteger',
+      'Learn': 'Aprender',
+      'Tools': 'Apps',
+      'Vault': 'Cofre',
       'Optical Lens': 'A Lente',
       'Scam Shield': 'Escudo',
       'Academy': 'Academia',
       'Prompts': 'Prompts',
       'Apps': 'Apps',
+      'AI Pulse': 'Radar IA',
       'Community': 'Comunidade',
+      '🎓 45+ Step-by-Step Guides': '🎓 45+ Guias Passo a Passo',
+      '📋 32 Prompts & 28 Free Swaps': '📋 32 Prompts & 28 Trocas Grátis',
+      '📈 Daily AI Pulse': '📈 Radar Diário de IA',
+      'Daily Structured Intelligence · Free & Open': 'Inteligência Diária Estruturada · Grátis & Aberta',
+      'AI & Tech ': 'Radar de IA & ',
+      'Sentiment Pulse': 'Tendências Tech',
+      'Unstructured AI, creator-economy, semiconductor, and regulatory headlines distilled into clean, high-signal briefings — built for creators, founders, and researchers.':
+        'Notícias de IA, economia de criadores, semicondutores e regulação filtradas em briefings claros e objetivos — feito para criadores, fundadores e curiosos.',
+      'Read Filtered Signals ↓': 'Ver Sinais Filtrados ↓',
+      'Open Creator Calculators': 'Abrir Calculadoras Criador',
+      'Composite Tech Sentiment': 'Sentimento Tech Composto',
+      'Sector Momentum (0–100)': 'Ritmo por Setor (0–100)',
+      'All Signals': 'Todos os Sinais',
+      'Bullish': 'Em Alta',
+      'Watch': 'A Vigiar',
+      'Risk': 'Risco',
+      'Loading...': 'A carregar...',
       'Prompt Vault': 'Cofre de Prompts',
       'Free Apps': 'Apps Grátis',
       'Free Vault': 'Cofre Grátis',
@@ -668,17 +690,19 @@
   }
 
   function mountSwitcher() {
-    const navInner = document.querySelector('.v3-nav-inner');
-    if (!navInner || navInner.querySelector('.v3-lang-switch')) return;
+    const navInner =
+      document.querySelector('.v3-nav-inner') ||
+      document.querySelector('header.topbar, header.studio-header, header, .topbar');
+    if (!navInner || document.querySelector('.v3-lang-switch')) return;
     const style = document.createElement('style');
     style.textContent = `
-      .v3-nav-right{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
-      .v3-lang-switch{display:inline-flex;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);border-radius:999px;padding:3px}
-      .v3-lang-btn{background:transparent;border:0;color:#9aa4b8;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all .15s ease}
-      .v3-lang-btn:hover{color:#f4f6fa}
-      .v3-lang-btn.active{background:#f4f6fa;color:#05060a}
-      html[data-theme="porcelain"] .v3-lang-switch{background:rgba(16,19,28,0.05);border-color:rgba(16,19,28,0.14)}
-      html[data-theme="porcelain"] .v3-lang-btn.active{background:#10131c;color:#ffffff}
+      .v3-nav-right{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;margin-left:auto}
+      .v3-lang-switch{display:inline-flex;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.16);border-radius:999px;padding:3px}
+      .v3-lang-btn{background:transparent;border:0;color:#8a8b8e;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;cursor:pointer;transition:all .15s ease}
+      .v3-lang-btn:hover{color:#f7f9fa}
+      .v3-lang-btn.active{background:#f7f9fa;color:#090909}
+      html[data-theme="porcelain"] .v3-lang-switch{background:rgba(16,19,28,0.05);border-color:rgba(16,19,28,0.16)}
+      html[data-theme="porcelain"] .v3-lang-btn.active{background:#090909;color:#ffffff}
     `;
     document.head.appendChild(style);
 
@@ -694,7 +718,13 @@
       btn.className = 'v3-lang-btn';
       btn.dataset.lang = code;
       btn.textContent = code.toUpperCase();
-      btn.addEventListener('click', () => applyLang(code));
+      btn.addEventListener('click', () => {
+        applyLang(code);
+        // Sync with native EN/PT buttons on pages like scam-shield.html & academy.html
+        document.querySelectorAll('button[data-lang="' + code + '"]:not(.v3-lang-btn)').forEach(b => {
+          if (!b.classList.contains('active')) b.click();
+        });
+      });
       sw.appendChild(btn);
     });
     wrap.appendChild(sw);
