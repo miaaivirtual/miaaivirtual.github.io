@@ -88,10 +88,118 @@
     dream: 'brightness(108%) contrast(94%) saturate(118%)'
   };
 
+  /* ============================================================================
+     AUTO-SAVE ENGINE (localStorage state + IndexedDB video/music file blobs!)
+  ============================================================================ */
+  const LS_KEY = 'miacut_project_v4';
+  function openDb() {
+    return new Promise((res, rej) => {
+      const req = indexedDB.open('miacut_media_db', 1);
+      req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains('files')) req.result.createObjectStore('files'); };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    });
+  }
+  async function idbPut(key, blob) {
+    try {
+      const db = await openDb();
+      const tx = db.transaction('files', 'readwrite');
+      tx.objectStore('files').put(blob, key);
+    } catch (e) {}
+  }
+  async function idbGet(key) {
+    try {
+      const db = await openDb();
+      return await new Promise(res => {
+        const req = db.transaction('files', 'readonly').objectStore('files').get(key);
+        req.onsuccess = () => res(req.result || null);
+        req.onerror = () => res(null);
+      });
+    } catch (e) { return null; }
+  }
+  async function idbClear() {
+    try {
+      const db = await openDb();
+      db.transaction('files', 'readwrite').objectStore('files').clear();
+    } catch (e) {}
+  }
+
+  let saveTimer = null;
+  function scheduleSave() {
+    const b = document.getElementById('saveBadge');
+    if (b) { b.textContent = '💾 Saving...'; b.style.color = '#e8c97e'; }
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try {
+        const snap = {
+          mode: S.mode === 'cutout' ? (S.videoEl ? 'video' : 'demo') : S.mode,
+          ratio: S.ratio, duration: S.duration, trimIn: S.trimIn, trimOut: S.trimOut, speed: S.speed,
+          videoName: S.videoName, clips: S.clips, nextClipId: S.nextClipId,
+          cutTrans: S.cutTrans, trDur: S.trDur, motionFx: S.motionFx, vfx: S.vfx,
+          capStyle: S.capStyle, capSize: S.capSize, capY: S.capY, capAccent: S.capAccent, cues: S.cues,
+          lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, zoom: S.zoom,
+          chroma: S.chroma, chromaSens: S.chromaSens,
+          topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
+          stickers: S.stickers, voicePro: S.voicePro
+        };
+        localStorage.setItem(LS_KEY, JSON.stringify(snap));
+        if (b) { b.textContent = '💾 Saved'; b.style.color = '#4ade80'; }
+      } catch (e) {}
+    }, 300);
+  }
+
+  async function restoreProject() {
+    try {
+      const raw = localStorage.getItem(LS_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p.ratio) setRatio(p.ratio);
+      ['duration','trimIn','trimOut','speed','videoName','nextClipId','cutTrans','trDur','motionFx',
+       'capStyle','capSize','capY','capAccent','lut','bri','con','sat','vig','zoom','chroma','chromaSens',
+       'topText','handle','progBar','waveBar','voicePro'].forEach(k => { if (p[k] !== undefined) S[k] = p[k]; });
+      if (Array.isArray(p.clips)) S.clips = p.clips;
+      if (Array.isArray(p.cues)) S.cues = p.cues;
+      if (Array.isArray(p.stickers)) S.stickers = p.stickers;
+      if (p.vfx) Object.assign(S.vfx, p.vfx);
+      document.getElementById('ovTopText').value = S.topText || '';
+      document.getElementById('ovHandle').value = S.handle || '';
+      const savedVid = await idbGet('video');
+      if (savedVid) {
+        loadVideoFile(savedVid, true);
+      } else if (p.mode === 'empty') {
+        S.mode = 'empty'; S.clips = []; S.cues = []; S.wavePeaks = null; S.waveState = 'empty';
+      }
+      const savedMus = await idbGet('music');
+      if (savedMus) loadMusicFile(savedMus, true);
+      renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
+      document.getElementById('tlInfo').textContent = '💾 Restored your last saved project automatically!';
+    } catch (e) {}
+  }
+
+  async function startNewProject() {
+    if (!confirm('Start a brand-new empty project? This will clear everything on the timeline.')) return;
+    togglePlay(false);
+    S.mode = 'empty'; S.videoEl = null; S.musicEl = null; S.videoName = '';
+    S.duration = 10; S.trimIn = 0; S.trimOut = 10; S.curTime = 0;
+    S.clips = []; S.cues = []; S.stickers = []; S.selected = null;
+    S.wavePeaks = null; S.waveState = 'empty'; S.pipCutout = null; S.cutResultCanvas = null;
+    S.lut = 'none'; S.bri = 100; S.con = 100; S.sat = 100; S.vig = 0; S.zoom = 100;
+    S.topText = ''; S.handle = ''; S.cutTrans = 'none'; S.motionFx = 'none';
+    Object.keys(S.vfx).forEach(k => S.vfx[k] = false);
+    document.getElementById('ovTopText').value = '';
+    document.getElementById('ovHandle').value = '';
+    document.getElementById('musicName').textContent = 'No music track loaded';
+    document.getElementById('tlInfo').textContent = '🆕 Clean project ready — drag & drop any video, audio, or image!';
+    localStorage.setItem(LS_KEY, JSON.stringify({ mode: 'empty', ratio: S.ratio, clips: [], cues: [], stickers: [], vfx: S.vfx }));
+    await idbClear();
+    renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
+  }
+
   function pushUndo() {
     S.undoStack.push(JSON.stringify({ clips: S.clips, cues: S.cues }));
     if (S.undoStack.length > 40) S.undoStack.shift();
     S.redoStack = [];
+    scheduleSave();
   }
   function doUndo() {
     if (!S.undoStack.length) return;
@@ -409,6 +517,7 @@
     renderV1Clips();
     renderTimelineSubs();
     updateTimeUI();
+    scheduleSave();
   }
 
   /* SPLIT AT PLAYHEAD (CAPCUT RAZOR TOOL) */
@@ -619,6 +728,13 @@
       const scale = Math.max(S.w / vw, S.h / vh);
       const dw = vw * scale, dh = vh * scale;
       ctx.drawImage(S.videoEl, (S.w - dw) / 2, (S.h - dh) / 2, dw, dh);
+    } else if (S.mode === 'empty') {
+      ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, S.w, S.h);
+      ctx.fillStyle = 'rgba(232,201,126,0.55)';
+      ctx.font = `700 ${Math.round(S.w * 0.024)}px JetBrains Mono, monospace`;
+      ctx.textAlign = 'center';
+      ctx.fillText('DROP VIDEO / AUDIO / IMAGE TO BEGIN', S.w / 2, S.h / 2);
+      ctx.textAlign = 'left';
     } else {
       const g = ctx.createRadialGradient(S.w * 0.5, S.h * 0.42, 40, S.w * 0.5, S.h * 0.5, Math.max(S.w, S.h) * 0.72);
       g.addColorStop(0, '#1c1812'); g.addColorStop(0.55, '#0b0b0e'); g.addColorStop(1, '#050506');
@@ -817,27 +933,30 @@
   }
 
   /* VIDEO & MUSIC LOADERS */
-  function loadVideoFile(file) {
+  function loadVideoFile(file, isRestore) {
     if (!file) return;
+    if (!isRestore) idbPut('video', file);
     const url = URL.createObjectURL(file);
     const v = document.createElement('video');
     v.src = url; v.playsInline = true; v.crossOrigin = 'anonymous';
     v.onloadedmetadata = () => {
-      S.videoEl = v; S.mode = 'video'; S.videoName = file.name;
+      S.videoEl = v; S.mode = 'video'; S.videoName = file.name || S.videoName || 'Video';
       S.duration = Math.max(0.5, v.duration || 10);
-      S.trimIn = 0; S.trimOut = S.duration;
-      S.clips = [{ id: 1, label: file.name, start: 0, end: +S.duration.toFixed(2) }];
-      S.nextClipId = 2; S.selected = null;
+      if (!isRestore || !S.clips.length) {
+        S.trimIn = 0; S.trimOut = S.duration;
+        S.clips = [{ id: 1, label: S.videoName, start: 0, end: +S.duration.toFixed(2), transIn: 'none' }];
+        S.nextClipId = 2; S.selected = null;
+      }
       const tIn = document.getElementById('trimIn'), tOut = document.getElementById('trimOut');
-      tIn.max = S.duration; tIn.value = 0; tOut.max = S.duration; tOut.value = S.duration;
-      document.getElementById('lblTrimIn').textContent = '0.0s';
-      document.getElementById('lblTrimOut').textContent = S.duration.toFixed(1) + 's';
-      document.getElementById('tlInfo').textContent = `Loaded: ${file.name} (${v.videoWidth}×${v.videoHeight}) · Press S to Split!`;
+      tIn.max = S.duration; tIn.value = S.trimIn; tOut.max = S.duration; tOut.value = S.trimOut;
+      document.getElementById('lblTrimIn').textContent = S.trimIn.toFixed(1) + 's';
+      document.getElementById('lblTrimOut').textContent = S.trimOut.toFixed(1) + 's';
+      document.getElementById('tlInfo').textContent = `Loaded: ${S.videoName} (${v.videoWidth}×${v.videoHeight}) · Auto-Saved!`;
       ensureAudio();
       try {
         S.videoSrcNode = S.audioCtx.createMediaElementSource(v);
         S.vidGain = S.audioCtx.createGain();
-        S.videoSrcNode.connect(S.vidGain); S.vidGain.connect(S.analyser);
+        S.videoSrcNode.connect(S.vidGain); S.vidGain.connect(S.voicePro && S.hpNode ? S.hpNode : S.analyser);
       } catch (e) {}
       extractRealWaveform(file);
       renderAllTimeline();
@@ -845,8 +964,9 @@
     };
   }
 
-  function loadMusicFile(file) {
+  function loadMusicFile(file, isRestore) {
     if (!file) return;
+    if (!isRestore) idbPut('music', file);
     ensureAudio();
     const url = URL.createObjectURL(file);
     const a = document.createElement('audio');
@@ -1070,6 +1190,7 @@
   document.getElementById('btnPrevFrame').onclick = () => seekTo(S.curTime - 1);
   document.getElementById('btnNextFrame').onclick = () => seekTo(S.curTime + 1);
   document.getElementById('btnExport').onclick = startExport;
+  document.getElementById('btnNewProj').onclick = startNewProject;
 
   // Pro Timeline Toolbar
   document.getElementById('btnSplit').onclick = splitAtPlayhead;
@@ -1426,5 +1547,6 @@
   renderCueEditor();
   renderAllTimeline();
   drawFrame(0.4);
+  restoreProject();
   requestAnimationFrame(loop);
 })();
