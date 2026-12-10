@@ -59,11 +59,11 @@
     .mc-btn.primary:hover { filter: brightness(1.07); }
     .mc-btn.danger { background: rgba(224,72,86,.15); border-color: rgba(224,72,86,.45); color: #fda4af; }
 
-    /* Main 4-Quadrant CapCut/Premiere NLE Grid */
+    /* Main 4-Quadrant Pro NLE Grid */
     .mc-app {
       display: grid;
-      grid-template-columns: 64px 310px minmax(0, 1fr) 268px;
-      grid-template-rows: minmax(360px, calc(100vh - 306px)) 250px;
+      grid-template-columns: 64px 300px minmax(0, 1fr) 264px;
+      grid-template-rows: minmax(340px, calc(100vh - 340px)) 284px;
       height: calc(100vh - 56px);
       min-height: 640px;
     }
@@ -165,9 +165,11 @@
     }
     @media (max-width: 1020px) { .mc-timeline { grid-column: 1; } }
     .mc-tl-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: nowrap;
+      overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; min-height: 32px;
     }
-    .mc-tl-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mc-tl-bar::-webkit-scrollbar { display: none; }
+    .mc-tl-tools { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
     .mc-tbtn {
       padding: 5px 10px; border-radius: 7px; background: #16161b; border: 1px solid var(--border);
       color: #e4e6ea; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
@@ -185,7 +187,7 @@
     .mc-tracks-scroll::-webkit-scrollbar-thumb { background: rgba(232,201,126,.55); border-radius: 6px; }
     .mc-tracks-scroll::-webkit-scrollbar-thumb:hover { background: var(--gold); }
     .mc-tracks {
-      position: relative; min-width: 100%; min-height: 100%; padding: 22px 10px 10px 116px;
+      position: relative; min-width: 100%; min-height: 100%; padding: 26px 10px 12px 116px;
       display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;
     }
     .mc-ruler {
@@ -763,39 +765,28 @@
     <section class="mc-timeline" aria-label="Multi-track video timeline">
       <div class="mc-tl-bar">
         <div class="mc-tl-tools">
-          <button type="button" class="mc-tbtn" id="btnSplit" title="Split video clip at playhead (Key: S)">✂️ Split (S)</button>
-          <button type="button" class="mc-tbtn danger" id="btnDelSel" title="Delete selected clip or caption (Key: Del)">🗑 Delete</button>
+          <button type="button" class="mc-tbtn" id="btnSplit" title="Split video clip at playhead (S / B / C)">✂️ Split</button>
+          <button type="button" class="mc-tbtn danger" id="btnDelSel" title="Delete selected (Del)">🗑</button>
           <button type="button" class="mc-tbtn" id="btnUndo" title="Undo (Ctrl+Z)">↩</button>
           <button type="button" class="mc-tbtn" id="btnRedo" title="Redo (Ctrl+Y)">↪</button>
-          <select class="mc-tbtn" id="selTrans" title="Transition at cut points" style="padding:5px 8px;">
-            <option value="none">Cut: Hard Cut</option>
-            <option value="flash">Cut: Flash White</option>
-            <option value="fade">Cut: Crossfade</option>
-            <option value="zoom">Cut: Whip Zoom</option>
-            <option value="glitch">Cut: Glitch Hit</option>
-          </select>
-          <select class="mc-tbtn" id="selMotion" title="Camera Motion FX" style="padding:5px 8px;">
-            <option value="none">Motion: Static</option>
-            <option value="zoomin">Motion: Slow Zoom In</option>
-            <option value="zoomout">Motion: Slow Zoom Out</option>
-            <option value="shake">Motion: Beat Shake</option>
-          </select>
-          <button type="button" class="mc-tbtn" id="btnSnapToggle" title="Magnetic Snapping (N)" style="border-color:var(--gold);color:var(--gold);">🧲 Snap</button>
           <button type="button" class="mc-tbtn" id="btnTrimL" title="Ripple Trim Left to Playhead (Q)">[Q</button>
           <button type="button" class="mc-tbtn" id="btnTrimR" title="Ripple Trim Right to Playhead (W)">W]</button>
-          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸</button>
           <span style="width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px;"></span>
           <button type="button" class="mc-tbtn" id="btnAddTextLayer" title="Add independent Text Layer">+ Text</button>
           <label class="mc-tbtn" title="Add Video / Image Overlay Layer (PiP)" style="cursor:pointer;">+ Video/Img<input type="file" id="inpAddVidLayer" accept="video/*,image/*" hidden /></label>
           <label class="mc-tbtn" title="Add extra Audio / SFX / Voice Layer" style="cursor:pointer;">+ Audio<input type="file" id="inpAddAudLayer" accept="audio/*" hidden /></label>
+          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸</button>
+          <select id="selTrans" style="display:none;"><option value="none">none</option></select>
+          <select id="selMotion" style="display:none;"><option value="none">none</option></select>
         </div>
         <div class="mc-tl-tools">
+          <span style="font-size:10.5px;color:var(--muted);max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="tlInfo">Drag Media Bin → Timeline</span>
+          <button type="button" class="mc-tbtn" id="btnSnapToggle" title="Magnetic Snapping (N)" style="border-color:var(--gold);color:var(--gold);">🧲 Snap</button>
           <button type="button" class="mc-tbtn" id="btnJumpStart" title="Jump to 00:00">⏮</button>
           <button type="button" class="mc-tbtn" id="btnStepBack" title="Step -0.5s">◀</button>
           <button type="button" class="mc-tbtn" id="btnStepFwd" title="Step +0.5s">▶</button>
-          <span style="font-size:10.5px;color:var(--muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="tlInfo">Drag Media Bin → Timeline</span>
           <button type="button" class="mc-tbtn" id="btnZoomOut" title="Zoom Out Timeline">−</button>
-          <input type="range" id="tlZoomSlider" min="1" max="6" step="0.2" value="1" title="Timeline Zoom" style="width:76px;accent-color:var(--gold);" />
+          <input type="range" id="tlZoomSlider" min="1" max="6" step="0.2" value="1" title="Timeline Zoom" style="width:70px;accent-color:var(--gold);" />
           <span id="lblTlZoom" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);min-width:34px;text-align:center;">100%</span>
           <button type="button" class="mc-tbtn" id="btnZoomIn" title="Zoom In Timeline">+</button>
           <button type="button" class="mc-tbtn" id="btnZoomFit" title="Fit Timeline">Fit</button>
@@ -928,6 +919,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210u"></script>
+  <script src="miacut.js?v=20261210v"></script>
 </body>
 </html>

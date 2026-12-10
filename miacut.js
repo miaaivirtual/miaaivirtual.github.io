@@ -1293,9 +1293,11 @@
           ctx.lineWidth = 3; ctx.strokeStyle = '#e8c97e'; ctx.stroke();
         });
 
-        // Big Top-Center Rotate Knob (↻)
-        const knobY = -bh / 2 - 42;
-        ctx.beginPath(); ctx.moveTo(0, -bh / 2); ctx.lineTo(0, knobY + 15); ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2.5; ctx.stroke();
+        // Big Rotate Knob (↻) — auto-clamps inside top edge if image fills canvas!
+        const knobY = (by - bh / 2 - 42 < 24) ? (-bh / 2 + 28) : (-bh / 2 - 42);
+        if (knobY < -bh / 2) {
+          ctx.beginPath(); ctx.moveTo(0, -bh / 2); ctx.lineTo(0, knobY + 15); ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2.5; ctx.stroke();
+        }
         ctx.beginPath(); ctx.arc(0, knobY, 16, 0, Math.PI * 2); ctx.fillStyle = '#e8c97e'; ctx.fill();
         ctx.lineWidth = 2; ctx.strokeStyle = '#090909'; ctx.stroke();
         ctx.fillStyle = '#090909'; ctx.font = '900 18px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1443,7 +1445,10 @@
         ev.dataTransfer.setData('text/miacut-bin', String(m.id));
         document.getElementById('tlInfo').textContent = `Drop "${m.name}" onto Timeline to place at cursor!`;
       });
-      row.innerHTML = `<span style="font-size:16px;">${icon}</span><div class="meta"><b title="${m.name}">${m.name}</b><span>${durTxt}</span></div><div class="mc-bin-act"></div>`;
+      const thumbHtml = m.thumb
+        ? `<img src="${m.thumb}" alt="" style="width:36px;height:26px;object-fit:cover;border-radius:4px;border:1px solid rgba(255,255,255,.15);flex-shrink:0;" />`
+        : `<span style="font-size:16px;">${icon}</span>`;
+      row.innerHTML = `${thumbHtml}<div class="meta"><b title="${m.name}">${m.name}</b><span>${durTxt}</span></div><div class="mc-bin-act"></div>`;
       const act = row.querySelector('.mc-bin-act');
       if (m.kind === 'video') {
         const bV1 = document.createElement('button'); bV1.textContent = '+ V1'; bV1.title = 'Append video onto main V1 track';
@@ -1465,33 +1470,46 @@
     [...fileList].forEach(file => {
       const url = URL.createObjectURL(file);
       if (file.type.startsWith('video/')) {
-        const v = document.createElement('video'); v.src = url; v.playsInline = true; v.crossOrigin = 'anonymous';
+        const v = document.createElement('video'); v.src = url; v.preload = 'auto'; v.playsInline = true; v.muted = true; v.crossOrigin = 'anonymous';
+        v.addEventListener('seeked', () => drawFrame(S.curTime));
+        v.addEventListener('loadeddata', () => {
+          drawFrame(S.curTime);
+          // Capture real thumbnail for Project Bin!
+          try {
+            const tc = document.createElement('canvas'); tc.width = 72; tc.height = 52;
+            tc.getContext('2d').drawImage(v, 0, 0, 72, 52);
+            const it = S.mediaBin.find(x => x.el === v);
+            if (it) { it.thumb = tc.toDataURL('image/jpeg', 0.65); renderMediaBin(); }
+          } catch (e) {}
+        }, { once: true });
         v.onloadedmetadata = () => {
-          const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5) };
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5), thumb: null };
           S.mediaBin.push(item);
+          try { v.currentTime = Math.min(0.2, (v.duration || 1) * 0.1); } catch (e) {}
           renderMediaBin();
           // If timeline has no real video yet, load onto V1 automatically; otherwise keep in Bin without erasing!
           if (S.mode !== 'video') {
             loadVideoFile(file, false, item);
           } else {
-            document.getElementById('tlInfo').textContent = `📁 Added "${file.name}" to Project Bin! Click [+ V1] to append or [+ Layer] for PiP.`;
+            document.getElementById('tlInfo').textContent = `📁 Added "${file.name}" to Project Bin! Drag onto Timeline or click + V1 / + Layer.`;
           }
         };
+        v.load();
       } else if (file.type.startsWith('audio/')) {
         const a = document.createElement('audio'); a.src = url;
         a.onloadedmetadata = () => {
-          const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5) };
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5), thumb: null };
           S.mediaBin.push(item);
           renderMediaBin();
-          document.getElementById('tlInfo').textContent = `🎵 Added "${file.name}" to Project Bin! Click [+ Layer] to place on timeline.`;
+          document.getElementById('tlInfo').textContent = `🎵 Added "${file.name}" to Project Bin! Drag onto Timeline.`;
         };
       } else if (file.type.startsWith('image/')) {
         const im = new Image(); im.src = url;
         im.onload = () => {
-          const item = { id: S.nextMediaId++, name: file.name, kind: 'image', url, file, el: im, duration: 4 };
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'image', url, file, el: im, duration: 4, thumb: url };
           S.mediaBin.push(item);
           renderMediaBin();
-          document.getElementById('tlInfo').textContent = `🖼️ Added "${file.name}" to Project Bin! Click [+ Layer] to place on screen.`;
+          document.getElementById('tlInfo').textContent = `🖼️ Added "${file.name}" to Project Bin! Drag onto Timeline.`;
         };
       }
     });
@@ -1523,8 +1541,16 @@
     if (m.kind === 'image') {
       S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: m.name, mediaEl: m.el, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
     } else if (m.kind === 'video') {
-      const vClone = document.createElement('video'); vClone.src = m.url; vClone.muted = true; vClone.playsInline = true;
-      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+      const vClone = document.createElement('video');
+      vClone.src = m.url; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
+      const lObj = { id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 };
+      vClone.addEventListener('loadeddata', () => {
+        try { vClone.currentTime = Math.max(0.02, S.curTime - lObj.start); } catch (e) {}
+        drawFrame(S.curTime);
+      });
+      vClone.addEventListener('seeked', () => drawFrame(S.curTime));
+      vClone.load();
+      S.layers.push(lObj);
     } else if (m.kind === 'audio') {
       ensureAudio();
       const aClone = document.createElement('audio'); aClone.src = m.url;
@@ -1551,7 +1577,9 @@
     if (!isRestore) idbPut('video', file);
     const url = URL.createObjectURL(file);
     const v = document.createElement('video');
-    v.src = url; v.playsInline = true; v.crossOrigin = 'anonymous';
+    v.src = url; v.preload = 'auto'; v.playsInline = true; v.crossOrigin = 'anonymous';
+    v.addEventListener('seeked', () => drawFrame(S.curTime));
+    v.addEventListener('loadeddata', () => drawFrame(S.curTime));
     v.onloadedmetadata = () => {
       S.videoEl = v; S.mode = 'video'; S.videoName = file.name || S.videoName || 'Video';
       S.duration = Math.max(0.5, v.duration || 10);
@@ -2374,13 +2402,18 @@
         renderAllTimeline(); drawFrame(S.curTime);
       };
     } else {
-      const v = document.createElement('video'); v.src = url; v.muted = true; v.playsInline = true;
+      const v = document.createElement('video');
+      v.src = url; v.preload = 'auto'; v.muted = true; v.playsInline = true; v.crossOrigin = 'anonymous';
+      v.addEventListener('seeked', () => drawFrame(S.curTime));
+      v.addEventListener('loadeddata', () => drawFrame(S.curTime));
       v.onloadedmetadata = () => {
         const dur = Math.min(S.duration - s, v.duration || 4);
-        S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: f.name, mediaEl: v, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+        S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: f.name, mediaEl: v, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+        S.selected = { type: 'layer', index: S.layers.length - 1 };
         S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
         renderAllTimeline(); seekTo(S.curTime);
       };
+      v.load();
     }
   };
   document.getElementById('inpAddAudLayer').onchange = (ev) => {
@@ -2420,8 +2453,9 @@
   function hitTestSelectedHandles(px, py, sel, obj) {
     const box = getTargetBoxPx(sel, obj);
     const { lx, ly } = toLocalPx(px, py, box);
-    // Big generous hitboxes in real canvas pixels!
-    if (Math.hypot(lx, ly - (-box.bh / 2 - 42)) <= 34) return { mode: 'rotate', box };
+    // Big generous hitboxes in real canvas pixels (matching clamped knobY!)
+    const knobY = (box.cy - box.bh / 2 - 42 < 24) ? (-box.bh / 2 + 28) : (-box.bh / 2 - 42);
+    if (Math.hypot(lx, ly - knobY) <= 34) return { mode: 'rotate', box };
     const corners = [
       { id: 'tl', x: -box.bw / 2, y: -box.bh / 2, cur: 'nwse-resize' },
       { id: 'tr', x:  box.bw / 2, y: -box.bh / 2, cur: 'nesw-resize' },
