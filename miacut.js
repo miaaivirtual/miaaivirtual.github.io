@@ -675,14 +675,49 @@
             S.trimOut = S.duration;
           }
         }
+        // If dragging a V2+ video layer vertically over #v1Track (with no collision), highlight V1 as drop target!
+        const v1El = document.getElementById('v1Track');
+        if (v1El) {
+          const vr = v1El.getBoundingClientRect();
+          const overV1 = type === 'layer' && item.type === 'video' && !item.isImg && me.clientY >= vr.top - 6 && me.clientY <= vr.bottom + 6;
+          v1El.classList.toggle('drop-target', overV1);
+        }
         renderAllTimeline();
         if (type === 'cue') renderCueEditor(true);
         drawFrame(S.curTime);
       };
-      const onUp = () => {
+      const onUp = (ue) => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        // INVIOLABLE NON-OVERLAP RULE: If a V1 clip or A1 audio overlaps another clip on the SAME track, auto-promote it to its own independent layer!
+        const v1El = document.getElementById('v1Track');
+        if (v1El) v1El.classList.remove('drop-target');
+
+        // 1. DROP V2+ VIDEO LAYER DIRECTLY INTO V1 MAIN TRACK (side-by-side for transitions, if no overlap!)
+        if (type === 'layer' && item.type === 'video' && !item.isImg && v1El && ue) {
+          const vr = v1El.getBoundingClientRect();
+          if (ue.clientY >= vr.top - 8 && ue.clientY <= vr.bottom + 8) {
+            const collidesV1 = S.clips.some(c => item.start < c.end - 0.05 && item.end > c.start + 0.05);
+            if (!collidesV1) {
+              const mItem = S.mediaBin.find(m => m.kind === 'video' && m.name === item.label);
+              S.clips.push({
+                id: S.nextClipId++, label: item.label,
+                start: item.start, end: item.end,
+                srcOffset: item.srcOffset || 0, srcDur: item.srcDur || (item.end - item.start),
+                mediaId: mItem ? mItem.id : null, transIn: 'none'
+              });
+              S.clips.sort((a, b) => a.start - b.start);
+              S.mode = 'video';
+              deleteLayerAt(curIdx);
+              document.getElementById('tlInfo').textContent = `🎬 Moved "${item.label}" into V1 Main Track — snap clips together to add transitions!`;
+              renderAllTimeline(); seekTo(S.curTime);
+              return;
+            } else {
+              document.getElementById('tlInfo').textContent = '⚠️ V1 already has a clip at that time — move it to an open spot first!';
+            }
+          }
+        }
+
+        // 2. INVIOLABLE NON-OVERLAP RULE: If a V1 clip or A1 audio overlaps another clip on the SAME track, auto-promote it to its own independent layer!
         if (type === 'clip') {
           const hitOther = S.clips.some((c, ci) => ci !== curIdx && item.start < c.end - 0.05 && item.end > c.start + 0.05);
           if (hitOther) {
