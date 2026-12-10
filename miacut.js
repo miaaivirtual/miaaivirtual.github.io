@@ -943,7 +943,6 @@
       document.querySelectorAll('#mcTracks .selected').forEach(n => n.classList.remove('selected'));
       el.classList.add('selected');
       syncLayerInspector();
-      pushUndo();
 
       let dragEl = el;
       const startX = ev.clientX;
@@ -967,7 +966,7 @@
       const onMove = (me) => {
         const rawPx = me.clientX - startX;
         if (!movedAny && Math.abs(rawPx) < 2 && Math.abs(me.clientY - lastSwapY) < 6) return;
-        movedAny = true;
+        if (!movedAny) { movedAny = true; pushUndo(); }
         const dt = rawPx / pxPerSec;
         const sp = item.speed || 1;
         let partner = null, partnerIdx = -1;
@@ -1067,6 +1066,12 @@
         window.removeEventListener('pointerup', onUp);
         const v1El = document.getElementById('v1Track');
         if (v1El) v1El.classList.remove('drop-target');
+
+        if (!movedAny) {
+          syncLayerInspector();
+          drawFrame(S.curTime);
+          return;
+        }
 
         // 1. DROP V2+ VIDEO LAYER DIRECTLY INTO V1 MAIN TRACK (side-by-side for transitions, if no overlap!)
         if (type === 'layer' && item.type === 'video' && !item.isImg && v1El && ue) {
@@ -1751,9 +1756,9 @@
       const row = document.createElement('div');
       row.className = 'mc-cue';
       row.innerHTML = `
-        <input type="number" step="0.1" value="${c.start.toFixed(1)}" title="Start (s)" />
-        <input type="number" step="0.1" value="${c.end.toFixed(1)}" title="End (s)" />
-        <input type="text" value="${c.text.replace(/"/g, '&quot;')}" />
+        <input type="number" name="cue_start_${idx}" aria-label="Caption ${idx + 1} Start Seconds" step="0.1" value="${c.start.toFixed(1)}" title="Start (s)" />
+        <input type="number" name="cue_end_${idx}" aria-label="Caption ${idx + 1} End Seconds" step="0.1" value="${c.end.toFixed(1)}" title="End (s)" />
+        <input type="text" name="cue_text_${idx}" aria-label="Caption ${idx + 1} Text" value="${c.text.replace(/"/g, '&quot;')}" />
         <button type="button" style="background:none;border:0;color:#e04856;cursor:pointer;font-size:14px;" title="Delete">×</button>`;
       const inps = row.querySelectorAll('input');
       inps[0].onchange = () => { c.start = Math.max(0, parseFloat(inps[0].value) || 0); renderTimelineSubs(); drawFrame(S.curTime); };
@@ -4466,6 +4471,19 @@
     ctxMenu.style.left = Math.min(window.innerWidth - 200, e.clientX) + 'px';
     ctxMenu.style.top = Math.min(window.innerHeight - 220, e.clientY) + 'px';
     ctxMenu.classList.add('show');
+  });
+
+  // Auto-associate <label for="..."> & aria-labels on all static studio controls (zero DevTools a11y issues!)
+  document.querySelectorAll('.mc-field').forEach(f => {
+    const lb = f.querySelector('label');
+    const inp = f.querySelector('input, select, textarea');
+    if (lb && inp && inp.id && !lb.htmlFor && !lb.contains(inp)) lb.htmlFor = inp.id;
+  });
+  document.querySelectorAll('input, select, textarea').forEach((el, i) => {
+    if (!el.id && !el.name) el.name = 'mc_ctrl_' + i;
+    if (!(el.labels && el.labels.length) && !el.getAttribute('aria-label')) {
+      el.setAttribute('aria-label', el.title || el.placeholder || el.id || el.name);
+    }
   });
 
   renderMediaBin();
