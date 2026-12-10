@@ -632,7 +632,7 @@
   function getMaxClipDuration(item, type) {
     if (type === 'cue') return Infinity;
     if (type === 'layer') {
-      if (item.type === 'text' || item.isImg) return Infinity;
+      if (item.type === 'text' || item.type === 'fx' || item.isImg) return Infinity;
       if (item.srcDur) return item.srcDur;
       if (item.mediaEl && isFinite(item.mediaEl.duration) && item.mediaEl.duration > 0) return item.mediaEl.duration;
       return Infinity;
@@ -1013,6 +1013,9 @@
     const lf = document.getElementById('liFlipH'); if (lf) lf.classList.toggle('active', !!l.flipH);
     const ai = document.getElementById('liAnimIn'); if (ai) ai.value = l.animIn || 'none';
     const ao = document.getElementById('liAnimOut'); if (ao) ao.value = l.animOut || 'none';
+    const ad = document.getElementById('liAnimDur'); const adl = document.getElementById('lblLiAnimDur');
+    if (ad) ad.value = l.animDur || 0.6;
+    if (adl) adl.textContent = (l.animDur || 0.6).toFixed(1) + 's';
     const kfc = document.getElementById('liKfCount');
     const kfClr = document.getElementById('liKfClr');
     const klen = (l.kfs && l.kfs.length) || 0;
@@ -1041,8 +1044,8 @@
         }
       }
     }
-    // 1-Click In / Out Animations (0.45s smooth ease-out!)
-    const animWin = Math.min(0.45, Math.max(0.1, (l.end - l.start) * 0.35));
+    // 1-Click In / Out Animations (configurable 0.2s..3.0s smooth ease-out!)
+    const animWin = Math.min(l.animDur || 0.6, Math.max(0.1, (l.end - l.start) * 0.48));
     const dtIn = t - l.start, dtOut = l.end - t;
     if (l.animIn && l.animIn !== 'none' && dtIn >= 0 && dtIn < animWin) {
       const p = 1 - Math.pow(1 - dtIn / animWin, 3);
@@ -1092,7 +1095,7 @@
     for (let idx = S.layers.length - 1; idx >= 0; idx--) {
       const l = S.layers[idx];
       const targetBox = l.type === 'audio' ? aBox : vBox;
-      const code = l.type === 'video' ? `V${idx + 2}` : (l.type === 'audio' ? `A${idx + 2}` : `T${idx + 2}`);
+      const code = l.type === 'video' ? `V${idx + 2}` : (l.type === 'audio' ? `A${idx + 2}` : (l.type === 'fx' ? `FX${idx + 1}` : `T${idx + 2}`));
       const row = document.createElement('div');
       row.className = 'mc-track';
       if (l.hidden) row.style.opacity = '0.42';
@@ -1482,7 +1485,7 @@
       if (S.v1Hidden) return;
       ctx.save();
       ctx.filter = baseFilter || 'none';
-      const cEv = activeClip ? evalLayerAt({ x: activeClip.x ?? 0.5, y: activeClip.y ?? 0.5, scale: activeClip.scale ?? 1, rot: activeClip.rot ?? 0, alpha: activeClip.alpha ?? 1, start: activeClip.start, end: activeClip.end, animIn: activeClip.animIn, animOut: activeClip.animOut, kfs: activeClip.kfs }, t) : { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1 };
+      const cEv = activeClip ? evalLayerAt({ x: activeClip.x ?? 0.5, y: activeClip.y ?? 0.5, scale: activeClip.scale ?? 1, rot: activeClip.rot ?? 0, alpha: activeClip.alpha ?? 1, start: activeClip.start, end: activeClip.end, animIn: activeClip.animIn, animOut: activeClip.animOut, animDur: activeClip.animDur, kfs: activeClip.kfs }, t) : { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1 };
       if (activeClip) { activeClip._rx = cEv.x; activeClip._ry = cEv.y; activeClip._rrot = cEv.rot; }
       let vAlpha = cEv.alpha;
       if (activeTr === 'fade' && transAlpha > 0) vAlpha *= Math.max(0.12, 1 - transAlpha);
@@ -1636,6 +1639,7 @@
       ctx.translate(cx, cy);
       if (ev.rot) ctx.rotate((ev.rot * Math.PI) / 180);
       if (l.flipH) ctx.scale(-1, 1);
+      if (l.type === 'fx') return; // FX adjustment layers render in post-pass over entire frame!
       if (l.type === 'video' && l.mediaEl) {
         const sc = ev.scale;
         const lh = S.h * 0.38 * sc;
@@ -1671,6 +1675,48 @@
 
     if (S.v1OnTop) drawBaseV1();
     if (!S.t1Hidden && S.t1OnTop) drawKineticCaption(t);
+
+    // TIMELINE FX ADJUSTMENT LAYERS (Affect full video ONLY while playhead is inside the FX block!)
+    S.layers.forEach(l => {
+      if (l.type !== 'fx' || l.hidden || t < l.start || t > l.end) return;
+      const p = Math.max(0, Math.min(1, (t - l.start) / Math.max(0.05, l.end - l.start)));
+      const fx = l.fxId;
+      ctx.save();
+      if (fx === 'dip_from_black') {
+        ctx.fillStyle = `rgba(0,0,0,${(1 - p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+      } else if (fx === 'dip_to_black') {
+        ctx.fillStyle = `rgba(0,0,0,${p.toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+      } else if (fx === 'flash_w') {
+        ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+      } else if (fx === 'shake') {
+        const snap = ctx.getImageData(0, 0, S.w, S.h);
+        const sx = Math.round(Math.sin(t * 42) * 14), sy = Math.round(Math.cos(t * 35) * 11);
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, S.h);
+        ctx.putImageData(snap, sx, sy);
+      } else if (fx === 'blur') {
+        ctx.filter = 'blur(8px)'; ctx.drawImage(canvas, 0, 0); ctx.filter = 'none';
+      } else if (fx === 'rgbSplit') {
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgba(224,72,86,0.18)'; ctx.fillRect(-8, 0, S.w, S.h);
+        ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(8, 0, S.w, S.h);
+      } else if (fx === 'scanlines') {
+        ctx.fillStyle = 'rgba(0,0,0,0.32)';
+        for (let y = 0; y < S.h; y += 5) ctx.fillRect(0, y, S.w, 2);
+      } else if (fx === 'grain') {
+        ctx.fillStyle = 'rgba(255,255,255,0.09)';
+        for (let i = 0; i < 240; i++) ctx.fillRect(Math.random() * S.w, Math.random() * S.h, 2, 2);
+      } else if (fx === 'glow') {
+        ctx.globalCompositeOperation = 'screen';
+        ctx.fillStyle = 'rgba(232,201,126,0.16)'; ctx.fillRect(0, 0, S.w, S.h);
+      } else if (fx === 'letterbox') {
+        const barH = Math.round(S.h * 0.11);
+        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, barH); ctx.fillRect(0, S.h - barH, S.w, barH);
+      } else if (fx === 'invert') {
+        ctx.globalCompositeOperation = 'difference';
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, S.w, S.h);
+      }
+      ctx.restore();
+    });
 
     // Draggable Funny Stickers & Meme Callouts
     if (S.stickers.length) {
@@ -2898,14 +2944,30 @@
     document.getElementById('lblTrDur').textContent = S.trDur.toFixed(2) + 's';
   };
 
+  const FX_LAYER_LIB = [
+    { id: 'dip_from_black', name: '🌅 Dip from Black (Fade In)', dur: 1.5 },
+    { id: 'dip_to_black', name: '🌑 Dip to Black (Fade Out)', dur: 1.5 },
+    { id: 'shake', name: '📳 Balançar (Camera Shake)', dur: 2.5 },
+    { id: 'blur', name: '🌫️ Desfocar (Motion Blur)', dur: 2.5 },
+    { id: 'flash_w', name: '⚡ Flash White Hit', dur: 0.6 },
+    { id: 'rgbSplit', name: '🌈 RGB Glitch Split', dur: 2.0 },
+    { id: 'glow', name: '✨ Dream Gold Glow', dur: 3.0 },
+    { id: 'scanlines', name: '📺 CRT Scanlines', dur: 3.0 },
+    { id: 'grain', name: '🎞️ 35mm Film Grain', dur: 3.0 },
+    { id: 'letterbox', name: '🎬 Cinema 2.39:1 Bars', dur: 4.0 },
+    { id: 'invert', name: '🧪 Negative Flash', dur: 1.0 }
+  ];
   const vfxGrid = document.getElementById('vfxGrid');
-  VFX_LIB.forEach(fx => {
+  FX_LAYER_LIB.forEach(fx => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'mc-chip'; b.textContent = fx.name;
+    b.type = 'button'; b.className = 'mc-chip'; b.textContent = '+ ' + fx.name;
+    b.title = 'Add as draggable FX Adjustment Layer on Timeline at playhead!';
     b.onclick = () => {
-      S.vfx[fx.id] = !S.vfx[fx.id];
-      b.classList.toggle('active', S.vfx[fx.id]);
-      drawFrame(S.curTime);
+      const s = +Math.max(0, S.curTime).toFixed(2);
+      S.layers.push({ id: S.nextLayerId++, type: 'fx', fxId: fx.id, label: fx.name, start: s, end: +(s + fx.dur).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+      S.selected = { type: 'layer', index: S.layers.length - 1 };
+      document.getElementById('tlInfo').textContent = `✨ Added FX Layer "${fx.name}" at ${fmtTc(s)} — drag or resize its duration!`;
+      renderAllTimeline(); drawFrame(S.curTime);
     };
     vfxGrid.appendChild(b);
   });
@@ -3016,6 +3078,7 @@
   document.getElementById('liBlend').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liAnimIn').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.animIn = e.target.value; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liAnimOut').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.animOut = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liAnimDur').oninput = e => { const obj = getCurEditableObj(); if (!obj) return; obj.animDur = parseFloat(e.target.value); document.getElementById('lblLiAnimDur').textContent = obj.animDur.toFixed(1) + 's'; drawFrame(S.curTime); scheduleSave(); };
   const getCurAudioObj = () => (S.selected && S.selected.type === 'aclip') ? S.audioClips[S.selected.index] : ((S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'audio') ? S.layers[S.selected.index] : null);
   document.getElementById('liVol').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.vol = +e.target.value; document.getElementById('lblLiVol').textContent = a.vol + '%'; scheduleSave(); };
   document.getElementById('liFadeIn').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.fadeIn = parseFloat(e.target.value); document.getElementById('lblLiFadeIn').textContent = a.fadeIn.toFixed(1) + 's'; scheduleSave(); };
