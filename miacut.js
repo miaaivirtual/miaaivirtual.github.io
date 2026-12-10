@@ -259,9 +259,16 @@
   async function startNewProject() {
     if (!confirm('Start a brand-new empty project? This will clear everything on the timeline.')) return;
     togglePlay(false);
+    S.layers.forEach(l => { if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {} });
+    S.mediaBin.forEach(m => { if (m.el && m.el.pause) try { m.el.pause(); } catch (e) {} });
+    if (S.videoEl) try { S.videoEl.pause(); } catch (e) {}
+    if (S.musicEl) try { S.musicEl.pause(); } catch (e) {}
     S.mode = 'empty'; S.videoEl = null; S.musicEl = null; S.videoName = '';
     S.duration = 10; S.trimIn = 0; S.trimOut = 10; S.curTime = 0;
-    S.clips = []; S.cues = []; S.stickers = []; S.layers = []; S.mediaBin = []; S.selected = null; renderMediaBin();
+    S.clips = []; S.audioClips = []; S.audioLinked = true; S.cues = []; S.stickers = []; S.layers = []; S.mediaBin = []; S.selected = null;
+    S.v1Hidden = false; S.t1Hidden = false; S.t1OnTop = true; S.v1OnTop = false;
+    const al = document.getElementById('a1LinkBtn'); if (al) { al.textContent = '🔗'; al.style.color = 'var(--gold)'; }
+    renderMediaBin(); syncLayerInspector(); syncCoreTrackOrder();
     S.wavePeaks = null; S.waveState = 'empty'; S.pipCutout = null; S.cutResultCanvas = null;
     S.lut = 'none'; S.bri = 100; S.con = 100; S.sat = 100; S.vig = 0; S.zoom = 100;
     S.topText = ''; S.handle = ''; S.cutTrans = 'none'; S.motionFx = 'none';
