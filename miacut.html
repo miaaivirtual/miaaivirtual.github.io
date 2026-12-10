@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIACUT — Free Pro Browser Video Editor, Auto-Captions &amp; AI Cutout Studio · MIA FUTURE</title>
+  <meta name="description" content="MIACUT by MIA FUTURE: Free CapCut-style browser video editor with kinetic audio-synced captions, AI Whisper transcription, neural background remover &amp; sticker cutout studio, cinematic LUTs, and zero-watermark 1080p export. 100% private in your browser." />
+  <link rel="canonical" href="https://miafuture.com/miacut.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #080809;
+      --panel: #101012;
+      --panel2: #16161a;
+      --border: rgba(247,249,250,.11);
+      --border-hi: rgba(232,201,126,.45);
+      --text: #f7f9fa;
+      --muted: #8a8b90;
+      --gold: #e8c97e;
+      --crimson: #e04856;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    button, input, select, textarea { font-family: inherit; }
+
+    /* Top Studio Bar */
+    .mc-top {
+      height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: #0b0b0d; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+    }
+    .mc-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
+    .mc-brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); }
+    .mc-brand strong { font-size: 16px; letter-spacing: .04em; font-weight: 800; }
+    .mc-brand strong span { color: var(--gold); }
+    .mc-pill-beta {
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; padding: 3px 8px; border-radius: 99px;
+      background: rgba(232,201,126,.14); color: var(--gold); border: 1px solid rgba(232,201,126,.35);
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .mc-top-mid { display: flex; align-items: center; gap: 6px; }
+    .mc-ratio-btn {
+      padding: 6px 11px; border-radius: 8px; background: var(--panel2); border: 1px solid var(--border);
+      color: var(--muted); font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .mc-ratio-btn.active { border-color: var(--gold); color: var(--gold); background: rgba(232,201,126,.1); }
+    .mc-top-right { display: flex; align-items: center; gap: 8px; }
+    .mc-btn {
+      padding: 8px 14px; border-radius: 9px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel2); color: var(--text); transition: all .14s ease;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .mc-btn:hover { border-color: rgba(247,249,250,.35); }
+    .mc-btn.primary { background: var(--gold); color: #090909; border-color: var(--gold); font-weight: 700; }
+    .mc-btn.primary:hover { filter: brightness(1.07); }
+    .mc-btn.danger { background: rgba(224,72,86,.15); border-color: rgba(224,72,86,.45); color: #fda4af; }
+
+    /* Main NLE Grid */
+    .mc-app {
+      display: grid;
+      grid-template-columns: 64px 330px minmax(0, 1fr);
+      grid-template-rows: minmax(430px, calc(100vh - 246px)) 190px;
+      height: calc(100vh - 56px);
+      min-height: 620px;
+    }
+    @media (max-width: 1020px) {
+      .mc-app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+    }
+
+    /* Left Vertical Icon Rail */
+    .mc-rail {
+      background: #0b0b0d; border-right: 1px solid var(--border); grid-row: 1 / 3;
+      display: flex; flex-direction: column; align-items: center; padding: 10px 4px; gap: 6px;
+    }
+    @media (max-width: 1020px) { .mc-rail { grid-row: auto; flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); justify-content: center; } }
+    .mc-rail-btn {
+      width: 54px; padding: 9px 4px; border-radius: 10px; background: transparent; border: 1px solid transparent;
+      color: var(--muted); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 9.5px; font-weight: 600; transition: all .14s ease;
+    }
+    .mc-rail-btn i { font-style: normal; font-size: 18px; }
+    .mc-rail-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+    .mc-rail-btn.active { color: var(--gold); background: rgba(232,201,126,.1); border-color: rgba(232,201,126,.32); }
+
+    /* Inspector / Tool Drawer */
+    .mc-drawer {
+      background: var(--panel); border-right: 1px solid var(--border); grid-row: 1 / 2;
+      overflow-y: auto; padding: 14px;
+    }
+    .mc-pane { display: none; }
+    .mc-pane.active { display: block; }
+    .mc-sec-title {
+      font-family: 'JetBrains Mono', monospace; font-size: 10.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--gold); margin-bottom: 10px;
+    }
+    .mc-drop {
+      padding: 18px 12px; border-radius: 12px; border: 1.5px dashed rgba(232,201,126,.4);
+      background: #09090a; text-align: center; cursor: pointer; margin-bottom: 10px;
+    }
+    .mc-drop:hover { border-color: var(--gold); background: rgba(232,201,126,.05); }
+    .mc-card {
+      padding: 11px; border-radius: 10px; background: var(--panel2); border: 1px solid var(--border); margin-bottom: 10px;
+    }
+    .mc-field { margin-bottom: 10px; }
+    .mc-field label { display: flex; justify-content: space-between; font-size: 11.5px; color: #c4c6ca; margin-bottom: 5px; }
+    .mc-field input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .mc-inp, .mc-sel, .mc-ta {
+      width: 100%; padding: 8px 10px; border-radius: 8px; background: #09090a;
+      border: 1px solid var(--border); color: var(--text); font-size: 12.5px;
+    }
+    .mc-ta { min-height: 76px; resize: vertical; line-height: 1.45; }
+    .mc-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .mc-chip {
+      padding: 8px 9px; border-radius: 8px; background: #09090a; border: 1px solid var(--border);
+      color: #c4c6ca; font-size: 11.5px; font-weight: 600; cursor: pointer; text-align: left;
+    }
+    .mc-chip.active { border-color: var(--gold); color: var(--gold); background: rgba(232,201,126,.1); }
+    .mc-cue {
+      display: grid; grid-template-columns: 52px 52px 1fr 22px; gap: 5px; align-items: center;
+      margin-bottom: 6px; padding: 6px; border-radius: 8px; background: #09090a; border: 1px solid var(--border);
+    }
+    .mc-cue input { padding: 4px 5px; font-size: 11px; border-radius: 5px; background: #141418; border: 1px solid rgba(255,255,255,.1); color: #fff; width: 100%; }
+
+    /* Center Monitor Stage */
+    .mc-stage {
+      background: #060607; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 14px; position: relative; overflow: hidden;
+    }
+    .mc-canvas-wrap {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      max-width: 100%; max-height: calc(100% - 54px); border-radius: 10px; overflow: hidden;
+      box-shadow: 0 18px 50px rgba(0,0,0,.75); border: 1px solid rgba(255,255,255,.12); background: #000;
+    }
+    #mcCanvas { display: block; max-width: 100%; max-height: calc(100vh - 340px); width: auto; height: auto; }
+    .mc-safe-overlay {
+      position: absolute; inset: 0; pointer-events: none; display: none;
+      border: 2px dashed rgba(232,201,126,.45);
+    }
+    .mc-safe-overlay.show { display: block; }
+    .mc-safe-overlay::after {
+      content: 'TIKTOK / SHORTS SAFE ZONE'; position: absolute; top: 8px; left: 8px;
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--gold);
+      background: rgba(0,0,0,.7); padding: 2px 6px; border-radius: 4px;
+    }
+    .mc-transport {
+      margin-top: 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+    }
+    .mc-tc { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--gold); min-width: 128px; text-align: center; }
+
+    /* Bottom Multi-Track Timeline */
+    .mc-timeline {
+      grid-column: 2 / 4; background: #0c0c0e; border-top: 1px solid var(--border);
+      padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+    }
+    @media (max-width: 1020px) { .mc-timeline { grid-column: 1; } }
+    .mc-tl-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .mc-tracks {
+      position: relative; flex: 1; background: #08080a; border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+    }
+    .mc-track {
+      height: 30px; border-radius: 6px; background: #141418; position: relative; display: flex; align-items: center;
+      padding: 0 10px; font-size: 11px; color: #c4c6ca; overflow: hidden;
+    }
+    .mc-track-lbl {
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted);
+      width: 44px; flex-shrink: 0; z-index: 2;
+    }
+    .mc-clip-bar {
+      position: absolute; top: 3px; bottom: 3px; left: 48px; right: 8px; border-radius: 5px;
+      background: linear-gradient(90deg, rgba(232,201,126,.28), rgba(232,201,126,.14));
+      border: 1px solid rgba(232,201,126,.55); display: flex; align-items: center; padding: 0 8px;
+      font-size: 10.5px; color: var(--gold); font-weight: 600;
+    }
+    .mc-sub-seg {
+      position: absolute; top: 4px; bottom: 4px; border-radius: 4px;
+      background: rgba(224,72,86,.32); border: 1px solid rgba(224,72,86,.65);
+      font-size: 9px; color: #fff; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      display: flex; align-items: center;
+    }
+    #mcWaveCanvas { position: absolute; left: 48px; right: 8px; top: 2px; bottom: 2px; width: calc(100% - 56px); height: 26px; }
+    .mc-playhead {
+      position: absolute; top: 0; bottom: 0; left: 48px; width: 2px; background: #fff;
+      box-shadow: 0 0 8px var(--gold); pointer-events: none; z-index: 10;
+    }
+    .mc-status {
+      font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold);
+      padding: 7px 10px; border-radius: 8px; background: rgba(232,201,126,.08);
+      border: 1px solid rgba(232,201,126,.25); margin-top: 8px; display: none;
+    }
+    .mc-status.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="mc-top">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <a class="mc-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <strong>MIA<span>CUT</span></strong>
+      </a>
+      <span class="mc-pill-beta">PRO STUDIO · FREE BETA</span>
+    </div>
+
+    <div class="mc-top-mid" role="group" aria-label="Canvas Aspect Ratio">
+      <button type="button" class="mc-ratio-btn active" data-ratio="16:9">16:9 YouTube</button>
+      <button type="button" class="mc-ratio-btn" data-ratio="9:16">9:16 TikTok / Shorts</button>
+      <button type="button" class="mc-ratio-btn" data-ratio="1:1">1:1 Square</button>
+    </div>
+
+    <div class="mc-top-right">
+      <a class="mc-btn" href="apps.html">← Tools</a>
+      <a class="mc-btn" href="overlays.html">Overlays</a>
+      <button type="button" class="mc-btn primary" id="btnExport">⬇ Export Video (0 Watermark)</button>
+    </div>
+  </header>
+
+  <div class="mc-app">
+    <!-- Left Vertical Pro Rail -->
+    <nav class="mc-rail" aria-label="MIACUT Tool Modules">
+      <button type="button" class="mc-rail-btn active" data-pane="media"><i>📁</i>Media</button>
+      <button type="button" class="mc-rail-btn" data-pane="captions"><i>💬</i>Captions</button>
+      <button type="button" class="mc-rail-btn" data-pane="cutout"><i>✂️</i>AI Cutout</button>
+      <button type="button" class="mc-rail-btn" data-pane="color"><i>🎨</i>Color/FX</button>
+      <button type="button" class="mc-rail-btn" data-pane="audio"><i>🎵</i>Audio</button>
+      <button type="button" class="mc-rail-btn" data-pane="overlay"><i>✨</i>Overlays</button>
+    </nav>
+
+    <!-- Left Tool Inspector -->
+    <aside class="mc-drawer">
+      <!-- 1. MEDIA & TRIM -->
+      <section class="mc-pane active" id="pane-media">
+        <div class="mc-sec-title">01 · Import Video &amp; Media</div>
+        <div class="mc-drop" id="dropVideo">
+          <input type="file" id="inpVideo" accept="video/*" hidden />
+          <div style="font-size:24px;margin-bottom:4px;">🎬</div>
+          <strong style="font-size:13px;">Drop Video (MP4 / WebM)</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">100% local in your browser · Zero upload</div>
+        </div>
+        <button type="button" class="mc-btn" style="width:100%;justify-content:center;margin-bottom:12px;" id="btnLoadDemo">⚡ Load Instant Demo Video + Synced Captions</button>
+
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Trim &amp; Speed</div>
+          <div class="mc-field">
+            <label><span>Trim Start (sec)</span><strong id="lblTrimIn">0.0s</strong></label>
+            <input type="range" id="trimIn" min="0" max="10" step="0.1" value="0" />
+          </div>
+          <div class="mc-field">
+            <label><span>Trim End (sec)</span><strong id="lblTrimOut">10.0s</strong></label>
+            <input type="range" id="trimOut" min="0.5" max="10" step="0.1" value="10" />
+          </div>
+          <div class="mc-field">
+            <label><span>Playback Speed</span><strong id="lblSpeed">1.0×</strong></label>
+            <input type="range" id="vidSpeed" min="0.5" max="2" step="0.25" value="1" />
+          </div>
+        </div>
+
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Chroma Key (Green Screen)</div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="chkChroma" /> Enable Live Green Screen Key
+          </label>
+          <div class="mc-field">
+            <label><span>Key Sensitivity</span><strong id="lblChroma">55</strong></label>
+            <input type="range" id="chromaSens" min="15" max="130" value="55" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. CAPCUT KINETIC CAPTIONS + WHISPER AI -->
+      <section class="mc-pane" id="pane-captions">
+        <div class="mc-sec-title">02 · Kinetic Audio-Synced Captions</div>
+        <div class="mc-card">
+          <button type="button" class="mc-btn primary" style="width:100%;justify-content:center;margin-bottom:8px;" id="btnWhisper">🤖 AI Auto-Caption Video (Whisper Local)</button>
+          <div style="display:flex;gap:6px;">
+            <label class="mc-btn" style="flex:1;justify-content:center;font-size:11.5px;">📥 Import .SRT<input type="file" id="inpSrt" accept=".srt,.vtt,.txt" hidden /></label>
+            <button type="button" class="mc-btn" style="flex:1;justify-content:center;font-size:11.5px;" id="btnExportSrt">📤 Export .SRT</button>
+          </div>
+          <div class="mc-status" id="whisperStatus"></div>
+        </div>
+
+        <div class="mc-sec-title">Caption Style (CapCut-Class)</div>
+        <div class="mc-grid2" id="capStyles" style="margin-bottom:10px;">
+          <button type="button" class="mc-chip active" data-cs="hormozi">🔥 Hormozi Pop</button>
+          <button type="button" class="mc-chip" data-cs="neon">⚡ Neon Cyber</button>
+          <button type="button" class="mc-chip" data-cs="crimson">😈 Devil Punch</button>
+          <button type="button" class="mc-chip" data-cs="karaoke">🎤 Karaoke Box</button>
+          <button type="button" class="mc-chip" data-cs="minimal">✨ Editorial Clean</button>
+          <button type="button" class="mc-chip" data-cs="cinema">🎬 Classic Cinema</button>
+        </div>
+
+        <div class="mc-card">
+          <div class="mc-field">
+            <label><span>Font Size</span><strong id="lblCapSize">54px</strong></label>
+            <input type="range" id="capSize" min="26" max="92" value="54" />
+          </div>
+          <div class="mc-field">
+            <label><span>Vertical Position</span><strong id="lblCapY">78%</strong></label>
+            <input type="range" id="capY" min="15" max="92" value="78" />
+          </div>
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Active Word Highlight</span><input type="color" id="capAccent" value="#e8c97e" style="width:36px;height:22px;border:0;background:none;cursor:pointer;" /></label>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
+          <div class="mc-sec-title" style="margin:0;">Subtitle Cues (Live Editable)</div>
+          <button type="button" class="mc-btn" style="padding:4px 9px;font-size:11px;" id="btnAddCue">+ Add Cue</button>
+        </div>
+        <div id="cueList"></div>
+      </section>
+
+      <!-- 3. PRO AI CUTOUT & BACKGROUND REMOVER STUDIO -->
+      <section class="mc-pane" id="pane-cutout">
+        <div class="mc-sec-title">03 · Pro AI Cutout &amp; Background Studio</div>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
+          Not just a basic remover — neural AI subject cutout (WebGPU/WASM) + YouTube sticker outline, studio background swap, blur &amp; HD PNG export.
+        </p>
+        <div class="mc-drop" id="dropCutout">
+          <input type="file" id="inpCutout" accept="image/*" hidden />
+          <div style="font-size:24px;margin-bottom:4px;">🪄</div>
+          <strong style="font-size:13px;">Drop Photo / Thumbnail Subject</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:3px;">100% Free Unlimited HD · Zero Watermarks</div>
+        </div>
+        <div class="mc-status" id="cutoutStatus"></div>
+
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Subject Styling &amp; Background</div>
+          <div class="mc-field">
+            <label><span>Background Mode</span></label>
+            <select class="mc-sel" id="cutBgMode">
+              <option value="transparent">Transparent PNG (Cutout Only)</option>
+              <option value="solid">Studio Solid Color</option>
+              <option value="gradient">Luxury Obsidian-Gold Gradient</option>
+              <option value="blur">Original Background Blurred (DSLR)</option>
+            </select>
+          </div>
+          <div class="mc-field">
+            <label><span>Studio Color</span><input type="color" id="cutBgCol" value="#090909" style="width:40px;height:22px;border:0;background:none;" /></label>
+          </div>
+          <div class="mc-field">
+            <label><span>YouTube Sticker Outline</span><strong id="lblOutline">0px</strong></label>
+            <input type="range" id="cutOutline" min="0" max="24" value="0" />
+          </div>
+          <div class="mc-field">
+            <label><span>Outline Color</span><input type="color" id="cutOutlineCol" value="#e8c97e" style="width:40px;height:22px;border:0;background:none;" /></label>
+          </div>
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Drop Shadow</span><strong id="lblShadow">20px</strong></label>
+            <input type="range" id="cutShadow" min="0" max="60" value="20" />
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="mc-btn primary" style="flex:1;justify-content:center;" id="btnDlCutout">⬇ Download HD PNG</button>
+          <button type="button" class="mc-btn" style="flex:1;justify-content:center;" id="btnCutToVid">➕ Add to Video</button>
+        </div>
+      </section>
+
+      <!-- 4. COLOR GRADING & LUTs -->
+      <section class="mc-pane" id="pane-color">
+        <div class="mc-sec-title">04 · Cinematic LUTs &amp; Color Grading</div>
+        <div class="mc-grid2" id="lutGrid" style="margin-bottom:12px;">
+          <button type="button" class="mc-chip active" data-lut="none">Natural Clean</button>
+          <button type="button" class="mc-chip" data-lut="oled">OLED Noir</button>
+          <button type="button" class="mc-chip" data-lut="cyber">Cyber Neon</button>
+          <button type="button" class="mc-chip" data-lut="film35">Warm 35mm</button>
+          <button type="button" class="mc-chip" data-lut="teal">Teal &amp; Gold</button>
+          <button type="button" class="mc-chip" data-lut="bw">Editorial B&amp;W</button>
+          <button type="button" class="mc-chip" data-lut="vhs">VHS Retro</button>
+          <button type="button" class="mc-chip" data-lut="dream">Soft Dream</button>
+        </div>
+        <div class="mc-card">
+          <div class="mc-field"><label><span>Brightness</span><strong id="lblBri">100%</strong></label><input type="range" id="fxBri" min="50" max="160" value="100" /></div>
+          <div class="mc-field"><label><span>Contrast</span><strong id="lblCon">100%</strong></label><input type="range" id="fxCon" min="50" max="180" value="100" /></div>
+          <div class="mc-field"><label><span>Saturation</span><strong id="lblSat">100%</strong></label><input type="range" id="fxSat" min="0" max="200" value="100" /></div>
+          <div class="mc-field"><label><span>Vignette</span><strong id="lblVig">25%</strong></label><input type="range" id="fxVig" min="0" max="90" value="25" /></div>
+          <div class="mc-field" style="margin-bottom:0;"><label><span>Zoom / Punch-In</span><strong id="lblZoom">100%</strong></label><input type="range" id="fxZoom" min="100" max="150" value="100" /></div>
+        </div>
+        <button type="button" class="mc-btn" style="width:100%;justify-content:center;" id="btnResetColor">↺ Reset Grading</button>
+      </section>
+
+      <!-- 5. AUDIO MIXER & SILENCE DETECTOR -->
+      <section class="mc-pane" id="pane-audio">
+        <div class="mc-sec-title">05 · Audio Mixer &amp; Music Track</div>
+        <div class="mc-drop" id="dropMusic">
+          <input type="file" id="inpMusic" accept="audio/*" hidden />
+          <div style="font-size:22px;margin-bottom:4px;">🎵</div>
+          <strong style="font-size:12.5px;">Add Background Music (MP3 / WAV)</strong>
+          <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="musicName">No music track loaded</div>
+        </div>
+        <div class="mc-card">
+          <div class="mc-field"><label><span>Video Audio Volume</span><strong id="lblVolVid">100%</strong></label><input type="range" id="volVid" min="0" max="150" value="100" /></div>
+          <div class="mc-field" style="margin-bottom:0;"><label><span>Music Track Volume</span><strong id="lblVolMus">30%</strong></label><input type="range" id="volMus" min="0" max="100" value="30" /></div>
+        </div>
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:6px;">Audio-Reactive Visualizer</div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkWaveBar" checked /> Show Live Beat-Synced Sound Bars
+          </label>
+        </div>
+      </section>
+
+      <!-- 6. TEXT OVERLAYS, PROGRESS BAR & SAFE ZONES -->
+      <section class="mc-pane" id="pane-overlay">
+        <div class="mc-sec-title">06 · Titles, Progress Bar &amp; Guides</div>
+        <div class="mc-card">
+          <div class="mc-field"><label><span>Top Hook Banner (Optional)</span></label><input class="mc-inp" id="ovTopText" placeholder="e.g. WAIT FOR THE END..." /></div>
+          <div class="mc-field"><label><span>Creator Handle Watermark</span></label><input class="mc-inp" id="ovHandle" placeholder="@yourhandle (leave blank for none)" /></div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="chkProgBar" checked /> Animated Bottom Progress Bar
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
+            <input type="checkbox" id="chkSafeZone" /> Show TikTok / Shorts Safe-Zone Guide
+          </label>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Center 60fps Video Monitor -->
+    <main class="mc-stage">
+      <div class="mc-canvas-wrap">
+        <canvas id="mcCanvas" width="1280" height="720"></canvas>
+        <div class="mc-safe-overlay" id="safeOverlay"></div>
+      </div>
+      <div class="mc-transport">
+        <button type="button" class="mc-btn" id="btnPrevFrame">⏮ -1s</button>
+        <button type="button" class="mc-btn primary" id="btnPlay">▶ Play</button>
+        <button type="button" class="mc-btn" id="btnNextFrame">+1s ⏭</button>
+        <span class="mc-tc" id="mcTimecode">00:00.0 / 00:10.0</span>
+        <span style="font-size:11px;color:var(--muted);" id="exportNote">100% Local · Zero Watermark</span>
+      </div>
+    </main>
+
+    <!-- Bottom Multi-Track Timeline -->
+    <section class="mc-timeline" aria-label="Multi-track video timeline">
+      <div class="mc-tl-head">
+        <span>TIMELINE · CLICK OR DRAG ANYWHERE TO SCRUB</span>
+        <span id="tlInfo">Ready · Demo Sequence Loaded</span>
+      </div>
+      <div class="mc-tracks" id="mcTracks">
+        <div class="mc-playhead" id="mcPlayhead"></div>
+        <div class="mc-track">
+          <span class="mc-track-lbl">V1</span>
+          <div class="mc-clip-bar" id="v1Bar">Demo Sequence (10.0s) · Click Media to load your video</div>
+        </div>
+        <div class="mc-track" id="t1Track">
+          <span class="mc-track-lbl">T1</span>
+        </div>
+        <div class="mc-track">
+          <span class="mc-track-lbl">A1</span>
+          <canvas id="mcWaveCanvas" width="900" height="26"></canvas>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="miacut.js?v=20261210a"></script>
+</body>
+</html>
