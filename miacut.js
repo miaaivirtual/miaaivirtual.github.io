@@ -592,13 +592,16 @@
       attachDragResize(el, c, 'clip', idx, 0.3);
       v1.appendChild(el);
 
-      // CapCut-style [+] Drag-and-Drop Transition Node between Clip idx-1 and Clip idx
-      if (idx > 0) {
+      // Transition [+] node ONLY when two V1 clips touch (< 0.15s apart), positioned at top edge so it NEVER blocks resize handles!
+      const prevClip = idx > 0 ? S.clips[idx - 1] : null;
+      if (idx > 0 && prevClip && Math.abs(c.start - prevClip.end) < 0.18) {
         const node = document.createElement('div');
         const trObj = TRANS_LIB.find(x => x.id === (c.transIn || 'none'));
         const hasTr = c.transIn && c.transIn !== 'none';
         node.className = 'mc-cut-node' + (hasTr ? ' has-tr' : '');
         node.style.left = l + '%';
+        node.style.top = '0px';
+        node.style.minWidth = '18px'; node.style.height = '18px'; node.style.fontSize = '9px';
         node.textContent = hasTr ? (trObj ? trObj.icon : '✦') : '+';
         node.title = hasTr ? `Transition: ${trObj ? trObj.name : c.transIn} (Drop another or click to cycle)` : 'Drop a transition here (or click to add)';
         node.addEventListener('dragover', ev => { ev.preventDefault(); node.classList.add('drop-over'); });
@@ -857,26 +860,42 @@
     }
     pushUndo();
     const orig = S.clips[idx];
-    const partB = { id: S.nextClipId++, label: `${S.videoName} #${S.nextClipId - 1}`, start: +t.toFixed(2), end: orig.end, transIn: S.cutTrans !== 'none' ? S.cutTrans : 'flash_gold' };
+    const partB = { id: S.nextClipId++, label: `${orig.label} #${S.nextClipId - 1}`, start: +t.toFixed(2), end: orig.end, srcOffset: (orig.srcOffset || 0) + (t - orig.start), mediaId: orig.mediaId, transIn: 'none' };
     orig.end = +t.toFixed(2);
     S.clips.splice(idx + 1, 0, partB);
     S.selected = { type: 'clip', index: idx + 1 };
-    document.getElementById('tlInfo').textContent = `✂️ Split at ${fmtTc(t)} — select any segment & press Delete to cut it out!`;
+    document.getElementById('tlInfo').textContent = `✂️ Split at ${fmtTc(t)} — drag clips apart for black gaps or press Del to remove!`;
     renderAllTimeline();
   }
 
   function deleteSelected() {
-    if (!S.selected) return;
+    const sel = S.selected;
+    const csel = S.canvasSel;
+    if (!sel && !csel) return;
     pushUndo();
-    if (S.selected.type === 'clip' && S.clips.length > 1) {
-      S.clips.splice(S.selected.index, 1);
+    if (sel && sel.type === 'clip') {
+      S.clips.splice(sel.index, 1);
       S.selected = null;
-      document.getElementById('tlInfo').textContent = '🗑 Deleted clip segment — playback auto-skips cut gaps!';
-      renderAllTimeline();
-    } else if (S.selected.type === 'cue') {
-      S.cues.splice(S.selected.index, 1);
+      document.getElementById('tlInfo').textContent = '🗑 Deleted clip — gap plays as black while overlays & audio continue!';
+      renderAllTimeline(); drawFrame(S.curTime);
+    } else if (sel && sel.type === 'cue') {
+      S.cues.splice(sel.index, 1);
       S.selected = null;
       renderAllTimeline(); renderCueEditor(); drawFrame(S.curTime);
+    } else if ((sel && sel.type === 'layer') || (csel && csel.kind === 'layer')) {
+      const idx = (sel && sel.type === 'layer') ? sel.index : csel.idx;
+      if (idx >= 0 && S.layers[idx]) {
+        if (S.layers[idx].locked) { document.getElementById('tlInfo').textContent = '🔒 Unlock layer before deleting!'; return; }
+        if (S.layers[idx].mediaEl && S.layers[idx].mediaEl.pause) try { S.layers[idx].mediaEl.pause(); } catch (e) {}
+        S.layers.splice(idx, 1);
+        S.selected = null; S.canvasSel = null;
+        document.getElementById('tlInfo').textContent = '🗑 Deleted layer!';
+        renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+      }
+    } else if (csel && csel.kind === 'sticker') {
+      S.stickers.splice(csel.idx, 1);
+      S.canvasSel = null;
+      drawFrame(S.curTime);
     }
   }
 
@@ -1037,9 +1056,9 @@
       return;
     }
 
-    // Active clip & per-cut transition proximity
+    // Active clip & per-cut transition proximity (NO fallback to clips[0] -> real black screen in gaps!)
     const activeIdx = S.clips.findIndex(c => t >= c.start && t <= c.end);
-    const activeClip = activeIdx >= 0 ? S.clips[activeIdx] : S.clips[0];
+    const activeClip = activeIdx >= 0 ? S.clips[activeIdx] : null;
     const clipProg = activeClip ? (t - activeClip.start) / Math.max(0.1, activeClip.end - activeClip.start) : 0;
     let activeTr = S.cutTrans;
     let transAlpha = 0;
@@ -1099,11 +1118,14 @@
       if (rot) ctx.rotate(rot);
       if (S.vfx.mirror) ctx.scale(-z, z); else ctx.scale(z, z);
       ctx.translate(-S.w / 2, -S.h / 2);
-      if (S.mode === 'video' && activeVidEl && activeVidEl.readyState >= 2) {
+      if (activeClip && S.mode === 'video' && activeVidEl && activeVidEl.readyState >= 2) {
         const vw = activeVidEl.videoWidth || S.w, vh = activeVidEl.videoHeight || S.h;
         const scale = Math.max(S.w / vw, S.h / vh);
         const dw = vw * scale, dh = vh * scale;
         ctx.drawImage(activeVidEl, (S.w - dw) / 2, (S.h - dh) / 2, dw, dh);
+      } else if (!activeClip && S.mode === 'video') {
+        // Real black gap between clips (overlays, text & audio still play cleanly!)
+        ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, S.w, S.h);
       } else if (S.mode === 'empty') {
         ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, S.w, S.h);
         ctx.fillStyle = 'rgba(232,201,126,0.55)';
@@ -1357,22 +1379,22 @@
     }
   }
 
-  function nextValidTime(t) {
-    const sorted = [...S.clips].sort((a, b) => a.start - b.start);
-    for (const c of sorted) {
-      if (t >= c.start && t <= c.end) return t;
-      if (c.start > t) return c.start;
-    }
-    return null;
+  function getProjectEnd() {
+    let mx = 0;
+    S.clips.forEach(c => { if (c.end > mx) mx = c.end; });
+    S.layers.forEach(l => { if (l.end > mx) mx = l.end; });
+    S.cues.forEach(c => { if (c.end > mx) mx = c.end; });
+    return Math.max(mx, S.duration || 10);
   }
 
   function seekTo(t) {
     S.curTime = Math.max(0, Math.min(S.duration, t));
     const activeClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
-    const activeVid = getClipVideoEl(activeClip);
+    const activeVid = activeClip ? getClipVideoEl(activeClip) : null;
     S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== activeVid) try { m.el.pause(); } catch (e) {} });
-    if (activeVid) {
-      const localT = activeClip && activeClip.mediaId ? Math.max(0, S.curTime - activeClip.start + (activeClip.srcOffset || 0)) : S.curTime;
+    if (S.videoEl && S.videoEl !== activeVid) try { S.videoEl.pause(); } catch (e) {}
+    if (activeVid && activeClip) {
+      const localT = Math.max(0, S.curTime - activeClip.start + (activeClip.srcOffset || 0));
       try { activeVid.currentTime = localT; } catch (e) {}
       if (S.playing) { activeVid.playbackRate = S.speed; activeVid.play().catch(() => {}); }
     }
@@ -1416,34 +1438,40 @@
     const dt = (now - S.lastRaf) / 1000;
     S.lastRaf = now;
     if (S.playing) {
+      S.curTime += dt * S.speed;
+      const projEnd = getProjectEnd();
       const curClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
-      const curVid = getClipVideoEl(curClip);
-      if (S.mode === 'video' && curVid && !curClip?.mediaId) S.curTime = curVid.currentTime;
-      else {
-        S.curTime += dt * S.speed;
-        if (S.mode === 'video' && curVid && curClip && curClip.mediaId) {
-          const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
-          if (curVid.paused) curVid.play().catch(() => {});
-          if (Math.abs(curVid.currentTime - want) > 0.35) try { curVid.currentTime = want; } catch (e) {}
-        }
+      const curVid = curClip ? getClipVideoEl(curClip) : null;
+      S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== curVid) try { m.el.pause(); } catch (e) {} });
+      if (S.videoEl && S.videoEl !== curVid) try { S.videoEl.pause(); } catch (e) {}
+      if (S.mode === 'video' && curVid && curClip) {
+        const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
+        if (curVid.paused) { curVid.playbackRate = S.speed; curVid.play().catch(() => {}); }
+        if (Math.abs(curVid.currentTime - want) > 0.35) try { curVid.currentTime = want; } catch (e) {}
       }
+      // Keep extra V2+ / A2+ layers in sync continuously (even during black gaps on V1!)
+      S.layers.forEach(l => {
+        if (((l.type === 'video' && !l.isImg) || l.type === 'audio') && l.mediaEl) {
+          const lt = S.curTime - l.start;
+          if (lt >= 0 && S.curTime <= l.end) {
+            if (l.mediaEl.paused) { try { l.mediaEl.currentTime = lt; } catch (e) {} l.mediaEl.play().catch(() => {}); }
+          } else if (!l.mediaEl.paused) {
+            try { l.mediaEl.pause(); } catch (e) {}
+          }
+        }
+      });
+
       if (S.exporting) {
-        const expStart = S.clips.length ? Math.min(...S.clips.map(c => c.start)) : 0;
-        const expEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : S.duration;
-        const pct = Math.max(0, Math.min(100, Math.round(((S.curTime - expStart) / Math.max(0.1, expEnd - expStart)) * 100)));
+        const pct = Math.max(0, Math.min(100, Math.round((S.curTime / Math.max(0.1, projEnd)) * 100)));
         const ep = document.getElementById('expPct'), ef = document.getElementById('expFill'), es = document.getElementById('expSub');
         if (ep) ep.textContent = pct + '%';
         if (ef) ef.style.width = pct + '%';
-        if (es) es.textContent = `Rendering ${fmtTc(S.curTime)} / ${fmtTc(expEnd)} · Editor locked`;
+        if (es) es.textContent = `Rendering ${fmtTc(S.curTime)} / ${fmtTc(projEnd)} · Editor locked`;
       }
 
-      // Auto-skip deleted cut gaps!
-      const valid = nextValidTime(S.curTime);
-      if (valid === null) {
+      if (S.curTime >= projEnd) {
         if (S.exporting) finishExport();
-        else seekTo(S.clips.length ? Math.min(...S.clips.map(c => c.start)) : S.trimIn);
-      } else if (Math.abs(valid - S.curTime) > 0.08) {
-        seekTo(valid);
+        else seekTo(0);
       }
       if (S.analyser && S.waveState === 'live' && S.wavePeaks) {
         S.analyser.getByteFrequencyData(S.freqData);
@@ -1554,7 +1582,7 @@
     const prevEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : 0;
     const newStart = +prevEnd.toFixed(2);
     const newEnd = +(newStart + m.duration).toFixed(2);
-    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, mediaId: m.id, transIn: 'flash_gold' });
+    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, mediaId: m.id, transIn: 'none' });
     S.duration = Math.max(S.duration, newEnd);
     S.trimOut = S.duration;
     S.mode = 'video';
@@ -2078,6 +2106,13 @@
   if (tlZSl) tlZSl.oninput = e => setTlZoom(parseFloat(e.target.value));
   const tlZFit = document.getElementById('btnZoomFit');
   if (tlZFit) tlZFit.onclick = () => { setTlZoom(1); document.getElementById('mcScroll').scrollLeft = 0; };
+  const btnExt = document.getElementById('btnExtendTl');
+  if (btnExt) btnExt.onclick = () => {
+    S.duration = +(S.duration + 5).toFixed(1);
+    S.trimOut = S.duration;
+    renderAllTimeline(); drawTimelineWave();
+    document.getElementById('tlInfo').textContent = `⏱ Timeline extended to ${fmtTc(S.duration)}!`;
+  };
   document.getElementById('btnJumpStart').onclick = () => { seekTo(0); document.getElementById('mcScroll').scrollLeft = 0; };
   document.getElementById('btnStepBack').onclick = () => seekTo(S.curTime - 0.5);
   document.getElementById('btnStepFwd').onclick = () => seekTo(S.curTime + 0.5);
