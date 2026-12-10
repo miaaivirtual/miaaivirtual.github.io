@@ -534,6 +534,13 @@
           <div class="mc-field" style="margin-bottom:0;">
             <label><span>Active Word Highlight</span><input type="color" id="capAccent" value="#e8c97e" style="width:36px;height:22px;border:0;background:none;cursor:pointer;" /></label>
           </div>
+          <div class="mc-field" style="margin-top:8px;margin-bottom:0;">
+            <label><span>Sync Shift All Captions</span><strong id="lblCapShift">0.00s</strong></label>
+            <div style="display:flex;gap:5px;margin-top:4px;">
+              <button type="button" class="mc-tbtn" id="btnCapEarlier" style="flex:1;justify-content:center;" title="Make all captions appear 0.15s earlier">⏪ -0.15s Earlier</button>
+              <button type="button" class="mc-tbtn" id="btnCapLater" style="flex:1;justify-content:center;" title="Delay all captions by 0.15s">+0.15s Later ⏩</button>
+            </div>
+          </div>
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0 6px;">
@@ -1002,6 +1009,6 @@
   <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
   <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
 
-  <script src="miacut.js?v=20261210v23"></script>
+  <script src="miacut.js?v=20261210v24"></script>
 </body>
 </html>

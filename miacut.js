@@ -2294,18 +2294,19 @@
 
       const built = [];
       let lastText = '', repeatCount = 0;
+      const WHISPER_LEAD = -0.20; // Compensate ~200ms Whisper cross-attention & visual reading lead
       const pushBlock = (s, e, textStr) => {
         const txt = String(textStr || '').replace(/\s+/g, ' ').trim().toUpperCase();
         if (!txt) return;
         if (txt === lastText) { repeatCount++; if (repeatCount >= 1) return; }
         else { lastText = txt; repeatCount = 0; }
-        const cs = Math.max(0, clipOffset + s);
-        const ce = Math.max(cs + 0.25, clipOffset + e);
+        const cs = Math.max(0, clipOffset + s + WHISPER_LEAD);
+        const ce = Math.max(cs + 0.22, clipOffset + e + WHISPER_LEAD);
         built.push({ start: +cs.toFixed(2), end: +ce.toFixed(2), text: txt });
       };
 
       if (isWordLevel) {
-        // REAL WORD-LEVEL TIMESTAMPS! Group naturally (2-4 words, breaking on punctuation or pauses > 0.35s)
+        // REAL WORD-LEVEL TIMESTAMPS! Snappy 2-3 word Reels/Shorts rhythm, breaking on punctuation or pauses > 0.28s
         let grp = [];
         const flushGrp = () => {
           if (!grp.length) return;
@@ -2315,13 +2316,13 @@
         validWordChunks.forEach((wc, wi) => {
           const prev = grp[grp.length - 1];
           const pauseGap = prev ? (wc.timestamp[0] - prev.timestamp[1]) : 0;
-          if (grp.length && (grp.length >= 4 || pauseGap > 0.35 || /[.!?]$/.test(prev.text.trim()))) flushGrp();
+          if (grp.length && (grp.length >= 3 || pauseGap > 0.28 || /[.!?,;:]$/.test(prev.text.trim()))) flushGrp();
           grp.push(wc);
           if (wi === validWordChunks.length - 1) flushGrp();
         });
       } else {
-        // CHARACTER + PUNCTUATION WEIGHTED SYNC (never equal-duration slices!)
-        const wordWeight = (w) => Math.max(2, w.replace(/[^a-zA-Z0-9À-ÿ]/g, '').length) + (/[.!?]$/.test(w) ? 4.5 : (/[,;:]$/.test(w) ? 2.2 : 0));
+        // CHARACTER + PUNCTUATION WEIGHTED SYNC (snappy 2-3 word blocks, never equal-duration slices!)
+        const wordWeight = (w) => Math.max(2, w.replace(/[^a-zA-Z0-9À-ÿ]/g, '').length) + (/[.!?]$/.test(w) ? 3.5 : (/[,;:]$/.test(w) ? 1.8 : 0));
         rawChunks.forEach((ch, ci) => {
           const words = String(ch.text || '').trim().split(/\s+/).filter(Boolean);
           if (!words.length) return;
@@ -2329,12 +2330,11 @@
           let ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number' && !isNaN(ch.timestamp[1])) ? ch.timestamp[1] : lastVoice;
           if (rawChunks.length === 1) { ts0 = Math.max(firstVoice, ts0); ts1 = Math.min(lastVoice, ts1); }
           if (ts1 <= ts0 + 0.15 || ts1 > clipDur + 0.5) { ts0 = firstVoice; ts1 = lastVoice; }
-          // Build natural 2-4 word groups breaking at punctuation
           const groups = [];
           let cur = [];
           words.forEach(w => {
             cur.push(w);
-            if (cur.length >= 4 || (cur.length >= 2 && /[.!?,;:]$/.test(w))) { groups.push(cur); cur = []; }
+            if (cur.length >= 3 || (cur.length >= 2 && /[.!?,;:]$/.test(w))) { groups.push(cur); cur = []; }
           });
           if (cur.length) groups.push(cur);
           const weights = groups.map(g => g.reduce((acc, w) => acc + wordWeight(w), 0));
@@ -2832,6 +2832,22 @@
   document.getElementById('capSize').oninput = e => { S.capSize = +e.target.value; document.getElementById('lblCapSize').textContent = S.capSize + 'px'; drawFrame(S.curTime); };
   document.getElementById('capY').oninput = e => { S.capY = +e.target.value; S.elPos.cap.y = S.capY / 100; document.getElementById('lblCapY').textContent = S.capY + '%'; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('capAccent').oninput = e => { S.capAccent = e.target.value; drawFrame(S.curTime); };
+  let capTotalShift = 0;
+  const shiftAllCaptions = (delta) => {
+    if (!S.cues.length) return;
+    pushUndo();
+    capTotalShift = +(capTotalShift + delta).toFixed(2);
+    S.cues.forEach(c => {
+      const dur = Math.max(0.2, c.end - c.start);
+      c.start = +Math.max(0, c.start + delta).toFixed(2);
+      c.end = +(c.start + dur).toFixed(2);
+    });
+    const lb = document.getElementById('lblCapShift');
+    if (lb) lb.textContent = (capTotalShift >= 0 ? '+' : '') + capTotalShift.toFixed(2) + 's';
+    renderAllTimeline(); renderCueEditor(); drawFrame(S.curTime);
+  };
+  document.getElementById('btnCapEarlier')?.addEventListener('click', () => shiftAllCaptions(-0.15));
+  document.getElementById('btnCapLater')?.addEventListener('click', () => shiftAllCaptions(0.15));
   document.getElementById('btnAddCue').onclick = () => {
     pushUndo();
     const lastEnd = S.cues.length ? S.cues[S.cues.length - 1].end : 0;
