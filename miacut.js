@@ -2283,54 +2283,108 @@
       const resampled = await offCtx.startRendering();
       const pcm = resampled.getChannelData(0);
 
+      // Detect real speech start/end from 16kHz PCM RMS energy (never start/end in silence!)
+      const win = 800; // 50ms windows
+      let firstVoice = 0, lastVoice = decoded.duration;
+      const rmsList = [];
+      let peakRms = 0.001;
+      for (let i = 0; i < pcm.length; i += win) {
+        let sum = 0, c = 0;
+        for (let j = 0; j < win && i + j < pcm.length; j += 4) { sum += pcm[i + j] * pcm[i + j]; c++; }
+        const r = Math.sqrt(sum / Math.max(1, c));
+        rmsList.push(r); if (r > peakRms) peakRms = r;
+      }
+      const vThresh = peakRms * 0.12;
+      for (let i = 0; i < rmsList.length; i++) { if (rmsList[i] >= vThresh) { firstVoice = Math.max(0, (i * win) / 16000 - 0.06); break; } }
+      for (let i = rmsList.length - 1; i >= 0; i--) { if (rmsList[i] >= vThresh) { lastVoice = Math.min(decoded.duration, ((i + 1) * win) / 16000 + 0.12); break; } }
+
       const langVal = (document.getElementById('whisperLang') || {}).value || 'english';
       const opts = {
-        return_timestamps: true,
-        chunk_length_s: 25,
-        stride_length_s: 5,
+        return_timestamps: 'word',
+        chunk_length_s: 20,
+        stride_length_s: 4,
         no_repeat_ngram_size: 3,
         repetition_penalty: 1.2
       };
       if (langVal !== 'auto') { opts.language = langVal; opts.task = 'transcribe'; }
-      st.textContent = '🧠 Transcribing exact timestamps (16kHz synced)...';
-      const out = await transcriber(pcm, opts);
+      st.textContent = '🧠 Transcribing exact word-level timestamps (16kHz synced)...';
+      let out;
+      try {
+        out = await transcriber(pcm, opts);
+      } catch (wErr) {
+        opts.return_timestamps = true;
+        out = await transcriber(pcm, opts);
+      }
 
+      const clipOffset = (S.clips[0] && S.clips[0].start) ? S.clips[0].start : 0;
+      const clipDur = Math.max(0.5, decoded.duration);
       const rawChunks = (out && Array.isArray(out.chunks) && out.chunks.length)
         ? out.chunks
-        : (out && out.text ? [{ timestamp: [0, S.duration], text: out.text }] : []);
+        : (out && out.text ? [{ timestamp: [firstVoice, lastVoice], text: out.text }] : []);
 
-      // Check if timestamps are valid or collapsed/missing -> distribute cleanly across full track!
+      // Check if Whisper returned real word-level chunks (many 1-word chunks with valid timestamps)
+      const validWordChunks = rawChunks.filter(ch => {
+        const w = String(ch.text || '').trim();
+        return w && ch.timestamp && typeof ch.timestamp[0] === 'number' && typeof ch.timestamp[1] === 'number' && ch.timestamp[1] > ch.timestamp[0] + 0.02 && ch.timestamp[1] <= clipDur + 0.5;
+      });
+      const isWordLevel = validWordChunks.length >= 4 && validWordChunks.every(ch => String(ch.text || '').trim().split(/\s+/).length <= 2);
+
       const built = [];
       let lastText = '', repeatCount = 0;
-
-      const pushBlock = (s, e, wordsArr) => {
-        const txt = wordsArr.join(' ').replace(/\s+/g, ' ').trim().toUpperCase();
+      const pushBlock = (s, e, textStr) => {
+        const txt = String(textStr || '').replace(/\s+/g, ' ').trim().toUpperCase();
         if (!txt) return;
         if (txt === lastText) { repeatCount++; if (repeatCount >= 1) return; }
         else { lastText = txt; repeatCount = 0; }
-        const cs = Math.max(0, Math.min(S.duration - 0.3, s));
-        const ce = Math.max(cs + 0.35, Math.min(S.duration, e));
+        const cs = Math.max(0, clipOffset + s);
+        const ce = Math.max(cs + 0.25, clipOffset + e);
         built.push({ start: +cs.toFixed(2), end: +ce.toFixed(2), text: txt });
       };
 
-      rawChunks.forEach((ch, ci) => {
-        const words = String(ch.text || '').trim().split(/\s+/).filter(Boolean);
-        if (!words.length) return;
-        let ts0 = (ch.timestamp && typeof ch.timestamp[0] === 'number' && !isNaN(ch.timestamp[0])) ? ch.timestamp[0] : (ci / Math.max(1, rawChunks.length)) * S.duration;
-        let ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number' && !isNaN(ch.timestamp[1])) ? ch.timestamp[1] : ((ci + 1) / Math.max(1, rawChunks.length)) * S.duration;
-        if (ts0 >= S.duration - 0.5 || ts1 <= ts0 + 0.1) {
-          ts0 = (ci / Math.max(1, rawChunks.length)) * S.duration;
-          ts1 = ((ci + 1) / Math.max(1, rawChunks.length)) * S.duration;
-        }
-        // Split each segment cleanly into 3-4 word CapCut blocks proportional to its real span
-        const perBlock = 4;
-        const nBlocks = Math.max(1, Math.ceil(words.length / perBlock));
-        const bDur = (ts1 - ts0) / nBlocks;
-        for (let bi = 0; bi < nBlocks; bi++) {
-          const slice = words.slice(bi * perBlock, (bi + 1) * perBlock);
-          pushBlock(ts0 + bi * bDur, ts0 + (bi + 1) * bDur, slice);
-        }
-      });
+      if (isWordLevel) {
+        // REAL WORD-LEVEL TIMESTAMPS! Group naturally (2-4 words, breaking on punctuation or pauses > 0.35s)
+        let grp = [];
+        const flushGrp = () => {
+          if (!grp.length) return;
+          pushBlock(grp[0].timestamp[0], grp[grp.length - 1].timestamp[1], grp.map(g => g.text.trim()).join(' '));
+          grp = [];
+        };
+        validWordChunks.forEach((wc, wi) => {
+          const prev = grp[grp.length - 1];
+          const pauseGap = prev ? (wc.timestamp[0] - prev.timestamp[1]) : 0;
+          if (grp.length && (grp.length >= 4 || pauseGap > 0.35 || /[.!?]$/.test(prev.text.trim()))) flushGrp();
+          grp.push(wc);
+          if (wi === validWordChunks.length - 1) flushGrp();
+        });
+      } else {
+        // CHARACTER + PUNCTUATION WEIGHTED SYNC (never equal-duration slices!)
+        const wordWeight = (w) => Math.max(2, w.replace(/[^a-zA-Z0-9À-ÿ]/g, '').length) + (/[.!?]$/.test(w) ? 4.5 : (/[,;:]$/.test(w) ? 2.2 : 0));
+        rawChunks.forEach((ch, ci) => {
+          const words = String(ch.text || '').trim().split(/\s+/).filter(Boolean);
+          if (!words.length) return;
+          let ts0 = (ch.timestamp && typeof ch.timestamp[0] === 'number' && !isNaN(ch.timestamp[0])) ? ch.timestamp[0] : firstVoice;
+          let ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number' && !isNaN(ch.timestamp[1])) ? ch.timestamp[1] : lastVoice;
+          if (rawChunks.length === 1) { ts0 = Math.max(firstVoice, ts0); ts1 = Math.min(lastVoice, ts1); }
+          if (ts1 <= ts0 + 0.15 || ts1 > clipDur + 0.5) { ts0 = firstVoice; ts1 = lastVoice; }
+          // Build natural 2-4 word groups breaking at punctuation
+          const groups = [];
+          let cur = [];
+          words.forEach(w => {
+            cur.push(w);
+            if (cur.length >= 4 || (cur.length >= 2 && /[.!?,;:]$/.test(w))) { groups.push(cur); cur = []; }
+          });
+          if (cur.length) groups.push(cur);
+          const weights = groups.map(g => g.reduce((acc, w) => acc + wordWeight(w), 0));
+          const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+          let cursor = ts0;
+          const span = Math.max(0.4, ts1 - ts0);
+          groups.forEach((g, gi) => {
+            const gDur = span * (weights[gi] / totalW);
+            pushBlock(cursor, cursor + gDur, g.join(' '));
+            cursor += gDur;
+          });
+        });
+      }
 
       if (built.length) {
         pushUndo();
