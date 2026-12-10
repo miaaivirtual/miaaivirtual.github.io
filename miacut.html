@@ -285,7 +285,7 @@
     }
     .mc-cut-node.has-tr { background: var(--gold); color: #090909; }
     .mc-cut-node.drop-over { transform: translate(-50%, -50%) scale(1.55); border-color: #fff; background: #e04856; color: #fff; }
-    .mc-sub-seg span { padding-right: 22px; overflow: hidden; text-overflow: ellipsis; }
+    .mc-sub-seg span { padding-right: 22px; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
     .mc-sub-seg .mc-xbtn { opacity: 0; transition: opacity .12s; }
     .mc-sub-seg:hover .mc-xbtn, .mc-sub-seg.selected .mc-xbtn { opacity: 1; }
     @media (hover: none) { .mc-sub-seg .mc-xbtn { opacity: 1; } }
@@ -406,7 +406,7 @@
     <div style="display:flex;align-items:center;gap:10px;">
       <a class="mc-brand" href="index.html">
         <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
-        <strong>MIA<span>CUT</span></strong>
+        <h1 style="font-size:16px;letter-spacing:.04em;font-weight:800;margin:0;line-height:1;">MIA<span style="color:var(--gold);">CUT</span></h1>
       </a>
       <span class="mc-pill-beta">PRO STUDIO · FREE BETA</span>
     </div>
@@ -485,16 +485,16 @@
         </div>
       </section>
 
-      <!-- 1B. 12 ONE-CLICK VIRAL TEMPLATES (TIKTOK / REELS / SHORTS) -->
+      <!-- 1B. 8 CINEMATIC LOOKS & VISUAL STARTER KITS -->
       <section class="mc-pane" id="pane-templates">
-        <div class="mc-sec-title">12 Viral 1-Click Templates · TikTok / Reels / Shorts</div>
+        <div class="mc-sec-title">08 · Cinematic Looks &amp; Visual Starter Kits</div>
         <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
-          Click any viral preset below to apply Aspect Ratio + LUT + Captions + Cut Transitions + Motion FX + Progress Bar in 1 second!
+          Click any cinematic preset below to apply Color LUT + Grading + Caption Style + Real Timeline FX Layers in 1 click (keeps your chosen aspect ratio!).
         </p>
         <div class="mc-grid2" id="tplGrid"></div>
       </section>
 
-      <!-- 2. CAPCUT KINETIC CAPTIONS + WHISPER AI -->
+      <!-- 2. MIACUT KINETIC CAPTIONS + WHISPER AI -->
       <section class="mc-pane" id="pane-captions">
         <div class="mc-sec-title">02 · Kinetic Audio-Synced Captions</div>
         <div class="mc-card">
@@ -552,7 +552,7 @@
         <div id="cueList"></div>
       </section>
 
-      <!-- 2B. 16 DRAG-AND-DROP CAPCUT TRANSITIONS LIBRARY -->
+      <!-- 2B. 16 DRAG-AND-DROP PRO TRANSITIONS LIBRARY -->
       <section class="mc-pane" id="pane-transitions">
         <div class="mc-sec-title">16 Pro Transitions · Drag onto any V1 Cut [+]</div>
         <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
@@ -744,7 +744,23 @@
       </div>
 
       <div id="layerInspector" style="display:none;">
-        <!-- AUDIO-ONLY CONTROLS (Shown cleanly when an Audio Layer/Clip is selected) -->
+        <!-- PER-CLIP SPEED RAMP (V1 Clips, A1 Audio & Timed Video/Audio Layers) -->
+        <div id="liSpeedWrap" class="mc-card" style="display:none;">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Clip Speed</div>
+          <div class="mc-field" style="margin-bottom:6px;">
+            <label><span>Speed Multiplier</span><strong id="lblLiSpeed">1.00×</strong></label>
+            <input type="range" id="liSpeed" min="0.5" max="2.0" step="0.05" value="1" />
+          </div>
+          <div style="display:flex;gap:4px;flex-wrap:wrap;" id="liSpeedChips">
+            <button type="button" class="mc-tbtn" data-sp="0.5">0.5×</button>
+            <button type="button" class="mc-tbtn" data-sp="1">1×</button>
+            <button type="button" class="mc-tbtn" data-sp="1.25">1.25×</button>
+            <button type="button" class="mc-tbtn" data-sp="1.5">1.5×</button>
+            <button type="button" class="mc-tbtn" data-sp="2">2×</button>
+          </div>
+        </div>
+
+        <!-- AUDIO ENVELOPE CONTROLS (Shown for Audio Clips/Layers AND Linked V1 Video Clips!) -->
         <div id="liAudioWrap" class="mc-card" style="display:none;">
           <div class="mc-sec-title" style="margin-bottom:8px;">Audio Envelope</div>
           <div class="mc-field">
@@ -942,7 +958,7 @@
     <div class="mc-modal" style="width:min(480px,94vw);text-align:left;">
       <div class="mc-sec-title" style="margin-bottom:6px;text-align:center;">MIACUT DELIVER ENGINE · ZERO WATERMARK</div>
 
-      <!-- STAGE 1: EXPORT SETTINGS (CapCut / Premiere / DaVinci Deliver) -->
+      <!-- STAGE 1: EXPORT SETTINGS (MIACUT PRO DELIVER ENGINE) -->
       <div id="expSetup">
         <h3 id="expSetupTitle" style="font-size:20px;margin-bottom:12px;text-align:center;">Export Video Settings</h3>
         <div class="mc-field">
@@ -1011,6 +1027,6 @@
   <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
   <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
 
-  <script src="miacut.js?v=20261210v28"></script>
+  <script src="miacut.js?v=20261210v29"></script>
 </body>
 </html>
