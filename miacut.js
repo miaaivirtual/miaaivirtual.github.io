@@ -329,8 +329,8 @@
 
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
-    const usable = Math.max(200, tracks.clientWidth - 74);
-    return { tracks, usable, offsetX: 64 };
+    const usable = Math.max(200, tracks.clientWidth - 110);
+    return { tracks, usable, offsetX: 100 };
   }
 
   function updateTimeUI() {
@@ -459,6 +459,8 @@
       renderAllTimeline();
       pushUndo();
       const startX = ev.clientX;
+      let lastSwapY = ev.clientY;
+      let curIdx = idx;
       const origS = item.start, origE = item.end;
       const { usable } = getTrackMetrics();
       const pxPerSec = usable / Math.max(0.1, S.duration);
@@ -474,6 +476,27 @@
           else if (snappedE !== ns + dur) ns = Math.max(0, snappedE - dur);
           item.start = +ns.toFixed(2);
           item.end = +(ns + dur).toFixed(2);
+          // Smooth Vertical Layer Drag-and-Drop (drag clip block UP/DOWN between layers!)
+          if (type === 'layer' && S.layers.length > 1) {
+            const dy = me.clientY - lastSwapY;
+            if (dy < -32 && curIdx < S.layers.length - 1) {
+              const [mv] = S.layers.splice(curIdx, 1);
+              curIdx++;
+              S.layers.splice(curIdx, 0, mv);
+              S.selected = { type: 'layer', index: curIdx };
+              S.canvasSel = { kind: 'layer', idx: curIdx };
+              lastSwapY = me.clientY;
+              document.getElementById('tlInfo').textContent = `⬆ Moved layer UP to front (Layer #${curIdx + 1})`;
+            } else if (dy > 32 && curIdx > 0) {
+              const [mv] = S.layers.splice(curIdx, 1);
+              curIdx--;
+              S.layers.splice(curIdx, 0, mv);
+              S.selected = { type: 'layer', index: curIdx };
+              S.canvasSel = { kind: 'layer', idx: curIdx };
+              lastSwapY = me.clientY;
+              document.getElementById('tlInfo').textContent = `⬇ Moved layer DOWN (Layer #${curIdx + 1})`;
+            }
+          }
         } else if (mode === 'left') {
           let ns = Math.max(0, Math.min(origE - minDur, origS + dt));
           ns = Math.max(0, Math.min(origE - minDur, snapTime(ns, item)));
@@ -731,12 +754,12 @@
 
       const lbl = document.createElement('span');
       lbl.className = 'mc-track-lbl';
-      lbl.style.width = '58px'; lbl.style.left = '-62px'; lbl.style.cursor = 'grab';
+      lbl.style.width = '88px'; lbl.style.left = '-94px'; lbl.style.cursor = 'grab';
       lbl.draggable = true;
       lbl.title = `Drag ${code} up/down to reorder layer · 👁 Hide · 🔒 Lock`;
       lbl.addEventListener('dragstart', ev => { dragTrackIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); });
       lbl.addEventListener('dragend', () => { dragTrackIdx = -1; });
-      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button><span>${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up (In Front)">▲</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
+      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button><span style="font-weight:700;color:#e4e6ea;">${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up (In Front)">▲</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
       lbl.querySelector('[data-act="eye"]').onclick = (ev) => { ev.stopPropagation(); l.hidden = !l.hidden; renderExtraLayers(); drawFrame(S.curTime); scheduleSave(); };
       lbl.querySelector('[data-act="lock"]').onclick = (ev) => { ev.stopPropagation(); l.locked = !l.locked; renderExtraLayers(); scheduleSave(); };
       lbl.querySelector('[data-mv="1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, 1); };
@@ -768,6 +791,15 @@
         S.selected = { type: 'layer', index: idx };
         S.canvasSel = { kind: 'layer', idx };
         renderExtraLayers(); syncLayerInspector(); drawFrame(S.curTime);
+      });
+      seg.addEventListener('dblclick', (ev) => {
+        ev.stopPropagation();
+        if (l.type === 'text') {
+          S.selected = { type: 'layer', index: idx };
+          S.canvasSel = { kind: 'layer', idx };
+          syncLayerInspector();
+          const ti = document.getElementById('liText'); if (ti) { ti.focus(); ti.select(); }
+        }
       });
       attachDragResize(seg, l, 'layer', idx, 0.3);
       row.appendChild(seg);
@@ -1207,7 +1239,7 @@
       });
     }
 
-    // Clean CapCut Selection Box + Exact Bounds + Corner Resize (◢) + Top Rotate Handle (↻)
+    // CapCut / Canva Pro Selection Box: 4 Big Corner Resize Circles + Big Rotate Knob (↻) + Center Snap Guides!
     if (S.canvasSel && !S.exporting) {
       const target = getCanvasTargetObj(S.canvasSel);
       if (target && !target.hidden) {
@@ -1216,20 +1248,47 @@
         const trot = target._rrot !== undefined ? target._rrot : (target.rot || 0);
         const bw = target._bw || ((S.canvasSel.kind === 'wave' ? S.w * 0.46 : (S.canvasSel.kind === 'cap' ? S.w * 0.62 : S.w * 0.30)) * (target.scale || 1));
         const bh = target._bh || ((S.canvasSel.kind === 'cutout' ? S.h * 0.42 : 96) * (target.scale || 1));
+
+        // Center-screen magnetic snap crosshairs while dragging
+        if (cDrag && cDrag.mode === 'move') {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(232,201,126,0.65)'; ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]);
+          if (Math.abs(target.x - 0.5) < 0.005) { ctx.beginPath(); ctx.moveTo(S.w / 2, 0); ctx.lineTo(S.w / 2, S.h); ctx.stroke(); }
+          if (Math.abs(target.y - 0.5) < 0.005) { ctx.beginPath(); ctx.moveTo(0, S.h / 2); ctx.lineTo(S.w, S.h / 2); ctx.stroke(); }
+          ctx.restore();
+        }
+
         ctx.save();
         ctx.translate(bx, by);
         if (trot) ctx.rotate((trot * Math.PI) / 180);
-        ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+        ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
         ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
         ctx.setLineDash([]);
-        // Bottom-right resize handle
-        ctx.fillStyle = '#e8c97e';
-        ctx.fillRect(bw / 2 - 10, bh / 2 - 10, 20, 20);
-        // Top-center rotate handle (↻)
-        ctx.beginPath(); ctx.moveTo(0, -bh / 2); ctx.lineTo(0, -bh / 2 - 28); ctx.strokeStyle = '#e8c97e'; ctx.stroke();
-        ctx.beginPath(); ctx.arc(0, -bh / 2 - 34, 11, 0, Math.PI * 2); ctx.fillStyle = '#e8c97e'; ctx.fill();
-        ctx.fillStyle = '#090909'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        ctx.fillText('↻', 0, -bh / 2 - 34);
+
+        // 4 Big Corner Resize Handles (Canva / CapCut style — easy to grab!)
+        const corners = [[-bw / 2, -bh / 2], [bw / 2, -bh / 2], [-bw / 2, bh / 2], [bw / 2, bh / 2]];
+        corners.forEach(([cxp, cyp]) => {
+          ctx.beginPath(); ctx.arc(cxp, cyp, 11, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff'; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = '#e8c97e'; ctx.stroke();
+        });
+
+        // Big Top-Center Rotate Knob (↻)
+        const knobY = -bh / 2 - 42;
+        ctx.beginPath(); ctx.moveTo(0, -bh / 2); ctx.lineTo(0, knobY + 15); ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, knobY, 16, 0, Math.PI * 2); ctx.fillStyle = '#e8c97e'; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = '#090909'; ctx.stroke();
+        ctx.fillStyle = '#090909'; ctx.font = '900 18px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('↻', 0, knobY + 1);
+
+        // Live degree readout while rotating
+        if (cDrag && cDrag.mode === 'rotate') {
+          const degTxt = `${Math.round(trot)}°`;
+          ctx.fillStyle = 'rgba(9,9,9,0.88)';
+          ctx.beginPath(); ctx.roundRect(22, knobY - 13, 52, 26, 8); ctx.fill();
+          ctx.fillStyle = '#e8c97e'; ctx.font = '700 14px JetBrains Mono, monospace';
+          ctx.fillText(degTxt, 48, knobY + 1);
+        }
         ctx.restore();
       }
     }
@@ -2278,60 +2337,104 @@
     };
   };
 
-  // UNIFIED ON-SCREEN DRAG & RESIZE FOR ALL CANVAS ELEMENTS (Stickers, Layers, Wave, Captions, Hook, Cutout!)
+  // UNIFIED PIXEL-ACCURATE CANVAS DRAG, 4-CORNER RESIZE & ROTATE (CapCut / Canva Class — Zero 9:16 Distortion!)
   function getCanvasTargetObj(sel) {
     if (!sel) return null;
     if (sel.kind === 'sticker') return S.stickers[sel.idx] || null;
     if (sel.kind === 'layer') return S.layers[sel.idx] || null;
     return S.elPos[sel.kind] || null;
   }
-  let cDrag = null; // { sel, mode: 'move'|'resize', startX, startY, origX, origY, origS }
+  function getTargetBoxPx(sel, obj) {
+    const cx = (obj._rx !== undefined ? obj._rx : obj.x) * S.w;
+    const cy = (obj._ry !== undefined ? obj._ry : obj.y) * S.h;
+    const rotRad = ((obj._rrot !== undefined ? obj._rrot : (obj.rot || 0)) * Math.PI) / 180;
+    const bw = obj._bw || ((sel.kind === 'wave' ? S.w * 0.46 : (sel.kind === 'cap' ? S.w * 0.62 : S.w * 0.30)) * (obj.scale || 1));
+    const bh = obj._bh || ((sel.kind === 'cutout' ? S.h * 0.42 : 96) * (obj.scale || 1));
+    return { cx, cy, bw, bh, rotRad };
+  }
+  function toLocalPx(px, py, box) {
+    const dx = px - box.cx, dy = py - box.cy;
+    const c = Math.cos(-box.rotRad), s = Math.sin(-box.rotRad);
+    return { lx: dx * c - dy * s, ly: dx * s + dy * c };
+  }
+  function hitTestSelectedHandles(px, py, sel, obj) {
+    const box = getTargetBoxPx(sel, obj);
+    const { lx, ly } = toLocalPx(px, py, box);
+    // Big generous hitboxes in real canvas pixels!
+    if (Math.hypot(lx, ly - (-box.bh / 2 - 42)) <= 34) return { mode: 'rotate', box };
+    const corners = [
+      { id: 'tl', x: -box.bw / 2, y: -box.bh / 2, cur: 'nwse-resize' },
+      { id: 'tr', x:  box.bw / 2, y: -box.bh / 2, cur: 'nesw-resize' },
+      { id: 'bl', x: -box.bw / 2, y:  box.bh / 2, cur: 'nesw-resize' },
+      { id: 'br', x:  box.bw / 2, y:  box.bh / 2, cur: 'nwse-resize' }
+    ];
+    for (const cn of corners) {
+      if (Math.hypot(lx - cn.x, ly - cn.y) <= 28) return { mode: 'resize', corner: cn, box };
+    }
+    return null;
+  }
+  function getCanvasCandidatesTopFirst() {
+    const list = [];
+    // Topmost rendered elements first (reverse order of drawFrame!)
+    for (let i = S.stickers.length - 1; i >= 0; i--) list.push({ sel: { kind: 'sticker', idx: i }, obj: S.stickers[i] });
+    for (let i = S.layers.length - 1; i >= 0; i--) {
+      const l = S.layers[i];
+      if (!l.hidden && (l.type === 'text' || l.type === 'video') && S.curTime >= l.start && S.curTime <= l.end) {
+        list.push({ sel: { kind: 'layer', idx: i }, obj: l });
+      }
+    }
+    if (S.cues.length) list.push({ sel: { kind: 'cap' }, obj: S.elPos.cap });
+    if (S.waveBar) list.push({ sel: { kind: 'wave' }, obj: S.elPos.wave });
+    if (S.topText.trim()) list.push({ sel: { kind: 'hook' }, obj: S.elPos.hook });
+    if (S.pipCutout) list.push({ sel: { kind: 'cutout' }, obj: S.elPos.cutout });
+    return list;
+  }
+
+  let cDrag = null;
   canvas.addEventListener('pointerdown', (e) => {
     const r = canvas.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-    const candidates = [];
-    S.layers.forEach((l, idx) => {
-      if ((l.type === 'text' || l.type === 'video') && S.curTime >= l.start && S.curTime <= l.end) {
-        candidates.push({ sel: { kind: 'layer', idx }, obj: l, rad: 0.15 });
-      }
-    });
-    S.stickers.forEach((st, idx) => candidates.push({ sel: { kind: 'sticker', idx }, obj: st, rad: 0.12 }));
-    if (S.pipCutout) candidates.push({ sel: { kind: 'cutout' }, obj: S.elPos.cutout, rad: 0.16 });
-    if (S.topText.trim()) candidates.push({ sel: { kind: 'hook' }, obj: S.elPos.hook, rad: 0.12 });
-    if (S.waveBar) candidates.push({ sel: { kind: 'wave' }, obj: S.elPos.wave, rad: 0.14 });
-    if (S.cues.length) candidates.push({ sel: { kind: 'cap' }, obj: S.elPos.cap, rad: 0.15 });
+    const px = ((e.clientX - r.left) / r.width) * S.w;
+    const py = ((e.clientY - r.top) / r.height) * S.h;
 
-    // Check resize & rotate handles of currently selected element first
+    // 1. Check Rotate & 4 Corner Resize handles of selected element FIRST (pixel-exact!)
     if (S.canvasSel) {
       const cur = getCanvasTargetObj(S.canvasSel);
-      if (cur) {
-        const bw = (cur._bw ? cur._bw / S.w : (S.canvasSel.kind === 'wave' ? 0.46 : (S.canvasSel.kind === 'cap' ? 0.62 : 0.30)) * (cur.scale || 1));
-        const bh = (cur._bh ? cur._bh / S.h : (S.canvasSel.kind === 'cutout' ? 0.42 : (96 / S.h)) * (cur.scale || 1));
-        const rotRad = ((cur.rot || 0) * Math.PI) / 180;
-        const rotPt = (dx, dy) => [cur.x + (dx * Math.cos(rotRad) - dy * Math.sin(rotRad)), cur.y + (dx * Math.sin(rotRad) + dy * Math.cos(rotRad))];
-        const [rx, ry] = rotPt(0, -bh / 2 - 34 / S.h);
-        if (Math.hypot(nx - rx, ny - ry) < 0.055) {
-          cDrag = { sel: S.canvasSel, mode: 'rotate', startX: nx, startY: ny, origX: cur.x, origY: cur.y, origS: cur.scale || 1 };
-          return;
-        }
-        const [hx, hy] = rotPt(bw / 2, bh / 2);
-        if (Math.hypot(nx - hx, ny - hy) < 0.065) {
-          cDrag = { sel: S.canvasSel, mode: 'resize', startX: nx, startY: ny, origX: cur.x, origY: cur.y, origS: cur.scale || 1 };
+      if (cur && !cur.hidden && !cur.locked) {
+        const hh = hitTestSelectedHandles(px, py, S.canvasSel, cur);
+        if (hh) {
+          const startDist = Math.max(20, Math.hypot(px - hh.box.cx, py - hh.box.cy));
+          cDrag = {
+            sel: S.canvasSel, mode: hh.mode,
+            startPx: px, startPy: py, startDist,
+            origX: cur.x, origY: cur.y, origS: cur.scale || 1
+          };
+          drawFrame(S.curTime);
           return;
         }
       }
     }
 
-    let hit = null, bestD = 99;
-    candidates.forEach(c => {
-      const d = Math.hypot(c.obj.x - nx, c.obj.y - ny);
-      if (d < c.rad * (c.obj.scale || 1) && d < bestD) { bestD = d; hit = c; }
-    });
+    // 2. Exact rotated bounding-box hit-test (topmost layer wins!)
+    const cands = getCanvasCandidatesTopFirst();
+    let hit = null;
+    for (const c of cands) {
+      const box = getTargetBoxPx(c.sel, c.obj);
+      const { lx, ly } = toLocalPx(px, py, box);
+      if (Math.abs(lx) <= box.bw / 2 + 16 && Math.abs(ly) <= box.bh / 2 + 16) { hit = c; break; }
+    }
     if (hit) {
+      if (hit.obj.locked) {
+        document.getElementById('tlInfo').textContent = '🔒 Layer is locked — unlock 🔒 on timeline to move/edit!';
+        return;
+      }
       S.canvasSel = hit.sel;
       if (hit.sel.kind === 'layer') S.selected = { type: 'layer', index: hit.sel.idx };
-      cDrag = { sel: hit.sel, mode: 'move', startX: nx, startY: ny, origX: hit.obj.x, origY: hit.obj.y, origS: hit.obj.scale || 1 };
-      document.getElementById('tlInfo').textContent = `🖐️ Dragging ${hit.sel.kind.toUpperCase()} — drag corner ◢ or scroll mouse wheel to resize!`;
+      cDrag = {
+        sel: hit.sel, mode: 'move',
+        startPx: px, startPy: py, startDist: 100,
+        origX: hit.obj.x, origY: hit.obj.y, origS: hit.obj.scale || 1
+      };
+      document.getElementById('tlInfo').textContent = `🖐️ Drag to move · Any ⚪ corner to resize · Top ↻ knob to rotate!`;
       syncLayerInspector();
       drawFrame(S.curTime);
     } else {
@@ -2340,22 +2443,60 @@
       drawFrame(S.curTime);
     }
   });
+
   window.addEventListener('pointermove', (e) => {
-    if (!cDrag) return;
     const r = canvas.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    const px = ((e.clientX - r.left) / r.width) * S.w;
+    const py = ((e.clientY - r.top) / r.height) * S.h;
+
+    if (!cDrag) {
+      // Dynamic cursor feedback on hover (grab / resize / move)
+      if (e.target === canvas) {
+        let curStyle = 'default';
+        if (S.canvasSel) {
+          const cur = getCanvasTargetObj(S.canvasSel);
+          if (cur && !cur.hidden && !cur.locked) {
+            const hh = hitTestSelectedHandles(px, py, S.canvasSel, cur);
+            if (hh) curStyle = hh.mode === 'rotate' ? 'grab' : hh.corner.cur;
+          }
+        }
+        if (curStyle === 'default') {
+          for (const c of getCanvasCandidatesTopFirst()) {
+            const box = getTargetBoxPx(c.sel, c.obj);
+            const { lx, ly } = toLocalPx(px, py, box);
+            if (Math.abs(lx) <= box.bw / 2 + 12 && Math.abs(ly) <= box.bh / 2 + 12) { curStyle = 'move'; break; }
+          }
+        }
+        canvas.style.cursor = curStyle;
+      }
+      return;
+    }
+
     const obj = getCanvasTargetObj(cDrag.sel);
     if (!obj) return;
     if (cDrag.mode === 'move') {
-      obj.x = Math.max(0.05, Math.min(0.95, cDrag.origX + (nx - cDrag.startX)));
-      obj.y = Math.max(0.05, Math.min(0.95, cDrag.origY + (ny - cDrag.startY)));
+      let nx = Math.max(0.02, Math.min(0.98, cDrag.origX + (px - cDrag.startPx) / S.w));
+      let ny = Math.max(0.02, Math.min(0.98, cDrag.origY + (py - cDrag.startPy) / S.h));
+      // Soft center-screen magnetic snap (CapCut / Canva feel!)
+      if (Math.abs(nx - 0.5) < 0.018) nx = 0.5;
+      if (Math.abs(ny - 0.5) < 0.018) ny = 0.5;
+      obj.x = nx; obj.y = ny;
     } else if (cDrag.mode === 'rotate') {
-      const ang = Math.atan2((ny - obj.y) * S.h, (nx - obj.x) * S.w) * (180 / Math.PI) + 90;
-      obj.rot = Math.round(((ang + 180) % 360 + 360) % 360 - 180);
+      const cx = (obj._rx !== undefined ? obj._rx : obj.x) * S.w;
+      const cy = (obj._ry !== undefined ? obj._ry : obj.y) * S.h;
+      let deg = Math.atan2(py - cy, px - cx) * (180 / Math.PI) + 90;
+      deg = ((deg + 180) % 360 + 360) % 360 - 180;
+      // Soft magnetic snap to 0°, ±90°, ±180°
+      for (const sAng of [-180, -90, 0, 90, 180]) {
+        if (Math.abs(deg - sAng) < 4) { deg = sAng; break; }
+      }
+      obj.rot = Math.round(deg);
       const lr = document.getElementById('liRot'); if (lr) lr.value = obj.rot;
-    } else {
-      const delta = (nx - cDrag.startX) + (ny - cDrag.startY);
-      obj.scale = Math.max(0.25, Math.min(2.8, +(cDrag.origS + delta * 2.2).toFixed(2)));
+    } else if (cDrag.mode === 'resize') {
+      const cx = (obj._rx !== undefined ? obj._rx : obj.x) * S.w;
+      const cy = (obj._ry !== undefined ? obj._ry : obj.y) * S.h;
+      const curDist = Math.max(15, Math.hypot(px - cx, py - cy));
+      obj.scale = Math.max(0.2, Math.min(3.5, +(cDrag.origS * (curDist / cDrag.startDist)).toFixed(2)));
       const ls = document.getElementById('liScale'); if (ls) ls.value = obj.scale;
     }
     if (cDrag.sel.kind === 'layer' && obj.kfs && obj.kfs.length) {
@@ -2364,7 +2505,9 @@
     }
     drawFrame(S.curTime);
   });
-  window.addEventListener('pointerup', () => { if (cDrag) { cDrag = null; scheduleSave(); } });
+  window.addEventListener('pointerup', () => {
+    if (cDrag) { cDrag = null; drawFrame(S.curTime); scheduleSave(); }
+  });
   canvas.addEventListener('wheel', (e) => {
     if (!S.canvasSel) return;
     e.preventDefault();

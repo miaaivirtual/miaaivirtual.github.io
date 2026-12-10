@@ -178,24 +178,25 @@
     .mc-tracks-scroll::-webkit-scrollbar-thumb { background: rgba(232,201,126,.55); border-radius: 6px; }
     .mc-tracks-scroll::-webkit-scrollbar-thumb:hover { background: var(--gold); }
     .mc-tracks {
-      position: relative; min-width: 100%; min-height: 100%; padding: 22px 10px 10px 64px;
+      position: relative; min-width: 100%; min-height: 100%; padding: 22px 10px 10px 100px;
       display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;
     }
     .mc-ruler {
-      position: absolute; top: 0; left: 64px; right: 10px; height: 18px;
+      position: absolute; top: 0; left: 100px; right: 10px; height: 18px;
       border-bottom: 1px solid rgba(247,249,250,.1); pointer-events: none;
       font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7c82;
     }
     .mc-ruler-tick { position: absolute; top: 2px; border-left: 1px solid rgba(247,249,250,.18); padding-left: 3px; height: 14px; }
     .mc-track {
       height: 36px; border-radius: 6px; background: #131317; position: relative;
-      display: flex; align-items: center; flex-shrink: 0;
+      display: flex; align-items: center; flex-shrink: 0; border: 1px solid transparent; transition: border-color .12s, background .12s;
     }
+    .mc-track.drop-target { border-color: var(--gold); background: rgba(232,201,126,.14); }
     .mc-track-lbl {
-      position: absolute; left: -56px; width: 50px; text-align: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted);
-      background: #141418; border: 1px solid var(--border); border-radius: 5px; padding: 3px 2px;
-      display: flex; align-items: center; justify-content: center; gap: 2px;
+      position: absolute; left: -94px; width: 88px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted);
+      background: #141418; border: 1px solid var(--border); border-radius: 5px; padding: 3px 4px;
+      display: flex; align-items: center; justify-content: center; gap: 4px;
     }
     .mc-layer-del {
       background: none; border: 0; color: #e04856; font-weight: 800; font-size: 11px;
@@ -847,6 +848,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210q"></script>
+  <script src="miacut.js?v=20261210r"></script>
 </body>
 </html>
