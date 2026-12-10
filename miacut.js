@@ -780,10 +780,12 @@
           }
         }
 
-        // 2. INVIOLABLE NON-OVERLAP RULE: If a V1 clip or A1 audio overlaps another clip on the SAME track, auto-promote it to its own independent layer!
+        // 2. INVIOLABLE NON-OVERLAP + DRAG UP OUT OF V1: Promote V1 clip to V2+ + linked A2+ if overlapping OR dragged vertically above V1!
         if (type === 'clip') {
+          const vr = v1El ? v1El.getBoundingClientRect() : null;
+          const draggedUp = !!(vr && ue && ue.clientY < vr.top - 10);
           const hitOther = S.clips.some((c, ci) => ci !== curIdx && item.start < c.end - 0.05 && item.end > c.start + 0.05);
-          if (hitOther) {
+          if (hitOther || draggedUp) {
             const [moved] = S.clips.splice(curIdx, 1);
             const mItem = moved.mediaId ? S.mediaBin.find(m => m.id === moved.mediaId) : null;
             const srcUrl = (mItem && mItem.url) || (S.videoEl && S.videoEl.src);
