@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Packs Studio: 50 Functional Creator &amp; Productivity Packs · MIA FUTURE</title>
+  <meta name="description" content="50 engineered digital packs ChatGPT can't hand you in 1 click: 9:16 TikTok Live Overlays, HTML5 Notion/Desk Widgets, Real Excel/Sheets Formulas (.xlsx), Royalty-Free WAV SFX Soundboards &amp; 300 Minimalist iOS/Android Icons." />
+  <link rel="canonical" href="https://miafuture.com/digital-packs.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261210e" />
+  <style>
+    .dp-hero { padding: 30px; border-radius: 16px; background: #0f0f10; border: 1px solid rgba(247,249,250,.14); margin-top: 16px; }
+    .dp-h1 { margin: 10px 0; font-size: clamp(26px, 3.6vw, 44px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .dp-h1 em { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 400; color: var(--mia-angel, #e8c97e); }
+
+    /* Clean 5-Category Tab Bar */
+    .dp-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: 22px; }
+    @media (max-width: 960px) { .dp-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .dp-tabs { grid-template-columns: 1fr; } }
+    .dp-tab {
+      padding: 14px 14px; border-radius: 12px; background: #090909;
+      border: 1px solid rgba(247,249,250,.14); color: #8a8b8e; text-align: left;
+      cursor: pointer; transition: all .16s ease;
+    }
+    .dp-tab b { display: block; font-size: 13.5px; color: #f7f9fa; margin-bottom: 3px; }
+    .dp-tab span { font-size: 11.5px; display: block; }
+    .dp-tab:hover { border-color: rgba(247,249,250,.35); }
+    .dp-tab.active { border-color: #e8c97e; background: rgba(232,201,126,.08); }
+    .dp-tab.active b { color: #e8c97e; }
+
+    .dp-panel { display: none; margin-top: 26px; }
+    .dp-panel.active { display: block; }
+
+    .dp-stage {
+      padding: 24px; border-radius: 16px; background: #0f0f10;
+      border: 1px solid rgba(232,201,126,.3);
+    }
+    .dp-split { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; margin-top: 16px; }
+    @media (max-width: 860px) { .dp-split { grid-template-columns: 1fr; } }
+
+    /* 10-Pack Selector List */
+    .dp-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (max-width: 520px) { .dp-list { grid-template-columns: 1fr; } }
+    .dp-item {
+      padding: 11px 13px; border-radius: 10px; background: #090909;
+      border: 1px solid rgba(247,249,250,.13); color: #c8c9cc; text-align: left;
+      cursor: pointer; transition: all .14s ease; font-size: 12.5px;
+      display: flex; align-items: center; gap: 9px;
+    }
+    .dp-item .num { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8a8b8e; min-width: 20px; }
+    .dp-item .sw { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dp-item:hover { border-color: rgba(247,249,250,.36); color: #fff; }
+    .dp-item.active { border-color: #e8c97e; background: rgba(232,201,126,.09); color: #f7f9fa; }
+    .dp-item.active .num { color: #e8c97e; }
+
+    /* 9:16 Phone Live Simulator */
+    .phone-916 {
+      width: 248px; height: 430px; margin: 0 auto; border-radius: 28px;
+      background: #090909; border: 3px solid #262629; position: relative;
+      overflow: hidden; box-shadow: 0 18px 40px rgba(0,0,0,.6);
+    }
+    .p9-pill {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      padding: 5px 12px; border-radius: 99px; background: rgba(9,9,9,.82);
+      border: 1.5px solid var(--c1,#38bdf8); font-size: 10px; font-weight: 700;
+      letter-spacing: .1em; white-space: nowrap; display: flex; align-items: center; gap: 6px;
+    }
+    .p9-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--c2,#a855f7); }
+    .p9-cam {
+      position: absolute; top: 52px; left: 14px; right: 14px; height: 226px;
+      border-radius: 16px; border: 2px solid var(--c1,#38bdf8);
+      background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.09), rgba(9,9,9,.92));
+      display: grid; place-items: center; font-size: 11px; color: #8a8b8e;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .p9-goal {
+      position: absolute; bottom: 56px; left: 16px; right: 16px;
+      background: rgba(9,9,9,.86); border: 1.5px solid var(--c1,#38bdf8);
+      border-radius: 12px; padding: 10px 12px; font-size: 10px;
+    }
+    .p9-bar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.12); margin-top: 6px; overflow: hidden; }
+    .p9-fill { width: 68%; height: 100%; background: linear-gradient(90deg, var(--c1,#38bdf8), var(--c2,#a855f7)); transition: width .3s ease; }
+    .p9-ticker {
+      position: absolute; bottom: 14px; left: 16px; right: 16px;
+      display: flex; justify-content: space-between; font-size: 9.5px;
+      padding: 7px 10px; border-radius: 9px; background: rgba(9,9,9,.86);
+      border: 1px solid rgba(247,249,250,.18); font-family: 'JetBrains Mono', monospace;
+    }
+    .p9-toast {
+      position: absolute; top: 135px; left: 22px; right: 22px; padding: 10px;
+      border-radius: 10px; background: rgba(9,9,9,.94); border: 1.5px solid #e8c97e;
+      text-align: center; font-size: 11px; opacity: 0; transform: scale(.9);
+      transition: all .25s ease; pointer-events: none;
+    }
+    .p9-toast.show { opacity: 1; transform: scale(1); }
+
+    /* Live Desk Widget Box */
+    .w-live-box {
+      min-height: 250px; border-radius: 16px; background: #090909;
+      border: 1px solid rgba(247,249,250,.16); padding: 24px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center;
+    }
+    .w-big { font-size: clamp(28px, 4vw, 44px); font-weight: 700; font-variant-numeric: tabular-nums; margin: 10px 0; }
+    .w-heat { display: grid; grid-template-columns: repeat(7, 22px); gap: 5px; margin: 10px 0; }
+    .w-cell { width: 22px; height: 22px; border-radius: 5px; background: #1a1a1d; border: 1px solid rgba(255,255,255,.1); cursor: pointer; }
+    .w-cell.on { background: #e8c97e; border-color: #e8c97e; }
+
+    /* Live Spreadsheet Table */
+    .sheet-box {
+      border-radius: 14px; background: #090909; border: 1px solid rgba(247,249,250,.16);
+      overflow-x: auto; padding: 14px;
+    }
+    .sheet-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .sheet-tbl th { text-align: left; padding: 8px 10px; border-bottom: 1px solid rgba(247,249,250,.18); color: #e8c97e; font-family: 'JetBrains Mono', monospace; font-size: 11px; }
+    .sheet-tbl td { padding: 7px 10px; border-bottom: 1px solid rgba(247,249,250,.07); color: #e2e4e7; }
+    .sheet-tbl tr.tot td { font-weight: 700; color: #f7f9fa; border-top: 1px solid rgba(232,201,126,.4); border-bottom: 0; }
+    .sheet-inp { width: 72px; background: #151518; color: #f7f9fa; border: 1px solid rgba(247,249,250,.2); border-radius: 6px; padding: 4px 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+
+    /* SFX Soundboard Pads */
+    .sfx-pads { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .sfx-pad {
+      padding: 18px 10px; border-radius: 12px; background: #090909;
+      border: 1px solid rgba(247,249,250,.18); color: #f7f9fa; cursor: pointer;
+      text-align: center; transition: all .12s ease;
+    }
+    .sfx-pad:hover { border-color: #e8c97e; }
+    .sfx-pad.hit { background: rgba(232,201,126,.18); border-color: #e8c97e; transform: scale(.97); }
+    .sfx-pad b { display: block; font-size: 13px; margin-bottom: 4px; }
+    .sfx-pad span { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #8a8b8e; }
+
+    /* Phone Home Screen Icon Simulator */
+    .phone-icons {
+      width: 248px; margin: 0 auto; border-radius: 28px; padding: 18px 16px 20px;
+      background: #090909; border: 3px solid #262629; box-shadow: 0 18px 40px rgba(0,0,0,.6);
+    }
+    .pi-time { text-align: center; font-size: 26px; font-weight: 600; margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+    .pi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .pi-app { text-align: center; }
+    .pi-sq {
+      aspect-ratio: 1; border-radius: 12px; display: grid; place-items: center;
+      font-size: 15px; font-weight: 700; border: 1.5px solid var(--ib,#3a3a3a);
+      background: var(--ibg,#171717); color: var(--ifg,#f7f9fa); margin-bottom: 4px;
+    }
+    .pi-lbl { font-size: 9px; color: #8a8b8e; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* Offer Cards & 3-Step Guide */
+    .dp-offers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
+    @media (max-width: 760px) { .dp-offers { grid-template-columns: 1fr; } }
+    .dp-card {
+      padding: 22px; border-radius: 14px; background: #0f0f10;
+      border: 1px solid rgba(247,249,250,.14); display: flex; flex-direction: column; gap: 10px;
+    }
+    .dp-card.pro { border-color: rgba(232,201,126,.45); }
+    .dp-card h3 { margin: 0; font-size: 18px; }
+    .dp-price { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: #e8c97e; }
+    .dp-price.free { color: #f7f9fa; }
+    .dp-ul { margin: 0; padding-left: 18px; color: #c4c6ca; font-size: 13px; line-height: 1.65; }
+    .dp-steps {
+      margin-top: 22px; padding: 20px 22px; border-radius: 14px;
+      background: #0c0c0d; border: 1px solid rgba(247,249,250,.12);
+    }
+    .dp-steps-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+    @media (max-width: 720px) { .dp-steps-grid { grid-template-columns: 1fr; } }
+    .dp-step { padding: 14px; border-radius: 10px; background: #121214; border: 1px solid rgba(247,249,250,.08); font-size: 13px; }
+    .dp-step b { display: block; color: #e8c97e; margin-bottom: 5px; font-size: 12.5px; font-family: 'JetBrains Mono', monospace; }
+  </style>
+  <link rel="stylesheet" href="mia-theme.css?v=20261210c" />
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <span>MIA FUTURE</span>
+      </a>
+      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
+        <a href="index.html" data-nav-id="home">Home</a>
+        <a href="scam-shield.html" data-nav-id="protect">Protect</a>
+        <a href="academy.html" data-nav-id="learn">Learn</a>
+        <a href="apps.html" data-nav-id="tools">Tools</a>
+        <a class="active" href="kits.html" data-nav-id="vault">Vault</a>
+        <a href="community.html" data-nav-id="community">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <nav class="v3-vault-nav" aria-label="Creator Vault Categories">
+      <a href="kits.html">Courses &amp; Kits</a>
+      <a href="overlays.html">79 OBS Overlays</a>
+      <a href="stream-extras.html">Stream Extras</a>
+      <a class="active" href="digital-packs.html">50 Digital Packs</a>
+      <a href="emotes.html">Emotes</a>
+      <a href="luts.html">3D LUTs</a>
+      <a href="audio.html">Audio &amp; SFX</a>
+    </nav>
+
+    <section class="dp-hero">
+      <div class="v3-kicker" data-dp="kicker">DIGITAL PACKS STUDIO · 50 ENGINEERED FILES (ZERO GENERIC IMAGES) · FREE €0 STARTERS + PRO</div>
+      <h1 class="dp-h1" data-dp="h1">50 Ready-to-Use <em>Digital Packs</em></h1>
+      <p class="v3-sub" data-dp="sub">
+        Organized into 5 clean studios — zero clutter. Every pack is a real engineered asset (60fps 9:16 HTML5 code, live Notion widgets, working Excel/Sheets .xlsx formulas, 44.1kHz WAV soundboards &amp; 300 pixel-matched PNG icons) you can test live before downloading.
+      </p>
+
+      <div class="dp-tabs" role="tablist">
+        <button type="button" class="dp-tab active" data-dptab="vertical">
+          <b data-dp="t1">01 · 9:16 Vertical Live</b>
+          <span data-dp="t1s">10 TikTok &amp; Shorts Overlays</span>
+        </button>
+        <button type="button" class="dp-tab" data-dptab="widgets">
+          <b data-dp="t2">02 · Notion/Desk Widgets</b>
+          <span data-dp="t2s">10 Interactive HTML5 Tools</span>
+        </button>
+        <button type="button" class="dp-tab" data-dptab="sheets">
+          <b data-dp="t3">03 · Sheets &amp; Notion</b>
+          <span data-dp="t3s">10 Formula .XLSX Planners</span>
+        </button>
+        <button type="button" class="dp-tab" data-dptab="sfx">
+          <b data-dp="t4">04 · SFX Soundboards</b>
+          <span data-dp="t4s">10 Packs (60 Mastered WAVs)</span>
+        </button>
+        <button type="button" class="dp-tab" data-dptab="icons">
+          <b data-dp="t5">05 · iOS/Android Icons</b>
+          <span data-dp="t5s">10 Themes (300 PNG Icons)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 1: 10x 9:16 VERTICAL LIVE OVERLAYS (TIKTOK / SHORTS LIVE)    -->
+    <!-- ================================================================ -->
+    <section class="dp-panel active" id="dp-vertical">
+      <div class="dp-stage">
+        <div class="v3-kicker">LIVE 9:16 SIMULATOR · 1080×1920 TIKTOK LIVE STUDIO &amp; OBS VERTICAL</div>
+        <h2 class="v3-h2" style="margin:6px 0 4px;" id="vTitle">01 · Vertical Cyber Pulse</h2>
+        <div class="dp-split">
+          <div>
+            <div class="phone-916" id="phone916" style="--c1:#38bdf8;--c2:#a855f7;">
+              <div class="p9-pill"><span class="p9-dot"></span><span id="p9Label">LIVE · CYBER PULSE</span></div>
+              <div class="p9-cam">9:16 WEBCAM / GAME</div>
+              <div class="p9-toast" id="p9Toast">🎁 New Gift Alert! +500 Coins</div>
+              <div class="p9-goal">
+                <div style="display:flex;justify-content:space-between;"><span>FOLLOW GOAL</span><strong id="p9GoalNum" style="color:var(--c1)">68 / 100</strong></div>
+                <div class="p9-bar"><div class="p9-fill" id="p9Fill"></div></div>
+              </div>
+              <div class="p9-ticker"><span>@YOURHANDLE</span><span style="color:var(--c1)">TAP · FOLLOW</span></div>
+            </div>
+            <div style="text-align:center;margin-top:12px;">
+              <button type="button" class="v3-btn v3-btn-ghost" id="btnTestGift">🎁 Test Gift Alert</button>
+            </div>
+          </div>
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;">Click any of the 10 vertical overlays to preview live:</p>
+            <div class="dp-list" id="vertList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-offers">
+        <article class="dp-card">
+          <div class="v3-kicker">FREE STARTER · INSTANT ZIP</div>
+          <h3>2 Vertical 9:16 Starter Overlays</h3>
+          <div class="dp-price free">€0</div>
+          <ul class="dp-ul">
+            <li>Includes <strong>Vertical Cyber Pulse</strong> + <strong>Angel &amp; Devil Dual Frame</strong></li>
+            <li>60fps HTML5 Browser Source (1080×1920) + Transparent PNG frame</li>
+            <li>Works on TikTok Live Studio, OBS Vertical &amp; YouTube Shorts Live</li>
+          </ul>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_vertical_9x16_starter.zip" download>Download Free Starter ZIP (€0) &darr;</a>
+        </article>
+        <article class="dp-card pro">
+          <div class="v3-kicker" style="color:#e8c97e;">COMPLETE 10-PACK COLLECTION</div>
+          <h3>All 10 Vertical 9:16 Live Overlays</h3>
+          <div class="dp-price">€5</div>
+          <ul class="dp-ul">
+            <li>All 10 themes above (HTML5 animated + transparent PNG per theme)</li>
+            <li>Zero watermarks, zero monthly fees, edit handle in 10 seconds</li>
+            <li>Includes Stream Extras Vault bonus (Stingers + Widgets + Badges)</li>
+          </ul>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/pro-10-stingers" target="_blank" rel="noopener">Get Pro Vault Access (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="dp-steps">
+        <div class="v3-kicker">HOW TO INSTALL IN 60 SECONDS</div>
+        <div class="dp-steps-grid">
+          <div class="dp-step"><b>STEP 01 · UNZIP</b>Extract the downloaded ZIP to a permanent folder on your PC.</div>
+          <div class="dp-step"><b>STEP 02 · CANVAS 1080×1920</b>In TikTok Live Studio or OBS Vertical, add a Browser Source (Local File → <code>overlay_9x16.html</code>) at <code>1080×1920</code>.</div>
+          <div class="dp-step"><b>STEP 03 · PLACE WEBCAM</b>Drag your webcam/game layer right underneath the transparent overlay frame. Done!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 2: 10x NOTION & DESK HTML5 LIVE WIDGETS                      -->
+    <!-- ================================================================ -->
+    <section class="dp-panel" id="dp-widgets">
+      <div class="dp-stage">
+        <div class="v3-kicker">LIVE INTERACTIVE SANDBOX · ZERO-SUBSCRIPTION HTML5 WIDGETS</div>
+        <h2 class="v3-h2" style="margin:6px 0 4px;" id="wTitle">01 · Retro Split-Flip Clock</h2>
+        <div class="dp-split">
+          <div class="w-live-box">
+            <div class="v3-kicker" id="wKicker" style="color:#e8c97e;">MIA FUTURE · LIVE WIDGET</div>
+            <div class="w-big" id="wMain">--:--:--</div>
+            <div class="v3-sub" id="wSub" style="margin:0 0 12px;">Live interactive preview</div>
+            <div id="wExtra"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;" id="wBtns"></div>
+          </div>
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;">Test all 10 interactive widgets live:</p>
+            <div class="dp-list" id="widgetList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-offers">
+        <article class="dp-card">
+          <div class="v3-kicker">FREE STARTER · INSTANT ZIP</div>
+          <h3>2 Standalone HTML5 Desk Widgets</h3>
+          <div class="dp-price free">€0</div>
+          <ul class="dp-ul">
+            <li>Includes <strong>Retro Split-Flip Clock</strong> + <strong>Pomodoro Deep-Focus Timer</strong></li>
+            <li>Pure local HTML5 — zero accounts, zero tracking, zero monthly subscriptions</li>
+            <li>Works in Notion embeds, OBS, Stream Deck &amp; desktop browser</li>
+          </ul>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_desk_widgets_starter.zip" download>Download Free Starter ZIP (€0) &darr;</a>
+        </article>
+        <article class="dp-card pro">
+          <div class="v3-kicker" style="color:#e8c97e;">COMPLETE 10-WIDGET PACK</div>
+          <h3>All 10 Notion &amp; Desk HTML5 Widgets</h3>
+          <div class="dp-price">€5</div>
+          <ul class="dp-ul">
+            <li>All 10 standalone HTML5 widgets (incl. Habit Heatmap &amp; Brown Noise Mixer)</li>
+            <li>Customize colors &amp; titles in Notepad in 10 seconds</li>
+            <li>100 % offline-capable — never breaks or expires</li>
+          </ul>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/pro-10-stingers" target="_blank" rel="noopener">Get Pro Vault Access (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="dp-steps">
+        <div class="v3-kicker">HOW TO USE IN NOTION OR DESKTOP</div>
+        <div class="dp-steps-grid">
+          <div class="dp-step"><b>STEP 01 · OPEN LOCALLY</b>Double-click any <code>.html</code> file to run it instantly in Chrome/Edge or OBS Browser Source.</div>
+          <div class="dp-step"><b>STEP 02 · EMBED IN NOTION</b>Drag the folder onto free Netlify Drop or GitHub Pages, copy the URL, and type <code>/embed</code> in Notion.</div>
+          <div class="dp-step"><b>STEP 03 · SAVES LOCALLY</b>Habit streaks &amp; water logs save automatically in your browser’s <code>localStorage</code>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 3: 10x EXCEL / GOOGLE SHEETS (.XLSX) + NOTION TEMPLATES      -->
+    <!-- ================================================================ -->
+    <section class="dp-panel" id="dp-sheets">
+      <div class="dp-stage">
+        <div class="v3-kicker">LIVE FORMULA PREVIEW · REAL .XLSX SPREADSHEETS + NOTION .MD</div>
+        <h2 class="v3-h2" style="margin:6px 0 4px;" id="sTitle">01 · Subscription Killer Audit</h2>
+        <div class="dp-split">
+          <div class="sheet-box">
+            <p class="v3-sub" style="margin:0 0 10px;font-size:12px;">Edit any number below to watch the live formulas recalculate:</p>
+            <table class="sheet-tbl" id="sheetTbl"></table>
+          </div>
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;">Preview all 10 formula-driven templates:</p>
+            <div class="dp-list" id="sheetList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-offers">
+        <article class="dp-card">
+          <div class="v3-kicker">FREE STARTER · INSTANT ZIP</div>
+          <h3>2 Real Formula .XLSX + Notion Templates</h3>
+          <div class="dp-price free">€0</div>
+          <ul class="dp-ul">
+            <li>Includes <strong>Subscription Killer Audit</strong> + <strong>ADHD Weekly Time-Block</strong></li>
+            <li>Real <code>.xlsx</code> files with working <code>=SUM()</code> and annual cost formulas</li>
+            <li>Bonus Notion / Obsidian <code>.md</code> database tables included</li>
+          </ul>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_templates_starter.zip" download>Download Free Starter ZIP (€0) &darr;</a>
+        </article>
+        <article class="dp-card pro">
+          <div class="v3-kicker" style="color:#e8c97e;">COMPLETE 10-TEMPLATE SUITE</div>
+          <h3>All 10 Excel, Sheets &amp; Notion Templates</h3>
+          <div class="dp-price">€5</div>
+          <ul class="dp-ul">
+            <li>All 10 <code>.xlsx</code> spreadsheets + 10 Notion <code>.md</code> templates</li>
+            <li>Covers Finance, ADHD Focus, Freelance CRM, Side-Hustle Tax &amp; Gym PRs</li>
+            <li>Works in Google Sheets, Excel, Apple Numbers &amp; LibreOffice</li>
+          </ul>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/pro-10-stingers" target="_blank" rel="noopener">Get Pro Vault Access (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="dp-steps">
+        <div class="v3-kicker">HOW TO IMPORT IN 30 SECONDS</div>
+        <div class="dp-steps-grid">
+          <div class="dp-step"><b>STEP 01 · GOOGLE SHEETS</b>Open sheets.new → <code>File → Import → Upload</code> → select any <code>.xlsx</code> file. Formulas activate automatically.</div>
+          <div class="dp-step"><b>STEP 02 · EXCEL / NUMBERS</b>Double-click any <code>.xlsx</code> file directly on Windows or Mac.</div>
+          <div class="dp-step"><b>STEP 03 · NOTION</b>In Notion, click <code>Settings → Import → Markdown &amp; CSV</code> and pick the matching <code>_notion.md</code> file.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 4: 10x ROYALTY-FREE SFX SOUNDBOARDS (60 MASTERED WAVS)       -->
+    <!-- ================================================================ -->
+    <section class="dp-panel" id="dp-sfx">
+      <div class="dp-stage">
+        <div class="v3-kicker">LIVE SOUNDBOARD DEMO · 44.1KHZ 16-BIT ROYALTY-FREE WAVS</div>
+        <h2 class="v3-h2" style="margin:6px 0 4px;" id="xTitle">01 · Cinematic Transition Whooshes</h2>
+        <div class="dp-split">
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;font-size:12.5px;">Click any pad below to audition sounds live (WebAudio):</p>
+            <div class="sfx-pads" id="sfxPads"></div>
+          </div>
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;">Switch between all 10 SFX packs (6 WAVs each = 60 WAVs):</p>
+            <div class="dp-list" id="sfxList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-offers">
+        <article class="dp-card">
+          <div class="v3-kicker">FREE STARTER · INSTANT ZIP</div>
+          <h3>6 Royalty-Free WAV Sound Effects</h3>
+          <div class="dp-price free">€0</div>
+          <ul class="dp-ul">
+            <li>3 Cinematic Whooshes + 3 Clean UI Micro-Clicks (44.1kHz WAV)</li>
+            <li>100 % copyright-free for YouTube, Twitch, TikTok &amp; CapCut</li>
+            <li>Zero attribution required</li>
+          </ul>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_sfx_soundboard_starter.zip" download>Download Free WAV Starter (€0) &darr;</a>
+        </article>
+        <article class="dp-card pro">
+          <div class="v3-kicker" style="color:#e8c97e;">COMPLETE 60-WAV SOUNDBOARD</div>
+          <h3>All 10 SFX Packs (60 Mastered WAVs)</h3>
+          <div class="dp-price">€5</div>
+          <ul class="dp-ul">
+            <li>60 clean WAVs: Whooshes, UI Clicks, Stream Chimes, Bass Drops, Glitches, Risers &amp; Coins</li>
+            <li>Ready for OBS Soundboard, Elgato Stream Deck, CapCut &amp; Premiere Pro</li>
+            <li>Lifetime commercial creator license</li>
+          </ul>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/pro-10-stingers" target="_blank" rel="noopener">Get Pro Vault Access (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="dp-steps">
+        <div class="v3-kicker">HOW TO USE IN EDITORS &amp; STREAMS</div>
+        <div class="dp-steps-grid">
+          <div class="dp-step"><b>STEP 01 · CAPCUT / PREMIERE</b>Drag any <code>.wav</code> file straight onto your video timeline under cuts or pop-up text.</div>
+          <div class="dp-step"><b>STEP 02 · OBS ALERTS</b>Upload any Chime or Coin <code>.wav</code> into StreamElements / Streamlabs Follow &amp; Sub alerts.</div>
+          <div class="dp-step"><b>STEP 03 · STREAM DECK</b>Assign any sound to a Soundboard button for instant live reactions.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================ -->
+    <!-- TAB 5: 10x MINIMALIST iOS & ANDROID ICON PACKS (300 PNG ICONS)   -->
+    <!-- ================================================================ -->
+    <section class="dp-panel" id="dp-icons">
+      <div class="dp-stage">
+        <div class="v3-kicker">LIVE PHONE SIMULATOR · 30 PIXEL-MATCHED 512×512 PNG ICONS PER THEME</div>
+        <h2 class="v3-h2" style="margin:6px 0 4px;" id="iTitle">01 · Pure Monochrome B&amp;W</h2>
+        <div class="dp-split">
+          <div>
+            <div class="phone-icons" id="phoneIcons">
+              <div class="pi-time">09:41</div>
+              <div class="pi-grid" id="piGrid"></div>
+            </div>
+          </div>
+          <div>
+            <p class="v3-sub" style="margin:0 0 12px;">Click any of the 10 cohesive icon packs to preview live:</p>
+            <div class="dp-list" id="iconList"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dp-offers">
+        <article class="dp-card">
+          <div class="v3-kicker">FREE STARTER · INSTANT ZIP</div>
+          <h3>Pure Monochrome B&amp;W Pack (30 Icons)</h3>
+          <div class="dp-price free">€0</div>
+          <ul class="dp-ul">
+            <li>Full 30-icon set (512×512 PNG) for Phone, WhatsApp, Instagram, YouTube, TikTok, Bank &amp; more</li>
+            <li>Uniform stroke weight &amp; rounded corners — impossible with random AI prompts</li>
+            <li>Includes iOS Shortcuts + Android setup instructions</li>
+          </ul>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_icons_starter.zip" download>Download Free 30-Icon Pack (€0) &darr;</a>
+        </article>
+        <article class="dp-card pro">
+          <div class="v3-kicker" style="color:#e8c97e;">COMPLETE 300-ICON VAULT</div>
+          <h3>All 10 Aesthetic Icon Packs (300 PNGs)</h3>
+          <div class="dp-price">€5</div>
+          <ul class="dp-ul">
+            <li>All 10 themes × 30 crisp 512×512 PNGs = <strong>300 matching icons</strong></li>
+            <li>Angel Gold, Devil Crimson, Cyber Neon, Sakura, Liquid Chrome 2035 &amp; more</li>
+            <li>Works on iPhone (iOS 16–20) &amp; Android (OneUI, Nova, Pixel)</li>
+          </ul>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/pro-10-stingers" target="_blank" rel="noopener">Get Pro Vault Access (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="dp-steps">
+        <div class="v3-kicker">HOW TO APPLY IN 2 MINUTES</div>
+        <div class="dp-steps-grid">
+          <div class="dp-step"><b>STEP 01 · UNZIP ON PHONE</b>Tap the ZIP in iPhone Files or Android My Files to extract the PNG icons to your Gallery.</div>
+          <div class="dp-step"><b>STEP 02 · IPHONE (IOS)</b>Open <code>Shortcuts</code> → <code>+</code> → <code>Open App</code> → Share → <code>Add to Home Screen</code> → Choose Photo.</div>
+          <div class="dp-step"><b>STEP 03 · ANDROID</b>Long-press any app (Nova / Lawnchair / Theme Park) → <code>Edit</code> → tap icon → pick PNG.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="overlays.html">OBS Overlays</a>
+      <a href="stream-extras.html">Stream Extras</a>
+      <a href="academy.html">49+ Free Guides</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>© 2026 MIA FUTURE · miafuture.com · Engineered Digital Packs &amp; Creator Tools</p>
+  </footer>
+
+  <script src="v3-i18n.js?v=20261210e"></script>
+  <script>
+  (function(){
+    'use strict';
+
+    // Tab switcher
+    document.querySelectorAll('.dp-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.dptab;
+        document.querySelectorAll('.dp-tab').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.dp-panel').forEach(p => p.classList.toggle('active', p.id === 'dp-' + id));
+      });
+    });
+
+    // 1. VERTICAL 9:16 OVERLAYS
+    const VERTS = [
+      ['01','Vertical Cyber Pulse','#38bdf8','#a855f7'],
+      ['02','Angel & Devil Dual Frame','#e8c97e','#e04856'],
+      ['03','Cozy Pink Sakura Live','#f9a8d4','#f472b6'],
+      ['04','Luxury Gold Podcast','#e8c97e','#f7f9fa'],
+      ['05','Tactical FPS Mobile HUD','#4ade80','#facc15'],
+      ['06','Midnight Lo-Fi Chat','#818cf8','#fbbf24'],
+      ['07','Gothic Velvet Rose','#e04856','#e2e8f0'],
+      ['08','Clean Apple Minimal','#f7f9fa','#828384'],
+      ['09','Neon Arcade Gift Bar','#22d3ee','#f43f5e'],
+      ['10','GTA Vice Sunset Vertical','#ff5e9c','#38bdf8']
+    ];
+    const vertList = document.getElementById('vertList');
+    const phone916 = document.getElementById('phone916');
+    let goalVal = 68;
+    function setVert(idx){
+      const [num, name, c1, c2] = VERTS[idx];
+      document.getElementById('vTitle').textContent = `${num} · ${name}`;
+      document.getElementById('p9Label').textContent = `LIVE · ${name.toUpperCase().slice(0,16)}`;
+      phone916.style.setProperty('--c1', c1);
+      phone916.style.setProperty('--c2', c2);
+      vertList.querySelectorAll('.dp-item').forEach((el,i)=>el.classList.toggle('active', i===idx));
+    }
+    VERTS.forEach(([num,name,c1], idx) => {
+      const b = document.createElement('button'); b.type='button'; b.className='dp-item'+(idx===0?' active':'');
+      b.innerHTML = `<span class="num">${num}</span><span class="sw" style="background:${c1}"></span><span>${name}</span>`;
+      b.onclick = () => setVert(idx);
+      vertList.appendChild(b);
+    });
+    document.getElementById('btnTestGift').onclick = () => {
+      goalVal = goalVal >= 100 ? 68 : goalVal + 6;
+      document.getElementById('p9GoalNum').textContent = `${goalVal} / 100`;
+      document.getElementById('p9Fill').style.width = `${goalVal}%`;
+      const t = document.getElementById('p9Toast'); t.classList.add('show');
+      setTimeout(()=>t.classList.remove('show'), 1800);
+    };
+
+    // 2. NOTION & DESK HTML5 WIDGETS
+    const WIDGETS = [
+      ['01','Retro Split-Flip Clock','clock'],
+      ['02','Pomodoro Deep-Focus Timer','pomo'],
+      ['03','Minimal Swiss Analog Watch','clock'],
+      ['04','35-Day Habit Streak Heatmap','heat'],
+      ['05','Live World Clock (3 Cities)','world'],
+      ['06','Quiet Luxury Daily Quote','quote'],
+      ['07','Event Launch Countdown','count'],
+      ['08','Ambient Focus Brown Noise','noise'],
+      ['09','Hydration & Posture Bar','water'],
+      ['10','Day Progress & Sun Arc','sun']
+    ];
+    let wTimer = null, wNoiseCtx = null, wNoiseSrc = null;
+    const widgetList = document.getElementById('widgetList');
+    function stopW(){ if(wTimer){ clearInterval(wTimer); wTimer=null; } if(wNoiseSrc){ try{wNoiseSrc.stop();}catch(e){} wNoiseSrc=null; } }
+    function setWidget(idx){
+      stopW();
+      const [num, name, kind] = WIDGETS[idx];
+      document.getElementById('wTitle').textContent = `${num} · ${name}`;
+      document.getElementById('wKicker').textContent = `MIA FUTURE · ${name.toUpperCase()}`;
+      const main = document.getElementById('wMain'), sub = document.getElementById('wSub'), extra = document.getElementById('wExtra'), btns = document.getElementById('wBtns');
+      extra.innerHTML = ''; btns.innerHTML = ''; main.style.fontSize = '';
+      widgetList.querySelectorAll('.dp-item').forEach((el,i)=>el.classList.toggle('active', i===idx));
+      if(kind==='clock'){
+        const t = () => { const d = new Date(); main.textContent = d.toLocaleTimeString('en-GB'); sub.textContent = d.toLocaleDateString('en-US',{weekday:'long',month:'short',day:'numeric'}); };
+        t(); wTimer = setInterval(t, 1000);
+      } else if(kind==='pomo'){
+        let s=1500, run=false;
+        const draw=()=>{ main.textContent = String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+        sub.textContent = 'Click Start to test live 25m focus timer'; draw();
+        wTimer = setInterval(()=>{ if(run&&s>0){ s--; draw(); } }, 1000);
+        btns.innerHTML = '<button class="v3-btn v3-btn-ghost" id="wp1">Start / Pause</button><button class="v3-btn v3-btn-ghost" id="wp2">Reset 25m</button>';
+        document.getElementById('wp1').onclick=()=>{ run=!run; };
+        document.getElementById('wp2').onclick=()=>{ run=false; s=1500; draw(); };
+      } else if(kind==='heat'){
+        let arr = Array.from({length:28}, (_,i)=>i<11);
+        const draw=()=>{
+          main.textContent = arr.filter(Boolean).length + ' / 28 days';
+          sub.textContent = 'Click any square to log a habit day';
+          extra.innerHTML = '<div class="w-heat">'+arr.map((v,i)=>`<div class="w-cell ${v?'on':''}" data-hi="${i}"></div>`).join('')+'</div>';
+          extra.querySelectorAll('.w-cell').forEach(c=>c.onclick=()=>{ arr[+c.dataset.hi]=!arr[+c.dataset.hi]; draw(); });
+        }; draw();
+      } else if(kind==='world'){
+        main.style.fontSize = '22px';
+        const t=()=>{ const d=new Date(); const f=tz=>d.toLocaleTimeString('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit'}); main.textContent=`LIS ${f('Europe/Lisbon')} · NYC ${f('America/New_York')} · TYO ${f('Asia/Tokyo')}`; sub.textContent='Synchronized live desk readout'; };
+        t(); wTimer=setInterval(t,1000);
+      } else if(kind==='quote'){
+        const qs=['"Clarity beats speed."','"Build once, let systems run."','"Less noise, sharper craft."','"Small daily output compounds."'];
+        let q=0; main.style.fontSize='22px'; main.textContent=qs[0]; sub.textContent='Minimalist focus affirmation';
+        btns.innerHTML='<button class="v3-btn v3-btn-ghost" id="wq1">Next Quote →</button>';
+        document.getElementById('wq1').onclick=()=>{ q=(q+1)%qs.length; main.textContent=qs[q]; };
+      } else if(kind==='count'){
+        const tgt=Date.now()+14*86400000;
+        const t=()=>{ const diff=Math.max(0,tgt-Date.now()); main.textContent=`${Math.floor(diff/86400000)}d ${Math.floor((diff%86400000)/3600000)}h ${Math.floor((diff%3600000)/60000)}m`; sub.textContent='Launch countdown timer'; };
+        t(); wTimer=setInterval(t,1000);
+      } else if(kind==='noise'){
+        let on=false; main.textContent='OFF'; sub.textContent='Pure WebAudio Brown Noise (zero MP3 needed)';
+        btns.innerHTML='<button class="v3-btn v3-btn-ghost" id="wn1">▶ Play / Stop Focus Noise</button>';
+        document.getElementById('wn1').onclick=()=>{
+          if(!on){
+            wNoiseCtx = new (window.AudioContext||window.webkitAudioContext)();
+            const buf=wNoiseCtx.createBuffer(1,wNoiseCtx.sampleRate*2,wNoiseCtx.sampleRate);
+            const d=buf.getChannelData(0); let last=0;
+            for(let i=0;i<d.length;i++){ const w=Math.random()*2-1; d[i]=(last+0.02*w)/1.02; last=d[i]; d[i]*=2.5; }
+            wNoiseSrc=wNoiseCtx.createBufferSource(); wNoiseSrc.buffer=buf; wNoiseSrc.loop=true;
+            const g=wNoiseCtx.createGain(); g.gain.value=0.18; wNoiseSrc.connect(g); g.connect(wNoiseCtx.destination); wNoiseSrc.start();
+            on=true; main.textContent='RAIN ON';
+          } else { stopW(); on=false; main.textContent='OFF'; }
+        };
+      } else if(kind==='water'){
+        let n=4; const draw=()=>{ main.textContent=`${n} / 8`; sub.textContent=`${n*250} ml hydrated today`; }; draw();
+        btns.innerHTML='<button class="v3-btn v3-btn-ghost" id="ww1">+1 Glass</button><button class="v3-btn v3-btn-ghost" id="ww2">Reset</button>';
+        document.getElementById('ww1').onclick=()=>{ n=Math.min(8,n+1); draw(); };
+        document.getElementById('ww2').onclick=()=>{ n=0; draw(); };
+      } else {
+        const t=()=>{ const d=new Date(); const pct=(((d.getHours()*3600+d.getMinutes()*60+d.getSeconds())/86400)*100).toFixed(1); main.textContent=pct+'%'; sub.textContent='of today elapsed'; };
+        t(); wTimer=setInterval(t,1000);
+      }
+    }
+    WIDGETS.forEach(([num,name], idx) => {
+      const b = document.createElement('button'); b.type='button'; b.className='dp-item'+(idx===0?' active':'');
+      b.innerHTML = `<span class="num">${num}</span><span>${name}</span>`;
+      b.onclick = () => setWidget(idx);
+      widgetList.appendChild(b);
+    });
+    setWidget(0);
+
+    // 3. LIVE EXCEL / SHEETS FORMULA PREVIEW
+    const SHEETS = [
+      ['01','Subscription Killer Audit','Monthly €','Annual (=×12)',[['Streaming App',15.99],['Unused Gym',29.00],['Duplicate AI Tool',20.00]], v=>v*12],
+      ['02','ADHD Weekly Time-Block','Minutes','Hours (=÷60)',[['Deep Sprint #1',90],['Admin Batch',45],['Creative Block',90]], v=>v/60],
+      ['03','Freelancer Invoice CRM','Fee €','Net After 15%',[['Brand Redesign',1200],['1-Page Website',450],['OBS Stream Pack',180]], v=>v*0.85],
+      ['04','50/30/20 Family Budget','Monthly €','Yearly Total',[['Housing & Bills',950],['Groceries',420],['Savings / ETF',380]], v=>v*12],
+      ['05','YouTube Content Calendar','Target Views','Est. RPM €',[['AI Tools Short',15000],['OBS Glow-Up',25000],['Model Guide Long',8000]], v=>v*0.003],
+      ['06','Gaming Backlog Tracker','Hours Left','Days (@2h/d)',[['GTA 6',48],['Elden Ring DLC',15],['Silksong',22]], v=>v/2],
+      ['07','Gym Workout & PR Log','Weight kg','4×8 Volume kg',[['Bench Press',70],['Back Squat',90],['Deadlift',80]], v=>v*32],
+      ['08','Job Hunt Pipeline','Annual €','Monthly Gross',[['Product Specialist',42000],['Digital Ops',38000],['AI Workflow Lead',48000]], v=>v/12],
+      ['09','Travel Cost Split (2p)','Total €','Per Person',[['Return Flights',320],['Boutique Hotel',560],['Food & Tours',300]], v=>v/2],
+      ['10','Side-Hustle Tax Reserve','Net Profit €','25% Tax Safe',[['Month 1',420],['Month 2',890],['Month 3',1450]], v=>v*0.25]
+    ];
+    const sheetList = document.getElementById('sheetList');
+    const sheetTbl = document.getElementById('sheetTbl');
+    function setSheet(idx){
+      const [num, name, colA, colB, rows, fn] = SHEETS[idx];
+      document.getElementById('sTitle').textContent = `${num} · ${name}`;
+      sheetList.querySelectorAll('.dp-item').forEach((el,i)=>el.classList.toggle('active', i===idx));
+      const vals = rows.map(r => r[1]);
+      function render(){
+        const sumA = vals.reduce((a,b)=>a+b, 0);
+        const sumB = vals.reduce((a,b)=>a+fn(b), 0);
+        sheetTbl.innerHTML = `<thead><tr><th>Item</th><th>${colA}</th><th>${colB}</th></tr></thead><tbody>` +
+          rows.map((r,i)=>`<tr><td>${r[0]}</td><td><input class="sheet-inp" type="number" step="any" data-si="${i}" value="${vals[i]}"></td><td><strong>${fn(vals[i]).toFixed(2)}</strong></td></tr>`).join('') +
+          `<tr class="tot"><td>TOTAL (=SUM)</td><td>${sumA.toFixed(2)}</td><td style="color:#e8c97e">${sumB.toFixed(2)}</td></tr></tbody>`;
+        sheetTbl.querySelectorAll('.sheet-inp').forEach(inp => {
+          inp.oninput = () => { vals[+inp.dataset.si] = parseFloat(inp.value)||0; render(); };
+        });
+      }
+      render();
+    }
+    SHEETS.forEach(([num,name], idx) => {
+      const b = document.createElement('button'); b.type='button'; b.className='dp-item'+(idx===0?' active':'');
+      b.innerHTML = `<span class="num">${num}</span><span>${name}</span>`;
+      b.onclick = () => setSheet(idx);
+      sheetList.appendChild(b);
+    });
+    setSheet(0);
+
+    // 4. SFX SOUNDBOARDS (LIVE WEBAUDIO)
+    const SFXS = [
+      ['01','Cinematic Transition Whooshes','whoosh'],
+      ['02','Clean UI & App Micro-Clicks','click'],
+      ['03','Stream Follow & Sub Chimes','chime'],
+      ['04','Trailer Bass Drops & Hits','bass'],
+      ['05','Cyberpunk Digital Glitches','glitch'],
+      ['06','Horror & Suspense Risers','riser'],
+      ['07','Retro Gaming Level-Up & Coins','coin'],
+      ['08','TikTok / Reels Hook Pops','click'],
+      ['09','Quiet Luxury Notification Tones','chime'],
+      ['10','Podcast Chapter Hits & Sweeps','bass']
+    ];
+    let sfxCtx = null;
+    function playSfx(kind, v){
+      sfxCtx = sfxCtx || new (window.AudioContext||window.webkitAudioContext)();
+      const now = sfxCtx.currentTime;
+      const g = sfxCtx.createGain(); g.connect(sfxCtx.destination);
+      const o = sfxCtx.createOscillator();
+      if(kind==='click'){
+        o.type='sine'; o.frequency.setValueAtTime(750+v*140, now); o.frequency.exponentialRampToValueAtTime(220, now+0.08);
+        g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.09);
+        o.connect(g); o.start(now); o.stop(now+0.1);
+      } else if(kind==='chime'){
+        o.type='triangle'; const f=440+v*65; o.frequency.setValueAtTime(f, now); o.frequency.setValueAtTime(f*1.25, now+0.08); o.frequency.setValueAtTime(f*1.5, now+0.16);
+        g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.48);
+        o.connect(g); o.start(now); o.stop(now+0.5);
+      } else if(kind==='bass'){
+        o.type='sine'; o.frequency.setValueAtTime(150+v*15, now); o.frequency.exponentialRampToValueAtTime(38, now+0.42);
+        g.gain.setValueAtTime(0.38, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.45);
+        o.connect(g); o.start(now); o.stop(now+0.48);
+      } else if(kind==='glitch'){
+        o.type='square'; o.frequency.setValueAtTime(280+v*90, now); o.frequency.setValueAtTime(840-v*50, now+0.05); o.frequency.setValueAtTime(190, now+0.11);
+        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.2);
+        o.connect(g); o.start(now); o.stop(now+0.22);
+      } else if(kind==='riser'){
+        o.type='sawtooth'; o.frequency.setValueAtTime(120, now); o.frequency.exponentialRampToValueAtTime(780+v*60, now+0.65);
+        g.gain.setValueAtTime(0.02, now); g.gain.linearRampToValueAtTime(0.18, now+0.62); g.gain.exponentialRampToValueAtTime(0.001, now+0.7);
+        o.connect(g); o.start(now); o.stop(now+0.72);
+      } else if(kind==='coin'){
+        o.type='square'; o.frequency.setValueAtTime(987+v*40, now); o.frequency.setValueAtTime(1318+v*50, now+0.08);
+        g.gain.setValueAtTime(0.14, now); g.gain.exponentialRampToValueAtTime(0.001, now+0.3);
+        o.connect(g); o.start(now); o.stop(now+0.32);
+      } else {
+        // whoosh
+        const buf=sfxCtx.createBuffer(1,sfxCtx.sampleRate*0.45,sfxCtx.sampleRate);
+        const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*Math.sin(Math.PI*i/d.length);
+        const src=sfxCtx.createBufferSource(); src.buffer=buf;
+        const flt=sfxCtx.createBiquadFilter(); flt.type='bandpass'; flt.frequency.setValueAtTime(220+v*60,now); flt.frequency.exponentialRampToValueAtTime(1600,now+0.4);
+        g.gain.setValueAtTime(0.32,now); src.connect(flt); flt.connect(g); src.start(now);
+      }
+    }
+    const sfxList = document.getElementById('sfxList'), sfxPads = document.getElementById('sfxPads');
+    function setSfx(idx){
+      const [num, name, kind] = SFXS[idx];
+      document.getElementById('xTitle').textContent = `${num} · ${name}`;
+      sfxList.querySelectorAll('.dp-item').forEach((el,i)=>el.classList.toggle('active', i===idx));
+      sfxPads.innerHTML = [1,2,3,4,5,6].map(v => `<button type="button" class="sfx-pad" data-v="${v}"><b>▶ Pad 0${v}</b><span>${kind}_0${v}.wav</span></button>`).join('');
+      sfxPads.querySelectorAll('.sfx-pad').forEach(p => {
+        p.onclick = () => {
+          p.classList.add('hit'); setTimeout(()=>p.classList.remove('hit'), 160);
+          playSfx(kind, +p.dataset.v);
+        };
+      });
+    }
+    SFXS.forEach(([num,name], idx) => {
+      const b = document.createElement('button'); b.type='button'; b.className='dp-item'+(idx===0?' active':'');
+      b.innerHTML = `<span class="num">${num}</span><span>${name}</span>`;
+      b.onclick = () => setSfx(idx);
+      sfxList.appendChild(b);
+    });
+    setSfx(0);
+
+    // 5. iOS & ANDROID ICON PACKS SIMULATOR
+    const ICONS = [
+      ['01','Pure Monochrome B&W','#171717','#f7f9fa','#3a3a3a'],
+      ['02','Angel Gold Glass','#1c1810','#e8c97e','#786234'],
+      ['03','Devil Crimson Matte','#1f0e13','#e04856','#6b1f29'],
+      ['04','Cyber Neon Wireframe','#0f172a','#38bdf8','#1d4ed8'],
+      ['05','Pastel Sakura Kawaii','#2b1c24','#f9a8d4','#9d4edd'],
+      ['06','Liquid Chrome 2035','#1e232c','#e2e8f0','#64748b'],
+      ['07','Dark Academia Parchment','#241c15','#e6d5b8','#7c6548'],
+      ['08','Tactical Carbon HUD','#141d17','#4ade80','#166534'],
+      ['09','Frosted Glassmorphism','#1d1a30','#c4b5fd','#6d28d9'],
+      ['10','Retro Terminal Amber','#1b1408','#fbbf24','#92400e']
+    ];
+    const DEMO_APPS = [['☎','Phone'],['💬','Chat'],['◎','Safari'],['◉','Cam'],['▶','YouTube'],['♪','Music'],['✉','Mail'],['📅','Cal'],['✦','ChatGPT'],['◫','Notion'],['★','Twitch'],['💳','Wallet']];
+    const iconList = document.getElementById('iconList'), piGrid = document.getElementById('piGrid'), phoneIcons = document.getElementById('phoneIcons');
+    function setIcons(idx){
+      const [num, name, bg, fg, bd] = ICONS[idx];
+      document.getElementById('iTitle').textContent = `${num} · ${name}`;
+      phoneIcons.style.setProperty('--ibg', bg); phoneIcons.style.setProperty('--ifg', fg); phoneIcons.style.setProperty('--ib', bd);
+      iconList.querySelectorAll('.dp-item').forEach((el,i)=>el.classList.toggle('active', i===idx));
+      piGrid.innerHTML = DEMO_APPS.map(([g,l])=>`<div class="pi-app"><div class="pi-sq">${g}</div><div class="pi-lbl">${l}</div></div>`).join('');
+    }
+    ICONS.forEach(([num,name,bg,fg], idx) => {
+      const b = document.createElement('button'); b.type='button'; b.className='dp-item'+(idx===0?' active':'');
+      b.innerHTML = `<span class="num">${num}</span><span class="sw" style="background:${fg}"></span><span>${name}</span>`;
+      b.onclick = () => setIcons(idx);
+      iconList.appendChild(b);
+    });
+    setIcons(0);
+  })();
+  </script>
+</body>
+</html>
