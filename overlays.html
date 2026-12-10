@@ -604,7 +604,7 @@
             <h3 style="margin:10px 0 6px;font-size:16.5px;">Girls &amp; Cozy 4-Pack</h3>
             <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Sakura Dream + Starlight Kawaii + Cozy Lo-Fi Café + Rose Gold Glam. <s style="opacity:.6">€16</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-girls">Get 4-Pack (€7) &rarr;</a>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/bundle-girls-cozy" target="_blank" rel="noopener" id="lnk-bundle-girls">Get 4-Pack (€7) &rarr;</a>
         </article>
 
         <article class="ov-bundle-card">
@@ -613,7 +613,7 @@
             <h3 style="margin:10px 0 6px;font-size:16.5px;">Pro Gamer &amp; Cyber 4-Pack</h3>
             <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Tactical Carbon FPS + Apex Mecha + Shadow Ninja + Cyberpunk 2099. <s style="opacity:.6">€19</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-gamers">Get 4-Pack (€7) &rarr;</a>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/bundle-gamer-cyber" target="_blank" rel="noopener" id="lnk-bundle-gamers">Get 4-Pack (€7) &rarr;</a>
         </article>
 
         <article class="ov-bundle-card">
@@ -622,7 +622,7 @@
             <h3 style="margin:10px 0 6px;font-size:16.5px;">Gothic &amp; Horror 4-Pack</h3>
             <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Crimson Vampire + Obsidian Witch + Eldritch Soulslike + VHS Horror. <s style="opacity:.6">€17</s> → <b style="color:#e8c97e;">€7</b></p>
           </div>
-          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-gothic">Get 4-Pack (€7) &rarr;</a>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/bundle-gothic-horror" target="_blank" rel="noopener" id="lnk-bundle-gothic">Get 4-Pack (€7) &rarr;</a>
         </article>
 
         <article class="ov-bundle-card is-season">
@@ -631,7 +631,7 @@
             <h3 style="margin:10px 0 6px;font-size:16.5px;">5 Holiday Seasons Pack</h3>
             <p style="margin:0;font-size:13px;color:#8a8b8e;line-height:1.5;">Christmas + New Year's Eve + Halloween + Valentine's + Summer Beach. <s style="opacity:.6">€22</s> → <b style="color:#e04856;">€8</b></p>
           </div>
-          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener" id="lnk-bundle-seasons">Get 5 Seasons (€8) &rarr;</a>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/bundle-seasons-5" target="_blank" rel="noopener" id="lnk-bundle-seasons">Get 5 Seasons (€8) &rarr;</a>
         </article>
       </div>
     </section>
@@ -999,13 +999,20 @@
         .then(d => {
           G50_DATA = d.games || [];
           if (g50Bundles && d.bundles) {
+            const gSlug = {
+              bundle_g_openworld_4in1: 'bundle-gta6-openworld',
+              bundle_g_fps_4in1: 'bundle-fps-pro',
+              bundle_g_rpg_4in1: 'bundle-rpg-fantasy',
+              bundle_g_anime_4in1: 'bundle-anime-creature',
+              bundle_g_horror_4in1: 'bundle-horror-coop'
+            };
             g50Bundles.innerHTML = d.bundles.map(b => `<article class="ov-bundle-card is-season">
               <div>
                 <span class="ov-bundle-pill">BUY 1, GET 3 GAMING · €${b.price}</span>
                 <h3 style="margin:10px 0 6px;font-size:15.5px;">${b.name.split('(')[0].trim()}</h3>
                 <p style="margin:0;font-size:12.5px;color:#8a8b8e;line-height:1.45;">${(b.name.match(/\(([^)]+)\)/) || ['','4 Pro Packs'])[1]}. <s style="opacity:.6">€${b.compare}</s> &rarr; <b style="color:#e8c97e;">€${b.price}</b></p>
               </div>
-              <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">Get 4-Pack (€${b.price}) &rarr;</a>
+              <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/l/${gSlug[b.id] || ''}" target="_blank" rel="noopener">Get 4-Pack (€${b.price}) &rarr;</a>
             </article>`).join('');
           }
           renderG50();
