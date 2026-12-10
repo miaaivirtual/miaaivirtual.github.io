@@ -329,8 +329,8 @@
 
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
-    const usable = Math.max(200, tracks.clientWidth - 110);
-    return { tracks, usable, offsetX: 100 };
+    const usable = Math.max(200, tracks.clientWidth - 126);
+    return { tracks, usable, offsetX: 116 };
   }
 
   function updateTimeUI() {
@@ -754,15 +754,17 @@
 
       const lbl = document.createElement('span');
       lbl.className = 'mc-track-lbl';
-      lbl.style.width = '88px'; lbl.style.left = '-94px'; lbl.style.cursor = 'grab';
+      lbl.style.width = '104px'; lbl.style.left = '-110px'; lbl.style.cursor = 'grab';
       lbl.draggable = true;
-      lbl.title = `Drag ${code} up/down to reorder layer · 👁 Hide · 🔒 Lock`;
+      lbl.title = `Drag ${code} up/down or click ▲/▼ to reorder · 👁 Hide · 🔒 Lock`;
+      lbl.addEventListener('pointerdown', ev => ev.stopPropagation());
       lbl.addEventListener('dragstart', ev => { dragTrackIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); });
       lbl.addEventListener('dragend', () => { dragTrackIdx = -1; });
-      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button><span style="font-weight:700;color:#e4e6ea;">${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up (In Front)">▲</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
+      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button><span style="font-weight:700;color:#e4e6ea;">${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up (In Front)">▲</button><button type="button" class="mc-layer-mv" data-mv="-1" title="Move Down (Behind)">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
       lbl.querySelector('[data-act="eye"]').onclick = (ev) => { ev.stopPropagation(); l.hidden = !l.hidden; renderExtraLayers(); drawFrame(S.curTime); scheduleSave(); };
       lbl.querySelector('[data-act="lock"]').onclick = (ev) => { ev.stopPropagation(); l.locked = !l.locked; renderExtraLayers(); scheduleSave(); };
       lbl.querySelector('[data-mv="1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, 1); };
+      lbl.querySelector('[data-mv="-1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, -1); };
       lbl.querySelector('.mc-layer-del').onclick = (ev) => {
         ev.stopPropagation();
         if (l.locked) { document.getElementById('tlInfo').textContent = '🔒 Unlock track before deleting!'; return; }
@@ -2007,7 +2009,7 @@
     seekTo(pct * S.duration);
   };
   mcTracks.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('.mc-vclip, .mc-sub-seg')) return;
+    if (e.target.closest('.mc-vclip, .mc-sub-seg, .mc-lseg, .mc-track-lbl, button')) return;
     scrubbing = true; S.selected = null; renderAllTimeline(); scrubAt(e.clientX);
   });
   window.addEventListener('pointermove', (e) => { if (scrubbing) scrubAt(e.clientX); });
