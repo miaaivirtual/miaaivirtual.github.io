@@ -229,6 +229,19 @@
     .mc-handle.l { left: 0; border-radius: 4px 0 0 4px; }
     .mc-handle.r { right: 0; border-radius: 0 4px 4px 0; }
     .mc-handle:hover { background: var(--gold); }
+    .mc-xbtn {
+      position: absolute; top: 3px; right: 10px; z-index: 6;
+      width: 18px; height: 18px; border-radius: 50%; border: 0;
+      background: rgba(9,9,9,.82); color: #fda4af; font-size: 12px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+      opacity: .75; transition: all .12s ease;
+    }
+    .mc-xbtn:hover { opacity: 1; background: #e04856; color: #fff; transform: scale(1.12); }
+    .mc-a1-badge {
+      position: absolute; right: 8px; top: 3px; z-index: 5;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; padding: 2px 6px;
+      border-radius: 4px; background: rgba(9,9,9,.82); color: var(--gold); pointer-events: none;
+    }
     #mcWaveCanvas { position: absolute; inset: 2px 0; width: 100%; height: 32px; pointer-events: none; }
     .mc-playhead {
       position: absolute; top: 0; bottom: 0; left: 54px; width: 2px; background: #fff;
@@ -613,8 +626,9 @@
             <span class="mc-track-lbl">T1</span>
           </div>
           <div class="mc-track" id="a1Track">
-            <span class="mc-track-lbl">A1</span>
+            <span class="mc-track-lbl" id="a1MuteBtn" title="Click to Mute / Unmute Audio" style="cursor:pointer;">🔊 A1</span>
             <canvas id="mcWaveCanvas" width="1200" height="32"></canvas>
+            <span class="mc-a1-badge" id="a1Badge">DEMO WAVE</span>
           </div>
         </div>
       </div>
@@ -655,6 +669,6 @@
     </div>
   </section>
 
-  <script src="miacut.js?v=20261210e"></script>
+  <script src="miacut.js?v=20261210f"></script>
 </body>
 </html>

@@ -31,6 +31,8 @@
     musGain: null,
     mediaDest: null,
     wavePeaks: null,
+    waveState: 'demo',
+    muted: false,
     // Multi-segment V1 clips & selection
     clips: [
       { id: 1, label: 'Scene 1 · Hook', start: 0, end: 5.0, transIn: 'none' },
@@ -169,199 +171,63 @@
   function drawTimelineWave() {
     const w = waveCanvas.width, h = waveCanvas.height;
     wctx.clearRect(0, 0, w, h);
+    const badge = document.getElementById('a1Badge');
+    if (S.waveState === 'loading') {
+      if (badge) badge.textContent = '⏳ DECODING REAL AUDIO...';
+      wctx.fillStyle = 'rgba(232,201,126,0.22)';
+      wctx.fillRect(0, h / 2 - 1, w, 2);
+      return;
+    }
     const peaks = S.wavePeaks;
     const bars = 240;
     const bw = w / bars;
+    if (badge) badge.textContent = S.waveState === 'real' ? '✓ REAL AUDIO WAVEFORM' : (S.waveState === 'live' ? '● LIVE AUDIO CAPTURE' : 'DEMO PREVIEW');
     for (let i = 0; i < bars; i++) {
-      const amp = peaks ? peaks[Math.floor((i / bars) * peaks.length)] : (0.22 + 0.62 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 0.08)));
-      const bh = Math.max(3, amp * (h - 4));
-      wctx.fillStyle = peaks ? 'rgba(232,201,126,0.78)' : 'rgba(232,201,126,0.42)';
+      let amp = 0.04;
+      if (peaks) amp = peaks[Math.floor((i / bars) * peaks.length)] || 0.03;
+      else if (S.waveState === 'demo') amp = 0.22 + 0.62 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 0.08));
+      const bh = Math.max(2, amp * (h - 4));
+      wctx.fillStyle = S.muted ? 'rgba(138,139,144,0.35)' : (peaks ? 'rgba(232,201,126,0.86)' : 'rgba(232,201,126,0.38)');
       wctx.fillRect(i * bw, (h - bh) / 2, Math.max(1.5, bw - 1.5), bh);
     }
   }
 
-  async function extractRealWaveform(url) {
+  async function extractRealWaveform(fileOrUrl) {
+    S.wavePeaks = null;
+    S.waveState = 'loading';
+    drawTimelineWave();
     try {
-      const resp = await fetch(url);
-      const ab = await resp.arrayBuffer();
+      const ab = (fileOrUrl instanceof Blob) ? await fileOrUrl.arrayBuffer() : await (await fetch(fileOrUrl)).arrayBuffer();
       const actx = new (window.AudioContext || window.webkitAudioContext)();
-      const decoded = await actx.decodeAudioData(ab);
+      const decoded = await actx.decodeAudioData(ab.slice(0));
       const ch = decoded.getChannelData(0);
+      const ch2 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : null;
       const buckets = 240;
       const step = Math.max(1, Math.floor(ch.length / buckets));
       const peaks = new Float32Array(buckets);
-      let maxP = 0.01;
+      let maxP = 0.005;
       for (let i = 0; i < buckets; i++) {
-        let m = 0;
+        let sumSq = 0, cnt = 0;
         const base = i * step;
-        for (let j = 0; j < step; j += 8) {
-          const v = Math.abs(ch[base + j] || 0);
-          if (v > m) m = v;
+        const inc = Math.max(1, Math.floor(step / 120));
+        for (let j = 0; j < step; j += inc) {
+          const s = ch2 ? (Math.abs(ch[base + j] || 0) + Math.abs(ch2[base + j] || 0)) * 0.5 : Math.abs(ch[base + j] || 0);
+          sumSq += s * s; cnt++;
         }
-        peaks[i] = m;
-        if (m > maxP) maxP = m;
+        const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+        peaks[i] = rms;
+        if (rms > maxP) maxP = rms;
       }
-      for (let i = 0; i < buckets; i++) peaks[i] /= maxP;
+      for (let i = 0; i < buckets; i++) peaks[i] = Math.min(1, peaks[i] / maxP);
       S.wavePeaks = peaks;
-      // Build 16 Drag-and-Drop Transitions Library & 10 Stackable Video FX
-  const transGrid = document.getElementById('transLibGrid');
-  TRANS_LIB.forEach(tr => {
-    const card = document.createElement('div');
-    card.className = 'mc-tr-card';
-    card.draggable = true;
-    card.innerHTML = `<span>${tr.icon}</span><span>${tr.name}</span>`;
-    card.addEventListener('dragstart', ev => {
-      ev.dataTransfer.setData('text/miacut-trans', tr.id);
-      document.getElementById('tlInfo').textContent = `Drop "${tr.name}" onto any glowing [+] cut node on V1!`;
-    });
-    card.onclick = () => {
-      pushUndo();
-      S.cutTrans = tr.id;
-      S.clips.forEach((c, idx) => { if (idx > 0) c.transIn = tr.id; });
-      document.getElementById('tlInfo').textContent = `🎞️ Applied "${tr.name}" to all V1 cuts!`;
-      renderAllTimeline(); drawFrame(S.curTime);
-    };
-    transGrid.appendChild(card);
-  });
-  document.getElementById('trDur').oninput = e => {
-    S.trDur = parseFloat(e.target.value);
-    document.getElementById('lblTrDur').textContent = S.trDur.toFixed(2) + 's';
-  };
-
-  const vfxGrid = document.getElementById('vfxGrid');
-  VFX_LIB.forEach(fx => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'mc-chip'; b.textContent = fx.name;
-    b.onclick = () => {
-      S.vfx[fx.id] = !S.vfx[fx.id];
-      b.classList.toggle('active', S.vfx[fx.id]);
-      drawFrame(S.curTime);
-    };
-    vfxGrid.appendChild(b);
-  });
-
-  // 12 One-Click Viral Templates (CapCut-Style)
-  const TPL_LIB = [
-    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
-    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
-    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
-    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
-    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
-    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
-    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
-    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
-    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
-    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
-    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
-    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
-  ];
-  const tplGrid = document.getElementById('tplGrid');
-  TPL_LIB.forEach(tpl => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-tpl-card';
-    b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
-    b.onclick = () => {
-      pushUndo();
-      setRatio(tpl.ratio);
-      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
-      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
-      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
-      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
-      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
-      renderAllTimeline(); drawFrame(S.curTime);
-    };
-    tplGrid.appendChild(b);
-  });
-
-  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
-  const STK_PRESETS = [
-    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
-    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
-    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
-    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
-    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
-    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
-    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
-    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
-    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
-    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
-  ];
-  function addSticker(text, color, bg) {
-    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
-    drawFrame(S.curTime);
-  }
-  const stkGrid = document.getElementById('stkGrid');
-  STK_PRESETS.forEach(([txt, col, bg]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
-    b.onclick = () => addSticker(txt, col, bg);
-    stkGrid.appendChild(b);
-  });
-  document.getElementById('btnAddCustomStk').onclick = () => {
-    const inp = document.getElementById('stkCustom');
-    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
-  };
-  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
-
-  // Drag stickers directly on the video canvas!
-  let dragStk = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!S.stickers.length) return;
-    const r = canvas.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-    let best = null, bestD = 0.14;
-    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
-    dragStk = best;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragStk) return;
-    const r = canvas.getBoundingClientRect();
-    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
-    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
-    drawFrame(S.curTime);
-  });
-  window.addEventListener('pointerup', () => { dragStk = null; });
-
-  // 1-Click AutoCut Dead Silences (CapCut Magic)
-  document.getElementById('btnAutoCut').onclick = () => {
-    if (!S.wavePeaks) {
-      document.getElementById('tlInfo').textContent = '⚠️ Load a real video first so MIACUT can detect silent pauses!';
-      return;
+      S.waveState = 'real';
+      try { actx.close(); } catch (e) {}
+      drawTimelineWave();
+    } catch (e) {
+      S.wavePeaks = new Float32Array(240);
+      S.waveState = 'live';
+      drawTimelineWave();
     }
-    pushUndo();
-    const n = S.wavePeaks.length, secPerBucket = S.duration / n, thresh = 0.12;
-    const segs = []; let inSeg = false, sStart = 0;
-    for (let i = 0; i < n; i++) {
-      const loud = S.wavePeaks[i] >= thresh;
-      if (loud && !inSeg) { inSeg = true; sStart = Math.max(0, i * secPerBucket - 0.12); }
-      else if (!loud && inSeg) {
-        const sEnd = Math.min(S.duration, i * secPerBucket + 0.12);
-        if (sEnd - sStart >= 0.45) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +sEnd.toFixed(2), transIn: 'none' });
-        inSeg = false;
-      }
-    }
-    if (inSeg) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +S.duration.toFixed(2), transIn: 'none' });
-    if (segs.length) {
-      S.clips = segs;
-      document.getElementById('tlInfo').textContent = `✂️ AutoCut kept ${segs.length} active audio segments & removed silent pauses!`;
-      renderAllTimeline(); seekTo(segs[0].start);
-    } else {
-      document.getElementById('tlInfo').textContent = '✓ Audio is already continuous — no silent gaps found!';
-    }
-  };
-
-  // Studio Voice Enhancer Toggle
-  document.getElementById('chkVoicePro').onchange = (e) => {
-    S.voicePro = e.target.checked;
-    if (S.vidGain && S.hpNode && S.analyser) {
-      try {
-        S.vidGain.disconnect();
-        if (S.voicePro) S.vidGain.connect(S.hpNode);
-        else S.vidGain.connect(S.analyser);
-      } catch (err) {}
-    }
-  };
-
-  drawTimelineWave();
-    } catch (e) {}
   }
 
   /* ============================================================================
@@ -452,7 +318,18 @@
       const w = Math.max(1.5, ((c.end - c.start) / Math.max(0.1, S.duration)) * 100);
       el.style.left = l + '%';
       el.style.width = w + '%';
-      el.innerHTML = `<div class="mc-handle l"></div><span>${c.label} (${(c.end - c.start).toFixed(1)}s)</span><div class="mc-handle r"></div>`;
+      el.innerHTML = `<div class="mc-handle l"></div><span>${c.label} (${(c.end - c.start).toFixed(1)}s)</span>${S.clips.length > 1 ? '<button type="button" class="mc-xbtn" title="Delete clip segment">×</button>' : ''}<div class="mc-handle r"></div>`;
+      const xb = el.querySelector('.mc-xbtn');
+      if (xb) {
+        xb.addEventListener('pointerdown', ev => ev.stopPropagation());
+        xb.addEventListener('click', ev => {
+          ev.stopPropagation();
+          if (S.clips.length <= 1) return;
+          pushUndo(); S.clips.splice(idx, 1); S.selected = null;
+          document.getElementById('tlInfo').textContent = '🗑 Removed clip directly from timeline!';
+          renderAllTimeline(); drawFrame(S.curTime);
+        });
+      }
       attachDragResize(el, c, 'clip', idx, 0.3);
       v1.appendChild(el);
 
@@ -506,7 +383,14 @@
       const w = Math.max(2, ((c.end - c.start) / Math.max(0.1, S.duration)) * 100);
       el.style.left = l + '%';
       el.style.width = w + '%';
-      el.innerHTML = `<div class="mc-handle l"></div><span>${c.text.replace(/</g, '&lt;')}</span><div class="mc-handle r"></div>`;
+      el.innerHTML = `<div class="mc-handle l"></div><span>${c.text.replace(/</g, '&lt;')}</span><button type="button" class="mc-xbtn" title="Delete caption">×</button><div class="mc-handle r"></div>`;
+      const xb = el.querySelector('.mc-xbtn');
+      xb.addEventListener('pointerdown', ev => ev.stopPropagation());
+      xb.addEventListener('click', ev => {
+        ev.stopPropagation();
+        pushUndo(); S.cues.splice(idx, 1); S.selected = null;
+        renderAllTimeline(); renderCueEditor(); drawFrame(S.curTime);
+      });
       el.title = 'Drag to move · Drag edges to resize · Double-click to edit text';
       el.ondblclick = (ev) => {
         ev.stopPropagation();
@@ -920,6 +804,12 @@
       } else if (Math.abs(valid - S.curTime) > 0.08) {
         seekTo(valid);
       }
+      if (S.analyser && S.waveState === 'live' && S.wavePeaks) {
+        S.analyser.getByteFrequencyData(S.freqData);
+        const avg = S.freqData.reduce((a, b) => a + b, 0) / (S.freqData.length * 255);
+        const bi = Math.min(S.wavePeaks.length - 1, Math.floor((S.curTime / Math.max(0.1, S.duration)) * S.wavePeaks.length));
+        if (avg > S.wavePeaks[bi]) { S.wavePeaks[bi] = avg; drawTimelineWave(); }
+      }
       updateTimeUI();
       drawFrame(S.curTime);
     }
@@ -949,7 +839,7 @@
         S.vidGain = S.audioCtx.createGain();
         S.videoSrcNode.connect(S.vidGain); S.vidGain.connect(S.analyser);
       } catch (e) {}
-      extractRealWaveform(url);
+      extractRealWaveform(file);
       renderAllTimeline();
       seekTo(0);
     };
@@ -968,7 +858,7 @@
       S.musGain.gain.value = (parseFloat(document.getElementById('volMus').value) || 30) / 100;
       S.musicSrcNode.connect(S.musGain); S.musGain.connect(S.analyser);
     } catch (e) {}
-    if (!S.wavePeaks) extractRealWaveform(url);
+    if (!S.wavePeaks || S.waveState !== 'real') extractRealWaveform(file);
   }
 
   /* AI CUTOUT STUDIO */
@@ -1265,125 +1155,6 @@
   });
 
   // 12 One-Click Viral Templates (CapCut-Style)
-  const TPL_LIB = [
-    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
-    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
-    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
-    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
-    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
-    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
-    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
-    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
-    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
-    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
-    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
-    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
-  ];
-  const tplGrid = document.getElementById('tplGrid');
-  TPL_LIB.forEach(tpl => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-tpl-card';
-    b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
-    b.onclick = () => {
-      pushUndo();
-      setRatio(tpl.ratio);
-      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
-      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
-      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
-      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
-      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
-      renderAllTimeline(); drawFrame(S.curTime);
-    };
-    tplGrid.appendChild(b);
-  });
-
-  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
-  const STK_PRESETS = [
-    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
-    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
-    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
-    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
-    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
-    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
-    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
-    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
-    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
-    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
-  ];
-  function addSticker(text, color, bg) {
-    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
-    drawFrame(S.curTime);
-  }
-  const stkGrid = document.getElementById('stkGrid');
-  STK_PRESETS.forEach(([txt, col, bg]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
-    b.onclick = () => addSticker(txt, col, bg);
-    stkGrid.appendChild(b);
-  });
-  document.getElementById('btnAddCustomStk').onclick = () => {
-    const inp = document.getElementById('stkCustom');
-    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
-  };
-  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
-
-  // Drag stickers directly on the video canvas!
-  let dragStk = null;
-  canvas.addEventListener('pointerdown', (e) => {
-    if (!S.stickers.length) return;
-    const r = canvas.getBoundingClientRect();
-    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-    let best = null, bestD = 0.14;
-    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
-    dragStk = best;
-  });
-  window.addEventListener('pointermove', (e) => {
-    if (!dragStk) return;
-    const r = canvas.getBoundingClientRect();
-    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
-    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
-    drawFrame(S.curTime);
-  });
-  window.addEventListener('pointerup', () => { dragStk = null; });
-
-  // 1-Click AutoCut Dead Silences (CapCut Magic)
-  document.getElementById('btnAutoCut').onclick = () => {
-    if (!S.wavePeaks) {
-      document.getElementById('tlInfo').textContent = '⚠️ Load a real video first so MIACUT can detect silent pauses!';
-      return;
-    }
-    pushUndo();
-    const n = S.wavePeaks.length, secPerBucket = S.duration / n, thresh = 0.12;
-    const segs = []; let inSeg = false, sStart = 0;
-    for (let i = 0; i < n; i++) {
-      const loud = S.wavePeaks[i] >= thresh;
-      if (loud && !inSeg) { inSeg = true; sStart = Math.max(0, i * secPerBucket - 0.12); }
-      else if (!loud && inSeg) {
-        const sEnd = Math.min(S.duration, i * secPerBucket + 0.12);
-        if (sEnd - sStart >= 0.45) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +sEnd.toFixed(2), transIn: 'none' });
-        inSeg = false;
-      }
-    }
-    if (inSeg) segs.push({ id: S.nextClipId++, label: `Active #${segs.length + 1}`, start: +sStart.toFixed(2), end: +S.duration.toFixed(2), transIn: 'none' });
-    if (segs.length) {
-      S.clips = segs;
-      document.getElementById('tlInfo').textContent = `✂️ AutoCut kept ${segs.length} active audio segments & removed silent pauses!`;
-      renderAllTimeline(); seekTo(segs[0].start);
-    } else {
-      document.getElementById('tlInfo').textContent = '✓ Audio is already continuous — no silent gaps found!';
-    }
-  };
-
-  // Studio Voice Enhancer Toggle
-  document.getElementById('chkVoicePro').onchange = (e) => {
-    S.voicePro = e.target.checked;
-    if (S.vidGain && S.hpNode && S.analyser) {
-      try {
-        S.vidGain.disconnect();
-        if (S.voicePro) S.vidGain.connect(S.hpNode);
-        else S.vidGain.connect(S.analyser);
-      } catch (err) {}
-    }
-  };
-
   drawTimelineWave(); renderAllTimeline(); seekTo(0); togglePlay(true);
   };
   document.getElementById('trimIn').oninput = e => { S.trimIn = Math.min(S.trimOut - 0.5, parseFloat(e.target.value)); document.getElementById('lblTrimIn').textContent = S.trimIn.toFixed(1) + 's'; if (S.clips[0]) { S.clips[0].start = S.trimIn; renderAllTimeline(); } };
@@ -1626,6 +1397,16 @@
         else S.vidGain.connect(S.analyser);
       } catch (err) {}
     }
+  };
+
+  const a1Mute = document.getElementById('a1MuteBtn');
+  if (a1Mute) a1Mute.onclick = (e) => {
+    e.stopPropagation();
+    S.muted = !S.muted;
+    a1Mute.textContent = S.muted ? '🔇 A1' : '🔊 A1';
+    if (S.vidGain) S.vidGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volVid').value) || 100) / 100;
+    if (S.musGain) S.musGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volMus').value) || 30) / 100;
+    drawTimelineWave();
   };
 
   drawTimelineWave();
