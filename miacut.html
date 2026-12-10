@@ -613,14 +613,19 @@
         <div class="mc-grid2" id="vfxGrid"></div>
       </section>
 
-      <!-- 5. AUDIO MIXER & SILENCE DETECTOR -->
+      <!-- 5. AUDIO LIBRARY (ROYALTY-FREE SFX & BEATS) + MIXER -->
       <section class="mc-pane" id="pane-audio">
-        <div class="mc-sec-title">05 · Audio Mixer &amp; Music Track</div>
-        <div class="mc-drop" id="dropMusic">
+        <div class="mc-sec-title">05 · Royalty-Free SFX &amp; Beats Library</div>
+        <p style="font-size:11px;color:var(--muted);margin-bottom:8px;line-height:1.4;">
+          Preview any sound (<strong>▶</strong>) or click <strong>+ Add</strong> to drop a real WAV clip with waveform onto your timeline at the playhead.
+        </p>
+        <div id="sfxLibList" style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;"></div>
+
+        <div class="mc-sec-title">Custom Music &amp; Voice Mixer</div>
+        <div class="mc-drop" id="dropMusic" style="padding:12px;">
           <input type="file" id="inpMusic" accept="audio/*" hidden />
-          <div style="font-size:22px;margin-bottom:4px;">🎵</div>
-          <strong style="font-size:12.5px;">Add Background Music (MP3 / WAV)</strong>
-          <div style="font-size:11px;color:var(--muted);margin-top:2px;" id="musicName">No music track loaded</div>
+          <strong style="font-size:12px;">🎵 Import Own MP3 / WAV</strong>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;" id="musicName">No custom music loaded</div>
         </div>
         <div class="mc-card">
           <div class="mc-field"><label><span>Video Audio Volume</span><strong id="lblVolVid">100%</strong></label><input type="range" id="volVid" min="0" max="150" value="100" /></div>
@@ -911,6 +916,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210v10"></script>
+  <script src="miacut.js?v=20261210v11"></script>
 </body>
 </html>

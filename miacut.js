@@ -2557,6 +2557,117 @@
   document.getElementById('chkWaveBar').onchange = e => { S.waveBar = e.target.checked; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('waveStyle').onchange = e => { S.waveStyle = e.target.value; drawFrame(S.curTime); scheduleSave(); };
 
+  // Built-In Royalty-Free SFX & Beats Studio Generator (100% Real Synthesized PCM WAV + Peaks!)
+  function encodeWavBlob(samples, sr) {
+    const buf = new ArrayBuffer(44 + samples.length * 2);
+    const v = new DataView(buf);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); v.setUint32(4, 36 + samples.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+    ws(36, 'data'); v.setUint32(40, samples.length * 2, true);
+    for (let i = 0; i < samples.length; i++) {
+      const s = Math.max(-1, Math.min(1, samples[i]));
+      v.setInt16(44 + i * 2, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+    }
+    return new Blob([buf], { type: 'audio/wav' });
+  }
+  function synthSfxAsset(id, dur) {
+    const sr = 24000, n = Math.floor(sr * dur), out = new Float32Array(n);
+    let lp = 0;
+    for (let i = 0; i < n; i++) {
+      const t = i / sr, p = t / dur;
+      let val = 0;
+      if (id === 'boom') {
+        const f = 140 * Math.pow(0.22, p) + 32;
+        val = (Math.sin(2 * Math.PI * f * t) + 0.35 * Math.sin(2 * Math.PI * f * 2 * t)) * Math.exp(-p * 4.5);
+      } else if (id === 'whoosh') {
+        const noise = Math.random() * 2 - 1;
+        const env = Math.sin(Math.PI * p);
+        lp += (noise - lp) * (0.04 + 0.32 * env);
+        val = lp * env * 1.4;
+      } else if (id === 'glitch') {
+        const step = Math.floor(t * 28);
+        const f = 180 + ((step * 173) % 920);
+        val = (Math.sign(Math.sin(2 * Math.PI * f * t)) * 0.45 + (Math.random() * 0.3 - 0.15)) * (1 - p);
+      } else if (id === 'pop') {
+        const f = 520 + 680 * Math.exp(-p * 8);
+        val = (Math.sin(2 * Math.PI * f * t) + 0.4 * Math.sin(2 * Math.PI * f * 1.5 * t)) * Math.exp(-p * 6.5);
+      } else if (id === 'alert') {
+        const f = (Math.floor(t * 6) % 2 === 0) ? 880 : 660;
+        val = Math.sin(2 * Math.PI * f * t) * 0.65 * Math.sin(Math.PI * ((t * 6) % 1));
+      } else if (id === 'shutter') {
+        const env = (t < 0.04 ? Math.exp(-t * 90) : (t > 0.09 && t < 0.16 ? Math.exp(-(t - 0.09) * 80) : 0));
+        val = (Math.random() * 2 - 1) * env * 0.9;
+      } else if (id === 'lofi') {
+        const chords = [[220, 261.6, 329.6, 392], [174.6, 220, 261.6, 329.6], [196, 246.9, 293.7, 349.2], [164.8, 196, 246.9, 329.6]];
+        const ch = chords[Math.floor(t / 1.5) % chords.length];
+        const env = Math.min(1, ((t % 1.5) / 0.15)) * Math.exp(-((t % 1.5) * 0.8));
+        ch.forEach(f => { val += Math.sin(2 * Math.PI * f * t) * 0.18; });
+        val *= env;
+      } else if (id === 'trap') {
+        const bt = t % 0.5;
+        const kick = Math.sin(2 * Math.PI * (120 * Math.exp(-bt * 18) + 42) * bt) * Math.exp(-bt * 9);
+        const hat = ((t % 0.125) < 0.03) ? (Math.random() * 2 - 1) * Math.exp(-(t % 0.125) * 110) * 0.28 : 0;
+        val = kick * 0.72 + hat;
+      } else if (id === 'piano') {
+        const notes = [261.6, 329.6, 392, 523.3, 493.9, 392, 329.6, 293.7];
+        const nt = t % 0.5, f = notes[Math.floor(t / 0.5) % notes.length];
+        val = (Math.sin(2 * Math.PI * f * nt) + 0.3 * Math.sin(2 * Math.PI * f * 2 * nt)) * Math.exp(-nt * 4.2) * 0.6;
+      } else if (id === 'rain') {
+        const noise = Math.random() * 2 - 1;
+        lp += (noise - lp) * 0.12;
+        val = lp * 0.55 * Math.min(1, t * 4, (dur - t) * 4);
+      }
+      out[i] = val;
+    }
+    const buckets = Math.max(80, Math.round(dur * 30)), blk = Math.max(1, Math.floor(n / buckets)), peaks = new Float32Array(buckets);
+    let mx = 0.001;
+    for (let i = 0; i < buckets; i++) {
+      let s = 0; for (let j = 0; j < blk && i * blk + j < n; j += 4) s += out[i * blk + j] * out[i * blk + j];
+      peaks[i] = Math.sqrt(s / Math.max(1, blk / 4)); if (peaks[i] > mx) mx = peaks[i];
+    }
+    for (let i = 0; i < buckets; i++) peaks[i] = Math.min(1, peaks[i] / mx);
+    return { url: URL.createObjectURL(encodeWavBlob(out, sr)), peaks, dur };
+  }
+  const SFX_CATALOG = [
+    { id: 'boom', name: '💥 Cinematic Boom', dur: 1.4, cat: 'SFX' },
+    { id: 'whoosh', name: '💨 Fast Whoosh', dur: 0.6, cat: 'SFX' },
+    { id: 'glitch', name: '⚡ Glitch Zap', dur: 0.45, cat: 'SFX' },
+    { id: 'pop', name: '🔔 Viral Pop Ding', dur: 0.7, cat: 'SFX' },
+    { id: 'alert', name: '🚨 Breaking Alert', dur: 1.0, cat: 'SFX' },
+    { id: 'shutter', name: '📸 Camera Shutter', dur: 0.25, cat: 'SFX' },
+    { id: 'lofi', name: '🌙 Lo-Fi Midnight Pad', dur: 6.0, cat: 'BEAT' },
+    { id: 'trap', name: '🔥 Trap 808 Groove', dur: 6.0, cat: 'BEAT' },
+    { id: 'piano', name: '✨ Luxury Quiet Piano', dur: 6.0, cat: 'BEAT' },
+    { id: 'rain', name: '🌧️ Studio Rain Ambience', dur: 6.0, cat: 'LOOP' }
+  ];
+  const sfxCache = {};
+  const getSfx = (item) => sfxCache[item.id] || (sfxCache[item.id] = synthSfxAsset(item.id, item.dur));
+  const sfxBox = document.getElementById('sfxLibList');
+  if (sfxBox) {
+    SFX_CATALOG.forEach(item => {
+      const row = document.createElement('div');
+      row.className = 'mc-bin-item';
+      row.innerHTML = `<div class="meta"><b>${item.name}</b><span>${item.cat} · ${item.dur.toFixed(1)}s · WAV</span></div><div class="mc-bin-act"><button type="button" class="prv" title="Preview Sound">▶</button><button type="button" class="add" title="Add to Audio Track at Playhead">+ Add</button></div>`;
+      row.querySelector('.prv').onclick = () => {
+        const asset = getSfx(item);
+        const a = new Audio(asset.url); a.play().catch(() => {});
+      };
+      row.querySelector('.add').onclick = () => {
+        const asset = getSfx(item);
+        ensureAudio();
+        const a = document.createElement('audio'); a.src = asset.url; a.preload = 'auto';
+        try { const src = S.audioCtx.createMediaElementSource(a); src.connect(S.analyser); } catch (e) {}
+        const s = +Math.max(0, S.curTime).toFixed(2);
+        S.layers.push({ id: S.nextLayerId++, type: 'audio', label: item.name, mediaEl: a, peaks: asset.peaks, srcDur: asset.dur, srcOffset: 0, start: s, end: +(s + asset.dur).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+        renderAllTimeline();
+        document.getElementById('tlInfo').textContent = `🎵 Added "${item.name}" to Audio Track at ${fmtTc(s)}!`;
+      };
+      sfxBox.appendChild(row);
+    });
+  }
+
   document.getElementById('ovTopText').oninput = e => { S.topText = e.target.value; drawFrame(S.curTime); };
   document.getElementById('ovHandle').oninput = e => { S.handle = e.target.value; drawFrame(S.curTime); };
   document.getElementById('chkProgBar').onchange = e => { S.progBar = e.target.checked; drawFrame(S.curTime); };
