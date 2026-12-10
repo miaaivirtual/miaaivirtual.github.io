@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contract &amp; Fine-Print Red-Flag Shield (100% Offline) · MIA FUTURE</title>
+  <meta name="description" content="Paste any rental agreement, gym contract, telecom terms, or job offer (100% offline in your browser) to instantly spot hidden auto-renewals, lock-in penalties &amp; traps." />
+  <link rel="canonical" href="https://miafuture.com/contract-shield.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261210e" />
+  <style>
+    .cs-box { padding: 28px; border-radius: 16px; background: #0f0f10; border: 1px solid rgba(247,249,250,.14); margin-top: 18px; }
+    .cs-h1 { margin: 10px 0; font-size: clamp(26px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .cs-h1 em { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 400; color: #e04856; }
+    .cs-ta { width: 100%; min-height: 170px; margin-top: 16px; padding: 16px; border-radius: 12px; background: #090909; border: 1px solid rgba(247,249,250,.18); color: #f7f9fa; font-family: inherit; font-size: 14px; line-height: 1.55; resize: vertical; }
+    .cs-res { margin-top: 20px; display: none; }
+    .cs-res.show { display: block; }
+    .cs-score { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 20px; border-radius: 12px; background: #090909; border: 1px solid rgba(224,72,86,.45); }
+    .cs-flag { margin-top: 10px; padding: 14px 16px; border-radius: 12px; background: #090909; border-left: 3px solid #e04856; }
+    .cs-flag.med { border-left-color: #e8c97e; }
+    .cs-flag b { color: #f7f9fa; font-size: 14px; display: block; margin-bottom: 4px; }
+    .cs-flag p { margin: 0; font-size: 13px; color: #b6b8bc; }
+    .cs-mail { margin-top: 16px; padding: 16px; border-radius: 12px; background: #121214; border: 1px solid rgba(247,249,250,.14); font-family: 'JetBrains Mono', monospace; font-size: 12.5px; white-space: pre-wrap; color: #e2e4e7; }
+  </style>
+  <link rel="stylesheet" href="mia-theme.css?v=20261210f" />
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html"><img src="assets/mia-avatar.jpg" alt="MIA FUTURE" /><span>MIA FUTURE</span></a>
+      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
+        <a href="index.html" data-nav-id="home">Home</a>
+        <a href="scam-shield.html" data-nav-id="protect">Protect</a>
+        <a href="academy.html" data-nav-id="learn">Learn</a>
+        <a class="active" href="apps.html" data-nav-id="tools">Tools</a>
+        <a href="kits.html" data-nav-id="vault">Vault</a>
+        <a href="community.html" data-nav-id="community">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <nav class="v3-vault-nav" aria-label="Tools Hub">
+      <a href="apps.html">← All Tools</a>
+      <a href="ai-router.html">🧠 AI Model Router</a>
+      <a href="photo-privacy.html">📍 Photo GPS Stripper</a>
+      <a href="thumb-lab.html">🎬 Thumbnail Lab</a>
+      <a class="active" href="contract-shield.html">📄 Contract Shield</a>
+      <a href="money-xray.html">💸 Money X-Ray</a>
+    </nav>
+
+    <section class="cs-box">
+      <div class="v3-kicker">100% OFFLINE FINE-PRINT SCANNER · EN &amp; PT-PT · ZERO DATA UPLOAD</div>
+      <h1 class="cs-h1">Contract &amp; <em>Fine-Print</em> Red-Flag Shield</h1>
+      <p class="v3-sub">Paste any rental, gym, telecom, freelance, or employment text below. Our local scanner flags hidden lock-ins, automatic renewals, and one-sided penalty traps — and drafts a polite pushback email.</p>
+
+      <textarea class="cs-ta" id="csInput" placeholder="Paste contract clauses here (EN or PT-PT)..."></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;">
+        <button type="button" class="v3-btn v3-btn-primary" id="btnScan">🔍 Scan Fine Print (Offline)</button>
+        <button type="button" class="v3-btn v3-btn-ghost" id="btnSample">Load Sample Tricky Contract</button>
+      </div>
+
+      <div class="cs-res" id="csRes">
+        <div class="cs-score">
+          <div><span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#8a8b8e;">FINE-PRINT RISK LEVEL</span><div style="font-size:26px;font-weight:700;" id="csRiskLabel">—</div></div>
+          <div style="font-size:13px;color:#c4c6ca;" id="csCount"></div>
+        </div>
+        <div id="csFlags"></div>
+        <div style="margin-top:18px;display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#e8c97e;">POLITE NEGOTIATION EMAIL DRAFT</span>
+          <button type="button" class="v3-btn v3-btn-ghost" style="padding:6px 14px;font-size:12px;" id="btnCopyMail">Copy Email</button>
+        </div>
+        <div class="cs-mail" id="csMail"></div>
+        <p style="font-size:11.5px;color:#8a8b8e;margin-top:10px;">Educational checklist tool — not formal legal advice. Always consult a qualified lawyer for major agreements.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="footer-links"><a href="index.html">Home</a><a href="scam-shield.html">Scam Shield</a><a href="apps.html">All Tools</a><a href="privacy.html">Privacy</a></div>
+    <p>© 2026 MIA FUTURE · miafuture.com · 100% Private Local Browser Tools</p>
+  </footer>
+  <script src="v3-i18n.js?v=20261210e"></script>
+  <script>
+  (function(){
+    const RULES = [
+      { re:/auto[- ]?renew|renova[çc][ãa]o autom[áa]tica|tacit renewal|renova-se automaticamente/i, sev:'high', title:'Automatic Renewal Trap / Renovação Automática', tip:'You can get locked into another full year if you miss a narrow cancellation window. Request written opt-in renewal or a 30-day email reminder.' },
+      { re:/fideliza[çc][ãa]o|lock[- ]?in|minimum term|per[íi]odo m[íi]nimo|early termination fee|penaliza[çc][ãa]o por rescis[ãa]o/i, sev:'high', title:'Lock-In Period & Early Exit Penalty / Fidelização', tip:'Check the exact exit fee formula. In Portugal/EU, penalties must be proportional to the real benefit received — ask for the exact € cap.' },
+      { re:/non[- ]?compete|n[ãa]o concorr[êe]ncia|exclusiv(ity|idade)/i, sev:'high', title:'Non-Compete or Exclusivity Clause / Exclusividade', tip:'Could block you from working with other clients or jobs after leaving. Ask to limit it to named direct competitors or remove it if unpaid.' },
+      { re:/perpetu(al|ity|a)|irrevocab(le|vel)|worldwide royalty[- ]?free|ced[êe]ncia total de direitos/i, sev:'high', title:'Perpetual / Irrevocable Rights Transfer', tip:'You are giving away ownership forever with zero extra pay. Make sure this matches the fee you are receiving.' },
+      { re:/unilateral|alterar os pre[çc]os sem aviso|change fees at any time|sole discretion/i, sev:'med', title:'Unilateral Changes / Alteração Unilateral', tip:'Allows the other side to raise prices or change rules at will. Ask for 30 days advance notice + penalty-free right to cancel.' },
+      { re:/indemnif|hold harmless|responsabilidade ilimitada|unlimited liability/i, sev:'high', title:'Broad Indemnification / Unlimited Liability', tip:'Never accept uncapped financial liability. Request a liability cap equal to fees paid in the last 3–12 months.' },
+      { re:/arbitration|arbitragem obrigat[óo]ria|waive.*class action/i, sev:'med', title:'Mandatory Private Arbitration', tip:'Restricts your right to go to normal consumer courts. Verify what jurisdiction and costs apply.' },
+      { re:/non[- ]?refundable|n[ãa]o reembols[áa]vel|sem direito a reembolso|cau[çc][ãa]o n[ãa]o devolvida/i, sev:'med', title:'Non-Refundable Deposit / Caução', tip:'Clarify objective written conditions under which your deposit MUST be returned (e.g., within 15–30 days).' },
+      { re:/60 days|90 days|60 dias|90 dias|aviso pr[ée]vio/i, sev:'med', title:'Long Cancellation Notice Window (60–90 Days)', tip:'Set a calendar reminder 100 days before the end date, or ask to reduce notice to 30 days.' }
+    ];
+    function scan(){
+      const txt = document.getElementById('csInput').value.trim();
+      if (!txt) return;
+      const hits = RULES.filter(r => r.re.test(txt));
+      const score = Math.min(100, hits.reduce((a,h)=>a+(h.sev==='high'?28:15), 0));
+      const box = document.getElementById('csRes'); box.classList.add('show');
+      const lbl = document.getElementById('csRiskLabel');
+      lbl.textContent = score >= 50 ? `HIGH RISK (${score}/100)` : (score > 0 ? `MEDIUM CAUTION (${score}/100)` : `LOW RISK (0 flags)`);
+      lbl.style.color = score >= 50 ? '#e04856' : (score > 0 ? '#e8c97e' : '#4ade80');
+      document.getElementById('csCount').textContent = `${hits.length} red-flag pattern(s) detected locally`;
+      document.getElementById('csFlags').innerHTML = hits.length
+        ? hits.map(h => `<div class="cs-flag ${h.sev==='med'?'med':''}"><b>${h.sev==='high'?'🚨':'⚠️'} ${h.title}</b><p>${h.tip}</p></div>`).join('')
+        : `<div class="cs-flag med" style="border-left-color:#4ade80;"><b>✓ No common trap phrases matched</b><p>Still read payment dates, total cost, and cancellation steps carefully before signing.</p></div>`;
+      const pts = hits.map((h,i)=>`${i+1}. ${h.title} — could we clarify or soften this clause?`).join('\n');
+      document.getElementById('csMail').textContent = hits.length
+        ? `Hi,\n\nThank you for sending the agreement. Before signing, could we quickly clarify ${hits.length} standard point(s)?\n\n${pts}\n\nOnce confirmed in writing, I'm happy to sign right away.\n\nBest regards,`
+        : `Hi,\n\nThanks for sending the agreement. Everything looks clear — could you just confirm the exact cancellation notice period and total final cost in writing?\n\nBest regards,`;
+    }
+    document.getElementById('btnScan').onclick = scan;
+    document.getElementById('btnSample').onclick = () => {
+      document.getElementById('csInput').value = 'Este contrato tem fidelização mínima de 24 meses com renovação automática anual salvo aviso prévio de 90 dias. A empresa reserva-se o direito unilateral de alterar os preços. Em caso de rescisão antecipada aplica-se penalização por rescisão e caução não reembolsável.';
+      scan();
+    };
+    document.getElementById('btnCopyMail').onclick = () => {
+      navigator.clipboard.writeText(document.getElementById('csMail').textContent);
+      const b = document.getElementById('btnCopyMail'); b.textContent = '✓ Copied!';
+      setTimeout(()=>b.textContent='Copy Email', 1600);
+    };
+  })();
+  </script>
+</body>
+</html>

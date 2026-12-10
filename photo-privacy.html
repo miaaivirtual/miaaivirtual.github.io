@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Photo GPS &amp; EXIF Privacy Stripper (100% Offline) · MIA FUTURE</title>
+  <meta name="description" content="See hidden GPS coordinates, phone model &amp; timestamp inside any photo — and strip 100% of metadata locally in your browser before posting to OLX, Vinted, WhatsApp, or social media." />
+  <link rel="canonical" href="https://miafuture.com/photo-privacy.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261210e" />
+  <style>
+    .pp-box { padding: 28px; border-radius: 16px; background: #0f0f10; border: 1px solid rgba(247,249,250,.14); margin-top: 18px; }
+    .pp-h1 { margin: 10px 0; font-size: clamp(26px, 3.6vw, 42px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .pp-h1 em { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 400; color: #e04856; }
+    .pp-drop { margin-top: 20px; padding: 38px 20px; border-radius: 14px; border: 2px dashed rgba(232,201,126,.4); background: #090909; text-align: center; cursor: pointer; transition: all .16s ease; }
+    .pp-drop:hover, .pp-drop.over { border-color: #e8c97e; background: rgba(232,201,126,.06); }
+    .pp-res { display: none; margin-top: 22px; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+    .pp-res.show { display: grid; }
+    @media (max-width: 780px) { .pp-res { grid-template-columns: 1fr; } }
+    .pp-preview { width: 100%; max-height: 340px; object-fit: contain; border-radius: 12px; background: #090909; border: 1px solid rgba(247,249,250,.14); }
+    .pp-meta { padding: 20px; border-radius: 14px; background: #090909; border: 1px solid rgba(247,249,250,.14); }
+    .pp-row { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid rgba(247,249,250,.08); font-size: 13px; }
+    .pp-row span { color: #8a8b8e; font-family: 'JetBrains Mono', monospace; font-size: 11.5px; }
+    .pp-alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 13px; }
+    .pp-alert.warn { background: rgba(224,72,86,.12); border: 1px solid rgba(224,72,86,.45); color: #fda4af; }
+    .pp-alert.safe { background: rgba(74,222,128,.1); border: 1px solid rgba(74,222,128,.35); color: #86efac; }
+  </style>
+  <link rel="stylesheet" href="mia-theme.css?v=20261210f" />
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html"><img src="assets/mia-avatar.jpg" alt="MIA FUTURE" /><span>MIA FUTURE</span></a>
+      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
+        <a href="index.html" data-nav-id="home">Home</a>
+        <a href="scam-shield.html" data-nav-id="protect">Protect</a>
+        <a href="academy.html" data-nav-id="learn">Learn</a>
+        <a class="active" href="apps.html" data-nav-id="tools">Tools</a>
+        <a href="kits.html" data-nav-id="vault">Vault</a>
+        <a href="community.html" data-nav-id="community">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <nav class="v3-vault-nav" aria-label="Tools Hub">
+      <a href="apps.html">← All Tools</a>
+      <a href="ai-router.html">🧠 AI Model Router</a>
+      <a class="active" href="photo-privacy.html">📍 Photo GPS Stripper</a>
+      <a href="thumb-lab.html">🎬 Thumbnail Lab</a>
+      <a href="contract-shield.html">📄 Contract Shield</a>
+      <a href="money-xray.html">💸 Money X-Ray</a>
+    </nav>
+
+    <section class="pp-box">
+      <div class="v3-kicker">100% OFFLINE BROWSER PRIVACY · ZERO UPLOAD · ZERO SERVER</div>
+      <h1 class="pp-h1">Photo <em>GPS &amp; EXIF</em> Privacy Stripper</h1>
+      <p class="v3-sub">Phone photos often hide your exact home GPS coordinates, device model, and timestamp. Drop any JPG/PNG/WebP below to inspect hidden metadata and download a 100% clean copy before posting to OLX, Vinted, or WhatsApp.</p>
+
+      <div class="pp-drop" id="dropZone">
+        <input type="file" id="fileInp" accept="image/*" hidden />
+        <div style="font-size:32px;margin-bottom:8px;">📍</div>
+        <strong style="font-size:16px;">Drop a Photo Here or Click to Select</strong>
+        <p class="v3-sub" style="margin:6px 0 0;font-size:12.5px;">Processed 100% inside your device RAM — your photo NEVER touches any server.</p>
+      </div>
+
+      <div class="pp-res" id="resBox">
+        <div>
+          <img id="prevImg" class="pp-preview" alt="Photo preview" />
+          <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="v3-btn v3-btn-primary" id="btnClean">🛡️ Strip All Metadata &amp; Download Clean JPG</button>
+          </div>
+        </div>
+        <div class="pp-meta">
+          <div id="alertBanner" class="pp-alert safe">Ready to inspect.</div>
+          <div id="metaRows"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="footer-links"><a href="index.html">Home</a><a href="scam-shield.html">Scam Shield</a><a href="apps.html">All Tools</a><a href="privacy.html">Privacy</a></div>
+    <p>© 2026 MIA FUTURE · miafuture.com · Zero-Upload Client-Side Privacy Tools</p>
+  </footer>
+  <script src="v3-i18n.js?v=20261210e"></script>
+  <script>
+  (function(){
+    const drop = document.getElementById('dropZone'), inp = document.getElementById('fileInp');
+    let curFile = null, curImgEl = null;
+
+    function parseExif(buf){
+      const view = new DataView(buf);
+      const out = { hasExif: false, make: '', model: '', date: '', gps: null };
+      if (view.byteLength < 12 || view.getUint16(0, false) !== 0xFFD8) return out;
+      let offset = 2;
+      while (offset < view.byteLength) {
+        if (view.getUint8(offset) !== 0xFF) break;
+        const marker = view.getUint8(offset + 1);
+        const len = view.getUint16(offset + 2, false);
+        if (marker === 0xE1 && view.getUint32(offset + 4, false) === 0x45786966) {
+          out.hasExif = true;
+          const tiff = offset + 10;
+          const le = view.getUint16(tiff, false) === 0x4949;
+          const firstIfd = view.getUint32(tiff + 4, le);
+          const readStr = (off, cnt) => {
+            let s = ''; for (let i = 0; i < cnt - 1 && tiff + off + i < view.byteLength; i++) s += String.fromCharCode(view.getUint8(tiff + off + i));
+            return s.replace(/\0/g, '').trim();
+          };
+          const readRat = (off) => {
+            const n = view.getUint32(tiff + off, le), d = view.getUint32(tiff + off + 4, le);
+            return d ? n / d : 0;
+          };
+          const ifd0 = tiff + firstIfd;
+          if (ifd0 + 2 <= view.byteLength) {
+            const entries = view.getUint16(ifd0, le);
+            let gpsOff = 0;
+            for (let i = 0; i < entries; i++) {
+              const e = ifd0 + 2 + i * 12;
+              if (e + 12 > view.byteLength) break;
+              const tag = view.getUint16(e, le), cnt = view.getUint32(e + 4, le), valOff = view.getUint32(e + 8, le);
+              if (tag === 0x010F) out.make = readStr(valOff, cnt);
+              if (tag === 0x0110) out.model = readStr(valOff, cnt);
+              if (tag === 0x0132) out.date = readStr(valOff, cnt);
+              if (tag === 0x8825) gpsOff = valOff;
+            }
+            if (gpsOff && tiff + gpsOff + 2 <= view.byteLength) {
+              const gStart = tiff + gpsOff, gEnt = view.getUint16(gStart, le);
+              let latRef = 'N', lonRef = 'E', lat = null, lon = null;
+              for (let i = 0; i < gEnt; i++) {
+                const e = gStart + 2 + i * 12;
+                if (e + 12 > view.byteLength) break;
+                const tag = view.getUint16(e, le), valOff = view.getUint32(e + 8, le);
+                if (tag === 1) latRef = String.fromCharCode(view.getUint8(e + 8));
+                if (tag === 3) lonRef = String.fromCharCode(view.getUint8(e + 8));
+                if (tag === 2) lat = readRat(valOff) + readRat(valOff+8)/60 + readRat(valOff+16)/3600;
+                if (tag === 4) lon = readRat(valOff) + readRat(valOff+8)/60 + readRat(valOff+16)/3600;
+              }
+              if (lat !== null && lon !== null) {
+                if (latRef === 'S') lat = -lat;
+                if (lonRef === 'W') lon = -lon;
+                out.gps = { lat: lat.toFixed(5), lon: lon.toFixed(5) };
+              }
+            }
+          }
+          break;
+        }
+        offset += 2 + len;
+      }
+      return out;
+    }
+
+    function handleFile(file){
+      if (!file) return;
+      curFile = file;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('prevImg');
+      img.src = url; curImgEl = img;
+      document.getElementById('resBox').classList.add('show');
+      const reader = new FileReader();
+      reader.onload = () => {
+        const meta = parseExif(reader.result);
+        const banner = document.getElementById('alertBanner');
+        if (meta.gps) {
+          banner.className = 'pp-alert warn';
+          banner.innerHTML = `<strong>⚠️ HIDDEN GPS LOCATION FOUND!</strong> Coordinates <code>${meta.gps.lat}, ${meta.gps.lon}</code> are embedded inside this photo. Strip before sharing!`;
+        } else if (meta.hasExif) {
+          banner.className = 'pp-alert warn';
+          banner.innerHTML = `<strong>⚠️ EXIF METADATA DETECTED:</strong> Camera/timestamp tags found. Click Strip to export a 100% clean copy.`;
+        } else {
+          banner.className = 'pp-alert safe';
+          banner.innerHTML = `<strong>✓ CLEAN PHOTO:</strong> No hidden GPS or EXIF header detected. You can still re-export clean below.`;
+        }
+        const rows = [
+          ['FILE NAME', file.name],
+          ['FILE SIZE', (file.size / 1024).toFixed(1) + ' KB'],
+          ['EXIF HEADER', meta.hasExif ? 'Present (Strip recommended)' : 'None detected'],
+          ['CAMERA MAKE', meta.make || '—'],
+          ['DEVICE MODEL', meta.model || '—'],
+          ['TIMESTAMP', meta.date || '—'],
+          ['GPS COORDS', meta.gps ? `${meta.gps.lat}, ${meta.gps.lon}` : 'None']
+        ];
+        document.getElementById('metaRows').innerHTML = rows.map(([k,v]) => `<div class="pp-row"><span>${k}</span><strong>${v}</strong></div>`).join('');
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    drop.onclick = () => inp.click();
+    inp.onchange = () => handleFile(inp.files[0]);
+    drop.ondragover = e => { e.preventDefault(); drop.classList.add('over'); };
+    drop.ondragleave = () => drop.classList.remove('over');
+    drop.ondrop = e => { e.preventDefault(); drop.classList.remove('over'); handleFile(e.dataTransfer.files[0]); };
+
+    document.getElementById('btnClean').onclick = () => {
+      if (!curImgEl || !curImgEl.naturalWidth) return;
+      const c = document.createElement('canvas');
+      c.width = curImgEl.naturalWidth; c.height = curImgEl.naturalHeight;
+      c.getContext('2d').drawImage(curImgEl, 0, 0);
+      c.toBlob(blob => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'CLEAN_' + (curFile ? curFile.name.replace(/\.[^.]+$/, '') : 'photo') + '.jpg';
+        a.click();
+      }, 'image/jpeg', 0.94);
+    };
+  })();
+  </script>
+</body>
+</html>
