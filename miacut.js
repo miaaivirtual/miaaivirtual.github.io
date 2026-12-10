@@ -72,6 +72,8 @@
     },
     canvasSel: null, // { kind: 'wave'|'cap'|'hook'|'cutout'|'sticker', idx?: number }
     stickers: [], // { text, x (0..1), y (0..1), bg, color, scale }
+    layers: [], // { id, type: 'text'|'video'|'audio', label, start, end, text?, color?, x, y, scale, mediaEl?, isImg? }
+    nextLayerId: 1,
     voicePro: false, hpNode: null, eqNode: null, compNode: null,
     // Cutout Studio
     cutOrigImg: null,
@@ -146,7 +148,9 @@
       chroma: S.chroma, chromaSens: S.chromaSens,
       topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
       waveStyle: S.waveStyle, elPos: S.elPos,
-      stickers: S.stickers, voicePro: S.voicePro
+      stickers: S.stickers, voicePro: S.voicePro,
+      layers: S.layers.map(l => ({ id: l.id, type: l.type, label: l.label, start: l.start, end: l.end, text: l.text, color: l.color, x: l.x, y: l.y, scale: l.scale })),
+      nextLayerId: S.nextLayerId
     };
   }
 
@@ -177,6 +181,8 @@
       if (Array.isArray(p.clips)) S.clips = p.clips;
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
+      if (Array.isArray(p.layers)) S.layers = p.layers.filter(l => l.type === 'text');
+      if (p.nextLayerId) S.nextLayerId = p.nextLayerId;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
       if (p.waveStyle) S.waveStyle = p.waveStyle;
       if (p.elPos) Object.assign(S.elPos, p.elPos);
@@ -218,6 +224,8 @@
       if (Array.isArray(p.clips)) S.clips = p.clips;
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
+      if (Array.isArray(p.layers)) S.layers = p.layers.filter(l => l.type === 'text');
+      if (p.nextLayerId) S.nextLayerId = p.nextLayerId;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
       if (p.waveStyle) S.waveStyle = p.waveStyle;
       if (p.elPos) Object.assign(S.elPos, p.elPos);
@@ -243,7 +251,7 @@
     togglePlay(false);
     S.mode = 'empty'; S.videoEl = null; S.musicEl = null; S.videoName = '';
     S.duration = 10; S.trimIn = 0; S.trimOut = 10; S.curTime = 0;
-    S.clips = []; S.cues = []; S.stickers = []; S.selected = null;
+    S.clips = []; S.cues = []; S.stickers = []; S.layers = []; S.selected = null;
     S.wavePeaks = null; S.waveState = 'empty'; S.pipCutout = null; S.cutResultCanvas = null;
     S.lut = 'none'; S.bri = 100; S.con = 100; S.sat = 100; S.vig = 0; S.zoom = 100;
     S.topText = ''; S.handle = ''; S.cutTrans = 'none'; S.motionFx = 'none';
@@ -317,8 +325,8 @@
 
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
-    const usable = Math.max(200, tracks.clientWidth - 64);
-    return { tracks, usable, offsetX: 54 };
+    const usable = Math.max(200, tracks.clientWidth - 74);
+    return { tracks, usable, offsetX: 64 };
   }
 
   function updateTimeUI() {
@@ -575,12 +583,56 @@
     });
   }
 
+  function renderExtraLayers() {
+    const box = document.getElementById('extraTracks');
+    if (!box) return;
+    box.innerHTML = '';
+    let vCnt = 2, tCnt = 2, aCnt = 2;
+    S.layers.forEach((l, idx) => {
+      const code = l.type === 'video' ? `V${vCnt++}` : (l.type === 'audio' ? `A${aCnt++}` : `T${tCnt++}`);
+      const row = document.createElement('div');
+      row.className = 'mc-track';
+      const lbl = document.createElement('span');
+      lbl.className = 'mc-track-lbl';
+      lbl.innerHTML = `<span>${code}</span><button type="button" class="mc-layer-del" title="Delete ${code} layer">×</button>`;
+      lbl.querySelector('.mc-layer-del').onclick = (ev) => {
+        ev.stopPropagation();
+        if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {}
+        S.layers.splice(idx, 1);
+        if (S.canvasSel && S.canvasSel.kind === 'layer' && S.canvasSel.idx === idx) S.canvasSel = null;
+        renderAllTimeline(); drawFrame(S.curTime);
+      };
+      row.appendChild(lbl);
+
+      const seg = document.createElement('div');
+      seg.className = `mc-lseg t-${l.type}`;
+      const left = (l.start / Math.max(0.1, S.duration)) * 100;
+      const width = Math.max(3, ((l.end - l.start) / Math.max(0.1, S.duration)) * 100);
+      seg.style.left = left + '%';
+      seg.style.width = width + '%';
+      const txt = l.type === 'text' ? (l.text || 'Text') : l.label;
+      seg.innerHTML = `<div class="mc-handle l"></div><span>${String(txt).replace(/</g, '&lt;')}</span><div class="mc-handle r"></div>`;
+      if (l.type === 'text') {
+        seg.title = 'Drag to move timing · Drag edges to resize · Double-click to edit text · Drag on screen to position!';
+        seg.ondblclick = (ev) => {
+          ev.stopPropagation();
+          const nt = prompt('Edit text layer:', l.text);
+          if (nt !== null) { l.text = nt; renderAllTimeline(); drawFrame(S.curTime); }
+        };
+      }
+      attachDragResize(seg, l, 'layer', idx, 0.3);
+      row.appendChild(seg);
+      box.appendChild(row);
+    });
+  }
+
   function renderAllTimeline() {
     const tracks = document.getElementById('mcTracks');
     tracks.style.width = (S.tlZoom * 100) + '%';
     renderRuler();
     renderV1Clips();
     renderTimelineSubs();
+    renderExtraLayers();
     updateTimeUI();
     scheduleSave();
   }
@@ -943,6 +995,36 @@
     drawAudioBars(t);
     drawKineticCaption(t);
 
+    // Render Extra Dynamic Multi-Layers (V2+ Video/Image PiP & T2+ Independent Text Layers!)
+    S.layers.forEach(l => {
+      if (t < l.start || t > l.end) return;
+      if (l.type === 'video' && l.mediaEl) {
+        const sc = l.scale || 1;
+        const lh = S.h * 0.34 * sc;
+        const nw = l.isImg ? (l.mediaEl.naturalWidth || 320) : (l.mediaEl.videoWidth || 320);
+        const nh = l.isImg ? (l.mediaEl.naturalHeight || 180) : (l.mediaEl.videoHeight || 180);
+        const lw = lh * (nw / Math.max(1, nh));
+        const lx = l.x * S.w - lw / 2, ly = l.y * S.h - lh / 2;
+        ctx.save();
+        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.clip();
+        if (l.isImg || l.mediaEl.readyState >= 2) ctx.drawImage(l.mediaEl, lx, ly, lw, lh);
+        ctx.restore();
+        ctx.save(); ctx.strokeStyle = 'rgba(232,201,126,0.65)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.stroke(); ctx.restore();
+      } else if (l.type === 'text' && l.text) {
+        const fs = Math.round(S.w * 0.036 * (l.scale || 1));
+        const tx = l.x * S.w, ty = l.y * S.h;
+        ctx.save();
+        ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = Math.max(3, fs * 0.12); ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
+        ctx.strokeText(l.text, tx, ty);
+        ctx.fillStyle = l.color || '#ffffff';
+        ctx.fillText(l.text, tx, ty);
+        ctx.restore();
+      }
+    });
+
     // Draggable Funny Stickers & Meme Callouts
     if (S.stickers.length) {
       S.stickers.forEach(st => {
@@ -1006,6 +1088,19 @@
     S.curTime = Math.max(0, Math.min(S.duration, t));
     if (S.videoEl) S.videoEl.currentTime = S.curTime;
     if (S.musicEl) S.musicEl.currentTime = Math.max(0, S.curTime - S.trimIn);
+    S.layers.forEach(l => {
+      if ((l.type === 'video' && !l.isImg) || l.type === 'audio') {
+        if (l.mediaEl) {
+          const lt = S.curTime - l.start;
+          if (lt >= 0 && S.curTime <= l.end) {
+            try { l.mediaEl.currentTime = lt; } catch (e) {}
+            if (S.playing) l.mediaEl.play().catch(() => {});
+          } else {
+            try { l.mediaEl.pause(); } catch (e) {}
+          }
+        }
+      }
+    });
     updateTimeUI();
     drawFrame(S.curTime);
   }
@@ -1024,6 +1119,7 @@
     } else {
       if (S.videoEl) S.videoEl.pause();
       if (S.musicEl) S.musicEl.pause();
+      S.layers.forEach(l => { if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {} });
     }
   }
 
@@ -1207,55 +1303,60 @@
 
       const langVal = (document.getElementById('whisperLang') || {}).value || 'english';
       const opts = {
-        return_timestamps: 'word',
-        chunk_length_s: 30,
+        return_timestamps: true,
+        chunk_length_s: 25,
         stride_length_s: 5,
         no_repeat_ngram_size: 3,
         repetition_penalty: 1.2
       };
       if (langVal !== 'auto') { opts.language = langVal; opts.task = 'transcribe'; }
-      st.textContent = '🧠 Transcribing exact word timestamps (16kHz synced)...';
+      st.textContent = '🧠 Transcribing exact timestamps (16kHz synced)...';
       const out = await transcriber(pcm, opts);
 
-      const rawChunks = (out && Array.isArray(out.chunks)) ? out.chunks : [];
-      const built = [];
-      let bucket = [], bStart = null, bEnd = 0, lastText = '', repeatCount = 0;
+      const rawChunks = (out && Array.isArray(out.chunks) && out.chunks.length)
+        ? out.chunks
+        : (out && out.text ? [{ timestamp: [0, S.duration], text: out.text }] : []);
 
-      const flushBucket = () => {
-        if (!bucket.length) return;
-        const txt = bucket.join(' ').replace(/\s+/g, ' ').trim().toUpperCase();
-        if (!txt) { bucket = []; return; }
-        if (txt === lastText) { repeatCount++; if (repeatCount >= 1) { bucket = []; return; } }
+      // Check if timestamps are valid or collapsed/missing -> distribute cleanly across full track!
+      const built = [];
+      let lastText = '', repeatCount = 0;
+
+      const pushBlock = (s, e, wordsArr) => {
+        const txt = wordsArr.join(' ').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!txt) return;
+        if (txt === lastText) { repeatCount++; if (repeatCount >= 1) return; }
         else { lastText = txt; repeatCount = 0; }
-        const s = Math.max(0, Math.min(S.duration - 0.25, bStart || 0));
-        const e = Math.max(s + 0.35, Math.min(S.duration, bEnd || (s + 1.4)));
-        built.push({ start: +s.toFixed(2), end: +e.toFixed(2), text: txt });
-        bucket = []; bStart = null;
+        const cs = Math.max(0, Math.min(S.duration - 0.3, s));
+        const ce = Math.max(cs + 0.35, Math.min(S.duration, e));
+        built.push({ start: +cs.toFixed(2), end: +ce.toFixed(2), text: txt });
       };
 
-      for (const ch of rawChunks) {
+      rawChunks.forEach((ch, ci) => {
         const words = String(ch.text || '').trim().split(/\s+/).filter(Boolean);
-        if (!words.length) continue;
-        const ts0 = (ch.timestamp && typeof ch.timestamp[0] === 'number') ? ch.timestamp[0] : bEnd;
-        const ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number') ? ch.timestamp[1] : (ts0 + 0.35 * words.length);
-        const wStep = Math.max(0.12, (ts1 - ts0) / Math.max(1, words.length));
-        words.forEach((w, wi) => {
-          const ws = ts0 + wi * wStep, we = ws + wStep;
-          if (bStart === null) bStart = ws;
-          bucket.push(w);
-          bEnd = we;
-          if (bucket.length >= 4 || /[.!?]$/.test(w) || (bEnd - bStart) >= 2.2) flushBucket();
-        });
-      }
-      flushBucket();
+        if (!words.length) return;
+        let ts0 = (ch.timestamp && typeof ch.timestamp[0] === 'number' && !isNaN(ch.timestamp[0])) ? ch.timestamp[0] : (ci / Math.max(1, rawChunks.length)) * S.duration;
+        let ts1 = (ch.timestamp && typeof ch.timestamp[1] === 'number' && !isNaN(ch.timestamp[1])) ? ch.timestamp[1] : ((ci + 1) / Math.max(1, rawChunks.length)) * S.duration;
+        if (ts0 >= S.duration - 0.5 || ts1 <= ts0 + 0.1) {
+          ts0 = (ci / Math.max(1, rawChunks.length)) * S.duration;
+          ts1 = ((ci + 1) / Math.max(1, rawChunks.length)) * S.duration;
+        }
+        // Split each segment cleanly into 3-4 word CapCut blocks proportional to its real span
+        const perBlock = 4;
+        const nBlocks = Math.max(1, Math.ceil(words.length / perBlock));
+        const bDur = (ts1 - ts0) / nBlocks;
+        for (let bi = 0; bi < nBlocks; bi++) {
+          const slice = words.slice(bi * perBlock, (bi + 1) * perBlock);
+          pushBlock(ts0 + bi * bDur, ts0 + (bi + 1) * bDur, slice);
+        }
+      });
 
       if (built.length) {
         pushUndo();
         S.cues = built;
         renderAllTimeline();
         renderCueEditor();
-        seekTo(built[0].start);
-        st.textContent = `✅ Synced ${built.length} CapCut caption blocks at exact 16kHz!`;
+        seekTo(0);
+        st.textContent = `✅ Synced ${built.length} CapCut blocks from 00:00 (16kHz exact)!`;
       } else {
         st.textContent = '⚠️ Loud music / no clear speech detected — import .SRT or click + Add Cue.';
       }
@@ -1323,8 +1424,28 @@
   document.getElementById('btnRedo').onclick = doRedo;
   document.getElementById('selTrans').onchange = e => { S.cutTrans = e.target.value; drawFrame(S.curTime); };
   document.getElementById('selMotion').onchange = e => { S.motionFx = e.target.value; drawFrame(S.curTime); };
-  document.getElementById('btnZoomIn').onclick = () => { S.tlZoom = Math.min(4, +(S.tlZoom + 0.5).toFixed(1)); renderAllTimeline(); };
-  document.getElementById('btnZoomOut').onclick = () => { S.tlZoom = Math.max(1, +(S.tlZoom - 0.5).toFixed(1)); renderAllTimeline(); };
+  function setTlZoom(z) {
+    S.tlZoom = Math.max(1, Math.min(6, +z.toFixed(1)));
+    const lz = document.getElementById('lblTlZoom');
+    if (lz) lz.textContent = Math.round(S.tlZoom * 100) + '%';
+    renderAllTimeline();
+    drawTimelineWave();
+  }
+  document.getElementById('btnZoomIn').onclick = () => setTlZoom(S.tlZoom + 0.5);
+  document.getElementById('btnZoomOut').onclick = () => setTlZoom(S.tlZoom - 0.5);
+  document.getElementById('btnJumpStart').onclick = () => { seekTo(0); document.getElementById('mcScroll').scrollLeft = 0; };
+  document.getElementById('btnStepBack').onclick = () => seekTo(S.curTime - 0.5);
+  document.getElementById('btnStepFwd').onclick = () => seekTo(S.curTime + 0.5);
+  // Smooth Horizontal Pan (Wheel) & Zoom (Ctrl+Wheel) on Timeline!
+  document.getElementById('mcScroll').addEventListener('wheel', (e) => {
+    if (e.ctrlKey) {
+      e.preventDefault();
+      setTlZoom(S.tlZoom + (e.deltaY < 0 ? 0.5 : -0.5));
+    } else if (S.tlZoom > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      e.currentTarget.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
   document.getElementById('btnSnap').onclick = () => {
     const a = document.createElement('a'); a.href = canvas.toDataURL('image/png'); a.download = `MIACUT_Frame_${fmtTc(S.curTime).replace(':', '-')}.png`; a.click();
   };
@@ -1600,10 +1721,57 @@
   };
   document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
 
-  // UNIFIED ON-SCREEN DRAG & RESIZE FOR ALL CANVAS ELEMENTS (Stickers, Wave, Captions, Hook, Cutout!)
+  // + Add Independent Text / Video-Img / Audio Layers
+  document.getElementById('btnAddTextLayer').onclick = () => {
+    const txt = prompt('Text for new layer (you can drag & resize it anywhere on screen!):', 'EXTRA TITLE TEXT');
+    if (!txt || !txt.trim()) return;
+    const s = Math.max(0, Math.min(S.duration - 0.5, S.curTime));
+    const e = Math.min(S.duration, s + Math.min(4, S.duration - s));
+    S.layers.push({ id: S.nextLayerId++, type: 'text', label: 'Text', text: txt.trim(), color: '#ffffff', start: +s.toFixed(2), end: +e.toFixed(2), x: 0.5, y: 0.25, scale: 1 });
+    S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
+    renderAllTimeline(); drawFrame(S.curTime);
+  };
+  document.getElementById('inpAddVidLayer').onchange = (ev) => {
+    const f = ev.target.files[0]; if (!f) return; ev.target.value = '';
+    const url = URL.createObjectURL(f);
+    const isImg = f.type.startsWith('image/');
+    const s = Math.max(0, Math.min(S.duration - 0.5, S.curTime));
+    if (isImg) {
+      const im = new Image(); im.src = url;
+      im.onload = () => {
+        S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: f.name, mediaEl: im, start: +s.toFixed(2), end: +Math.min(S.duration, s + 4).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+        S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
+        renderAllTimeline(); drawFrame(S.curTime);
+      };
+    } else {
+      const v = document.createElement('video'); v.src = url; v.muted = true; v.playsInline = true;
+      v.onloadedmetadata = () => {
+        const dur = Math.min(S.duration - s, v.duration || 4);
+        S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: f.name, mediaEl: v, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+        S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
+        renderAllTimeline(); seekTo(S.curTime);
+      };
+    }
+  };
+  document.getElementById('inpAddAudLayer').onchange = (ev) => {
+    const f = ev.target.files[0]; if (!f) return; ev.target.value = '';
+    ensureAudio();
+    const a = document.createElement('audio'); a.src = URL.createObjectURL(f);
+    a.onloadedmetadata = () => {
+      const s = Math.max(0, Math.min(S.duration - 0.3, S.curTime));
+      const dur = Math.min(S.duration - s, a.duration || 3);
+      try { const src = S.audioCtx.createMediaElementSource(a); src.connect(S.analyser); } catch (e) {}
+      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: f.name, mediaEl: a, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+      renderAllTimeline();
+      document.getElementById('tlInfo').textContent = `🎵 Added Audio Layer "${f.name}" at ${fmtTc(s)}!`;
+    };
+  };
+
+  // UNIFIED ON-SCREEN DRAG & RESIZE FOR ALL CANVAS ELEMENTS (Stickers, Layers, Wave, Captions, Hook, Cutout!)
   function getCanvasTargetObj(sel) {
     if (!sel) return null;
     if (sel.kind === 'sticker') return S.stickers[sel.idx] || null;
+    if (sel.kind === 'layer') return S.layers[sel.idx] || null;
     return S.elPos[sel.kind] || null;
   }
   let cDrag = null; // { sel, mode: 'move'|'resize', startX, startY, origX, origY, origS }
@@ -1611,6 +1779,11 @@
     const r = canvas.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
     const candidates = [];
+    S.layers.forEach((l, idx) => {
+      if ((l.type === 'text' || l.type === 'video') && S.curTime >= l.start && S.curTime <= l.end) {
+        candidates.push({ sel: { kind: 'layer', idx }, obj: l, rad: 0.15 });
+      }
+    });
     S.stickers.forEach((st, idx) => candidates.push({ sel: { kind: 'sticker', idx }, obj: st, rad: 0.12 }));
     if (S.pipCutout) candidates.push({ sel: { kind: 'cutout' }, obj: S.elPos.cutout, rad: 0.16 });
     if (S.topText.trim()) candidates.push({ sel: { kind: 'hook' }, obj: S.elPos.hook, rad: 0.12 });

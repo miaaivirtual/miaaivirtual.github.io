@@ -63,7 +63,7 @@
     .mc-app {
       display: grid;
       grid-template-columns: 64px 330px minmax(0, 1fr);
-      grid-template-rows: minmax(390px, calc(100vh - 286px)) 230px;
+      grid-template-rows: minmax(360px, calc(100vh - 306px)) 250px;
       height: calc(100vh - 56px);
       min-height: 640px;
     }
@@ -169,28 +169,47 @@
     .mc-tbtn.danger:hover { border-color: var(--crimson); color: #fda4af; }
     .mc-tbtn.active { background: rgba(232,201,126,.15); border-color: var(--gold); color: var(--gold); }
     .mc-tracks-scroll {
-      flex: 1; overflow-x: auto; overflow-y: hidden; background: #08080a;
+      flex: 1; overflow: auto; background: #08080a;
       border: 1px solid var(--border); border-radius: 10px; position: relative;
+      scrollbar-width: thin; scrollbar-color: rgba(232,201,126,.55) #111114;
     }
+    .mc-tracks-scroll::-webkit-scrollbar { height: 10px; width: 8px; }
+    .mc-tracks-scroll::-webkit-scrollbar-track { background: #111114; border-radius: 6px; }
+    .mc-tracks-scroll::-webkit-scrollbar-thumb { background: rgba(232,201,126,.55); border-radius: 6px; }
+    .mc-tracks-scroll::-webkit-scrollbar-thumb:hover { background: var(--gold); }
     .mc-tracks {
-      position: relative; min-width: 100%; height: 100%; padding: 22px 10px 8px 54px;
-      display: flex; flex-direction: column; gap: 7px; cursor: pointer; user-select: none;
+      position: relative; min-width: 100%; min-height: 100%; padding: 22px 10px 10px 64px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer; user-select: none;
     }
     .mc-ruler {
-      position: absolute; top: 0; left: 54px; right: 10px; height: 18px;
+      position: absolute; top: 0; left: 64px; right: 10px; height: 18px;
       border-bottom: 1px solid rgba(247,249,250,.1); pointer-events: none;
       font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7c82;
     }
     .mc-ruler-tick { position: absolute; top: 2px; border-left: 1px solid rgba(247,249,250,.18); padding-left: 3px; height: 14px; }
     .mc-track {
       height: 36px; border-radius: 6px; background: #131317; position: relative;
-      display: flex; align-items: center;
+      display: flex; align-items: center; flex-shrink: 0;
     }
     .mc-track-lbl {
-      position: absolute; left: -46px; width: 40px; text-align: center;
-      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted);
-      background: #141418; border: 1px solid var(--border); border-radius: 5px; padding: 3px 0;
+      position: absolute; left: -56px; width: 50px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted);
+      background: #141418; border: 1px solid var(--border); border-radius: 5px; padding: 3px 2px;
+      display: flex; align-items: center; justify-content: center; gap: 2px;
     }
+    .mc-layer-del {
+      background: none; border: 0; color: #e04856; font-weight: 800; font-size: 11px;
+      cursor: pointer; padding: 0 2px; line-height: 1;
+    }
+    .mc-layer-del:hover { color: #fff; }
+    .mc-lseg {
+      position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
+      font-size: 10px; color: #fff; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      display: flex; align-items: center; cursor: grab;
+    }
+    .mc-lseg.t-text { background: rgba(56,189,248,.28); border: 1.5px solid rgba(56,189,248,.75); }
+    .mc-lseg.t-video { background: rgba(168,85,247,.30); border: 1.5px solid rgba(168,85,247,.75); }
+    .mc-lseg.t-audio { background: rgba(74,222,128,.24); border: 1.5px solid rgba(74,222,128,.7); }
     .mc-vclip {
       position: absolute; top: 2px; bottom: 2px; border-radius: 6px;
       background: linear-gradient(90deg, rgba(232,201,126,.28), rgba(232,201,126,.14));
@@ -619,12 +638,20 @@
             <option value="zoomout">Motion: Slow Zoom Out</option>
             <option value="shake">Motion: Beat Shake</option>
           </select>
-          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸 Frame PNG</button>
+          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸 Frame</button>
+          <span style="width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px;"></span>
+          <button type="button" class="mc-tbtn" id="btnAddTextLayer" title="Add independent Text Layer (draggable on screen)">+ Text</button>
+          <label class="mc-tbtn" title="Add Video / Image Overlay Layer (PiP)" style="cursor:pointer;">+ Video/Img<input type="file" id="inpAddVidLayer" accept="video/*,image/*" hidden /></label>
+          <label class="mc-tbtn" title="Add extra Audio / SFX / Voice Layer" style="cursor:pointer;">+ Audio<input type="file" id="inpAddAudLayer" accept="audio/*" hidden /></label>
         </div>
         <div class="mc-tl-tools">
-          <span style="font-size:11px;color:var(--muted);" id="tlInfo">Drag captions/handles · Press Space to Play · S to Split</span>
-          <button type="button" class="mc-tbtn" id="btnZoomOut">−</button>
-          <button type="button" class="mc-tbtn" id="btnZoomIn">+</button>
+          <button type="button" class="mc-tbtn" id="btnJumpStart" title="Jump to 00:00">⏮</button>
+          <button type="button" class="mc-tbtn" id="btnStepBack" title="Step -0.5s">◀</button>
+          <button type="button" class="mc-tbtn" id="btnStepFwd" title="Step +0.5s">▶</button>
+          <span style="font-size:10.5px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="tlInfo">Wheel: Pan · Ctrl+Wheel: Zoom</span>
+          <button type="button" class="mc-tbtn" id="btnZoomOut" title="Zoom Out Timeline">−</button>
+          <span id="lblTlZoom" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--gold);min-width:36px;text-align:center;">100%</span>
+          <button type="button" class="mc-tbtn" id="btnZoomIn" title="Zoom In Timeline">+</button>
         </div>
       </div>
       <div class="mc-tracks-scroll" id="mcScroll">
@@ -642,6 +669,7 @@
             <canvas id="mcWaveCanvas" width="1200" height="32"></canvas>
             <span class="mc-a1-badge" id="a1Badge">DEMO WAVE</span>
           </div>
+          <div id="extraTracks" style="display:flex;flex-direction:column;gap:6px;"></div>
         </div>
       </div>
     </section>
@@ -681,6 +709,6 @@
     </div>
   </section>
 
-  <script src="miacut.js?v=20261210k"></script>
+  <script src="miacut.js?v=20261210l"></script>
 </body>
 </html>
