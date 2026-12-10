@@ -159,7 +159,15 @@
       topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
       waveStyle: S.waveStyle, elPos: S.elPos,
       stickers: S.stickers, voicePro: S.voicePro,
-      layers: S.layers.map(l => ({ id: l.id, type: l.type, label: l.label, start: l.start, end: l.end, text: l.text, color: l.color, x: l.x, y: l.y, scale: l.scale })),
+      audioLinked: S.audioLinked, audioClips: S.audioClips,
+      layers: S.layers.map(l => ({
+        id: l.id, type: l.type, fxId: l.fxId, isImg: l.isImg, label: l.label,
+        start: l.start, end: l.end, text: l.text, color: l.color,
+        x: l.x, y: l.y, scale: l.scale, rot: l.rot, alpha: l.alpha,
+        flipH: l.flipH, blend: l.blend, animIn: l.animIn, animOut: l.animOut, animDur: l.animDur,
+        kfs: l.kfs, hidden: l.hidden, locked: l.locked, vol: l.vol, fadeIn: l.fadeIn, fadeOut: l.fadeOut,
+        thumb: (l.thumb && String(l.thumb).startsWith('data:image/svg+xml')) ? l.thumb : undefined
+      })),
       nextLayerId: S.nextLayerId
     };
   }
@@ -191,7 +199,12 @@
       if (Array.isArray(p.clips)) S.clips = p.clips;
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
-      if (Array.isArray(p.layers)) S.layers = p.layers.filter(l => l.type === 'text');
+      if (Array.isArray(p.layers)) {
+        S.layers = p.layers.filter(l => l.type === 'text' || l.type === 'fx' || (l.isImg && l.thumb && String(l.thumb).startsWith('data:image/svg+xml'))).map(l => {
+          if (l.isImg && l.thumb) { const im = new Image(); im.src = l.thumb; l.mediaEl = im; }
+          return l;
+        });
+      }
       if (p.nextLayerId) S.nextLayerId = p.nextLayerId;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
       if (p.waveStyle) S.waveStyle = p.waveStyle;
@@ -234,7 +247,12 @@
       if (Array.isArray(p.clips)) S.clips = p.clips;
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
-      if (Array.isArray(p.layers)) S.layers = p.layers.filter(l => l.type === 'text');
+      if (Array.isArray(p.layers)) {
+        S.layers = p.layers.filter(l => l.type === 'text' || l.type === 'fx' || (l.isImg && l.thumb && String(l.thumb).startsWith('data:image/svg+xml'))).map(l => {
+          if (l.isImg && l.thumb) { const im = new Image(); im.src = l.thumb; l.mediaEl = im; }
+          return l;
+        });
+      }
       if (p.nextLayerId) S.nextLayerId = p.nextLayerId;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
       if (p.waveStyle) S.waveStyle = p.waveStyle;
@@ -286,24 +304,44 @@
   }
 
   function pushUndo() {
-    S.undoStack.push(JSON.stringify({ clips: S.clips, cues: S.cues }));
+    S.undoStack.push(JSON.stringify({
+      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
+      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
+      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
+    }));
     if (S.undoStack.length > 40) S.undoStack.shift();
     S.redoStack = [];
     scheduleSave();
   }
+  function applyUndoSnap(snap) {
+    S.clips = snap.clips || S.clips;
+    S.cues = snap.cues || S.cues;
+    if (Array.isArray(snap.audioClips)) S.audioClips = snap.audioClips;
+    if (snap.lut !== undefined) { S.lut = snap.lut; S.bri = snap.bri; S.con = snap.con; S.sat = snap.sat; S.vig = snap.vig; S.capStyle = snap.capStyle; }
+    if (Array.isArray(snap.layers)) {
+      const mediaLayers = S.layers.filter(l => l.type !== 'text' && l.type !== 'fx');
+      S.layers = [...mediaLayers, ...snap.layers];
+    }
+    S.selected = null; S.canvasSel = null;
+    renderAllTimeline(); renderCueEditor(); syncLayerInspector(); drawFrame(S.curTime);
+  }
   function doUndo() {
     if (!S.undoStack.length) return;
-    S.redoStack.push(JSON.stringify({ clips: S.clips, cues: S.cues }));
-    const prev = JSON.parse(S.undoStack.pop());
-    S.clips = prev.clips; S.cues = prev.cues; S.selected = null;
-    renderAllTimeline(); renderCueEditor(); drawFrame(S.curTime);
+    S.redoStack.push(JSON.stringify({
+      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
+      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
+      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
+    }));
+    applyUndoSnap(JSON.parse(S.undoStack.pop()));
   }
   function doRedo() {
     if (!S.redoStack.length) return;
-    S.undoStack.push(JSON.stringify({ clips: S.clips, cues: S.cues }));
-    const next = JSON.parse(S.redoStack.pop());
-    S.clips = next.clips; S.cues = next.cues; S.selected = null;
-    renderAllTimeline(); renderCueEditor(); drawFrame(S.curTime);
+    S.undoStack.push(JSON.stringify({
+      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
+      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
+      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
+    }));
+    applyUndoSnap(JSON.parse(S.redoStack.pop()));
   }
 
   function setRatio(r) {
@@ -502,82 +540,7 @@
   async function extractRealWaveform(fileOrUrl) {
     S.wavePeaks = null;
     S.waveState = 'loading';
-    // Collapsible Left Panel (‹ / ›) + Monitor Zoom & Hand Pan Tool (↖ Select vs ✋ Hand)!
-  const btnTL = document.getElementById('btnToggleLeft');
-  if (btnTL) btnTL.onclick = () => {
-    const app = document.querySelector('.mc-app');
-    const col = app.classList.toggle('left-collapsed');
-    btnTL.textContent = col ? '›' : '‹';
-  };
-  let monZoom = 1, monPanX = 0, monPanY = 0, canvasTool = 'select', handDrag = null;
-  const applyMonZoom = () => {
-    canvas.style.transform = (monZoom === 1 && !monPanX && !monPanY) ? '' : `translate(${monPanX}px, ${monPanY}px) scale(${monZoom})`;
-    canvas.style.transformOrigin = 'center center';
-    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
-  };
-  const setCanvasTool = (mode) => {
-    canvasTool = mode;
-    document.getElementById('btnToolSelect')?.classList.toggle('active', mode === 'select');
-    document.getElementById('btnToolHand')?.classList.toggle('active', mode === 'hand');
-    canvas.style.cursor = mode === 'hand' ? 'grab' : 'default';
-  };
-  document.getElementById('btnToolSelect')?.addEventListener('click', () => setCanvasTool('select'));
-  document.getElementById('btnToolHand')?.addEventListener('click', () => setCanvasTool('hand'));
-  canvas.addEventListener('pointerdown', (e) => {
-    if (canvasTool === 'hand' || e.altKey) {
-      e.stopImmediatePropagation();
-      handDrag = { sx: e.clientX, sy: e.clientY, ox: monPanX, oy: monPanY };
-      canvas.style.cursor = 'grabbing';
-    }
-  }, true);
-  window.addEventListener('pointermove', (e) => {
-    if (!handDrag) return;
-    monPanX = handDrag.ox + (e.clientX - handDrag.sx);
-    monPanY = handDrag.oy + (e.clientY - handDrag.sy);
-    applyMonZoom();
-  });
-  window.addEventListener('pointerup', () => {
-    if (handDrag) { handDrag = null; canvas.style.cursor = canvasTool === 'hand' ? 'grab' : 'default'; }
-  });
-  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
-  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
-  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; monPanX = 0; monPanY = 0; applyMonZoom(); };
-
-  // Pro Right-Click Context Menu on Timeline Clips & Layers!
-  const ctxMenu = document.getElementById('mcCtxMenu');
-  const hideCtx = () => ctxMenu && ctxMenu.classList.remove('show');
-  window.addEventListener('click', hideCtx);
-  mcTracks.addEventListener('contextmenu', (e) => {
-    const seg = e.target.closest('.mc-vclip, .mc-lseg, .mc-sub-seg');
-    if (!seg || !ctxMenu) return;
-    e.preventDefault();
-    const items = [
-      { label: '✂️ Split at Playhead', key: 'S', fn: () => splitAtPlayhead() },
-      { label: '🔗 Link / Unlink A1', key: '', fn: () => document.getElementById('a1LinkBtn')?.click() },
-      { label: '⬆ Bring Layer Front', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, 1); } },
-      { label: '⬇ Send Layer Back', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, -1); } },
-      { sep: true },
-      { label: '🗑 Delete Selected', key: 'Del', danger: true, fn: () => deleteSelected() }
-    ];
-    if (S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'text') {
-      items.unshift({ label: '✏️ Edit Text Popup', key: 'Dbl', fn: () => openTextEditModal(S.selected.index) });
-    }
-    ctxMenu.innerHTML = '';
-    items.forEach(it => {
-      if (it.sep) { ctxMenu.appendChild(document.createElement('hr')); return; }
-      const b = document.createElement('button');
-      b.type = 'button'; if (it.danger) b.className = 'danger';
-      b.innerHTML = `<span>${it.label}</span><span style="opacity:.5;font-size:10px;">${it.key}</span>`;
-      b.onclick = () => { hideCtx(); it.fn(); };
-      ctxMenu.appendChild(b);
-    });
-    ctxMenu.style.left = Math.min(window.innerWidth - 200, e.clientX) + 'px';
-    ctxMenu.style.top = Math.min(window.innerHeight - 220, e.clientY) + 'px';
-    ctxMenu.classList.add('show');
-  });
-
-  renderMediaBin();
-  drawTimelineWave();
+    drawTimelineWave();
     try {
       const ab = (fileOrUrl instanceof Blob) ? await fileOrUrl.arrayBuffer() : await (await fetch(fileOrUrl)).arrayBuffer();
       const actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -2811,24 +2774,36 @@
     }
   });
 
-  // Pro NLE Keyboard Shortcuts (DaVinci Resolve / Premiere Pro / CapCut Standard — Locked while exporting!)
+  // Pro NLE Keyboard Shortcuts (Strict Ctrl/Cmd guard so Ctrl+C / Ctrl+S never split clips + Escape closes modals!)
   window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      document.getElementById('textEditModal')?.classList.remove('show');
+      document.getElementById('mcCtxMenu')?.classList.remove('show');
+      if (!S.exporting) document.getElementById('exportModal')?.classList.remove('show');
+      S.selected = null; S.canvasSel = null;
+      syncLayerInspector(); renderAllTimeline(); drawFrame(S.curTime);
+      return;
+    }
     if (S.exporting) { e.preventDefault(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
+    const mod = e.ctrlKey || e.metaKey || e.altKey;
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); doUndo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); doRedo(); return; }
+    if (mod) return; // Never trigger single-key NLE tools when Ctrl/Cmd/Alt is held!
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (k === 's' || k === 'b' || k === 'c') { e.preventDefault(); splitAtPlayhead(); }
     else if (k === 'q') { e.preventDefault(); rippleTrimSide('left'); }
     else if (k === 'w') { e.preventDefault(); rippleTrimSide('right'); }
     else if (k === 'n') { e.preventDefault(); toggleSnap(); }
+    else if (k === 'v') { e.preventDefault(); setCanvasTool('select'); }
+    else if (k === 'h') { e.preventDefault(); setCanvasTool('hand'); }
     else if (k === 'j') { e.preventDefault(); togglePlay(false); seekTo(S.curTime - 1); }
     else if (k === 'k') { e.preventDefault(); togglePlay(false); }
     else if (k === 'l') { e.preventDefault(); togglePlay(true); }
     else if (e.key === ',') { e.preventDefault(); seekTo(S.curTime - 0.04); }
     else if (e.key === '.') { e.preventDefault(); seekTo(S.curTime + 0.04); }
     else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); deleteSelected(); }
-    else if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); doUndo(); }
-    else if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); doRedo(); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); seekTo(S.curTime - (e.shiftKey ? 1 : 0.2)); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(S.curTime + (e.shiftKey ? 1 : 0.2)); }
   });

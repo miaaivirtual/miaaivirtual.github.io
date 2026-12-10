@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MIACUT — Free Pro Browser Video Editor, Auto-Captions &amp; AI Cutout Studio · MIA FUTURE</title>
+  <title>MIACUT — Free Pro Browser Video Editor · MIA FUTURE</title>
   <meta name="description" content="MIACUT by MIA FUTURE: Free pro browser video editor with kinetic audio-synced captions, AI Whisper transcription, neural background remover &amp; sticker cutout studio, cinematic LUTs, and zero-watermark 1080p export. 100% private in your browser." />
   <link rel="canonical" href="https://miafuture.com/miacut.html" />
   <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
   <style>
     :root {
       --bg: #080809;
@@ -31,8 +30,12 @@
 
     /* Top Studio Bar */
     .mc-top {
-      height: 56px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      min-height: 56px; padding: 6px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: #0b0b0d; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 50;
+    }
+    @media (max-width: 1120px) {
+      .mc-top { flex-wrap: wrap; padding: 8px 12px; }
+      .mc-top-right { flex-wrap: wrap; }
     }
     .mc-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); }
     .mc-brand img { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--gold); }
@@ -999,6 +1002,6 @@
   <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
   <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
 
-  <script src="miacut.js?v=20261210v22"></script>
+  <script src="miacut.js?v=20261210v23"></script>
 </body>
 </html>
