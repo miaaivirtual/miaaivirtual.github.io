@@ -124,6 +124,61 @@
     } catch (e) {}
   }
 
+  function getProjectSnapshot() {
+    return {
+      format: 'MIACUT_PROJECT_V4',
+      savedAt: new Date().toISOString(),
+      mode: S.mode === 'cutout' ? (S.videoEl ? 'video' : 'demo') : S.mode,
+      ratio: S.ratio, duration: S.duration, trimIn: S.trimIn, trimOut: S.trimOut, speed: S.speed,
+      videoName: S.videoName, clips: S.clips, nextClipId: S.nextClipId,
+      cutTrans: S.cutTrans, trDur: S.trDur, motionFx: S.motionFx, vfx: S.vfx,
+      capStyle: S.capStyle, capSize: S.capSize, capY: S.capY, capAccent: S.capAccent, cues: S.cues,
+      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, zoom: S.zoom,
+      chroma: S.chroma, chromaSens: S.chromaSens,
+      topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
+      stickers: S.stickers, voicePro: S.voicePro
+    };
+  }
+
+  function exportProjectFile() {
+    const snap = getProjectSnapshot();
+    const safeName = (S.videoName || 'miacut_project').replace(/[^a-z0-9_-]/gi, '_').slice(0, 36);
+    const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${safeName}.miacut`;
+    a.click();
+    document.getElementById('tlInfo').textContent = `💾 Saved "${safeName}.miacut" to your PC (0 bytes used on server)!`;
+  }
+
+  async function importProjectFile(file) {
+    if (!file) return;
+    try {
+      const p = JSON.parse(await file.text());
+      if (!p || (!Array.isArray(p.clips) && !Array.isArray(p.cues))) {
+        alert('Invalid .miacut project file.');
+        return;
+      }
+      localStorage.setItem(LS_KEY, JSON.stringify(p));
+      if (p.ratio) setRatio(p.ratio);
+      ['duration','trimIn','trimOut','speed','videoName','nextClipId','cutTrans','trDur','motionFx',
+       'capStyle','capSize','capY','capAccent','lut','bri','con','sat','vig','zoom','chroma','chromaSens',
+       'topText','handle','progBar','waveBar','voicePro'].forEach(k => { if (p[k] !== undefined) S[k] = p[k]; });
+      if (Array.isArray(p.clips)) S.clips = p.clips;
+      if (Array.isArray(p.cues)) S.cues = p.cues;
+      if (Array.isArray(p.stickers)) S.stickers = p.stickers;
+      if (p.vfx) Object.assign(S.vfx, p.vfx);
+      document.getElementById('ovTopText').value = S.topText || '';
+      document.getElementById('ovHandle').value = S.handle || '';
+      renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
+      document.getElementById('tlInfo').textContent = S.videoEl
+        ? `📂 Opened "${file.name}" — timeline restored!`
+        : `📂 Opened "${file.name}"! Drag your video "${S.videoName || 'file.mp4'}" onto the screen to relink footage.`;
+    } catch (e) {
+      alert('Could not read .miacut file.');
+    }
+  }
+
   let saveTimer = null;
   function scheduleSave() {
     const b = document.getElementById('saveBadge');
@@ -131,19 +186,8 @@
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       try {
-        const snap = {
-          mode: S.mode === 'cutout' ? (S.videoEl ? 'video' : 'demo') : S.mode,
-          ratio: S.ratio, duration: S.duration, trimIn: S.trimIn, trimOut: S.trimOut, speed: S.speed,
-          videoName: S.videoName, clips: S.clips, nextClipId: S.nextClipId,
-          cutTrans: S.cutTrans, trDur: S.trDur, motionFx: S.motionFx, vfx: S.vfx,
-          capStyle: S.capStyle, capSize: S.capSize, capY: S.capY, capAccent: S.capAccent, cues: S.cues,
-          lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, zoom: S.zoom,
-          chroma: S.chroma, chromaSens: S.chromaSens,
-          topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
-          stickers: S.stickers, voicePro: S.voicePro
-        };
-        localStorage.setItem(LS_KEY, JSON.stringify(snap));
-        if (b) { b.textContent = '💾 Saved'; b.style.color = '#4ade80'; }
+        localStorage.setItem(LS_KEY, JSON.stringify(getProjectSnapshot()));
+        if (b) { b.textContent = '💾 Local'; b.style.color = '#4ade80'; }
       } catch (e) {}
     }, 300);
   }
@@ -1191,6 +1235,8 @@
   document.getElementById('btnNextFrame').onclick = () => seekTo(S.curTime + 1);
   document.getElementById('btnExport').onclick = startExport;
   document.getElementById('btnNewProj').onclick = startNewProject;
+  document.getElementById('btnSaveProj').onclick = exportProjectFile;
+  document.getElementById('inpOpenProj').onchange = e => { if (e.target.files[0]) importProjectFile(e.target.files[0]); e.target.value = ''; };
 
   // Pro Timeline Toolbar
   document.getElementById('btnSplit').onclick = splitAtPlayhead;
@@ -1227,7 +1273,8 @@
     e.preventDefault();
     const f = e.dataTransfer.files && e.dataTransfer.files[0];
     if (!f) return;
-    if (f.type.startsWith('video/')) loadVideoFile(f);
+    if (f.name && (f.name.endsWith('.miacut') || f.name.endsWith('.json'))) importProjectFile(f);
+    else if (f.type.startsWith('video/')) loadVideoFile(f);
     else if (f.type.startsWith('audio/')) loadMusicFile(f);
     else if (f.type.startsWith('image/')) processCutoutImage(f);
   });

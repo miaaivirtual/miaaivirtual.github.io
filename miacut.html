@@ -303,8 +303,10 @@
     </div>
 
     <div class="mc-top-right">
-      <span id="saveBadge" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#4ade80;padding:0 6px;">💾 Saved</span>
-      <button type="button" class="mc-btn danger" id="btnNewProj" title="Clear timeline &amp; start fresh">🆕 New Project</button>
+      <span id="saveBadge" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:#4ade80;padding:0 4px;">💾 Local</span>
+      <button type="button" class="mc-btn" id="btnSaveProj" title="Save .miacut project file to your PC">💾 Save .miacut</button>
+      <label class="mc-btn" style="cursor:pointer;" title="Open a .miacut project file from your PC">📂 Open .miacut<input type="file" id="inpOpenProj" accept=".miacut,.json" hidden /></label>
+      <button type="button" class="mc-btn danger" id="btnNewProj" title="Clear timeline &amp; start fresh">🆕 New</button>
       <a class="mc-btn" href="apps.html">← Tools</a>
       <button type="button" class="mc-btn primary" id="btnExport">⬇ Export Video</button>
     </div>
@@ -670,6 +672,6 @@
     </div>
   </section>
 
-  <script src="miacut.js?v=20261210h"></script>
+  <script src="miacut.js?v=20261210i"></script>
 </body>
 </html>
