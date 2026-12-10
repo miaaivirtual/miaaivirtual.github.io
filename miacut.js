@@ -888,6 +888,21 @@
           renderAllTimeline(); drawFrame(S.curTime);
         });
       }
+      // Also allow dropping a transition directly onto any 2nd+ V1 clip (applies to its incoming cut!)
+      if (idx > 0) {
+        el.addEventListener('dragover', ev => { if (ev.dataTransfer.types.includes('text/miacut-trans')) { ev.preventDefault(); el.style.borderLeftColor = '#e8c97e'; el.style.borderLeftWidth = '5px'; } });
+        el.addEventListener('dragleave', () => { el.style.borderLeftColor = ''; el.style.borderLeftWidth = ''; });
+        el.addEventListener('drop', ev => {
+          const trId = ev.dataTransfer.getData('text/miacut-trans');
+          if (!trId) return;
+          ev.preventDefault(); ev.stopPropagation();
+          el.style.borderLeftColor = ''; el.style.borderLeftWidth = '';
+          pushUndo(); c.transIn = trId;
+          const info = TRANS_LIB.find(x => x.id === trId);
+          document.getElementById('tlInfo').textContent = `🎞️ Applied "${info ? info.name : trId}" to cut at ${fmtTc(c.start)}!`;
+          renderAllTimeline(); seekTo(Math.max(0, c.start - 0.15));
+        });
+      }
       attachDragResize(el, c, 'clip', idx, 0.3);
       v1.appendChild(el);
 
@@ -1807,10 +1822,10 @@
     }
 
     if (S.progBar) {
-      const span = Math.max(0.1, S.trimOut - S.trimIn);
-      const p = Math.max(0, Math.min(1, (t - S.trimIn) / span));
-      ctx.fillStyle = 'rgba(255,255,255,0.14)'; ctx.fillRect(0, S.h - 6, S.w, 6);
-      ctx.fillStyle = S.capAccent; ctx.fillRect(0, S.h - 6, S.w * p, 6);
+      const span = Math.max(0.1, getProjectEnd());
+      const p = Math.max(0, Math.min(1, t / span));
+      ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.fillRect(0, S.h - 8, S.w, 8);
+      ctx.fillStyle = S.capAccent; ctx.fillRect(0, S.h - 8, S.w * p, 8);
     }
   }
 
@@ -1977,13 +1992,15 @@
         v.addEventListener('seeked', () => drawFrame(S.curTime));
         v.addEventListener('loadeddata', () => {
           drawFrame(S.curTime);
-          // Capture real thumbnail for Project Bin!
+          // Capture real thumbnail for Project Bin, then UNMUTE so V1 clips play full audio & mix with SFX!
           try {
             const tc = document.createElement('canvas'); tc.width = 72; tc.height = 52;
             tc.getContext('2d').drawImage(v, 0, 0, 72, 52);
             const it = S.mediaBin.find(x => x.el === v);
             if (it) { it.thumb = tc.toDataURL('image/jpeg', 0.65); renderMediaBin(); }
           } catch (e) {}
+          v.muted = false;
+          v.volume = 1;
         }, { once: true });
         v.onloadedmetadata = () => {
           const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5), thumb: null, peaks: null };
@@ -2030,6 +2047,8 @@
     S.trimOut = S.duration;
     S.mode = 'video';
     if (!S.videoEl) S.videoEl = m.el;
+    m.el.muted = false;
+    m.el.volume = 1;
     ensureAudio();
     try {
       const src = S.audioCtx.createMediaElementSource(m.el);
@@ -2625,7 +2644,7 @@
   // Direct Drag-and-Drop from Project Bin, FX Library & Audio SFX straight onto the Timeline!
   mcTracks.addEventListener('dragover', (e) => {
     const t = e.dataTransfer.types;
-    if (t.includes('text/miacut-bin') || t.includes('text/miacut-fx') || t.includes('text/miacut-sfx')) {
+    if (t.includes('text/miacut-bin') || t.includes('text/miacut-fx') || t.includes('text/miacut-sfx') || t.includes('text/miacut-stk')) {
       e.preventDefault(); mcTracks.style.outline = '1px dashed var(--gold)';
     }
   });
@@ -2636,6 +2655,13 @@
     const { offsetX, pxPerSec, span } = getTrackMetrics();
     const dropSec = +Math.max(0, Math.min(span, (e.clientX - rect.left - offsetX) / pxPerSec)).toFixed(2);
 
+    const stkId = e.dataTransfer.getData('text/miacut-stk');
+    if (stkId) {
+      e.preventDefault(); e.stopPropagation();
+      const stk = REAL_STICKERS.find(x => x.id === stkId);
+      if (stk) addGraphicStickerLayer(stk, dropSec);
+      return;
+    }
     const fxId = e.dataTransfer.getData('text/miacut-fx');
     if (fxId) {
       e.preventDefault(); e.stopPropagation();
@@ -2971,7 +2997,11 @@
     card.innerHTML = `<span>${tr.icon}</span><span>${tr.name}</span>`;
     card.addEventListener('dragstart', ev => {
       ev.dataTransfer.setData('text/miacut-trans', tr.id);
-      document.getElementById('tlInfo').textContent = `Drop "${tr.name}" onto any glowing [+] cut node on V1!`;
+      document.getElementById('v1Track')?.classList.add('tr-dragging');
+      document.getElementById('tlInfo').textContent = `Drop "${tr.name}" onto any glowing [+] junction between V1 clips!`;
+    });
+    card.addEventListener('dragend', () => {
+      document.getElementById('v1Track')?.classList.remove('tr-dragging');
     });
     card.onclick = () => {
       pushUndo();
@@ -3020,20 +3050,16 @@
     vfxGrid.appendChild(b);
   });
 
-  // 12 One-Click Viral Templates (CapCut-Style)
+  // 8 Real Cinematic Looks & Visual Starter Kits (NEVER overrides your aspect ratio — applies real Grading + FX Layers!)
   const TPL_LIB = [
-    { name: '🔥 Hormozi Podcast', meta: '9:16 · Pop Gold · Zoom', ratio: '9:16', lut: 'oled', cap: 'hormozi', tr: 'zoom', mot: 'zoomin', vfx: {}, hook: '' },
-    { name: '🎮 Gaming Kill-Feed', meta: '16:9 · Cyber · Glitch', ratio: '16:9', lut: 'cyber', cap: 'neon', tr: 'glitch', mot: 'shake', vfx: { rgbSplit: true }, hook: '' },
-    { name: '👑 Luxury Motivation', meta: '9:16 · 35mm · Cinema', ratio: '9:16', lut: 'film35', cap: 'minimal', tr: 'flash_gold', mot: 'zoomin', vfx: { letterbox: true, halo: true }, hook: '' },
-    { name: '🚨 Breaking AI News', meta: '9:16 · Devil · VCR', ratio: '9:16', lut: 'oled', cap: 'crimson', tr: 'flash', mot: 'none', vfx: { vcr: true }, hook: '🚨 BREAKING UPDATE' },
-    { name: '🎵 Music Lyric Reel', meta: '9:16 · Glow · Karaoke', ratio: '9:16', lut: 'dream', cap: 'karaoke', tr: 'flash_gold', mot: 'zoomout', vfx: { glow: true, pulse: true }, hook: '' },
-    { name: '⚡ Before / After', meta: '9:16 · Curtain Wipe', ratio: '9:16', lut: 'teal', cap: 'hormozi', tr: 'curtain', mot: 'none', vfx: {}, hook: 'WAIT FOR THE RESULT 👇' },
-    { name: '😂 Viral Meme Clip', meta: '1:1 · Shake · Hook', ratio: '1:1', lut: 'none', cap: 'hormozi', tr: 'shake_hit', mot: 'none', vfx: {}, hook: 'POV: WHEN IT ACTUALLY WORKS 💀' },
-    { name: '👻 Horror VHS Story', meta: '9:16 · VHS · Grain', ratio: '9:16', lut: 'vhs', cap: 'crimson', tr: 'dip_black', mot: 'zoomin', vfx: { scanlines: true, grain: true, vcr: true }, hook: '' },
-    { name: '🎬 YouTube Opener', meta: '16:9 · B&W · Whip', ratio: '16:9', lut: 'bw', cap: 'cinema', tr: 'zoom', mot: 'zoomin', vfx: { letterbox: true }, hook: '' },
-    { name: '📱 Storytime TikTok', meta: '9:16 · Clean · Safe', ratio: '9:16', lut: 'dream', cap: 'minimal', tr: 'fade', mot: 'none', vfx: {}, hook: '' },
-    { name: '🛍️ Product Showcase', meta: '1:1 · Light Leak', ratio: '1:1', lut: 'film35', cap: 'minimal', tr: 'light_leak', mot: 'zoomout', vfx: { halo: true }, hook: 'NEW DROP ✨' },
-    { name: '🎓 Pro Tutorial', meta: '16:9 · Clean Natural', ratio: '16:9', lut: 'none', cap: 'cinema', tr: 'slide_l', mot: 'none', vfx: {}, hook: '' }
+    { name: '🎬 Cinema 35mm Film', meta: 'Film LUT · 2.39:1 Bars · Dip In', lut: 'film35', bri: 102, con: 112, sat: 94, vig: 35, cap: 'cinema', fx: ['dip_from_black', 'letterbox', 'grain'] },
+    { name: '🔥 Viral Podcast Pop', meta: 'OLED Punch · Hormozi Caps · Glow', lut: 'oled', bri: 105, con: 115, sat: 118, vig: 20, cap: 'hormozi', fx: ['glow'] },
+    { name: '🎮 Cyber Gaming Hit', meta: 'Neon Cyber · RGB Split · Glitch', lut: 'cyber', bri: 104, con: 120, sat: 130, vig: 28, cap: 'neon', fx: ['rgbSplit'] },
+    { name: '👑 Quiet Luxury Gold', meta: 'Warm Dream · Gold Glow · Fade In', lut: 'dream', bri: 103, con: 106, sat: 96, vig: 30, cap: 'minimal', fx: ['dip_from_black', 'glow'] },
+    { name: '📼 Retro 90s VHS', meta: 'VHS Color · Scanlines · Grain', lut: 'vhs', bri: 98, con: 112, sat: 82, vig: 42, cap: 'crimson', fx: ['scanlines', 'grain'] },
+    { name: '🖤 Noir Black & White', meta: 'High-Contrast B&W · Cinema Bars', lut: 'bw', bri: 102, con: 128, sat: 0, vig: 45, cap: 'cinema', fx: ['dip_from_black', 'letterbox'] },
+    { name: '🌊 Teal & Orange Action', meta: 'Blockbuster Teal · Shake Hit', lut: 'teal', bri: 102, con: 116, sat: 115, vig: 30, cap: 'hormozi', fx: ['shake'] },
+    { name: '✨ Clean Natural Reset', meta: 'Reset Color & Remove FX Layers', lut: 'none', bri: 100, con: 100, sat: 100, vig: 0, cap: 'minimal', fx: [] }
   ];
   const tplGrid = document.getElementById('tplGrid');
   TPL_LIB.forEach(tpl => {
@@ -3041,45 +3067,76 @@
     b.innerHTML = `<b>${tpl.name}</b><span>${tpl.meta}</span>`;
     b.onclick = () => {
       pushUndo();
-      setRatio(tpl.ratio);
-      S.lut = tpl.lut; S.capStyle = tpl.cap; S.cutTrans = tpl.tr; S.motionFx = tpl.mot;
-      S.topText = tpl.hook; document.getElementById('ovTopText').value = tpl.hook;
-      Object.keys(S.vfx).forEach(k => S.vfx[k] = !!tpl.vfx[k]);
-      S.clips.forEach((c, i) => { if (i > 0) c.transIn = tpl.tr; });
-      document.getElementById('tlInfo').textContent = `🚀 Applied Template: ${tpl.name}!`;
+      S.lut = tpl.lut; S.bri = tpl.bri; S.con = tpl.con; S.sat = tpl.sat; S.vig = tpl.vig; S.capStyle = tpl.cap;
+      // Remove previous template FX layers & add real FX layers for this cinematic look!
+      S.layers = S.layers.filter(l => !(l.type === 'fx' && l._fromTpl));
+      const pEnd = Math.max(4, getProjectEnd());
+      tpl.fx.forEach(fxId => {
+        const def = FX_LAYER_LIB.find(x => x.id === fxId);
+        if (!def) return;
+        const dur = (fxId === 'dip_from_black' || fxId === 'shake') ? Math.min(2.0, pEnd) : pEnd;
+        S.layers.push({ id: S.nextLayerId++, type: 'fx', fxId, label: def.name, start: 0, end: +dur.toFixed(2), x: 0.5, y: 0.5, scale: 1, _fromTpl: true });
+      });
+      document.getElementById('tlInfo').textContent = `✨ Applied Cinematic Look: ${tpl.name} (kept your ${S.ratio} ratio)!`;
       renderAllTimeline(); drawFrame(S.curTime);
     };
     tplGrid.appendChild(b);
   });
 
-  // Funny Stickers & Meme Callouts + Direct Canvas Dragging
-  const STK_PRESETS = [
-    ['🔥 VIRAL', '#e8c97e', 'rgba(9,9,9,.9)'],
-    ['💀 BRO WHAT?!', '#ffffff', 'rgba(224,72,86,.92)'],
-    ['🚨 WAIT FOR IT', '#e04856', 'rgba(9,9,9,.92)'],
-    ['💯 FACT', '#4ade80', 'rgba(9,9,9,.9)'],
-    ['😂 LMAO', '#facc15', 'rgba(9,9,9,.9)'],
-    ['🔔 SUBSCRIBE', '#ffffff', 'rgba(220,38,38,.92)'],
-    ['👇 LINK IN BIO', '#e8c97e', 'rgba(9,9,9,.92)'],
-    ['🎯 PRO TIP', '#38bdf8', 'rgba(9,9,9,.9)'],
-    ['😈 DEVIL TAKE', '#e04856', 'rgba(20,6,10,.92)'],
-    ['😇 ANGEL TRUTH', '#e8c97e', 'rgba(20,16,8,.92)']
+  // 12 REAL CRISP SVG GRAPHIC STICKERS (Added as real draggable/resizable Timeline Layers with Pop Animation!)
+  const makeSvgUri = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120">${svg}</svg>`);
+  const REAL_STICKERS = [
+    { id: 'sub', name: '🔴 SUBSCRIBE', uri: makeSvgUri('<rect x="8" y="20" width="244" height="80" rx="18" fill="#e11d48" stroke="#fff" stroke-width="5"/><polygon points="44,44 44,76 72,60" fill="#fff"/><text x="155" y="70" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="26" font-weight="900" fill="#fff">SUBSCRIBE</text>') },
+    { id: 'like', name: '👍 LIKE', uri: makeSvgUri('<rect x="20" y="20" width="220" height="80" rx="40" fill="#2563eb" stroke="#fff" stroke-width="5"/><text x="130" y="72" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="34" font-weight="900" fill="#fff">👍 LIKE!</text>') },
+    { id: 'fire', name: '🔥 HOT / VIRAL', uri: makeSvgUri('<rect x="14" y="22" width="232" height="76" rx="18" fill="#09090b" stroke="#f59e0b" stroke-width="6"/><text x="130" y="72" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="32" font-weight="900" fill="#fbbf24">🔥 VIRAL</text>') },
+    { id: 'new', name: '✨ NEW DROP', uri: makeSvgUri('<rect x="18" y="22" width="224" height="76" rx="16" fill="#e8c97e" stroke="#09090b" stroke-width="5"/><text x="130" y="71" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="30" font-weight="900" fill="#09090b">✨ NEW!</text>') },
+    { id: 'arrow', name: '⬇️ ARROW', uri: makeSvgUri('<path d="M130 12 L130 88 M92 56 L130 98 L168 56" fill="none" stroke="#e8c97e" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>') },
+    { id: 'check', name: '✅ VERIFIED', uri: makeSvgUri('<circle cx="130" cy="60" r="46" fill="#16a34a" stroke="#fff" stroke-width="6"/><path d="M106 62 L123 78 L156 44" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>') },
+    { id: 'cross', name: '❌ NO / WRONG', uri: makeSvgUri('<circle cx="130" cy="60" r="46" fill="#dc2626" stroke="#fff" stroke-width="6"/><path d="M108 38 L152 82 M152 38 L108 82" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round"/>') },
+    { id: 'warn', name: '⚠️ WARNING', uri: makeSvgUri('<polygon points="130,10 210,106 50,106" fill="#facc15" stroke="#09090b" stroke-width="7" stroke-linejoin="round"/><text x="130" y="92" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="52" font-weight="900" fill="#09090b">!</text>') },
+    { id: 'heart', name: '❤️ LOVE', uri: makeSvgUri('<path d="M130 102 C130 102 62 62 62 36 C62 18 78 10 96 10 C112 10 124 20 130 30 C136 20 148 10 164 10 C182 10 198 18 198 36 C198 62 130 102 130 102 Z" fill="#f43f5e" stroke="#fff" stroke-width="5"/>') },
+    { id: 'bell', name: '🔔 NOTIFY', uri: makeSvgUri('<rect x="14" y="22" width="232" height="76" rx="38" fill="#18181b" stroke="#e8c97e" stroke-width="5"/><text x="130" y="71" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="26" font-weight="900" fill="#e8c97e">🔔 TURN ON</text>') },
+    { id: '100', name: '💯 100% FACT', uri: makeSvgUri('<rect x="20" y="18" width="220" height="84" rx="18" fill="#09090b" stroke="#4ade80" stroke-width="6"/><text x="130" y="72" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="34" font-weight="900" fill="#4ade80">💯 FACT</text>') },
+    { id: 'crown', name: '👑 VIP / PRO', uri: makeSvgUri('<polygon points="60,96 74,34 108,66 130,22 152,66 186,34 200,96" fill="#e8c97e" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>') }
   ];
-  function addSticker(text, color, bg) {
-    S.stickers.push({ text, color: color || '#e8c97e', bg: bg || 'rgba(9,9,9,0.9)', x: 0.5, y: 0.25 + (S.stickers.length % 4) * 0.12, scale: 1 });
-    drawFrame(S.curTime);
+  function addGraphicStickerLayer(stk, atSec) {
+    const im = new Image();
+    im.src = stk.uri;
+    im.onload = () => {
+      const s = +(atSec !== undefined ? atSec : Math.max(0, S.curTime)).toFixed(2);
+      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: stk.name, mediaEl: im, thumb: stk.uri, alpha: 1, start: s, end: +(s + 3.5).toFixed(2), x: 0.5, y: 0.32, scale: 0.75, animIn: 'pop', animOut: 'fade', animDur: 0.35 });
+      const ni = S.layers.length - 1;
+      S.selected = { type: 'layer', index: ni };
+      S.canvasSel = { kind: 'layer', idx: ni };
+      renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+      document.getElementById('tlInfo').textContent = `✨ Added Sticker "${stk.name}" on its own layer — drag & resize on monitor!`;
+    };
   }
   const stkGrid = document.getElementById('stkGrid');
-  STK_PRESETS.forEach(([txt, col, bg]) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn'; b.textContent = txt;
-    b.onclick = () => addSticker(txt, col, bg);
+  REAL_STICKERS.forEach(stk => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'mc-stk-btn';
+    b.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 6px;';
+    b.draggable = true;
+    b.title = 'Click or Drag onto Timeline/Monitor!';
+    b.innerHTML = `<img src="${stk.uri}" alt="${stk.name}" style="height:34px;max-width:100%;object-fit:contain;pointer-events:none;" /><span style="font-size:10px;color:#d4d6da;">${stk.name}</span>`;
+    b.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/miacut-stk', stk.id); });
+    b.onclick = () => addGraphicStickerLayer(stk);
     stkGrid.appendChild(b);
   });
   document.getElementById('btnAddCustomStk').onclick = () => {
     const inp = document.getElementById('stkCustom');
-    if (inp.value.trim()) { addSticker(inp.value.trim().toUpperCase(), '#e8c97e', 'rgba(9,9,9,0.9)'); inp.value = ''; }
+    if (inp.value.trim()) {
+      const txt = inp.value.trim().toUpperCase().slice(0, 22);
+      const customUri = makeSvgUri(`<rect x="10" y="20" width="240" height="80" rx="18" fill="#09090b" stroke="#e8c97e" stroke-width="6"/><text x="130" y="70" text-anchor="middle" font-family="Arial Black,sans-serif" font-size="24" font-weight="900" fill="#e8c97e">${txt.replace(/[<>&]/g, '')}</text>`);
+      addGraphicStickerLayer({ id: 'custom', name: txt, uri: customUri });
+      inp.value = '';
+    }
   };
-  document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
+  document.getElementById('btnClearStk').onclick = () => {
+    S.stickers = [];
+    S.layers = S.layers.filter(l => !(l.thumb && String(l.thumb).startsWith('data:image/svg+xml')));
+    renderAllTimeline(); drawFrame(S.curTime);
+  };
 
   // Live Inline Layer & V1 Clip Inspector Controls
   const getCurLayerIdx = () => (S.selected && S.selected.type === 'layer') ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
@@ -3446,6 +3503,26 @@
   });
   window.addEventListener('pointerup', () => {
     if (cDrag) { cDrag = null; drawFrame(S.curTime); scheduleSave(); }
+  });
+  // Allow dragging a Sticker directly onto the Video Preview Monitor!
+  canvas.addEventListener('dragover', e => { if (e.dataTransfer.types.includes('text/miacut-stk')) e.preventDefault(); });
+  canvas.addEventListener('drop', e => {
+    const stkId = e.dataTransfer.getData('text/miacut-stk');
+    if (!stkId) return;
+    e.preventDefault(); e.stopPropagation();
+    const stk = REAL_STICKERS.find(x => x.id === stkId);
+    if (!stk) return;
+    const r = canvas.getBoundingClientRect();
+    const nx = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
+    const ny = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    const im = new Image(); im.src = stk.uri;
+    im.onload = () => {
+      const s = +Math.max(0, S.curTime).toFixed(2);
+      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: stk.name, mediaEl: im, thumb: stk.uri, alpha: 1, start: s, end: +(s + 3.5).toFixed(2), x: nx, y: ny, scale: 0.75, animIn: 'pop', animOut: 'fade', animDur: 0.35 });
+      const ni = S.layers.length - 1;
+      S.selected = { type: 'layer', index: ni }; S.canvasSel = { kind: 'layer', idx: ni };
+      renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+    };
   });
   canvas.addEventListener('dblclick', (e) => {
     const r = canvas.getBoundingClientRect();
