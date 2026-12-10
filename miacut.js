@@ -331,27 +331,46 @@
     return `${String(m).padStart(2, '0')}:${s}`;
   }
 
+  function getProjectEnd() {
+    let mx = 0;
+    S.clips.forEach(c => { if (c.end > mx) mx = c.end; });
+    S.layers.forEach(l => { if (l.end > mx) mx = l.end; });
+    S.cues.forEach(c => { if (c.end > mx) mx = c.end; });
+    return Math.max(mx, 0.5);
+  }
+
+  function getTimelineSpan() {
+    // Always keep +60s of open runway past the last clip/layer (grows infinitely to hours as you drag/add!)
+    return Math.max(getProjectEnd() + 60, S.duration + 60, 120);
+  }
+
+  function getPxPerSec() {
+    return 32 * S.tlZoom;
+  }
+
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
-    const usable = Math.max(200, tracks.clientWidth - 126);
-    return { tracks, usable, offsetX: 116 };
+    const span = getTimelineSpan();
+    const usable = Math.max(300, Math.round(span * getPxPerSec()));
+    return { tracks, usable, offsetX: 116, span, pxPerSec: getPxPerSec() };
   }
 
   function updateTimeUI() {
-    document.getElementById('mcTimecode').textContent = `${fmtTc(S.curTime)} / ${fmtTc(S.duration)}`;
-    const pct = S.duration > 0 ? Math.max(0, Math.min(1, S.curTime / S.duration)) : 0;
-    const { usable, offsetX } = getTrackMetrics();
-    document.getElementById('mcPlayhead').style.left = (offsetX + pct * usable) + 'px';
+    const endT = getProjectEnd();
+    document.getElementById('mcTimecode').textContent = `${fmtTc(S.curTime)} / ${fmtTc(endT)}`;
+    const { offsetX, pxPerSec } = getTrackMetrics();
+    document.getElementById('mcPlayhead').style.left = (offsetX + S.curTime * pxPerSec) + 'px';
   }
 
   function renderRuler() {
     const ruler = document.getElementById('mcRuler');
     ruler.innerHTML = '';
-    const step = S.duration > 60 ? 10 : (S.duration > 20 ? 5 : 2);
-    for (let t = 0; t <= S.duration + 0.01; t += step) {
+    const { span, pxPerSec } = getTrackMetrics();
+    const step = pxPerSec >= 60 ? 2 : (pxPerSec >= 24 ? 5 : (pxPerSec >= 10 ? 10 : 30));
+    for (let t = 0; t <= span; t += step) {
       const tick = document.createElement('div');
       tick.className = 'mc-ruler-tick';
-      tick.style.left = ((t / Math.max(0.1, S.duration)) * 100) + '%';
+      tick.style.left = (t * pxPerSec) + 'px';
       tick.textContent = fmtTc(t).slice(0, 5);
       ruler.appendChild(tick);
     }
@@ -466,8 +485,7 @@
       let lastSwapY = ev.clientY;
       let curIdx = idx;
       const origS = item.start, origE = item.end;
-      const { usable } = getTrackMetrics();
-      const pxPerSec = usable / Math.max(0.1, S.duration);
+      const { pxPerSec } = getTrackMetrics();
 
       const onMove = (me) => {
         const dt = (me.clientX - startX) / pxPerSec;
@@ -570,11 +588,12 @@
   function renderV1Clips() {
     const v1 = document.getElementById('v1Track');
     v1.querySelectorAll('.mc-vclip, .mc-cut-node').forEach(e => e.remove());
+    const { span } = getTrackMetrics();
     S.clips.forEach((c, idx) => {
       const el = document.createElement('div');
       el.className = 'mc-vclip' + (S.selected && S.selected.type === 'clip' && S.selected.index === idx ? ' selected' : '');
-      const l = (c.start / Math.max(0.1, S.duration)) * 100;
-      const w = Math.max(1.5, ((c.end - c.start) / Math.max(0.1, S.duration)) * 100);
+      const l = (c.start / span) * 100;
+      const w = Math.max(0.4, ((c.end - c.start) / span) * 100);
       el.style.left = l + '%';
       el.style.width = w + '%';
       el.innerHTML = `<div class="mc-handle l"></div><span>${c.label} (${(c.end - c.start).toFixed(1)}s)</span>${S.clips.length > 1 ? '<button type="button" class="mc-xbtn" title="Delete clip segment">×</button>' : ''}<div class="mc-handle r"></div>`;
@@ -638,11 +657,12 @@
   function renderTimelineSubs() {
     const t1 = document.getElementById('t1Track');
     t1.querySelectorAll('.mc-sub-seg').forEach(e => e.remove());
+    const { span } = getTrackMetrics();
     S.cues.forEach((c, idx) => {
       const el = document.createElement('div');
       el.className = 'mc-sub-seg' + (S.selected && S.selected.type === 'cue' && S.selected.index === idx ? ' selected' : '');
-      const l = (c.start / Math.max(0.1, S.duration)) * 100;
-      const w = Math.max(2, ((c.end - c.start) / Math.max(0.1, S.duration)) * 100);
+      const l = (c.start / span) * 100;
+      const w = Math.max(0.4, ((c.end - c.start) / span) * 100);
       el.style.left = l + '%';
       el.style.width = w + '%';
       el.innerHTML = `<div class="mc-handle l"></div><span>${c.text.replace(/</g, '&lt;')}</span><button type="button" class="mc-xbtn" title="Delete caption">×</button><div class="mc-handle r"></div>`;
@@ -806,8 +826,9 @@
       const seg = document.createElement('div');
       const isSel = (S.selected && S.selected.type === 'layer' && S.selected.index === idx) || (S.canvasSel && S.canvasSel.kind === 'layer' && S.canvasSel.idx === idx);
       seg.className = `mc-lseg t-${l.type}` + (isSel ? ' selected' : '');
-      const left = (l.start / Math.max(0.1, S.duration)) * 100;
-      const width = Math.max(3, ((l.end - l.start) / Math.max(0.1, S.duration)) * 100);
+      const { span } = getTrackMetrics();
+      const left = (l.start / span) * 100;
+      const width = Math.max(0.4, ((l.end - l.start) / span) * 100);
       seg.style.left = left + '%';
       seg.style.width = width + '%';
       const txt = l.type === 'text' ? (l.text || 'Text') : l.label;
@@ -840,8 +861,12 @@
   }
 
   function renderAllTimeline() {
-    const tracks = document.getElementById('mcTracks');
-    tracks.style.width = (S.tlZoom * 100) + '%';
+    const { tracks, usable, span } = getTrackMetrics();
+    tracks.style.width = (126 + usable) + 'px';
+    if (waveCanvas) {
+      const aDur = Math.max(0.5, S.duration || 10);
+      waveCanvas.style.width = Math.min(100, (aDur / span) * 100) + '%';
+    }
     renderRuler();
     renderV1Clips();
     renderTimelineSubs();
@@ -1379,16 +1404,8 @@
     }
   }
 
-  function getProjectEnd() {
-    let mx = 0;
-    S.clips.forEach(c => { if (c.end > mx) mx = c.end; });
-    S.layers.forEach(l => { if (l.end > mx) mx = l.end; });
-    S.cues.forEach(c => { if (c.end > mx) mx = c.end; });
-    return Math.max(mx, S.duration || 10);
-  }
-
   function seekTo(t) {
-    S.curTime = Math.max(0, Math.min(S.duration, t));
+    S.curTime = Math.max(0, Math.min(getTimelineSpan(), t));
     const activeClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
     const activeVid = activeClip ? getClipVideoEl(activeClip) : null;
     S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== activeVid) try { m.el.pause(); } catch (e) {} });
@@ -2105,7 +2122,12 @@
   const tlZSl = document.getElementById('tlZoomSlider');
   if (tlZSl) tlZSl.oninput = e => setTlZoom(parseFloat(e.target.value));
   const tlZFit = document.getElementById('btnZoomFit');
-  if (tlZFit) tlZFit.onclick = () => { setTlZoom(1); document.getElementById('mcScroll').scrollLeft = 0; };
+  if (tlZFit) tlZFit.onclick = () => {
+    const viewW = Math.max(300, document.getElementById('mcScroll').clientWidth - 150);
+    const fitZ = Math.max(0.4, Math.min(6, (viewW / Math.max(2, getProjectEnd())) / 32));
+    setTlZoom(fitZ);
+    document.getElementById('mcScroll').scrollLeft = 0;
+  };
   const btnExt = document.getElementById('btnExtendTl');
   if (btnExt) btnExt.onclick = () => {
     S.duration = +(S.duration + 5).toFixed(1);
@@ -2116,12 +2138,12 @@
   document.getElementById('btnJumpStart').onclick = () => { seekTo(0); document.getElementById('mcScroll').scrollLeft = 0; };
   document.getElementById('btnStepBack').onclick = () => seekTo(S.curTime - 0.5);
   document.getElementById('btnStepFwd').onclick = () => seekTo(S.curTime + 0.5);
-  // Smooth Horizontal Pan (Wheel) & Zoom (Ctrl+Wheel) on Timeline!
+  // Smooth Horizontal Pan (Wheel) & Zoom (Ctrl+Wheel) on Infinite NLE Timeline!
   document.getElementById('mcScroll').addEventListener('wheel', (e) => {
     if (e.ctrlKey) {
       e.preventDefault();
       setTlZoom(S.tlZoom + (e.deltaY < 0 ? 0.5 : -0.5));
-    } else if (S.tlZoom > 1 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    } else if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
       e.preventDefault();
       e.currentTarget.scrollLeft += e.deltaY;
     }
@@ -2135,9 +2157,9 @@
   let scrubbing = false;
   const scrubAt = (clientX) => {
     const rect = mcTracks.getBoundingClientRect();
-    const { usable, offsetX } = getTrackMetrics();
-    const pct = Math.max(0, Math.min(1, (clientX - rect.left - offsetX) / usable));
-    seekTo(pct * S.duration);
+    const { offsetX, pxPerSec, span } = getTrackMetrics();
+    const sec = Math.max(0, Math.min(span, (clientX - rect.left - offsetX) / pxPerSec));
+    seekTo(sec);
   };
   mcTracks.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.mc-vclip, .mc-sub-seg, .mc-lseg, .mc-track-lbl, button')) return;
@@ -2156,9 +2178,8 @@
     const m = S.mediaBin.find(x => String(x.id) === binId);
     if (!m) return;
     const rect = mcTracks.getBoundingClientRect();
-    const { usable, offsetX } = getTrackMetrics();
-    const dropPct = Math.max(0, Math.min(0.98, (e.clientX - rect.left - offsetX) / usable));
-    S.curTime = +(dropPct * S.duration).toFixed(2);
+    const { offsetX, pxPerSec, span } = getTrackMetrics();
+    S.curTime = +Math.max(0, Math.min(span, (e.clientX - rect.left - offsetX) / pxPerSec)).toFixed(2);
     if (e.target.closest('#a1Track') && m.kind === 'audio') {
       loadMusicFile(m.file);
       document.getElementById('tlInfo').textContent = `🎵 Loaded "${m.name}" onto A1 Audio Track!`;
