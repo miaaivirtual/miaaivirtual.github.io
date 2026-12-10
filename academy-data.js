@@ -8,8 +8,8 @@
       icon: '✨',
       name: { en: 'All Guides', pt: 'Todos os Guias' },
       desc: {
-        en: 'Browse all 45 practical step-by-step guides across digital safety, everyday tech, AI, and creator tools.',
-        pt: 'Explore todos os 45 guias passo a passo sobre segurança digital, tecnologia no dia a dia, IA e ferramentas criativas.'
+        en: 'Browse all 49 practical step-by-step guides across digital safety, everyday tech, AI models (Claude, ChatGPT/Codex, Grok, Antigravity), and creator tools.',
+        pt: 'Explore todos os 49 guias passo a passo sobre segurança digital, tecnologia, modelos de IA (Claude, ChatGPT/Codex, Grok, Antigravity) e ferramentas criativas.'
       }
     },
     {
@@ -35,8 +35,8 @@
       icon: '🤖',
       name: { en: 'AI Made Simple', pt: 'IA Sem Complicações' },
       desc: {
-        en: 'Use ChatGPT and Gemini like a helpful assistant for emails, PDFs, trips, budgets, images, and fact-checking.',
-        pt: 'Use o ChatGPT e o Gemini como um assistente útil para emails, PDFs, viagens, orçamentos, imagens e verificação de factos.'
+        en: 'Master ChatGPT & Codex, Claude & Claude Code, Grok, and Google Antigravity — learn which model to pick, when to switch, and how to save time every day.',
+        pt: 'Domine ChatGPT & Codex, Claude & Claude Code, Grok e Google Antigravity — aprenda para que serve cada modelo, quando mudar e como trabalhar muito mais depressa.'
       }
     },
     {
@@ -2843,6 +2843,274 @@
         { en: 'All my appointments and recurring annual deadlines live in ONE digital calendar.', pt: 'Todos os meus compromissos e prazos anuais estão num ÚNICO calendário digital.' },
         { en: 'I use the Rule of 3 to choose my daily priorities without overwhelm.', pt: 'Uso a Regra dos 3 para escolher as prioridades do dia sem stress.' },
         { en: 'I scheduled a 10-minute weekly Sunday Reset to stay organized effortlessly.', pt: 'Agendei um Reset semanal de 10 minutos ao domingo para manter tudo organizado.' }
+      ]
+    },
+    /* =====================================================================
+       6. AI MODELS & PRO WORKFLOWS (4 FLAGSHIP COURSES: CLAUDE, CHATGPT/CODEX, GROK, ANTIGRAVITY)
+    ===================================================================== */
+    {
+      id: 'claude-and-claude-code-mastery',
+      cat: 'ai_simple',
+      badge: 'Creator',
+      readMin: 7,
+      title: {
+        en: 'Claude & Claude Code: Model Switching (Haiku, Sonnet, Opus) & Pro Workflow',
+        pt: 'Claude e Claude Code: Como Usar, Mudar de Modelo (Haiku, Sonnet, Opus) e Poupar Quota'
+      },
+      summary: {
+        en: 'Master Claude Web, Artifacts, Projects, and Claude Code in the terminal — and learn the exact rule for switching between Haiku, Sonnet, and Opus so you get sharper results without burning your daily limit.',
+        pt: 'Domine o Claude na Web, Artifacts, Projects e o Claude Code no terminal — e aprenda a regra exata para alternar entre Haiku, Sonnet e Opus sem gastar o limite diário em tarefas simples.'
+      },
+      devilTrap: {
+        en: 'Leaving the heaviest model (Opus) turned on for every tiny question, typo fix, or quick summary — hitting the rate-limit wall in 20 minutes and paying 5x more in API credits for zero extra quality.',
+        pt: 'Deixar sempre o modelo mais pesado (Opus) ligado para perguntas simples, resumos ou pequenas correções — batendo no limite de mensagens em 20 minutos e gastando 5x mais sem ganhar qualidade.'
+      },
+      angelTruth: {
+        en: 'Every Claude model has a specific job: Haiku is your sprint assistant, Sonnet is your daily workhorse for 90% of writing and coding, and Opus is your senior architect reserved for complex planning and tough bugs.',
+        pt: 'Cada modelo do Claude tem um papel claro: o Haiku é o assistente ultrarrápido, o Sonnet resolve 90% do trabalho diário de escrita e código, e o Opus é o arquiteto sénior só para problemas complexos.'
+      },
+      miaRule: {
+        en: 'Match the model to the task, not the ego: use Haiku for speed, Sonnet for daily building, and switch to Opus only when you need deep architecture or a second opinion.',
+        pt: 'Escolha o modelo pela tarefa, não pelo nome: Haiku para velocidade, Sonnet para o dia a dia, e mude para Opus apenas quando precisar de arquitetura profunda ou resolver um bug difícil.'
+      },
+      steps: [
+        {
+          title: { en: 'Know the 3 Claude Models (and when to switch)', pt: 'Conheça os 3 Modelos do Claude (e quando mudar)' },
+          text: {
+            en: '`Claude Haiku` = fastest & cheapest (ideal for formatting, translations, quick checklists, and batch tasks). `Claude Sonnet` = best balance of speed + intelligence (use it for 90% of coding, emails, websites, and Artifacts). `Claude Opus` = deepest reasoning (switch to it ONLY for complex system design, multi-file debugging, or nuanced strategy, then switch back to Sonnet).',
+            pt: '`Claude Haiku` = o mais rápido e económico (ideal para formatar texto, traduções e tarefas em massa). `Claude Sonnet` = melhor equilíbrio velocidade + inteligência (use em 90% do código, sites e escrita). `Claude Opus` = raciocínio máximo (mude para ele APENAS para planear sistemas complexos ou resolver bugs difíceis, e volte depois para o Sonnet).'
+          }
+        },
+        {
+          title: { en: 'Use Projects + Custom Instructions so Claude never forgets your style', pt: 'Use Projects + Instruções Fixas para o Claude lembrar o seu estilo' },
+          text: {
+            en: 'In Claude Web/Desktop, create a `Project` for each brand or topic (e.g., "My YouTube Channel" or "Client Website"). Upload 2–5 reference files and write 5 bullet rules in Project Instructions. Every new chat inside that Project automatically knows your tone, rules, and constraints.',
+            pt: 'No Claude Web/Desktop, crie um `Project` por marca ou tema (ex.: "O Meu Site" ou "Canal YouTube"). Carregue 2 a 5 ficheiros de referência e escreva 5 regras curtas nas instruções do projeto. Cada nova conversa já arranca com o seu contexto completo.'
+          }
+        },
+        {
+          title: { en: 'Use Artifacts to build live previews, calculators & documents', pt: 'Use Artifacts para criar pré-visualizações, calculadoras e documentos' },
+          text: {
+            en: 'Ask Claude to "build an interactive HTML/React Artifact" for checklists, landing page mockups, SVG diagrams, or ROI calculators. You see the live result side-by-side and can iterate in seconds before copying the final code.',
+            pt: 'Peça ao Claude para "criar um Artifact interativo" para checklists, maquetes de sites, diagramas ou calculadoras. Vê o resultado ao vivo lado a lado e ajusta em segundos antes de copiar o código final.'
+          }
+        },
+        {
+          title: { en: 'Master Claude Code (CLI) for real local projects', pt: 'Domine o Claude Code (Terminal) em projetos reais no PC' },
+          text: {
+            en: 'Install Claude Code in your terminal (`npm install -g @anthropic-ai/claude-code`), open your project folder, and run `claude`. Create a `CLAUDE.md` file in the project root with your stack, commands, and forbidden actions. Use `/model` to switch between Sonnet and Opus mid-session, and `/compact` when the chat gets long to keep answers sharp and fast.',
+            pt: 'Instale o Claude Code no terminal (`npm install -g @anthropic-ai/claude-code`), abra a pasta do projeto e corra `claude`. Crie um ficheiro `CLAUDE.md` na raiz com as regras do projeto. Use `/model` para trocar entre Sonnet e Opus a meio da sessão, e `/compact` quando a conversa ficar longa para manter a velocidade.'
+          }
+        },
+        {
+          title: { en: 'The 2-Model Pro Pattern (Plan in Opus → Build in Sonnet)', pt: 'O Truque Pro dos 2 Modelos (Planear em Opus → Executar em Sonnet)' },
+          text: {
+            en: 'For big tasks: switch to `Opus` and ask for a concrete step-by-step plan saved to a markdown file. Then switch back to `Sonnet` to execute each step cleanly. You get senior-level architecture at everyday speed and cost.',
+            pt: 'Em tarefas grandes: mude para `Opus` só para desenhar o plano passo a passo num ficheiro markdown. Depois volte ao `Sonnet` para executar cada passo. Obtém arquitetura de topo com a velocidade e custo do modelo normal.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know when to pick Haiku (speed), Sonnet (daily work), and Opus (deep architecture).', pt: 'Sei quando escolher Haiku (velocidade), Sonnet (dia a dia) e Opus (arquitetura profunda).' },
+        { en: 'I created at least one Project (or CLAUDE.md) with my rules so I stop repeating myself.', pt: 'Criei pelo menos um Project (ou CLAUDE.md) com as minhas regras para não me repetir.' },
+        { en: 'I use /compact or fresh chats when switching topics to avoid slow, confused replies.', pt: 'Uso /compact ou novas conversas ao mudar de tema para evitar respostas lentas ou confusas.' }
+      ]
+    },
+    {
+      id: 'chatgpt-and-codex-playbook',
+      cat: 'ai_simple',
+      badge: 'Beginner',
+      readMin: 7,
+      title: {
+        en: 'ChatGPT & OpenAI Codex: Choosing the Right Model (GPT-4o, o3, o4-mini) & Coding Agents',
+        pt: 'ChatGPT e OpenAI Codex: Para Que Serve Cada Modelo (GPT-4o, o3, o4-mini) e Como Usar o Codex'
+      },
+      summary: {
+        en: 'Stop guessing which ChatGPT model to pick from the dropdown. Learn the difference between fast everyday models, deep reasoning models, Canvas, Deep Research, and OpenAI Codex for coding.',
+        pt: 'Deixe de adivinhar que modelo escolher no menu do ChatGPT. Aprenda a diferença entre modelos rápidos, modelos de raciocínio profundo, Canvas, Deep Research e o OpenAI Codex para programar.'
+      },
+      devilTrap: {
+        en: 'Using a heavy reasoning model (`o3`) to write a 3-line birthday message (waiting 45 seconds for an overthought answer), or using a fast chat model to solve complex tax math or multi-file code bugs.',
+        pt: 'Usar um modelo de raciocínio pesado (`o3`) para escrever uma mensagem simples de 3 linhas (à espera 45 segundos), ou usar um modelo rápido para resolver cálculos complexos ou bugs difíceis de código.'
+      },
+      angelTruth: {
+        en: 'ChatGPT has two distinct brains: Fast Conversational models (`GPT-4o` / `GPT-5`) for speed, voice, images, and writing — and Reasoning models (`o3` / `o4-mini`) that pause to think step-by-step before answering.',
+        pt: 'O ChatGPT tem dois tipos de cérebro: modelos Rápidos (`GPT-4o` / `GPT-5`) para escrita, voz, imagens e tarefas do dia a dia — e modelos de Raciocínio (`o3` / `o4-mini`) que pensam passo a passo antes de responder.'
+      },
+      miaRule: {
+        en: 'Start fast, escalate to reasoning only when accuracy matters more than speed — and never accept a complex calculation without asking the model to verify it with Python.',
+        pt: 'Comece sempre rápido, suba para o modo de raciocínio apenas quando a precisão vale mais que a velocidade — e peça sempre para confirmar contas complexas.'
+      },
+      steps: [
+        {
+          title: { en: 'The Model Dropdown Decoded (Fast vs Reasoning)', pt: 'O Menu de Modelos Descodificado (Rápido vs Raciocínio)' },
+          text: {
+            en: '`GPT-4o / Everyday Instant` = best for brainstorming, emails, images, voice chat, and quick web lookups. `o4-mini` = fast, sharp reasoning for everyday coding, Excel formulas, and math. `o3 / Thinking Pro` = heavy strategic reasoning for hard debugging, legal/contract review, and multi-step planning.',
+            pt: '`GPT-4o / Instant` = ideal para ideias, emails, imagens, voz e pesquisas rápidas. `o4-mini` = raciocínio rápido e certeiro para código diário, fórmulas de Excel e matemática. `o3 / Thinking` = raciocínio profundo para bugs difíceis, análise de contratos e planeamento complexo.'
+          }
+        },
+        {
+          title: { en: 'Use Canvas for side-by-side writing & code editing', pt: 'Use o Canvas para editar texto e código lado a lado' },
+          text: {
+            en: 'Whenever you draft a CV, article, or script, type "open this in Canvas". Instead of regenerating the entire 800-word response every time, highlight just one paragraph and ask ChatGPT to tighten, translate, or rewrite only that section.',
+            pt: 'Sempre que escrever um currículo, artigo ou guião, peça "abre isto no Canvas". Em vez de regerar o texto todo de cada vez, selecione apenas um parágrafo e peça para melhorar ou traduzir só essa parte.'
+          }
+        },
+        {
+          title: { en: 'Use Deep Research for real multi-source reports', pt: 'Use o Deep Research para relatórios completos com fontes' },
+          text: {
+            en: 'When comparing products, researching a market, or verifying regulations, switch on `Deep Research`. ChatGPT browses dozens of live pages for 5–10 minutes and delivers a structured report with clickable citations you can verify.',
+            pt: 'Quando precisar de comparar produtos, estudar um mercado ou confirmar regras, ative o `Deep Research`. O ChatGPT analisa dezenas de páginas reais durante 5 a 10 minutos e entrega um relatório com links verificáveis.'
+          }
+        },
+        {
+          title: { en: 'How OpenAI Codex works (Cloud & CLI Coding Agent)', pt: 'Como funciona o OpenAI Codex (Agente de Código na Cloud e Terminal)' },
+          text: {
+            en: '`OpenAI Codex` is built specifically for software engineering: connect a GitHub repository in Codex Web or run `codex` in your terminal. Give it clear, scoped tasks ("add a dark mode toggle and write 2 unit tests"), let it run in its sandbox, review the diff line-by-line, and merge only what you understand.',
+            pt: 'O `OpenAI Codex` foi feito especificamente para programação: ligue um repositório GitHub no Codex Web ou use `codex` no terminal. Dê tarefas bem delimitadas ("adiciona um botão de idioma e testa"), reveja as alterações linha a linha e aprove apenas o que validou.'
+          }
+        },
+        {
+          title: { en: 'Turn off training on your private data (30-second setting)', pt: 'Desative o treino com os seus dados privados (em 30 segundos)' },
+          text: {
+            en: 'Go to `Settings → Data Controls` and toggle OFF `"Improve the model for everyone"` if you work with client files or personal documents. For sensitive one-off questions, use `Temporary Chat` (top-right icon).',
+            pt: 'Vá a `Definições → Controlos de Dados` e desligue `"Melhorar o modelo para todos"` se trabalhar com documentos pessoais ou de clientes. Para perguntas pontuais sensíveis, use o `Chat Temporário`.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know when to use Fast models (writing/images) vs Reasoning models (o4-mini/o3 for logic & code).', pt: 'Sei quando usar modelos Rápidos (escrita/imagens) vs modelos de Raciocínio (lógica/código).' },
+        { en: 'I use Canvas to edit specific paragraphs instead of regenerating whole drafts.', pt: 'Uso o Canvas para editar parágrafos específicos sem refazer o texto inteiro.' },
+        { en: 'I checked my Data Controls privacy setting and know how Temporary Chat works.', pt: 'Verifiquei as definições de privacidade e sei usar o Chat Temporário.' }
+      ]
+    },
+    {
+      id: 'grok-realtime-ai-mastery',
+      cat: 'ai_simple',
+      badge: 'Beginner',
+      readMin: 6,
+      title: {
+        en: 'Grok AI Mastery: Fast Mode, Think Mode, DeepSearch & Live Trends',
+        pt: 'Dominar o Grok: Modo Rápido, Modo Think, DeepSearch e Tendências ao Vivo'
+      },
+      summary: {
+        en: 'Grok’s biggest superpower is live access to real-time web and social trends. Learn when to switch between Fast, Think, and DeepSearch — and how to separate real breaking news from viral noise.',
+        pt: 'O maior superpoder do Grok é o acesso em tempo real à web e às tendências atuais. Aprenda quando mudar entre Fast, Think e DeepSearch — e como separar notícias reais de boatos virais.'
+      },
+      devilTrap: {
+        en: 'Treating trending social posts quoted by Grok as confirmed facts — spreading a viral rumor or fake crypto/news alert before checking primary sources.',
+        pt: 'Tratar publicações virais citadas pelo Grok como factos confirmados — partilhando um boato ou alerta falso antes de confirmar fontes oficiais.'
+      },
+      angelTruth: {
+        en: 'Grok shines at spotting what is happening RIGHT NOW (product launches, game updates, outages, viral topics), as long as you ask it to separate "official announcements" from "public speculation".',
+        pt: 'O Grok brilha a detetar o que está a acontecer AGORA (lançamentos, atualizações de jogos, falhas de serviços, tendências), desde que lhe peça para separar "anúncios oficiais" de "rumores".'
+      },
+      miaRule: {
+        en: 'Use Grok for real-time pulse and rapid research — always add "list official primary sources separately from social posts" to stay 100% accurate.',
+        pt: 'Use o Grok para pulso em tempo real e pesquisa rápida — acrescente sempre "separa fontes oficiais de comentários sociais" para manter 100% de rigor.'
+      },
+      steps: [
+        {
+          title: { en: 'Pick the Right Grok Mode (Fast vs Think vs DeepSearch)', pt: 'Escolha o Modo Certo do Grok (Fast vs Think vs DeepSearch)' },
+          text: {
+            en: '`Grok Fast / Mini` = instant Q&A, punchy social hooks, and quick rewrites. `Think Mode` = visible step-by-step reasoning for coding, math, and strategy. `DeepSearch` = autonomous multi-page web + X research that cross-checks sources and builds a structured briefing.',
+            pt: '`Grok Fast / Mini` = respostas instantâneas, ideias de títulos e reescritas rápidas. `Modo Think` = raciocínio passo a passo visível para código, contas e estratégia. `DeepSearch` = pesquisa autónoma na web e no X que cruza várias fontes num resumo estruturado.'
+          }
+        },
+        {
+          title: { en: 'Use Grok for Live Trend & Content Discovery', pt: 'Use o Grok para Descobrir Tendências Reais para Conteúdo' },
+          text: {
+            en: 'Creators use Grok every morning with prompts like: `"What are the top 5 breaking AI/gaming updates from the last 24 hours? Give me only confirmed official news with source links and 1-sentence impact."`',
+            pt: 'Criadores usam o Grok todas as manhãs com prompts como: `"Quais são as 5 maiores novidades oficiais de IA/gaming nas últimas 24 horas? Só notícias confirmadas com link da fonte e impacto em 1 frase."`'
+          }
+        },
+        {
+          title: { en: 'Generate High-Impact Visuals & Concept Art', pt: 'Gere Imagens e Conceitos Visuais de Alto Impacto' },
+          text: {
+            en: 'Grok’s built-in image generator excels at photorealistic lighting, thumbnails, and stylized concepts. Always specify: Subject + Camera Angle + Lighting + Color Palette + `"no text, no watermark"` for clean creator-ready visuals.',
+            pt: 'O gerador de imagens do Grok destaca-se em iluminação fotorrealista, capas e conceitos visuais. Especifique sempre: Sujeito + Ângulo de Câmara + Luz + Paleta de Cores + `"no text, no watermark"` para resultados limpos.'
+          }
+        },
+        {
+          title: { en: 'Verify Viral Claims in 15 Seconds', pt: 'Confirme Boatos Virais em 15 Segundos' },
+          text: {
+            en: 'Saw a shocking headline or "free giveaway" online? Paste it into Grok with `DeepSearch` enabled and ask: `"Is this confirmed by an official press release or reputable news outlet, or is it an unverified rumor/scam?"`',
+            pt: 'Viu uma notícia chocante ou "oferta grátis" suspeita? Cole no Grok com `DeepSearch` ativo e pergunte: `"Isto está confirmado por comunicado oficial ou jornal credível, ou é um boato/burla?"`'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know when to switch between Fast, Think Mode, and DeepSearch in Grok.', pt: 'Sei quando alternar entre Fast, Modo Think e DeepSearch no Grok.' },
+        { en: 'I always ask Grok to separate official sources from social media speculation.', pt: 'Peço sempre ao Grok para separar fontes oficiais de rumores nas redes sociais.' },
+        { en: 'I use clean structured prompts (Subject + Light + "no text") when generating images.', pt: 'Uso prompts estruturados (Sujeito + Luz + "no text") ao gerar imagens.' }
+      ]
+    },
+    {
+      id: 'antigravity-and-gemini-models-guide',
+      cat: 'ai_simple',
+      badge: 'Creator',
+      readMin: 8,
+      title: {
+        en: 'Google Antigravity & Gemini Models: Flash vs Pro Switching, Rules, Skills & Agents',
+        pt: 'Google Antigravity e Modelos Gemini: Quando Mudar (Flash vs Pro), Regras, Skills e Agentes'
+      },
+      summary: {
+        en: 'Learn how to run Google Antigravity like a 10x solo studio: when to switch between Gemini Flash and Pro models, how to set permanent Rules & Skills, and how to delegate work cleanly to Subagents.',
+        pt: 'Aprenda a usar o Google Antigravity como um estúdio completo: quando mudar entre os modelos Gemini Flash e Pro, como criar Regras e Skills permanentes e como delegar tarefas a Subagentes sem perder o controlo.'
+      },
+      devilTrap: {
+        en: 'Asking one giant vague prompt ("build my whole business") in a single bloated chat with no Rules — causing slow replies, forgotten constraints, and wasted quota.',
+        pt: 'Escrever um único pedido gigante e vago ("cria o meu negócio todo") numa conversa enorme sem Regras — gerando respostas lentas, esquecimentos e desperdício de quota.'
+      },
+      angelTruth: {
+        en: 'Antigravity becomes effortless when you give it 3 things: clear permanent Rules (what never to break), the right Model for the job (Flash for speed, Pro for heavy architecture), and small focused steps.',
+        pt: 'O Antigravity torna-se imparável com 3 hábitos simples: Regras permanentes claras (o que nunca quebrar), o Modelo certo para cada fase (Flash para velocidade, Pro para arquitetura) e passos bem definidos.'
+      },
+      miaRule: {
+        en: 'Switch to Pro for 1 hard design or planning task, let it write the exact blueprint, then switch back to Flash to execute fast and verify every step.',
+        pt: 'Mude para o modelo Pro apenas para 1 tarefa difícil de design ou planeamento, deixe-o criar o plano exato, e volte ao Flash para executar rápido e validar tudo.'
+      },
+      steps: [
+        {
+          title: { en: 'Gemini Model Switching: Flash-Lite vs Flash vs Pro', pt: 'Mudar de Modelo Gemini: Flash-Lite vs Flash vs Pro' },
+          text: {
+            en: '`Gemini Flash-Lite` = ultra-fast for simple renames, formatting, and high-volume checks. `Gemini Flash` = your daily driver for building pages, fixing bugs, running commands, and browser tasks (fast + low quota). `Gemini Pro / Thinking` = your heavy hitter for complete site redesigns, complex architecture, and hard root-cause debugging.',
+            pt: '`Gemini Flash-Lite` = ultrarrápido para tarefas simples e repetitivas. `Gemini Flash` = o motor do dia a dia para criar páginas, corrigir bugs, correr comandos e automações (rápido e económico). `Gemini Pro / Thinking` = o peso-pesado para redesenhos completos, arquitetura complexa e diagnósticos profundos.'
+          }
+        },
+        {
+          title: { en: 'Set Permanent User Rules & a Living Memory File', pt: 'Crie Regras Permanentes e um Ficheiro de Memória Viva' },
+          text: {
+            en: 'Instead of repeating your brand colors, language (e.g., PT-PT), or forbidden accounts every session, save them in your Antigravity `User Rules` and keep a `MEMORY.md` file in your project. The agent reads your rules automatically on every single turn.',
+            pt: 'Em vez de repetir sempre as cores da marca, o idioma (PT-PT) ou contas intocáveis, guarde tudo nas `User Rules` do Antigravity e mantenha um ficheiro de `MEMORIA.md` no projeto. O agente lê e respeita essas regras automaticamente em todas as sessões.'
+          }
+        },
+        {
+          title: { en: 'Use Slash Commands to Control Depth & Speed', pt: 'Use Slash Commands para Controlar Profundidade e Velocidade' },
+          text: {
+            en: 'Use `/plan` before big changes so you approve the blueprint first; `/compact` when a long conversation slows down; `/schedule` for recurring daily/hourly health checks; and `/learn` after solving a tricky setup so the agent remembers it forever.',
+            pt: 'Use `/plan` antes de grandes alterações para aprovar o plano primeiro; `/compact` quando uma conversa longa começar a pesar; `/schedule` para rotinas automáticas de hora a hora ou diárias; e `/learn` depois de resolver algo complexo para o agente nunca mais esquecer.'
+          }
+        },
+        {
+          title: { en: 'Connect MCP Servers & Delegate to Subagents', pt: 'Ligue Servidores MCP e Delegue a Subagentes' },
+          text: {
+            en: 'Connect `chrome-devtools` MCP to control your real logged-in browser, or partner MCPs (Stripe, Supabase, Notion, Canva). For parallel work — like generating 4 artwork sets or auditing code — let Antigravity launch specialized `Subagents` so your main chat stays clean and fast.',
+            pt: 'Ligue o MCP `chrome-devtools` para operar o seu Chrome real com sessão iniciada, ou MCPs de ferramentas (Stripe, Supabase, Notion, Canva). Para trabalho paralelo — como gerar artes ou auditar código — deixe o Antigravity lançar `Subagentes` especializados sem poluir a conversa principal.'
+          }
+        },
+        {
+          title: { en: 'Always Verify Live (Never Trust "Done" Blindly)', pt: 'Valide Sempre Ao Vivo (Nunca Confie Cegamente no "Feito")' },
+          text: {
+            en: 'End every build with a 10-second verification rule: ask the agent to run a real check (HTTP 200 on links, `testzip()` on downloads, screenshot on mobile/desktop) before declaring victory. Verification turns AI from a demo into a reliable production partner.',
+            pt: 'Termine sempre com a regra dos 10 segundos: peça ao agente para correr uma verificação real (HTTP 200 nos links, `testzip()` nos downloads, captura visual no ecrã) antes de fechar a tarefa. É a verificação que transforma a IA num parceiro de produção fiável.'
+          }
+        }
+      ],
+      checklist: [
+        { en: 'I know when to switch between Flash (daily speed) and Pro (deep architecture/redesign).', pt: 'Sei quando mudar entre Flash (velocidade diária) e Pro (arquitetura/redesenho profundo).' },
+        { en: 'I have clear permanent Rules so the agent respects my language, brand, and safety limits.', pt: 'Tenho Regras permanentes claras para o agente respeitar o meu idioma, marca e limites.' },
+        { en: 'I use /plan for big tasks, /compact for long chats, and always verify live results.', pt: 'Uso /plan em tarefas grandes, /compact em conversas longas e valido sempre o resultado ao vivo.' }
       ]
     }
   ];
