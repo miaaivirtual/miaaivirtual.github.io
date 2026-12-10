@@ -60,7 +60,7 @@
     .mc-btn.primary:hover { filter: brightness(1.07); }
     .mc-btn.danger { background: rgba(224,72,86,.15); border-color: rgba(224,72,86,.45); color: #fda4af; }
 
-    /* Main Pro NLE Grid (Right Inspector auto-collapses to 0px when nothing is selected!) */
+    /* Main Pro NLE Grid (Collapsible Left Panel + Auto-Collapsing Right Inspector!) */
     .mc-app {
       display: grid;
       grid-template-columns: 64px 300px minmax(0, 1fr) 0px;
@@ -70,6 +70,31 @@
       transition: grid-template-columns .18s ease;
     }
     .mc-app.insp-open { grid-template-columns: 64px 300px minmax(0, 1fr) 264px; }
+    .mc-app.left-collapsed { grid-template-columns: 64px 0px minmax(0, 1fr) 0px; }
+    .mc-app.left-collapsed.insp-open { grid-template-columns: 64px 0px minmax(0, 1fr) 264px; }
+    .mc-app.left-collapsed .mc-panel { padding: 0; border-right: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+    .mc-collapse-btn {
+      position: absolute; left: 0; top: 50%; transform: translateY(-50%); z-index: 25;
+      width: 18px; height: 48px; border-radius: 0 8px 8px 0;
+      background: #18181f; border: 1px solid var(--border); border-left: 0;
+      color: var(--gold); font-size: 13px; font-weight: 800; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mc-collapse-btn:hover { background: var(--gold); color: #090909; }
+    /* Pro Right-Click Context Menu */
+    .mc-ctx {
+      position: fixed; z-index: 10000; min-width: 185px; padding: 6px;
+      background: #121217; border: 1px solid rgba(232,201,126,.42); border-radius: 10px;
+      box-shadow: 0 16px 40px rgba(0,0,0,.85); display: none; flex-direction: column; gap: 2px;
+    }
+    .mc-ctx.show { display: flex; }
+    .mc-ctx button {
+      background: none; border: 0; color: #f0f2f5; text-align: left; padding: 7px 10px;
+      border-radius: 6px; font-size: 12px; cursor: pointer; display: flex; justify-content: space-between; gap: 12px;
+    }
+    .mc-ctx button:hover { background: rgba(232,201,126,.16); color: var(--gold); }
+    .mc-ctx button.danger:hover { background: rgba(224,72,86,.2); color: #fda4af; }
+    .mc-ctx hr { border: 0; border-top: 1px solid rgba(255,255,255,.08); margin: 3px 0; }
     @media (max-width: 1120px) {
       .mc-app, .mc-app.insp-open { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; height: auto; }
     }
@@ -669,21 +694,25 @@
 
     <!-- Center 60fps Video Monitor -->
     <main class="mc-stage">
+      <button type="button" class="mc-collapse-btn" id="btnToggleLeft" title="Collapse / Expand Left Panel">‹</button>
       <div class="mc-canvas-wrap">
         <canvas id="mcCanvas" width="1280" height="720"></canvas>
         <div class="mc-safe-overlay" id="safeOverlay"></div>
       </div>
       <div class="mc-transport">
+        <span style="display:inline-flex;align-items:center;gap:4px;" title="Canvas Cursor Mode">
+          <button type="button" class="mc-tbtn active" id="btnToolSelect" title="Select / Move Elements (V)">↖</button>
+          <button type="button" class="mc-tbtn" id="btnToolHand" title="Hand Pan Monitor when Zoomed (H)">✋</button>
+        </span>
         <button type="button" class="mc-btn" id="btnPrevFrame">⏮ -1s</button>
         <button type="button" class="mc-btn primary" id="btnPlay">▶ Play</button>
         <button type="button" class="mc-btn" id="btnNextFrame">+1s ⏭</button>
         <span class="mc-tc" id="mcTimecode">00:00.0 / 00:10.0</span>
         <span style="display:inline-flex;align-items:center;gap:4px;">
           <button type="button" class="mc-tbtn" id="btnMonOut" title="Zoom Out Monitor">🔍−</button>
-          <button type="button" class="mc-tbtn" id="btnMonFit" title="Reset Monitor Zoom">Fit</button>
+          <button type="button" class="mc-tbtn" id="btnMonFit" title="Reset Monitor Zoom &amp; Pan">Fit</button>
           <button type="button" class="mc-tbtn" id="btnMonIn" title="Zoom In Monitor">🔍+</button>
         </span>
-        <span style="font-size:11px;color:var(--muted);" id="exportNote">100% Local · Zero Watermark</span>
       </div>
     </main>
 
@@ -695,7 +724,24 @@
       </div>
 
       <div id="layerInspector" style="display:none;">
-        <div class="mc-card">
+        <!-- AUDIO-ONLY CONTROLS (Shown cleanly when an Audio Layer/Clip is selected) -->
+        <div id="liAudioWrap" class="mc-card" style="display:none;">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Audio Envelope</div>
+          <div class="mc-field">
+            <label><span>Clip Volume</span><strong id="lblLiVol">100%</strong></label>
+            <input type="range" id="liVol" min="0" max="150" step="5" value="100" />
+          </div>
+          <div class="mc-field">
+            <label><span>Fade In</span><strong id="lblLiFadeIn">0.0s</strong></label>
+            <input type="range" id="liFadeIn" min="0" max="3" step="0.1" value="0" />
+          </div>
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Fade Out</span><strong id="lblLiFadeOut">0.0s</strong></label>
+            <input type="range" id="liFadeOut" min="0" max="3" step="0.1" value="0" />
+          </div>
+        </div>
+
+        <div class="mc-card" id="liTextCard">
           <div class="mc-field" id="liTextWrap">
             <label><span>Layer Text</span></label>
             <input class="mc-inp" type="text" id="liText" placeholder="Edit layer text live..." />
@@ -705,7 +751,7 @@
           </div>
         </div>
 
-        <div class="mc-card">
+        <div class="mc-card" id="liTransformCard">
           <div class="mc-sec-title" style="margin-bottom:8px;">Transform</div>
           <div class="mc-field">
             <label><span>Scale</span><strong id="lblLiScale">100%</strong></label>
@@ -737,8 +783,30 @@
           </div>
         </div>
 
-        <div class="mc-card">
-          <div class="mc-sec-title" style="margin-bottom:8px;">Animation &amp; Layer Order</div>
+        <div class="mc-card" id="liAnimCard">
+          <div class="mc-sec-title" style="margin-bottom:8px;">1-Click Animation &amp; Keyframes</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px;">
+            <div class="mc-field" style="margin-bottom:0;">
+              <label><span>In</span></label>
+              <select class="mc-sel" id="liAnimIn" style="padding:5px;font-size:11px;">
+                <option value="none">None</option>
+                <option value="fade">Fade In</option>
+                <option value="pop">Pop Zoom</option>
+                <option value="slide_up">Slide Up</option>
+                <option value="slide_l">Slide Left</option>
+                <option value="spin">Spin In</option>
+              </select>
+            </div>
+            <div class="mc-field" style="margin-bottom:0;">
+              <label><span>Out</span></label>
+              <select class="mc-sel" id="liAnimOut" style="padding:5px;font-size:11px;">
+                <option value="none">None</option>
+                <option value="fade">Fade Out</option>
+                <option value="pop">Zoom Out</option>
+                <option value="slide_down">Slide Down</option>
+              </select>
+            </div>
+          </div>
           <div style="display:flex;gap:6px;margin-bottom:8px;">
             <button type="button" class="mc-btn primary" id="liKf" style="flex:1;justify-content:center;padding:7px 10px;font-size:11.5px;">◆ Keyframe <span id="liKfCount"></span></button>
             <button type="button" class="mc-tbtn danger" id="liKfClr" title="Clear Keyframes" style="display:none;">◆×</button>
@@ -916,6 +984,9 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210v14"></script>
+  <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
+  <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
+
+  <script src="miacut.js?v=20261210v15"></script>
 </body>
 </html>

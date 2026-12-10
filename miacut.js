@@ -502,16 +502,79 @@
   async function extractRealWaveform(fileOrUrl) {
     S.wavePeaks = null;
     S.waveState = 'loading';
-    // Monitor Canvas Zoom (50% .. 225% + Fit)
-  let monZoom = 1;
+    // Collapsible Left Panel (‹ / ›) + Monitor Zoom & Hand Pan Tool (↖ Select vs ✋ Hand)!
+  const btnTL = document.getElementById('btnToggleLeft');
+  if (btnTL) btnTL.onclick = () => {
+    const app = document.querySelector('.mc-app');
+    const col = app.classList.toggle('left-collapsed');
+    btnTL.textContent = col ? '›' : '‹';
+  };
+  let monZoom = 1, monPanX = 0, monPanY = 0, canvasTool = 'select', handDrag = null;
   const applyMonZoom = () => {
-    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transform = (monZoom === 1 && !monPanX && !monPanY) ? '' : `translate(${monPanX}px, ${monPanY}px) scale(${monZoom})`;
     canvas.style.transformOrigin = 'center center';
     document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
   };
+  const setCanvasTool = (mode) => {
+    canvasTool = mode;
+    document.getElementById('btnToolSelect')?.classList.toggle('active', mode === 'select');
+    document.getElementById('btnToolHand')?.classList.toggle('active', mode === 'hand');
+    canvas.style.cursor = mode === 'hand' ? 'grab' : 'default';
+  };
+  document.getElementById('btnToolSelect')?.addEventListener('click', () => setCanvasTool('select'));
+  document.getElementById('btnToolHand')?.addEventListener('click', () => setCanvasTool('hand'));
+  canvas.addEventListener('pointerdown', (e) => {
+    if (canvasTool === 'hand' || e.altKey) {
+      e.stopImmediatePropagation();
+      handDrag = { sx: e.clientX, sy: e.clientY, ox: monPanX, oy: monPanY };
+      canvas.style.cursor = 'grabbing';
+    }
+  }, true);
+  window.addEventListener('pointermove', (e) => {
+    if (!handDrag) return;
+    monPanX = handDrag.ox + (e.clientX - handDrag.sx);
+    monPanY = handDrag.oy + (e.clientY - handDrag.sy);
+    applyMonZoom();
+  });
+  window.addEventListener('pointerup', () => {
+    if (handDrag) { handDrag = null; canvas.style.cursor = canvasTool === 'hand' ? 'grab' : 'default'; }
+  });
   document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
   document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
-  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; monPanX = 0; monPanY = 0; applyMonZoom(); };
+
+  // Pro Right-Click Context Menu on Timeline Clips & Layers!
+  const ctxMenu = document.getElementById('mcCtxMenu');
+  const hideCtx = () => ctxMenu && ctxMenu.classList.remove('show');
+  window.addEventListener('click', hideCtx);
+  mcTracks.addEventListener('contextmenu', (e) => {
+    const seg = e.target.closest('.mc-vclip, .mc-lseg, .mc-sub-seg');
+    if (!seg || !ctxMenu) return;
+    e.preventDefault();
+    const items = [
+      { label: '✂️ Split at Playhead', key: 'S', fn: () => splitAtPlayhead() },
+      { label: '🔗 Link / Unlink A1', key: '', fn: () => document.getElementById('a1LinkBtn')?.click() },
+      { label: '⬆ Bring Layer Front', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, 1); } },
+      { label: '⬇ Send Layer Back', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, -1); } },
+      { sep: true },
+      { label: '🗑 Delete Selected', key: 'Del', danger: true, fn: () => deleteSelected() }
+    ];
+    if (S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'text') {
+      items.unshift({ label: '✏️ Edit Text Popup', key: 'Dbl', fn: () => openTextEditModal(S.selected.index) });
+    }
+    ctxMenu.innerHTML = '';
+    items.forEach(it => {
+      if (it.sep) { ctxMenu.appendChild(document.createElement('hr')); return; }
+      const b = document.createElement('button');
+      b.type = 'button'; if (it.danger) b.className = 'danger';
+      b.innerHTML = `<span>${it.label}</span><span style="opacity:.5;font-size:10px;">${it.key}</span>`;
+      b.onclick = () => { hideCtx(); it.fn(); };
+      ctxMenu.appendChild(b);
+    });
+    ctxMenu.style.left = Math.min(window.innerWidth - 200, e.clientX) + 'px';
+    ctxMenu.style.top = Math.min(window.innerHeight - 220, e.clientY) + 'px';
+    ctxMenu.classList.add('show');
+  });
 
   renderMediaBin();
   drawTimelineWave();
@@ -904,23 +967,36 @@
     const bar = document.getElementById('layerInspector');
     if (!bar) return;
     const isLayer = (S.selected && S.selected.type === 'layer') || (S.canvasSel && S.canvasSel.kind === 'layer');
+    const isAclip = S.selected && S.selected.type === 'aclip';
     const idx = S.selected && S.selected.type === 'layer' ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
-    const l = idx >= 0 ? S.layers[idx] : null;
-    if (!isLayer || !l) {
+    const l = isLayer && idx >= 0 ? S.layers[idx] : (isAclip ? S.audioClips[S.selected.index] : null);
+    if (!l) {
       bar.style.display = 'none';
       if (app) app.classList.remove('insp-open');
       return;
     }
     bar.style.display = 'block';
     if (app) app.classList.add('insp-open');
-    document.getElementById('liTag').textContent = `${l.type.toUpperCase()} LAYER #${idx + 1}`;
-    const tWrap = document.getElementById('liTextWrap');
-    const cWrap = document.getElementById('liColorWrap');
+    const isAudio = isAclip || l.type === 'audio';
+    document.getElementById('liTag').textContent = isAclip ? `A1 AUDIO #${S.selected.index + 1}` : `${l.type.toUpperCase()} LAYER #${idx + 1}`;
+    const aWrap = document.getElementById('liAudioWrap');
+    const tCard = document.getElementById('liTextCard');
+    const tfCard = document.getElementById('liTransformCard');
+    const anCard = document.getElementById('liAnimCard');
+    if (aWrap) aWrap.style.display = isAudio ? '' : 'none';
+    if (tCard) tCard.style.display = (!isAudio && l.type === 'text') ? '' : 'none';
+    if (tfCard) tfCard.style.display = isAudio ? 'none' : '';
+    if (anCard) anCard.style.display = isAudio ? 'none' : '';
+    if (isAudio) {
+      const vol = l.vol !== undefined ? l.vol : 100;
+      const fi = l.fadeIn || 0, fo = l.fadeOut || 0;
+      document.getElementById('liVol').value = vol; document.getElementById('lblLiVol').textContent = vol + '%';
+      document.getElementById('liFadeIn').value = fi; document.getElementById('lblLiFadeIn').textContent = fi.toFixed(1) + 's';
+      document.getElementById('liFadeOut').value = fo; document.getElementById('lblLiFadeOut').textContent = fo.toFixed(1) + 's';
+      return;
+    }
     const tInp = document.getElementById('liText');
     const cInp = document.getElementById('liColor');
-    if (tWrap) tWrap.style.display = l.type === 'text' ? '' : 'none';
-    if (cWrap) cWrap.style.display = l.type === 'text' ? '' : 'none';
-    if (tWrap && tWrap.parentElement) tWrap.parentElement.style.display = l.type === 'text' ? '' : 'none';
     if (l.type === 'text') { tInp.value = l.text || ''; cInp.value = l.color || '#ffffff'; }
     const sc = l.scale || 1, rot = l.rot || 0, al = l.alpha !== undefined ? l.alpha : 1;
     document.getElementById('liScale').value = sc;
@@ -931,6 +1007,8 @@
     const la = document.getElementById('lblLiAlpha'); if (la) la.textContent = Math.round(al * 100) + '%';
     const lb = document.getElementById('liBlend'); if (lb) lb.value = l.blend || 'source-over';
     const lf = document.getElementById('liFlipH'); if (lf) lf.classList.toggle('active', !!l.flipH);
+    const ai = document.getElementById('liAnimIn'); if (ai) ai.value = l.animIn || 'none';
+    const ao = document.getElementById('liAnimOut'); if (ao) ao.value = l.animOut || 'none';
     const kfc = document.getElementById('liKfCount');
     const kfClr = document.getElementById('liKfClr');
     const klen = (l.kfs && l.kfs.length) || 0;
@@ -942,26 +1020,41 @@
      KEYFRAME INTERPOLATION ENGINE (CapCut / Premiere / DaVinci Cubic Ease)
   ============================================================================ */
   function evalLayerAt(l, t) {
-    const base = { x: l.x, y: l.y, scale: l.scale || 1, rot: l.rot || 0, alpha: l.alpha !== undefined ? l.alpha : 1 };
-    if (!l.kfs || !l.kfs.length) return base;
-    const kfs = l.kfs;
-    if (t <= kfs[0].t) return { ...kfs[0] };
-    if (t >= kfs[kfs.length - 1].t) return { ...kfs[kfs.length - 1] };
-    for (let i = 0; i < kfs.length - 1; i++) {
-      const a = kfs[i], b = kfs[i + 1];
-      if (t >= a.t && t <= b.t) {
-        const raw = (t - a.t) / Math.max(0.001, b.t - a.t);
-        const u = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2; // smooth ease-in-out
-        return {
-          x: a.x + (b.x - a.x) * u,
-          y: a.y + (b.y - a.y) * u,
-          scale: a.scale + (b.scale - a.scale) * u,
-          rot: a.rot + (b.rot - a.rot) * u,
-          alpha: a.alpha + (b.alpha - a.alpha) * u
-        };
+    let res = { x: l.x, y: l.y, scale: l.scale || 1, rot: l.rot || 0, alpha: l.alpha !== undefined ? l.alpha : 1 };
+    if (l.kfs && l.kfs.length) {
+      const kfs = l.kfs;
+      if (t <= kfs[0].t) res = { ...kfs[0] };
+      else if (t >= kfs[kfs.length - 1].t) res = { ...kfs[kfs.length - 1] };
+      else {
+        for (let i = 0; i < kfs.length - 1; i++) {
+          const a = kfs[i], b = kfs[i + 1];
+          if (t >= a.t && t <= b.t) {
+            const raw = (t - a.t) / Math.max(0.001, b.t - a.t);
+            const u = raw < 0.5 ? 2 * raw * raw : 1 - Math.pow(-2 * raw + 2, 2) / 2;
+            res = { x: a.x + (b.x - a.x) * u, y: a.y + (b.y - a.y) * u, scale: a.scale + (b.scale - a.scale) * u, rot: a.rot + (b.rot - a.rot) * u, alpha: a.alpha + (b.alpha - a.alpha) * u };
+            break;
+          }
+        }
       }
     }
-    return base;
+    // 1-Click In / Out Animations (0.45s smooth ease-out!)
+    const animWin = Math.min(0.45, Math.max(0.1, (l.end - l.start) * 0.35));
+    const dtIn = t - l.start, dtOut = l.end - t;
+    if (l.animIn && l.animIn !== 'none' && dtIn >= 0 && dtIn < animWin) {
+      const p = 1 - Math.pow(1 - dtIn / animWin, 3);
+      if (l.animIn === 'fade') res.alpha *= p;
+      else if (l.animIn === 'pop') { res.scale *= (0.35 + 0.65 * p); res.alpha *= p; }
+      else if (l.animIn === 'slide_up') { res.y += (1 - p) * 0.22; res.alpha *= p; }
+      else if (l.animIn === 'slide_l') { res.x += (1 - p) * 0.28; res.alpha *= p; }
+      else if (l.animIn === 'spin') { res.rot -= (1 - p) * 90; res.scale *= (0.4 + 0.6 * p); res.alpha *= p; }
+    }
+    if (l.animOut && l.animOut !== 'none' && dtOut >= 0 && dtOut < animWin) {
+      const p = 1 - Math.pow(1 - dtOut / animWin, 3);
+      if (l.animOut === 'fade') res.alpha *= p;
+      else if (l.animOut === 'pop') { res.scale *= (0.35 + 0.65 * p); res.alpha *= p; }
+      else if (l.animOut === 'slide_down') { res.y += (1 - p) * 0.22; res.alpha *= p; }
+    }
+    return res;
   }
 
   function upsertLayerKeyframe(l, t) {
@@ -1723,12 +1816,19 @@
         const inA = aSegs.some(a => S.curTime >= a.start && S.curTime <= a.end);
         S.vidGain.gain.value = inA ? baseVol : 0;
       }
-      // Keep extra V2+ / A2+ layers in sync continuously (even during black gaps on V1!)
+      // Keep extra V2+ / A2+ layers in sync continuously (even during black gaps on V1!) + Audio Fade In/Out!
       S.layers.forEach(l => {
         if (((l.type === 'video' && !l.isImg) || l.type === 'audio') && l.mediaEl) {
           const lt = S.curTime - l.start;
           if (lt >= 0 && S.curTime <= l.end) {
-            if (l.mediaEl.paused) { try { l.mediaEl.currentTime = lt; } catch (e) {} l.mediaEl.play().catch(() => {}); }
+            if (l.mediaEl.paused) { try { l.mediaEl.currentTime = lt + (l.srcOffset || 0); } catch (e) {} l.mediaEl.play().catch(() => {}); }
+            if (l.type === 'audio') {
+              let v = S.muted ? 0 : Math.min(1, (l.vol !== undefined ? l.vol : 100) / 100);
+              if (l.fadeIn > 0 && lt < l.fadeIn) v *= (lt / l.fadeIn);
+              const rem = l.end - S.curTime;
+              if (l.fadeOut > 0 && rem < l.fadeOut) v *= Math.max(0, rem / l.fadeOut);
+              try { l.mediaEl.volume = Math.max(0, Math.min(1, v)); } catch (e) {}
+            }
           } else if (!l.mediaEl.paused) {
             try { l.mediaEl.pause(); } catch (e) {}
           }
@@ -2894,6 +2994,12 @@
   document.getElementById('liFlipH').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].flipH = !S.layers[i].flipH; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liResetTf').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; Object.assign(S.layers[i], { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1, flipH: false, blend: 'source-over' }); syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liBlend').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liAnimIn').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].animIn = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liAnimOut').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].animOut = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  const getCurAudioObj = () => (S.selected && S.selected.type === 'aclip') ? S.audioClips[S.selected.index] : ((S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'audio') ? S.layers[S.selected.index] : null);
+  document.getElementById('liVol').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.vol = +e.target.value; document.getElementById('lblLiVol').textContent = a.vol + '%'; scheduleSave(); };
+  document.getElementById('liFadeIn').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.fadeIn = parseFloat(e.target.value); document.getElementById('lblLiFadeIn').textContent = a.fadeIn.toFixed(1) + 's'; scheduleSave(); };
+  document.getElementById('liFadeOut').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.fadeOut = parseFloat(e.target.value); document.getElementById('lblLiFadeOut').textContent = a.fadeOut.toFixed(1) + 's'; scheduleSave(); };
   const btnCloseInsp = document.getElementById('btnCloseInsp');
   if (btnCloseInsp) btnCloseInsp.onclick = () => {
     S.selected = null; S.canvasSel = null;
@@ -3293,16 +3399,79 @@
     };
   }
 
-  // Monitor Canvas Zoom (50% .. 225% + Fit)
-  let monZoom = 1;
+  // Collapsible Left Panel (‹ / ›) + Monitor Zoom & Hand Pan Tool (↖ Select vs ✋ Hand)!
+  const btnTL = document.getElementById('btnToggleLeft');
+  if (btnTL) btnTL.onclick = () => {
+    const app = document.querySelector('.mc-app');
+    const col = app.classList.toggle('left-collapsed');
+    btnTL.textContent = col ? '›' : '‹';
+  };
+  let monZoom = 1, monPanX = 0, monPanY = 0, canvasTool = 'select', handDrag = null;
   const applyMonZoom = () => {
-    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transform = (monZoom === 1 && !monPanX && !monPanY) ? '' : `translate(${monPanX}px, ${monPanY}px) scale(${monZoom})`;
     canvas.style.transformOrigin = 'center center';
     document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
   };
+  const setCanvasTool = (mode) => {
+    canvasTool = mode;
+    document.getElementById('btnToolSelect')?.classList.toggle('active', mode === 'select');
+    document.getElementById('btnToolHand')?.classList.toggle('active', mode === 'hand');
+    canvas.style.cursor = mode === 'hand' ? 'grab' : 'default';
+  };
+  document.getElementById('btnToolSelect')?.addEventListener('click', () => setCanvasTool('select'));
+  document.getElementById('btnToolHand')?.addEventListener('click', () => setCanvasTool('hand'));
+  canvas.addEventListener('pointerdown', (e) => {
+    if (canvasTool === 'hand' || e.altKey) {
+      e.stopImmediatePropagation();
+      handDrag = { sx: e.clientX, sy: e.clientY, ox: monPanX, oy: monPanY };
+      canvas.style.cursor = 'grabbing';
+    }
+  }, true);
+  window.addEventListener('pointermove', (e) => {
+    if (!handDrag) return;
+    monPanX = handDrag.ox + (e.clientX - handDrag.sx);
+    monPanY = handDrag.oy + (e.clientY - handDrag.sy);
+    applyMonZoom();
+  });
+  window.addEventListener('pointerup', () => {
+    if (handDrag) { handDrag = null; canvas.style.cursor = canvasTool === 'hand' ? 'grab' : 'default'; }
+  });
   document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
   document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
-  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; monPanX = 0; monPanY = 0; applyMonZoom(); };
+
+  // Pro Right-Click Context Menu on Timeline Clips & Layers!
+  const ctxMenu = document.getElementById('mcCtxMenu');
+  const hideCtx = () => ctxMenu && ctxMenu.classList.remove('show');
+  window.addEventListener('click', hideCtx);
+  mcTracks.addEventListener('contextmenu', (e) => {
+    const seg = e.target.closest('.mc-vclip, .mc-lseg, .mc-sub-seg');
+    if (!seg || !ctxMenu) return;
+    e.preventDefault();
+    const items = [
+      { label: '✂️ Split at Playhead', key: 'S', fn: () => splitAtPlayhead() },
+      { label: '🔗 Link / Unlink A1', key: '', fn: () => document.getElementById('a1LinkBtn')?.click() },
+      { label: '⬆ Bring Layer Front', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, 1); } },
+      { label: '⬇ Send Layer Back', key: '', fn: () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, -1); } },
+      { sep: true },
+      { label: '🗑 Delete Selected', key: 'Del', danger: true, fn: () => deleteSelected() }
+    ];
+    if (S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'text') {
+      items.unshift({ label: '✏️ Edit Text Popup', key: 'Dbl', fn: () => openTextEditModal(S.selected.index) });
+    }
+    ctxMenu.innerHTML = '';
+    items.forEach(it => {
+      if (it.sep) { ctxMenu.appendChild(document.createElement('hr')); return; }
+      const b = document.createElement('button');
+      b.type = 'button'; if (it.danger) b.className = 'danger';
+      b.innerHTML = `<span>${it.label}</span><span style="opacity:.5;font-size:10px;">${it.key}</span>`;
+      b.onclick = () => { hideCtx(); it.fn(); };
+      ctxMenu.appendChild(b);
+    });
+    ctxMenu.style.left = Math.min(window.innerWidth - 200, e.clientX) + 'px';
+    ctxMenu.style.top = Math.min(window.innerHeight - 220, e.clientY) + 'px';
+    ctxMenu.classList.add('show');
+  });
 
   renderMediaBin();
   drawTimelineWave();
