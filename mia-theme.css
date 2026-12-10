@@ -1,0 +1,358 @@
+/* ============================================================================
+ * MIA FUTURE — UNIFIED SITE-WIDE THEME (LOADED LAST ON EVERY PAGE)
+ * 92% Pure Black (#090909) & Paper White (#f7f9fa) + 8% Angel Gold (#e8c97e)
+ * & Devil Crimson (#e04856). Zero purple/pink/cyan gradients. 60fps flat.
+ * ============================================================================ */
+
+:root {
+  --bg: #090909 !important;
+  --bg-deep: #090909 !important;
+  --surface: #0f0f10 !important;
+  --surface-solid: #0f0f10 !important;
+  --surface-2: #141416 !important;
+  --card: #0f0f10 !important;
+  --panel: #0f0f10 !important;
+  --border: rgba(247, 249, 250, 0.14) !important;
+  --border-hi: rgba(247, 249, 250, 0.34) !important;
+  --text: #f7f9fa !important;
+  --text-soft: #d4d5d8 !important;
+  --muted: #8a8b8e !important;
+  --accent: #e8c97e !important;
+  --accent-2: #e04856 !important;
+  --cyan: #e8c97e !important;
+  --cyan-bright: #f5dfaa !important;
+  --violet: #e8c97e !important;
+  --purple: #e8c97e !important;
+  --magenta: #e04856 !important;
+  --pink: #e04856 !important;
+  --gold: #e8c97e !important;
+  --amber: #e8c97e !important;
+  --mia-angel: #e8c97e;
+  --mia-devil: #e04856;
+}
+
+html, body {
+  background: #090909 !important;
+  background-image: none !important;
+  color: #f7f9fa !important;
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+body::before,
+body::after,
+#mia-caustic-canvas,
+.mia-ambient-caustics {
+  display: none !important;
+}
+
+/* Porcelain Light Mode preserved cleanly */
+html[data-theme="porcelain"],
+html[data-theme="porcelain"] body {
+  background: #f5f5f4 !important;
+  background-image: none !important;
+  color: #090909 !important;
+}
+html[data-theme="porcelain"] {
+  --bg: #f5f5f4 !important;
+  --surface: #ffffff !important;
+  --surface-solid: #ffffff !important;
+  --surface-2: #f4f4f5 !important;
+  --card: #ffffff !important;
+  --panel: #ffffff !important;
+  --border: rgba(9, 9, 9, 0.14) !important;
+  --border-hi: rgba(9, 9, 9, 0.30) !important;
+  --text: #090909 !important;
+  --text-soft: #27272a !important;
+  --muted: #52525b !important;
+  --mia-angel: #b58624;
+  --mia-devil: #c82e3d;
+}
+
+/* 1. UNIFIED SMOKED MONOCHROME TOPBAR */
+.v3-nav,
+header.topbar,
+header.studio-header,
+.top-nav {
+  background: rgba(14, 14, 16, 0.94) !important;
+  border-bottom: 1px solid rgba(247, 249, 250, 0.14) !important;
+  box-shadow: none !important;
+}
+html[data-theme="porcelain"] .v3-nav,
+html[data-theme="porcelain"] header.topbar,
+html[data-theme="porcelain"] header.studio-header {
+  background: rgba(245, 245, 244, 0.94) !important;
+  border-bottom-color: rgba(9, 9, 9, 0.14) !important;
+}
+
+.v3-links {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+.v3-links a {
+  font-size: 11.5px !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+  color: #8a8b8e !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-bottom: 1.5px solid transparent !important;
+}
+.v3-links a:hover,
+.v3-links a.active {
+  color: #f7f9fa !important;
+  background: transparent !important;
+  border-bottom-color: var(--mia-angel) !important;
+}
+html[data-theme="porcelain"] .v3-links a { color: #52525b !important; }
+html[data-theme="porcelain"] .v3-links a:hover,
+html[data-theme="porcelain"] .v3-links a.active {
+  color: #090909 !important;
+  border-bottom-color: #b58624 !important;
+}
+
+/* 2. STRIP OLD PURPLE/BLUE/CYAN HERO GRADIENTS -> FLAT MONOCHROME HAIRLINE */
+.v3-hero,
+.hero,
+.scam-hero,
+.sh-hero,
+.em-hero,
+.pulse-hero,
+.comm-hero,
+.ac-hero,
+.vault-hero,
+.calc-hero,
+.guide-hero,
+section[class*="hero"]:not(.bw-hero) {
+  background: #0f0f10 !important;
+  background-image: none !important;
+  border: 1px solid rgba(247, 249, 250, 0.14) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+html[data-theme="porcelain"] .v3-hero,
+html[data-theme="porcelain"] .hero,
+html[data-theme="porcelain"] .scam-hero,
+html[data-theme="porcelain"] .sh-hero,
+html[data-theme="porcelain"] .em-hero,
+html[data-theme="porcelain"] .pulse-hero,
+html[data-theme="porcelain"] .comm-hero,
+html[data-theme="porcelain"] .ac-hero,
+html[data-theme="porcelain"] section[class*="hero"]:not(.bw-hero) {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 9, 0.14) !important;
+}
+
+/* 3. UNIFY ALL CARDS, PANELS, BOXES, MODALS (FLAT #0f0f10 + 1px HAIRLINE) */
+.v3-card,
+.v3-panel,
+.v3-box,
+.v3-tool-card,
+.v3-guide-card,
+.v3-pack-card,
+.sh-card,
+.scam-card,
+.em-card,
+.em-pack-card,
+.ac-card,
+.guide-card,
+.calc-card,
+.pulse-card,
+.prompt-card,
+.swap-card,
+.comm-card,
+.panel,
+.card,
+.tool-card,
+.studio-panel,
+.sidebar-card {
+  background: #0f0f10 !important;
+  background-image: none !important;
+  border: 1px solid rgba(247, 249, 250, 0.14) !important;
+  box-shadow: none !important;
+}
+.v3-card:hover,
+.v3-tool-card:hover,
+.v3-guide-card:hover,
+.v3-pack-card:hover,
+.em-card:hover,
+.ac-card:hover,
+.guide-card:hover,
+.calc-card:hover,
+.pulse-card:hover,
+.prompt-card:hover,
+.swap-card:hover,
+.tool-card:hover {
+  border-color: rgba(232, 201, 126, 0.48) !important;
+  box-shadow: none !important;
+}
+html[data-theme="porcelain"] .v3-card,
+html[data-theme="porcelain"] .v3-panel,
+html[data-theme="porcelain"] .v3-box,
+html[data-theme="porcelain"] .v3-tool-card,
+html[data-theme="porcelain"] .v3-guide-card,
+html[data-theme="porcelain"] .sh-card,
+html[data-theme="porcelain"] .em-card,
+html[data-theme="porcelain"] .ac-card,
+html[data-theme="porcelain"] .guide-card,
+html[data-theme="porcelain"] .calc-card,
+html[data-theme="porcelain"] .pulse-card,
+html[data-theme="porcelain"] .prompt-card,
+html[data-theme="porcelain"] .swap-card,
+html[data-theme="porcelain"] .panel,
+html[data-theme="porcelain"] .card {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 9, 0.14) !important;
+}
+
+/* 4. STRIP GRADIENT TEXT CLIPPING -> CRISP WHITE + ANGEL GOLD EMPHASIS */
+h1 span[style*="gradient"],
+h2 span[style*="gradient"],
+.grad,
+.v3-grad,
+.text-gradient,
+.gradient-text {
+  background: none !important;
+  -webkit-background-clip: initial !important;
+  background-clip: initial !important;
+  -webkit-text-fill-color: var(--mia-angel) !important;
+  color: var(--mia-angel) !important;
+}
+
+/* 5. UNIFY PRIMARY & SECONDARY BUTTONS + TABS (B&W + ANGEL GOLD / DEVIL CRIMSON) */
+.v3-btn-primary,
+.v3-cta-primary,
+.btn-primary,
+button.primary,
+a.primary,
+.em-btn-dl,
+.sh-btn-check {
+  background: #f7f9fa !important;
+  background-image: none !important;
+  color: #090909 !important;
+  border: 1px solid #f7f9fa !important;
+  box-shadow: none !important;
+}
+.v3-btn-primary:hover,
+.v3-cta-primary:hover,
+.btn-primary:hover,
+button.primary:hover,
+a.primary:hover,
+.em-btn-dl:hover,
+.sh-btn-check:hover {
+  background: var(--mia-angel) !important;
+  border-color: var(--mia-angel) !important;
+  color: #090909 !important;
+}
+
+.v3-btn,
+.v3-btn-ghost,
+.btn-secondary,
+.btn-ghost {
+  background: #090909 !important;
+  color: #f7f9fa !important;
+  border: 1px solid rgba(247, 249, 250, 0.24) !important;
+  box-shadow: none !important;
+}
+.v3-btn:hover,
+.v3-btn-ghost:hover,
+.btn-secondary:hover {
+  border-color: var(--mia-angel) !important;
+  color: var(--mia-angel) !important;
+}
+html[data-theme="porcelain"] .v3-btn,
+html[data-theme="porcelain"] .v3-btn-ghost {
+  background: #ffffff !important;
+  color: #090909 !important;
+  border-color: rgba(9, 9, 9, 0.22) !important;
+}
+
+/* Filter chips & Sub-pillar vault nav */
+.v3-vault-nav a,
+.filter-btn,
+.cat-btn,
+.tab-btn {
+  background: #0f0f10 !important;
+  color: #8a8b8e !important;
+  border: 1px solid rgba(247, 249, 250, 0.16) !important;
+}
+.v3-vault-nav a.active,
+.v3-vault-nav a:hover,
+.filter-btn.active,
+.cat-btn.active,
+.tab-btn.active {
+  background: #f7f9fa !important;
+  color: #090909 !important;
+  border-color: #f7f9fa !important;
+}
+html[data-theme="porcelain"] .v3-vault-nav a,
+html[data-theme="porcelain"] .filter-btn {
+  background: #ffffff !important;
+  color: #52525b !important;
+  border-color: rgba(9, 9, 9, 0.16) !important;
+}
+html[data-theme="porcelain"] .v3-vault-nav a.active,
+html[data-theme="porcelain"] .filter-btn.active {
+  background: #090909 !important;
+  color: #ffffff !important;
+  border-color: #090909 !important;
+}
+
+/* 6. INPUTS & TEXTAREAS */
+textarea,
+input[type="text"],
+input[type="search"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+select {
+  background: #090909 !important;
+  color: #f7f9fa !important;
+  border-color: rgba(247, 249, 250, 0.22) !important;
+}
+textarea:focus,
+input:focus,
+select:focus {
+  border-color: var(--mia-angel) !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+html[data-theme="porcelain"] textarea,
+html[data-theme="porcelain"] input[type="text"],
+html[data-theme="porcelain"] input[type="search"],
+html[data-theme="porcelain"] select {
+  background: #ffffff !important;
+  color: #090909 !important;
+  border-color: rgba(9, 9, 9, 0.22) !important;
+}
+
+/* 7. BADGES & TAGS */
+.v3-badge,
+.badge,
+.tag,
+.kicker,
+.v3-kicker {
+  background: rgba(232, 201, 126, 0.10) !important;
+  color: var(--mia-angel) !important;
+  border: 1px solid rgba(232, 201, 126, 0.30) !important;
+}
+.badge-danger,
+.tag-danger,
+.is-scam,
+.verdict-danger {
+  background: rgba(224, 72, 86, 0.12) !important;
+  color: var(--mia-devil) !important;
+  border-color: rgba(224, 72, 86, 0.42) !important;
+}
+
+/* 8. UNIFIED FOOTER & MOBILE DOCK */
+.v3-footer,
+footer:not(.bw-foot-links) {
+  background: #090909 !important;
+  border-top: 1px solid rgba(247, 249, 250, 0.14) !important;
+}
+html[data-theme="porcelain"] .v3-footer,
+html[data-theme="porcelain"] footer:not(.bw-foot-links) {
+  background: #f5f5f4 !important;
+  border-top-color: rgba(9, 9, 9, 0.14) !important;
+}
