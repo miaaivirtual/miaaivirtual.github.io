@@ -1579,7 +1579,11 @@
     const v = document.createElement('video');
     v.src = url; v.preload = 'auto'; v.playsInline = true; v.crossOrigin = 'anonymous';
     v.addEventListener('seeked', () => drawFrame(S.curTime));
-    v.addEventListener('loadeddata', () => drawFrame(S.curTime));
+    v.addEventListener('loadeddata', () => {
+      try { if (v.currentTime === 0) v.currentTime = 0.02; } catch (e) {}
+      drawFrame(S.curTime);
+    });
+    v.addEventListener('canplay', () => drawFrame(S.curTime), { once: true });
     v.onloadedmetadata = () => {
       S.videoEl = v; S.mode = 'video'; S.videoName = file.name || S.videoName || 'Video';
       S.duration = Math.max(0.5, v.duration || 10);
