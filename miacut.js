@@ -473,13 +473,14 @@
         const dt = (me.clientX - startX) / pxPerSec;
         if (mode === 'move') {
           const dur = origE - origS;
-          let ns = Math.max(0, Math.min(S.duration - dur, origS + dt));
+          let ns = Math.max(0, origS + dt);
           const snappedS = snapTime(ns, item);
           const snappedE = snapTime(ns + dur, item);
           if (snappedS !== ns) ns = snappedS;
           else if (snappedE !== ns + dur) ns = Math.max(0, snappedE - dur);
           item.start = +ns.toFixed(2);
           item.end = +(ns + dur).toFixed(2);
+          if (item.end > S.duration) { S.duration = +(item.end + 1).toFixed(2); S.trimOut = S.duration; }
           // Smooth Vertical Layer Drag-and-Drop (drag clip block UP/DOWN between layers!)
           if (type === 'layer' && S.layers.length > 1) {
             const dy = me.clientY - lastSwapY;
@@ -506,9 +507,14 @@
           ns = Math.max(0, Math.min(origE - minDur, snapTime(ns, item)));
           item.start = +ns.toFixed(2);
         } else if (mode === 'right') {
-          let ne = Math.min(S.duration, Math.max(origS + minDur, origE + dt));
-          ne = Math.min(S.duration, Math.max(origS + minDur, snapTime(ne, item)));
+          let ne = Math.max(origS + minDur, origE + dt);
+          ne = Math.max(origS + minDur, snapTime(ne, item));
           item.end = +ne.toFixed(2);
+          // Elastic Pro Timeline: automatically expand timeline duration when stretching past the right edge!
+          if (item.end > S.duration) {
+            S.duration = +(item.end + 1).toFixed(2);
+            S.trimOut = S.duration;
+          }
         }
         renderAllTimeline();
         if (type === 'cue') renderCueEditor(true);
