@@ -1629,7 +1629,7 @@
 
     // Render Extra Dynamic Multi-Layers (V2+ Video/Image PiP & T2+ Independent Text Layers with Keyframes & Eye Toggle!)
     S.layers.forEach(l => {
-      if (l.hidden || t < l.start || t > l.end) return;
+      if (l.hidden || l.type === 'fx' || l.type === 'audio' || t < l.start || t > l.end) return;
       const ev = evalLayerAt(l, t);
       l._rx = ev.x; l._ry = ev.y; l._rrot = ev.rot;
       ctx.save();
@@ -1639,7 +1639,6 @@
       ctx.translate(cx, cy);
       if (ev.rot) ctx.rotate((ev.rot * Math.PI) / 180);
       if (l.flipH) ctx.scale(-1, 1);
-      if (l.type === 'fx') return; // FX adjustment layers render in post-pass over entire frame!
       if (l.type === 'video' && l.mediaEl) {
         const sc = ev.scale;
         const lh = S.h * 0.38 * sc;
@@ -2621,21 +2620,53 @@
     if (e.target.closest('.mc-vclip, .mc-sub-seg, .mc-lseg, .mc-track-lbl, button')) return;
     scrubbing = true; S.selected = null; renderAllTimeline(); scrubAt(e.clientX);
   });
-  // Direct Drag-and-Drop from Project Media Bin straight onto the Timeline (CapCut Style!)
+  // Direct Drag-and-Drop from Project Bin, FX Library & Audio SFX straight onto the Timeline!
   mcTracks.addEventListener('dragover', (e) => {
-    if (e.dataTransfer.types.includes('text/miacut-bin')) { e.preventDefault(); mcTracks.style.outline = '1px dashed var(--gold)'; }
+    const t = e.dataTransfer.types;
+    if (t.includes('text/miacut-bin') || t.includes('text/miacut-fx') || t.includes('text/miacut-sfx')) {
+      e.preventDefault(); mcTracks.style.outline = '1px dashed var(--gold)';
+    }
   });
   mcTracks.addEventListener('dragleave', () => { mcTracks.style.outline = ''; });
   mcTracks.addEventListener('drop', (e) => {
     mcTracks.style.outline = '';
+    const rect = mcTracks.getBoundingClientRect();
+    const { offsetX, pxPerSec, span } = getTrackMetrics();
+    const dropSec = +Math.max(0, Math.min(span, (e.clientX - rect.left - offsetX) / pxPerSec)).toFixed(2);
+
+    const fxId = e.dataTransfer.getData('text/miacut-fx');
+    if (fxId) {
+      e.preventDefault(); e.stopPropagation();
+      const fx = FX_LAYER_LIB.find(x => x.id === fxId);
+      if (fx) {
+        S.layers.push({ id: S.nextLayerId++, type: 'fx', fxId: fx.id, label: fx.name, start: dropSec, end: +(dropSec + fx.dur).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+        S.selected = { type: 'layer', index: S.layers.length - 1 };
+        document.getElementById('tlInfo').textContent = `✨ Dropped FX "${fx.name}" at ${fmtTc(dropSec)}!`;
+        renderAllTimeline(); drawFrame(S.curTime);
+      }
+      return;
+    }
+    const sfxId = e.dataTransfer.getData('text/miacut-sfx');
+    if (sfxId) {
+      e.preventDefault(); e.stopPropagation();
+      const item = SFX_CATALOG.find(x => x.id === sfxId);
+      if (item) {
+        const asset = getSfx(item);
+        ensureAudio();
+        const a = document.createElement('audio'); a.src = asset.url; a.preload = 'auto';
+        try { const src = S.audioCtx.createMediaElementSource(a); src.connect(S.analyser); } catch (err) {}
+        S.layers.push({ id: S.nextLayerId++, type: 'audio', label: item.name, mediaEl: a, peaks: asset.peaks, srcDur: asset.dur, srcOffset: 0, start: dropSec, end: +(dropSec + asset.dur).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+        document.getElementById('tlInfo').textContent = `🎵 Dropped "${item.name}" at ${fmtTc(dropSec)}!`;
+        renderAllTimeline();
+      }
+      return;
+    }
     const binId = e.dataTransfer.getData('text/miacut-bin');
     if (!binId) return;
     e.preventDefault(); e.stopPropagation();
     const m = S.mediaBin.find(x => String(x.id) === binId);
     if (!m) return;
-    const rect = mcTracks.getBoundingClientRect();
-    const { offsetX, pxPerSec, span } = getTrackMetrics();
-    S.curTime = +Math.max(0, Math.min(span, (e.clientX - rect.left - offsetX) / pxPerSec)).toFixed(2);
+    S.curTime = dropSec;
     if (e.target.closest('#a1Track') && m.kind === 'audio') {
       loadMusicFile(m.file);
       document.getElementById('tlInfo').textContent = `🎵 Loaded "${m.name}" onto A1 Audio Track!`;
@@ -2902,6 +2933,9 @@
     SFX_CATALOG.forEach(item => {
       const row = document.createElement('div');
       row.className = 'mc-bin-item';
+      row.draggable = true;
+      row.title = 'Drag straight onto Timeline or click + Add!';
+      row.addEventListener('dragstart', ev => { ev.dataTransfer.setData('text/miacut-sfx', item.id); });
       row.innerHTML = `<div class="meta"><b>${item.name}</b><span>${item.cat} · ${item.dur.toFixed(1)}s · WAV</span></div><div class="mc-bin-act"><button type="button" class="prv" title="Preview Sound">▶</button><button type="button" class="add" title="Add to Audio Track at Playhead">+ Add</button></div>`;
       row.querySelector('.prv').onclick = () => {
         const asset = getSfx(item);
@@ -2968,7 +3002,12 @@
   FX_LAYER_LIB.forEach(fx => {
     const b = document.createElement('button');
     b.type = 'button'; b.className = 'mc-chip'; b.textContent = '+ ' + fx.name;
-    b.title = 'Add as draggable FX Adjustment Layer on Timeline at playhead!';
+    b.draggable = true;
+    b.title = 'Drag straight onto Timeline anywhere — or click to add at playhead!';
+    b.addEventListener('dragstart', ev => {
+      ev.dataTransfer.setData('text/miacut-fx', fx.id);
+      document.getElementById('tlInfo').textContent = `Drop "${fx.name}" anywhere on the Timeline!`;
+    });
     b.onclick = () => {
       const s = +Math.max(0, S.curTime).toFixed(2);
       S.layers.push({ id: S.nextLayerId++, type: 'fx', fxId: fx.id, label: fx.name, start: s, end: +(s + fx.dur).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
