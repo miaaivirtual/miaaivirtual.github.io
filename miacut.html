@@ -62,9 +62,9 @@
     .mc-app {
       display: grid;
       grid-template-columns: 64px 330px minmax(0, 1fr);
-      grid-template-rows: minmax(430px, calc(100vh - 246px)) 190px;
+      grid-template-rows: minmax(390px, calc(100vh - 286px)) 230px;
       height: calc(100vh - 56px);
-      min-height: 620px;
+      min-height: 640px;
     }
     @media (max-width: 1020px) {
       .mc-app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
@@ -150,41 +150,92 @@
     }
     .mc-tc { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--gold); min-width: 128px; text-align: center; }
 
-    /* Bottom Multi-Track Timeline */
+    /* Bottom Multi-Track Timeline v2.0 Pro */
     .mc-timeline {
       grid-column: 2 / 4; background: #0c0c0e; border-top: 1px solid var(--border);
-      padding: 10px 14px; display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+      padding: 8px 14px 10px; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
     }
     @media (max-width: 1020px) { .mc-timeline { grid-column: 1; } }
-    .mc-tl-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .mc-tl-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    }
+    .mc-tl-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mc-tbtn {
+      padding: 5px 10px; border-radius: 7px; background: #16161b; border: 1px solid var(--border);
+      color: #e4e6ea; font-size: 11.5px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .mc-tbtn:hover { border-color: var(--gold); color: var(--gold); }
+    .mc-tbtn.danger:hover { border-color: var(--crimson); color: #fda4af; }
+    .mc-tbtn.active { background: rgba(232,201,126,.15); border-color: var(--gold); color: var(--gold); }
+    .mc-tracks-scroll {
+      flex: 1; overflow-x: auto; overflow-y: hidden; background: #08080a;
+      border: 1px solid var(--border); border-radius: 10px; position: relative;
+    }
     .mc-tracks {
-      position: relative; flex: 1; background: #08080a; border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+      position: relative; min-width: 100%; height: 100%; padding: 22px 10px 8px 54px;
+      display: flex; flex-direction: column; gap: 7px; cursor: pointer; user-select: none;
     }
+    .mc-ruler {
+      position: absolute; top: 0; left: 54px; right: 10px; height: 18px;
+      border-bottom: 1px solid rgba(247,249,250,.1); pointer-events: none;
+      font-family: 'JetBrains Mono', monospace; font-size: 9px; color: #7a7c82;
+    }
+    .mc-ruler-tick { position: absolute; top: 2px; border-left: 1px solid rgba(247,249,250,.18); padding-left: 3px; height: 14px; }
     .mc-track {
-      height: 30px; border-radius: 6px; background: #141418; position: relative; display: flex; align-items: center;
-      padding: 0 10px; font-size: 11px; color: #c4c6ca; overflow: hidden;
-    }
-    .mc-track-lbl {
-      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted);
-      width: 44px; flex-shrink: 0; z-index: 2;
-    }
-    .mc-clip-bar {
-      position: absolute; top: 3px; bottom: 3px; left: 48px; right: 8px; border-radius: 5px;
-      background: linear-gradient(90deg, rgba(232,201,126,.28), rgba(232,201,126,.14));
-      border: 1px solid rgba(232,201,126,.55); display: flex; align-items: center; padding: 0 8px;
-      font-size: 10.5px; color: var(--gold); font-weight: 600;
-    }
-    .mc-sub-seg {
-      position: absolute; top: 4px; bottom: 4px; border-radius: 4px;
-      background: rgba(224,72,86,.32); border: 1px solid rgba(224,72,86,.65);
-      font-size: 9px; color: #fff; padding: 0 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      height: 36px; border-radius: 6px; background: #131317; position: relative;
       display: flex; align-items: center;
     }
-    #mcWaveCanvas { position: absolute; left: 48px; right: 8px; top: 2px; bottom: 2px; width: calc(100% - 56px); height: 26px; }
+    .mc-track-lbl {
+      position: absolute; left: -46px; width: 40px; text-align: center;
+      font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--muted);
+      background: #141418; border: 1px solid var(--border); border-radius: 5px; padding: 3px 0;
+    }
+    .mc-vclip {
+      position: absolute; top: 2px; bottom: 2px; border-radius: 6px;
+      background: linear-gradient(90deg, rgba(232,201,126,.28), rgba(232,201,126,.14));
+      border: 1.5px solid rgba(232,201,126,.55); display: flex; align-items: center;
+      padding: 0 10px; font-size: 11px; color: var(--gold); font-weight: 600;
+      overflow: hidden; white-space: nowrap; text-overflow: ellipsis; cursor: grab;
+    }
+    .mc-vclip.selected { border-color: #fff; box-shadow: 0 0 0 1px #fff, 0 0 14px rgba(232,201,126,.35); }
+    .mc-cut-node {
+      position: absolute; top: 50%; transform: translate(-50%, -50%); z-index: 9;
+      min-width: 24px; height: 24px; padding: 0 5px; border-radius: 6px;
+      background: #141419; border: 1.5px solid var(--gold); color: var(--gold);
+      font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 2px 10px rgba(0,0,0,.7); transition: all .14s ease;
+    }
+    .mc-cut-node.has-tr { background: var(--gold); color: #090909; }
+    .mc-cut-node.drop-over { transform: translate(-50%, -50%) scale(1.28); border-color: #fff; background: #e04856; color: #fff; }
+    .mc-tr-card {
+      padding: 9px 10px; border-radius: 9px; background: #09090a; border: 1px solid var(--border);
+      color: #e2e4e7; font-size: 11.5px; font-weight: 600; cursor: grab; display: flex; align-items: center; gap: 7px;
+      transition: all .14s ease;
+    }
+    .mc-tr-card:hover { border-color: var(--gold); color: var(--gold); background: rgba(232,201,126,.08); }
+    .mc-tr-card:active { cursor: grabbing; }
+    .mc-sub-seg {
+      position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
+      background: rgba(224,72,86,.34); border: 1.5px solid rgba(224,72,86,.72);
+      font-size: 10px; color: #fff; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      display: flex; align-items: center; cursor: grab;
+    }
+    .mc-sub-seg.selected { border-color: #fff; background: rgba(224,72,86,.52); }
+    .mc-handle {
+      position: absolute; top: 0; bottom: 0; width: 8px; cursor: ew-resize; z-index: 4;
+      background: rgba(255,255,255,.16);
+    }
+    .mc-handle.l { left: 0; border-radius: 4px 0 0 4px; }
+    .mc-handle.r { right: 0; border-radius: 0 4px 4px 0; }
+    .mc-handle:hover { background: var(--gold); }
+    #mcWaveCanvas { position: absolute; inset: 2px 0; width: 100%; height: 32px; pointer-events: none; }
     .mc-playhead {
-      position: absolute; top: 0; bottom: 0; left: 48px; width: 2px; background: #fff;
-      box-shadow: 0 0 8px var(--gold); pointer-events: none; z-index: 10;
+      position: absolute; top: 0; bottom: 0; left: 54px; width: 2px; background: #fff;
+      box-shadow: 0 0 10px var(--gold); pointer-events: none; z-index: 20;
+    }
+    .mc-playhead::before {
+      content: ''; position: absolute; top: 0; left: -5px; border-left: 6px solid transparent;
+      border-right: 6px solid transparent; border-top: 8px solid var(--gold);
     }
     .mc-status {
       font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--gold);
@@ -222,6 +273,7 @@
     <nav class="mc-rail" aria-label="MIACUT Tool Modules">
       <button type="button" class="mc-rail-btn active" data-pane="media"><i>📁</i>Media</button>
       <button type="button" class="mc-rail-btn" data-pane="captions"><i>💬</i>Captions</button>
+      <button type="button" class="mc-rail-btn" data-pane="transitions"><i>🎞️</i>Trans.</button>
       <button type="button" class="mc-rail-btn" data-pane="cutout"><i>✂️</i>AI Cutout</button>
       <button type="button" class="mc-rail-btn" data-pane="color"><i>🎨</i>Color/FX</button>
       <button type="button" class="mc-rail-btn" data-pane="audio"><i>🎵</i>Audio</button>
@@ -312,6 +364,21 @@
         <div id="cueList"></div>
       </section>
 
+      <!-- 2B. 16 DRAG-AND-DROP CAPCUT TRANSITIONS LIBRARY -->
+      <section class="mc-pane" id="pane-transitions">
+        <div class="mc-sec-title">16 Pro Transitions · Drag onto any V1 Cut [+]</div>
+        <p style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.45;">
+          Press <strong style="color:var(--gold)">S</strong> (or click <strong>✂️ Split</strong>) to cut your video, then <strong>drag any transition below</strong> straight onto the glowing <strong>[+]</strong> node between clips — or click to apply to all cuts!
+        </p>
+        <div class="mc-grid2" id="transLibGrid" style="margin-bottom:12px;"></div>
+        <div class="mc-card">
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Transition Duration</span><strong id="lblTrDur">0.35s</strong></label>
+            <input type="range" id="trDur" min="0.15" max="0.85" step="0.05" value="0.35" />
+          </div>
+        </div>
+      </section>
+
       <!-- 3. PRO AI CUTOUT & BACKGROUND REMOVER STUDIO -->
       <section class="mc-pane" id="pane-cutout">
         <div class="mc-sec-title">03 · Pro AI Cutout &amp; Background Studio</div>
@@ -379,7 +446,9 @@
           <div class="mc-field"><label><span>Vignette</span><strong id="lblVig">25%</strong></label><input type="range" id="fxVig" min="0" max="90" value="25" /></div>
           <div class="mc-field" style="margin-bottom:0;"><label><span>Zoom / Punch-In</span><strong id="lblZoom">100%</strong></label><input type="range" id="fxZoom" min="100" max="150" value="100" /></div>
         </div>
-        <button type="button" class="mc-btn" style="width:100%;justify-content:center;" id="btnResetColor">↺ Reset Grading</button>
+        <button type="button" class="mc-btn" style="width:100%;justify-content:center;margin-bottom:12px;" id="btnResetColor">↺ Reset Grading</button>
+        <div class="mc-sec-title">10 Stackable Real-Time Video FX</div>
+        <div class="mc-grid2" id="vfxGrid"></div>
       </section>
 
       <!-- 5. AUDIO MIXER & SILENCE DETECTOR -->
@@ -434,29 +503,54 @@
       </div>
     </main>
 
-    <!-- Bottom Multi-Track Timeline -->
+    <!-- Bottom Multi-Track Pro Timeline v2.0 -->
     <section class="mc-timeline" aria-label="Multi-track video timeline">
-      <div class="mc-tl-head">
-        <span>TIMELINE · CLICK OR DRAG ANYWHERE TO SCRUB</span>
-        <span id="tlInfo">Ready · Demo Sequence Loaded</span>
+      <div class="mc-tl-bar">
+        <div class="mc-tl-tools">
+          <button type="button" class="mc-tbtn" id="btnSplit" title="Split video clip at playhead (Key: S)">✂️ Split (S)</button>
+          <button type="button" class="mc-tbtn danger" id="btnDelSel" title="Delete selected clip or caption (Key: Del)">🗑 Delete</button>
+          <button type="button" class="mc-tbtn" id="btnUndo" title="Undo (Ctrl+Z)">↩ Undo</button>
+          <button type="button" class="mc-tbtn" id="btnRedo" title="Redo (Ctrl+Y)">↪ Redo</button>
+          <select class="mc-tbtn" id="selTrans" title="Transition at cut points" style="padding:5px 8px;">
+            <option value="none">Cut: Hard Cut</option>
+            <option value="flash">Cut: Flash White</option>
+            <option value="fade">Cut: Crossfade</option>
+            <option value="zoom">Cut: Whip Zoom</option>
+            <option value="glitch">Cut: Glitch Hit</option>
+          </select>
+          <select class="mc-tbtn" id="selMotion" title="Camera Motion FX" style="padding:5px 8px;">
+            <option value="none">Motion: Static</option>
+            <option value="zoomin">Motion: Slow Zoom In</option>
+            <option value="zoomout">Motion: Slow Zoom Out</option>
+            <option value="shake">Motion: Beat Shake</option>
+          </select>
+          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸 Frame PNG</button>
+        </div>
+        <div class="mc-tl-tools">
+          <span style="font-size:11px;color:var(--muted);" id="tlInfo">Drag captions/handles · Press Space to Play · S to Split</span>
+          <button type="button" class="mc-tbtn" id="btnZoomOut">−</button>
+          <button type="button" class="mc-tbtn" id="btnZoomIn">+</button>
+        </div>
       </div>
-      <div class="mc-tracks" id="mcTracks">
-        <div class="mc-playhead" id="mcPlayhead"></div>
-        <div class="mc-track">
-          <span class="mc-track-lbl">V1</span>
-          <div class="mc-clip-bar" id="v1Bar">Demo Sequence (10.0s) · Click Media to load your video</div>
-        </div>
-        <div class="mc-track" id="t1Track">
-          <span class="mc-track-lbl">T1</span>
-        </div>
-        <div class="mc-track">
-          <span class="mc-track-lbl">A1</span>
-          <canvas id="mcWaveCanvas" width="900" height="26"></canvas>
+      <div class="mc-tracks-scroll" id="mcScroll">
+        <div class="mc-tracks" id="mcTracks">
+          <div class="mc-ruler" id="mcRuler"></div>
+          <div class="mc-playhead" id="mcPlayhead"></div>
+          <div class="mc-track" id="v1Track">
+            <span class="mc-track-lbl">V1</span>
+          </div>
+          <div class="mc-track" id="t1Track">
+            <span class="mc-track-lbl">T1</span>
+          </div>
+          <div class="mc-track" id="a1Track">
+            <span class="mc-track-lbl">A1</span>
+            <canvas id="mcWaveCanvas" width="1200" height="32"></canvas>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
-  <script src="miacut.js?v=20261210a"></script>
+  <script src="miacut.js?v=20261210c"></script>
 </body>
 </html>
