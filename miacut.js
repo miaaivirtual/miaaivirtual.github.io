@@ -616,6 +616,11 @@
           item.start = +ns.toFixed(2);
           item.end = +(ns + dur).toFixed(2);
           if (item.end > S.duration) { S.duration = +(item.end + 1).toFixed(2); S.trimOut = S.duration; }
+          // Sync linked companion Audio/Video layer when moving!
+          if (type === 'layer' && item.linkId && item.linked) {
+            const partner = S.layers.find(x => x !== item && x.linkId === item.linkId && x.linked);
+            if (partner) { partner.start = item.start; partner.end = item.end; }
+          }
           // Smooth Vertical Layer Drag-and-Drop (drag clip block UP/DOWN between layers!)
           if (type === 'layer' && S.layers.length > 1) {
             const dy = me.clientY - lastSwapY;
@@ -647,6 +652,10 @@
           }
           if (type === 'clip' || type === 'aclip') item.srcOffset = Math.max(0, +((item._origOff || 0) + (ns - origS)).toFixed(2));
           item.start = +ns.toFixed(2);
+          if (type === 'layer' && item.linkId && item.linked) {
+            const partner = S.layers.find(x => x !== item && x.linkId === item.linkId && x.linked);
+            if (partner) { partner.start = item.start; partner.srcOffset = item.srcOffset || 0; }
+          }
         } else if (mode === 'right') {
           let ne = Math.max(origS + minDur, origE + dt);
           ne = Math.max(origS + minDur, snapTime(ne, item));
@@ -657,6 +666,10 @@
             ne = Math.min(ne, maxEnd);
           }
           item.end = +ne.toFixed(2);
+          if (type === 'layer' && item.linkId && item.linked) {
+            const partner = S.layers.find(x => x !== item && x.linkId === item.linkId && x.linked);
+            if (partner) partner.end = item.end;
+          }
           if (item.end > S.duration) {
             S.duration = +(item.end + 1).toFixed(2);
             S.trimOut = S.duration;
@@ -677,15 +690,11 @@
             const mItem = moved.mediaId ? S.mediaBin.find(m => m.id === moved.mediaId) : null;
             const srcUrl = (mItem && mItem.url) || (S.videoEl && S.videoEl.src);
             if (srcUrl) {
-              const vClone = document.createElement('video');
-              vClone.src = srcUrl; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
-              vClone.addEventListener('seeked', () => drawFrame(S.curTime));
-              vClone.addEventListener('loadeddata', () => drawFrame(S.curTime));
-              vClone.load();
-              S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: moved.label, mediaEl: vClone, srcDur: moved.srcDur || (mItem && mItem.duration) || S.duration, srcOffset: moved.srcOffset || 0, thumb: (mItem && mItem.thumb) || null, alpha: 1, start: moved.start, end: moved.end, x: 0.5, y: 0.5, scale: 1 });
-              S.selected = { type: 'layer', index: S.layers.length - 1 };
-              S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
-              document.getElementById('tlInfo').textContent = `⬆️ Moved "${moved.label}" to new V${S.layers.length + 1} layer (no overlap allowed on V1)!`;
+              createVideoWithLinkedAudio(moved.label, srcUrl, moved.end - moved.start, moved.start, moved.srcOffset || 0, (mItem && mItem.thumb) || null, (mItem && mItem.peaks) || S.wavePeaks);
+              const vi = S.layers.length - 2;
+              S.selected = { type: 'layer', index: vi };
+              S.canvasSel = { kind: 'layer', idx: vi };
+              document.getElementById('tlInfo').textContent = `⬆️ Moved "${moved.label}" + linked audio to new independent layers!`;
               renderAllTimeline(); seekTo(S.curTime); syncLayerInspector();
             }
           }
@@ -979,18 +988,26 @@
       lbl.addEventListener('pointerdown', ev => ev.stopPropagation());
       lbl.addEventListener('dragstart', ev => { dragTrackIdx = idx; ev.dataTransfer.setData('text/plain', String(idx)); });
       lbl.addEventListener('dragend', () => { dragTrackIdx = -1; });
-      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button><span style="font-weight:700;color:#e4e6ea;">${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up (In Front)">▲</button><button type="button" class="mc-layer-mv" data-mv="-1" title="Move Down (Behind)">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
+      const linkBtnHtml = l.linkId ? `<button type="button" class="mc-layer-mv" data-act="link" title="${l.linked ? 'Linked A/V — Click to Unlink & delete/edit separately' : 'Unlinked — Click to Re-link'}" style="color:${l.linked ? 'var(--gold)' : '#4ade80'};">${l.linked ? '🔗' : '🔓'}</button>` : '';
+      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-act="eye" title="Hide / Show ${code}">${l.hidden ? '🚫' : '👁'}</button><button type="button" class="mc-layer-mv" data-act="lock" title="Lock / Unlock ${code}">${l.locked ? '🔒' : '🔓'}</button>${linkBtnHtml}<span style="font-weight:700;color:#e4e6ea;">${code}</span><button type="button" class="mc-layer-mv" data-mv="1" title="Move Up">▲</button><button type="button" class="mc-layer-mv" data-mv="-1" title="Move Down">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
       lbl.querySelector('[data-act="eye"]').onclick = (ev) => { ev.stopPropagation(); l.hidden = !l.hidden; renderExtraLayers(); drawFrame(S.curTime); scheduleSave(); };
       lbl.querySelector('[data-act="lock"]').onclick = (ev) => { ev.stopPropagation(); l.locked = !l.locked; renderExtraLayers(); scheduleSave(); };
+      const lbEl = lbl.querySelector('[data-act="link"]');
+      if (lbEl) lbEl.onclick = (ev) => {
+        ev.stopPropagation();
+        const nv = !l.linked;
+        l.linked = nv;
+        const p = S.layers.find(x => x !== l && x.linkId === l.linkId);
+        if (p) p.linked = nv;
+        document.getElementById('tlInfo').textContent = nv ? `🔗 Re-linked ${code} with companion track!` : `🔓 Unlinked ${code} — you can now edit or delete audio/video separately!`;
+        renderExtraLayers();
+      };
       lbl.querySelector('[data-mv="1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, 1); };
       lbl.querySelector('[data-mv="-1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, -1); };
       lbl.querySelector('.mc-layer-del').onclick = (ev) => {
         ev.stopPropagation();
         if (l.locked) { document.getElementById('tlInfo').textContent = '🔒 Unlock track before deleting!'; return; }
-        if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {}
-        S.layers.splice(idx, 1);
-        S.selected = null; S.canvasSel = null;
-        renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+        deleteLayerAt(idx);
       };
       row.appendChild(lbl);
 
@@ -1112,11 +1129,8 @@
       const idx = (sel && sel.type === 'layer') ? sel.index : csel.idx;
       if (idx >= 0 && S.layers[idx]) {
         if (S.layers[idx].locked) { document.getElementById('tlInfo').textContent = '🔒 Unlock layer before deleting!'; return; }
-        if (S.layers[idx].mediaEl && S.layers[idx].mediaEl.pause) try { S.layers[idx].mediaEl.pause(); } catch (e) {}
-        S.layers.splice(idx, 1);
-        S.selected = null; S.canvasSel = null;
+        deleteLayerAt(idx);
         document.getElementById('tlInfo').textContent = '🗑 Deleted layer!';
-        renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
       }
     } else if (csel && csel.kind === 'sticker') {
       S.stickers.splice(csel.idx, 1);
@@ -1824,29 +1838,60 @@
     renderAllTimeline(); drawTimelineWave(); drawFrame(S.curTime);
   }
 
+  function deleteLayerAt(idx) {
+    const l = S.layers[idx];
+    if (!l) return;
+    if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {}
+    const lid = (l.linkId && l.linked) ? l.linkId : null;
+    S.layers.splice(idx, 1);
+    if (lid) {
+      const pi = S.layers.findIndex(x => x.linkId === lid && x.linked);
+      if (pi >= 0) {
+        if (S.layers[pi].mediaEl && S.layers[pi].mediaEl.pause) try { S.layers[pi].mediaEl.pause(); } catch (e) {}
+        S.layers.splice(pi, 1);
+      }
+    }
+    S.selected = null; S.canvasSel = null;
+    renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+  }
+
+  function createVideoWithLinkedAudio(label, url, dur, s, srcOffset, thumb, peaks) {
+    const lid = 'lnk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const vClone = document.createElement('video');
+    vClone.src = url; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
+    const endT = +(s + Math.max(0.5, dur)).toFixed(2);
+    const vObj = { id: S.nextLayerId++, type: 'video', isImg: false, label, mediaEl: vClone, srcDur: dur, srcOffset: srcOffset || 0, thumb: thumb || null, alpha: 1, start: +s.toFixed(2), end: endT, x: 0.5, y: 0.5, scale: 1, linkId: lid, linked: true };
+    vClone.addEventListener('loadeddata', () => {
+      try { vClone.currentTime = Math.max(0.02, S.curTime - vObj.start + (vObj.srcOffset || 0)); } catch (e) {}
+      drawFrame(S.curTime);
+    });
+    vClone.addEventListener('seeked', () => drawFrame(S.curTime));
+    vClone.load();
+    S.layers.push(vObj);
+
+    // Auto-create linked companion Audio Track (A2+) with real waveform & 🔗/🔓 Unlink!
+    ensureAudio();
+    const aClone = document.createElement('audio'); aClone.src = url; aClone.preload = 'auto';
+    try { const src = S.audioCtx.createMediaElementSource(aClone); src.connect(S.analyser); } catch (e) {}
+    const aObj = { id: S.nextLayerId++, type: 'audio', label, mediaEl: aClone, peaks: peaks || null, srcDur: dur, srcOffset: srcOffset || 0, alpha: 1, start: +s.toFixed(2), end: endT, x: 0.5, y: 0.5, scale: 1, linkId: lid, linked: true };
+    S.layers.push(aObj);
+    return vObj;
+  }
+
   function addBinItemAsLayer(m) {
-    const s = Math.max(0, Math.min(S.duration - 0.4, S.curTime));
-    const dur = Math.min(S.duration - s, m.duration || 4);
+    const s = Math.max(0, S.curTime);
+    const dur = m.duration || 4;
     if (m.kind === 'image') {
-      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: m.name, mediaEl: m.el, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: m.name, mediaEl: m.el, thumb: m.thumb || m.url, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
     } else if (m.kind === 'video') {
-      const vClone = document.createElement('video');
-      vClone.src = m.url; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
-      const lObj = { id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, srcDur: m.duration, srcOffset: 0, thumb: m.thumb || null, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 };
-      vClone.addEventListener('loadeddata', () => {
-        try { vClone.currentTime = Math.max(0.02, S.curTime - lObj.start); } catch (e) {}
-        drawFrame(S.curTime);
-      });
-      vClone.addEventListener('seeked', () => drawFrame(S.curTime));
-      vClone.load();
-      S.layers.push(lObj);
+      createVideoWithLinkedAudio(m.name, m.url, dur, s, 0, m.thumb, m.peaks);
     } else if (m.kind === 'audio') {
       ensureAudio();
-      const aClone = document.createElement('audio'); aClone.src = m.url;
+      const aClone = document.createElement('audio'); aClone.src = m.url; aClone.preload = 'auto';
       try { const src = S.audioCtx.createMediaElementSource(aClone); src.connect(S.analyser); } catch (e) {}
-      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: m.name, mediaEl: aClone, peaks: m.peaks || null, srcDur: m.duration, srcOffset: 0, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: m.name, mediaEl: aClone, peaks: m.peaks || null, srcDur: dur, srcOffset: 0, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
     }
-    const ni = S.layers.length - 1;
+    const ni = m.kind === 'video' ? S.layers.length - 2 : S.layers.length - 1;
     S.selected = { type: 'layer', index: ni };
     if (m.kind !== 'audio') S.canvasSel = { kind: 'layer', idx: ni };
     renderAllTimeline(); seekTo(S.curTime); syncLayerInspector();
@@ -2919,11 +2964,12 @@
       v.addEventListener('seeked', () => drawFrame(S.curTime));
       v.addEventListener('loadeddata', () => drawFrame(S.curTime));
       v.onloadedmetadata = () => {
-        const dur = Math.min(S.duration - s, v.duration || 4);
-        S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: f.name, mediaEl: v, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
-        S.selected = { type: 'layer', index: S.layers.length - 1 };
-        S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
-        renderAllTimeline(); seekTo(S.curTime);
+        const dur = Math.max(0.5, v.duration || 4);
+        createVideoWithLinkedAudio(f.name, url, dur, s, 0, null, null);
+        const vi = S.layers.length - 2;
+        S.selected = { type: 'layer', index: vi };
+        S.canvasSel = { kind: 'layer', idx: vi };
+        renderAllTimeline(); seekTo(S.curTime); syncLayerInspector();
       };
       v.load();
     }
