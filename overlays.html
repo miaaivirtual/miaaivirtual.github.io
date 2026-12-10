@@ -803,10 +803,17 @@
         } catch (e) {}
       });
 
+      const FREE_DEMOS = {
+        13: { num: 0, name: 'FREE Starter · Cyber-Neon OLED', price: 0, c1: '#38bdf8', c2: '#f472b6', orn: 'artdeco', pt: 'grid', bgPath: 'assets/v3/overlay_cyber_neon.jpg' },
+        3:  { num: 0, name: 'FREE Starter · Cozy Lo-Fi Café', price: 0, c1: '#fbbf24', c2: '#fde68a', orn: 'artdeco', pt: 'rain', bgPath: 'assets/v3/overlay_cozy_lofi.jpg' },
+        5:  { num: 0, name: 'FREE Starter · Tactical FPS Carbon', price: 0, c1: '#ef4444', c2: '#e2e8f0', orn: 'artdeco', pt: 'radar', bgPath: 'assets/v3/overlay_tactical_fps.jpg' },
+        1:  { num: 0, name: 'FREE Starter · Sakura Pastel Anime', price: 0, c1: '#f472b6', c2: '#e9d5ff', orn: 'artdeco', pt: 'petals', bgPath: 'assets/v3/overlay_sakura_anime.jpg' }
+      };
+
       document.querySelectorAll('[data-free-demo]').forEach(btn => {
         btn.addEventListener('click', () => {
           const num = Number(btn.dataset.freeDemo);
-          curOv = OVERLAYS.find(x => x.num === num) || OVERLAYS[0];
+          curOv = FREE_DEMOS[num] || OVERLAYS[0];
           applyDemo();
           document.getElementById('live-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
