@@ -833,8 +833,9 @@
       el.style.left = l + '%';
       el.style.width = w + '%';
       const mItem = c.mediaId ? S.mediaBin.find(m => m.id === c.mediaId) : S.mediaBin.find(m => m.kind === 'video' && m.name === c.label);
-      if (mItem && mItem.thumb) {
-        el.style.backgroundImage = `linear-gradient(rgba(10,10,14,0.48), rgba(10,10,14,0.48)), url(${mItem.thumb})`;
+      const cThumb = c.thumb || (mItem && mItem.thumb);
+      if (cThumb) {
+        el.style.backgroundImage = `linear-gradient(rgba(10,10,14,0.48), rgba(10,10,14,0.48)), url(${cThumb})`;
         el.style.backgroundSize = 'auto 100%';
         el.style.backgroundRepeat = 'repeat-x';
       }
@@ -1791,24 +1792,34 @@
     }
   }
 
+  function pauseAllMedia(exceptEl) {
+    if (S.videoEl && S.videoEl !== exceptEl) try { S.videoEl.pause(); } catch (e) {}
+    if (S.musicEl && S.musicEl !== exceptEl) try { S.musicEl.pause(); } catch (e) {}
+    S.mediaBin.forEach(m => { if (m.el && m.el !== exceptEl && m.el.pause) try { m.el.pause(); } catch (e) {} });
+    S.clips.forEach(c => { if (c._vidEl && c._vidEl !== exceptEl) try { c._vidEl.pause(); } catch (e) {} });
+    S.layers.forEach(l => { if (l.mediaEl && l.mediaEl !== exceptEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {} });
+  }
+
   function seekTo(t) {
     S.curTime = Math.max(0, Math.min(getTimelineSpan(), t));
     const activeClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
     const activeVid = activeClip ? getClipVideoEl(activeClip) : null;
-    S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== activeVid) try { m.el.pause(); } catch (e) {} });
-    if (S.videoEl && S.videoEl !== activeVid) try { S.videoEl.pause(); } catch (e) {}
+    pauseAllMedia(activeVid);
     if (activeVid && activeClip) {
       const localT = Math.max(0, S.curTime - activeClip.start + (activeClip.srcOffset || 0));
       try { activeVid.currentTime = localT; } catch (e) {}
       if (S.playing) { activeVid.playbackRate = S.speed; activeVid.play().catch(() => {}); }
     }
-    if (S.musicEl) S.musicEl.currentTime = Math.max(0, S.curTime - S.trimIn);
+    if (S.musicEl) {
+      S.musicEl.currentTime = Math.max(0, S.curTime - S.trimIn);
+      if (S.playing) S.musicEl.play().catch(() => {});
+    }
     S.layers.forEach(l => {
       if ((l.type === 'video' && !l.isImg) || l.type === 'audio') {
         if (l.mediaEl) {
           const lt = S.curTime - l.start;
           if (lt >= 0 && S.curTime <= l.end) {
-            try { l.mediaEl.currentTime = lt; } catch (e) {}
+            try { l.mediaEl.currentTime = lt + (l.srcOffset || 0); } catch (e) {}
             if (S.playing) l.mediaEl.play().catch(() => {});
           } else {
             try { l.mediaEl.pause(); } catch (e) {}
@@ -1825,16 +1836,14 @@
     document.getElementById('btnPlay').textContent = S.playing ? '⏸ Pause' : '▶ Play';
     if (S.playing) {
       ensureAudio();
-      const firstStart = S.clips.length ? Math.min(...S.clips.map(c => c.start)) : S.trimIn;
-      const lastEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : S.trimOut;
-      if (S.curTime >= lastEnd - 0.05) seekTo(firstStart);
-      if (S.videoEl) { S.videoEl.playbackRate = S.speed; S.videoEl.play().catch(() => {}); }
-      if (S.musicEl) { S.musicEl.currentTime = Math.max(0, S.curTime - firstStart); S.musicEl.play().catch(() => {}); }
+      const projEnd = getProjectEnd();
+      if (S.curTime >= projEnd - 0.05) S.curTime = 0;
       S.lastRaf = performance.now();
+      // Start ONLY the exact clip(s) & layer(s) under the playhead — NEVER blindly play S.videoEl!
+      seekTo(S.curTime);
     } else {
-      if (S.videoEl) S.videoEl.pause();
-      if (S.musicEl) S.musicEl.pause();
-      S.layers.forEach(l => { if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {} });
+      // HARD PAUSE 100% OF ALL VIDEOS, BIN ITEMS, V1 CLIPS, MUSIC & AUDIO LAYERS!
+      pauseAllMedia(null);
     }
   }
 
@@ -1847,6 +1856,7 @@
       const curClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
       const curVid = curClip ? getClipVideoEl(curClip) : null;
       S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== curVid) try { m.el.pause(); } catch (e) {} });
+      S.clips.forEach(c => { if (c._vidEl && c._vidEl !== curVid) try { c._vidEl.pause(); } catch (e) {} });
       if (S.videoEl && S.videoEl !== curVid) try { S.videoEl.pause(); } catch (e) {}
       if (S.mode === 'video' && curVid && curClip) {
         const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
@@ -2013,16 +2023,20 @@
     const prevEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : 0;
     const newStart = +prevEnd.toFixed(2);
     const newEnd = +(newStart + m.duration).toFixed(2);
-    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, srcDur: m.duration, mediaId: m.id, transIn: 'none' });
+    // Dedicated isolated <video> element per V1 clip so clips NEVER invade or overwrite each other!
+    const vOwn = document.createElement('video');
+    vOwn.src = m.url; vOwn.preload = 'auto'; vOwn.playsInline = true; vOwn.muted = false; vOwn.volume = 1; vOwn.crossOrigin = 'anonymous';
+    vOwn.addEventListener('seeked', () => drawFrame(S.curTime));
+    vOwn.addEventListener('loadeddata', () => drawFrame(S.curTime));
+    vOwn.load();
+    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, srcDur: m.duration, mediaId: m.id, thumb: m.thumb || null, _vidEl: vOwn, transIn: 'none' });
     S.duration = Math.max(S.duration, newEnd);
     S.trimOut = S.duration;
     S.mode = 'video';
-    if (!S.videoEl) S.videoEl = m.el;
-    m.el.muted = false;
-    m.el.volume = 1;
+    if (!S.videoEl) S.videoEl = vOwn;
     ensureAudio();
     try {
-      const src = S.audioCtx.createMediaElementSource(m.el);
+      const src = S.audioCtx.createMediaElementSource(vOwn);
       const g = S.audioCtx.createGain();
       src.connect(g); g.connect(S.voicePro && S.hpNode ? S.hpNode : S.analyser);
     } catch (e) {}
@@ -2090,7 +2104,9 @@
   }
 
   function getClipVideoEl(clip) {
-    if (clip && clip.mediaId) {
+    if (!clip) return null;
+    if (clip._vidEl) return clip._vidEl;
+    if (clip.mediaId) {
       const m = S.mediaBin.find(x => x.id === clip.mediaId);
       if (m && m.el) return m.el;
     }
