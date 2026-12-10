@@ -2239,10 +2239,86 @@
       }
     });
 
-    // Auto-appear context-aware speech bubble gently after 3.5s
-    if (!isMinimized()) {
-      autoPopupTimer = window.setTimeout(showBubble, 3500);
+    // Calm 2035 presence: never auto-pop intrusively over mobile/desktop content; user taps orb when wanted.
+    void autoPopupTimer;
+  }
+
+  /* =========================================================================
+   * 7. UNIFIED 5-PILLAR 2035+ NAVIGATION & MOBILE SPATIAL THUMB DOCK
+   * ========================================================================= */
+  function initUnified2035Navigation() {
+    const prefix = resolveAssetPrefix();
+    const path = (window.location.pathname || '').toLowerCase();
+    const lang = getDuoLang();
+
+    function activePillar() {
+      if (path.indexOf('scam') !== -1 || path.indexOf('lens') !== -1) return 'protect';
+      if (path.indexOf('academy') !== -1 || path.indexOf('prompts') !== -1 || path.indexOf('pulse') !== -1 || path.indexOf('/guides/') !== -1 || path.indexOf('/guias/') !== -1) return 'learn';
+      if (path.indexOf('apps') !== -1 || path.indexOf('calculators') !== -1 || path.indexOf('-studio') !== -1 || path.indexOf('visualizer') !== -1) return 'tools';
+      if (path.indexOf('kits') !== -1 || path.indexOf('emotes') !== -1 || path.indexOf('overlays') !== -1 || path.indexOf('luts') !== -1 || path.indexOf('audio') !== -1 || path.indexOf('gaming') !== -1) return 'vault';
+      if (path.indexOf('community') !== -1) return 'community';
+      return 'home';
     }
+
+    const cur = activePillar();
+    const L = lang === 'pt'
+      ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade' }
+      : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community' };
+
+    // Normalize top .v3-links to the 5 clear 2035+ pillars (zero 7-link wrap clutter)
+    const navLinks = document.querySelector('.v3-nav-inner .v3-links');
+    if (navLinks) {
+      navLinks.setAttribute('data-mia2035', '1');
+      const items = [
+        { id: 'home', href: prefix + 'index.html', label: L.home },
+        { id: 'protect', href: prefix + 'scam-shield.html', label: L.protect },
+        { id: 'learn', href: prefix + 'academy.html', label: L.learn },
+        { id: 'tools', href: prefix + 'apps.html', label: L.tools },
+        { id: 'vault', href: prefix + 'kits.html', label: L.vault },
+        { id: 'community', href: prefix + 'community.html', label: L.community }
+      ];
+      navLinks.innerHTML = items.map(function (it) {
+        return '<a href="' + it.href + '"' + (cur === it.id ? ' class="active"' : '') + ' data-nav-id="' + it.id + '">' + it.label + '</a>';
+      }).join('');
+    }
+
+    // Mount Mobile Spatial Glass Thumb Dock (<= 860px via CSS)
+    if (document.body && !document.getElementById('mia-thumb-dock')) {
+      const dock = document.createElement('nav');
+      dock.id = 'mia-thumb-dock';
+      dock.className = 'mia-thumb-dock';
+      dock.setAttribute('aria-label', 'Mobile Quick Navigation');
+      const dockItems = [
+        { id: 'home', href: prefix + 'index.html', label: L.home, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>' },
+        { id: 'protect', href: prefix + 'scam-shield.html', label: L.protect, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l7 3v6c0 5-3.5 8.5-7 9.5C8.5 20.5 5 17 5 12V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>' },
+        { id: 'learn', href: prefix + 'academy.html', label: L.learn, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
+        { id: 'tools', href: prefix + 'apps.html', label: L.tools, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
+        { id: 'vault', href: prefix + 'kits.html', label: L.vault, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' }
+      ];
+      dock.innerHTML = dockItems.map(function (it) {
+        return '<a class="mia-thumb-item' + (cur === it.id ? ' active' : '') + '" href="' + it.href + '" data-dock-id="' + it.id + '">' + it.svg + '<span>' + it.label + '</span></a>';
+      }).join('');
+      document.body.appendChild(dock);
+    }
+
+    // React dynamically when EN/PT language switches
+    window.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest && e.target.closest('.v3-lang-btn');
+      if (!btn) return;
+      const next = (btn.dataset.lang || 'en').toLowerCase();
+      const map = next === 'pt'
+        ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade' }
+        : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community' };
+      document.querySelectorAll('[data-nav-id]').forEach(function (a) {
+        const k = a.getAttribute('data-nav-id');
+        if (map[k]) a.textContent = map[k];
+      });
+      document.querySelectorAll('[data-dock-id]').forEach(function (a) {
+        const k = a.getAttribute('data-dock-id');
+        const sp = a.querySelector('span');
+        if (sp && map[k]) sp.textContent = map[k];
+      });
+    });
   }
 
   /* =========================================================================
@@ -2250,6 +2326,7 @@
    * ========================================================================= */
   function boot() {
     applyGlobalAtmosphere(getSavedTheme(), getSavedLargeText());
+    initUnified2035Navigation();
     initAmbientCaustics();
     initOrbitalDawnCanvas();
     initEditorialReveals();
@@ -2257,8 +2334,6 @@
     initCommandPalette();
     mountGlobalControls();
     window.setTimeout(mountGlobalControls, 250);
-    updateLiveTimezones();
-    window.setTimeout(updateLiveTimezones, 300);
     initMiaDuoCompanion();
   }
 

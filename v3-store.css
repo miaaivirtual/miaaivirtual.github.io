@@ -2792,3 +2792,775 @@ body.large-text .mia-duo-btn {
   color: rgba(148, 163, 184, 0.78);
   text-align: center;
 }
+
+/* ============================================================================
+ * MIA FUTURE 2035+ — SPATIAL CALM PRECISION & 5-SECOND ARCHITECTURE
+ * Zero AI-template purple clutter · Tactile Optical Instruments · Mobile OS Dock
+ * ============================================================================ */
+
+/* 1. Refined 2035 Floating Glass Top Bar */
+.v3-nav {
+  background: rgba(7, 9, 13, 0.78);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+html[data-theme="porcelain"] .v3-nav {
+  background: rgba(245, 244, 240, 0.84);
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+
+.v3-nav-inner {
+  max-width: 1240px;
+  padding: 10px 20px;
+  flex-wrap: nowrap;
+}
+
+.v3-links {
+  gap: 2px;
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  padding: 3px;
+  border-radius: 999px;
+}
+html[data-theme="porcelain"] .v3-links {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+
+.v3-links a {
+  padding: 6px 13px;
+  font-family: 'Atkinson Hyperlegible Next', 'Inter Tight', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  border: 0;
+}
+
+/* On mobile, top bar stays ultra-clean (Brand + EN/PT + A+/Theme); primary links move to Spatial Thumb Dock */
+@media (max-width: 860px) {
+  .v3-nav-inner .v3-links {
+    display: none !important;
+  }
+  body {
+    padding-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
+  }
+  #mia-duo-companion {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* 2. Mobile Spatial Glass Thumb Dock (2035 Native OS Feel) */
+.mia-thumb-dock {
+  display: none;
+}
+@media (max-width: 860px) {
+  .mia-thumb-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    z-index: 95;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 6px;
+    border-radius: 22px;
+    background: rgba(10, 12, 18, 0.86);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.12),
+      0 18px 40px rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(24px) saturate(160%);
+    -webkit-backdrop-filter: blur(24px) saturate(160%);
+  }
+  html[data-theme="porcelain"] .mia-thumb-dock {
+    background: rgba(248, 248, 245, 0.90);
+    border-color: rgba(15, 23, 42, 0.12);
+    box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14);
+  }
+  .mia-thumb-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 7px 4px;
+    border-radius: 16px;
+    font-family: 'Atkinson Hyperlegible Next', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    text-align: center;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+  }
+  .mia-thumb-item svg {
+    width: 19px;
+    height: 19px;
+    stroke-width: 1.9;
+  }
+  .mia-thumb-item.active {
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffffff;
+  }
+  html[data-theme="porcelain"] .mia-thumb-item.active {
+    background: #111827;
+    color: #ffffff;
+  }
+}
+
+/* 3. Homepage 2035+ Spatial Instrument Shell */
+.mia2035-wrap {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 28px 20px 72px;
+}
+
+.mia2035-hero {
+  position: relative;
+  padding: clamp(24px, 4.5vw, 52px) 0 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Living Mia Presence Capsule */
+.mia-presence-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 7px;
+  border-radius: 999px;
+  background: rgba(15, 18, 26, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09), 0 10px 26px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  margin-bottom: 22px;
+}
+html[data-theme="porcelain"] .mia-presence-pill {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.12);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+}
+.mia-presence-avatar {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.mia-presence-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+}
+.mia-presence-led {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #2dd4bf;
+  border: 2px solid #060709;
+  box-shadow: 0 0 10px #2dd4bf;
+}
+html[data-theme="porcelain"] .mia-presence-led {
+  border-color: #ffffff;
+}
+.mia-presence-text {
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-soft);
+  letter-spacing: -0.005em;
+}
+.mia-presence-text strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.mia2035-title {
+  font-family: 'Bricolage Grotesque', 'Inter Tight', sans-serif;
+  font-size: clamp(34px, 5.6vw, 66px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.038em;
+  color: var(--text);
+  max-width: 860px;
+}
+.mia2035-title em {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #7dd3fc;
+}
+html[data-theme="porcelain"] .mia2035-title em {
+  color: #0369a1;
+}
+
+.mia2035-lead {
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: clamp(16px, 1.9vw, 19px);
+  line-height: 1.58;
+  color: var(--muted);
+  max-width: 620px;
+  margin-top: 14px;
+}
+
+/* 4. Original Primitive #1 — THE INTENT OMNIBAR */
+.mia-omnibar-shell {
+  width: 100%;
+  max-width: 760px;
+  margin-top: 28px;
+  text-align: left;
+}
+
+.mia-omnibar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 22px;
+  background: rgba(14, 17, 24, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 60px rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  transition: border-color 0.22s ease, box-shadow 0.22s ease, transform 0.2s ease;
+}
+html[data-theme="porcelain"] .mia-omnibar {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.15);
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.08);
+}
+.mia-omnibar:focus-within {
+  border-color: rgba(45, 212, 191, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 0 0 4px rgba(45, 212, 191, 0.13),
+    0 28px 68px rgba(0, 0, 0, 0.56);
+}
+.mia-omnibar.is-danger {
+  border-color: rgba(245, 158, 11, 0.78);
+  box-shadow:
+    0 0 0 4px rgba(245, 158, 11, 0.16),
+    0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.mia-omni-mode {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: rgba(45, 212, 191, 0.12);
+  border: 1px solid rgba(45, 212, 191, 0.30);
+  color: #5eead4;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+html[data-theme="porcelain"] .mia-omni-mode {
+  background: rgba(13, 148, 136, 0.10);
+  border-color: rgba(13, 148, 136, 0.28);
+  color: #0f766e;
+}
+.mia-omnibar.is-danger .mia-omni-mode {
+  background: rgba(245, 158, 11, 0.16);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #fbbf24;
+}
+
+.mia-omni-input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 16px;
+  padding: 10px 4px;
+  outline: none;
+}
+.mia-omni-input::placeholder {
+  color: var(--muted);
+}
+
+.mia-omni-submit {
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 15px;
+  padding: 12px 20px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  background: #f4f6f8;
+  color: #060709;
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+html[data-theme="porcelain"] .mia-omni-submit {
+  background: #0f172a;
+  color: #ffffff;
+}
+.mia-omni-submit:hover {
+  transform: translateY(-1px);
+}
+
+@media (max-width: 600px) {
+  .mia-omnibar {
+    flex-wrap: wrap;
+    padding: 12px;
+    gap: 8px;
+  }
+  .mia-omni-input {
+    width: 100%;
+    flex-basis: 100%;
+    order: 2;
+    padding: 6px 2px;
+  }
+  .mia-omni-mode {
+    order: 1;
+  }
+  .mia-omni-submit {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+}
+
+.mia-omni-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mia-omni-chip {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.035);
+  color: var(--text-soft);
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 12.8px;
+  font-weight: 500;
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+html[data-theme="porcelain"] .mia-omni-chip {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.11);
+  color: #334155;
+}
+.mia-omni-chip:hover {
+  background: rgba(255, 255, 255, 0.09);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: var(--text);
+}
+
+/* Live Omnibar Triage Drawer */
+.mia-omni-results {
+  margin-top: 12px;
+  border-radius: 20px;
+  background: rgba(12, 15, 22, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  padding: 18px;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+  display: none;
+}
+html[data-theme="porcelain"] .mia-omni-results {
+  background: #ffffff;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.10);
+}
+.mia-omni-results.is-open {
+  display: block;
+}
+.mia-omni-hit-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+@media (max-width: 640px) {
+  .mia-omni-hit-list {
+    grid-template-columns: 1fr;
+  }
+}
+.mia-omni-hit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+html[data-theme="porcelain"] .mia-omni-hit {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.09);
+}
+.mia-omni-hit:hover {
+  border-color: rgba(125, 211, 252, 0.45);
+  background: rgba(125, 211, 252, 0.07);
+}
+.mia-omni-hit-tag {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+}
+html[data-theme="porcelain"] .mia-omni-hit-tag {
+  color: #0284c7;
+}
+.mia-omni-hit-title {
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 2px;
+}
+
+/* 5. Original Primitive #3 — THE 4-PILLAR SPATIAL BENTO MAP (5-Second Rule) */
+.mia-bento-sec {
+  margin-top: 44px;
+}
+
+.mia-bento-2035 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.mia-portal {
+  position: relative;
+  border-radius: 24px;
+  padding: 26px;
+  background: rgba(13, 16, 23, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+  transition: transform 0.24s var(--ease-editorial), border-color 0.24s ease, background 0.24s ease;
+}
+html[data-theme="porcelain"] .mia-portal {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.10);
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.05);
+}
+.mia-portal:hover {
+  transform: translateY(-3px);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+html[data-theme="porcelain"] .mia-portal:hover {
+  border-color: rgba(15, 23, 42, 0.28);
+}
+
+.mia-portal.span-7 { grid-column: span 7; }
+.mia-portal.span-5 { grid-column: span 5; }
+.mia-portal.span-6 { grid-column: span 6; }
+
+@media (max-width: 900px) {
+  .mia-portal.span-7,
+  .mia-portal.span-5,
+  .mia-portal.span-6 {
+    grid-column: span 12;
+  }
+}
+
+.mia-portal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.mia-portal-num {
+  font-family: 'Bricolage Grotesque', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mia-portal-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--text-soft);
+}
+html[data-theme="porcelain"] .mia-portal-status {
+  background: rgba(15, 23, 42, 0.05);
+  border-color: rgba(15, 23, 42, 0.10);
+  color: #334155;
+}
+
+.mia-portal h2 {
+  font-family: 'Bricolage Grotesque', 'Inter Tight', sans-serif;
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 700;
+  letter-spacing: -0.028em;
+  line-height: 1.15;
+  color: var(--text);
+  margin-top: 8px;
+}
+.mia-portal p {
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--muted);
+  margin-top: 8px;
+  max-width: 54ch;
+}
+
+.mia-portal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+html[data-theme="porcelain"] .mia-portal-actions {
+  border-top-color: rgba(15, 23, 42, 0.08);
+}
+
+.mia-portal-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 13.8px;
+  font-weight: 700;
+  background: #f4f6f8;
+  color: #060709;
+  transition: transform 0.16s ease, opacity 0.16s ease;
+}
+html[data-theme="porcelain"] .mia-portal-primary {
+  background: #0f172a;
+  color: #ffffff;
+}
+.mia-portal-primary:hover {
+  transform: translateY(-1px);
+}
+.mia-portal-primary.amber {
+  background: #fbbf24;
+  color: #060709;
+}
+
+.mia-portal-sub {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 999px;
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--text-soft);
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+html[data-theme="porcelain"] .mia-portal-sub {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.11);
+  color: #334155;
+}
+.mia-portal-sub:hover {
+  background: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.24);
+  color: var(--text);
+}
+
+/* 6. Original Primitive #2 — MIA DUAL-LENS REALITY SWITCH */
+.mia-reality-sec {
+  margin-top: 56px;
+}
+
+.mia-reality-box {
+  border-radius: 26px;
+  padding: clamp(22px, 3.5vw, 36px);
+  background: rgba(13, 16, 23, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+html[data-theme="porcelain"] .mia-reality-box {
+  background: rgba(255, 255, 255, 0.92);
+  border-color: rgba(15, 23, 42, 0.11);
+}
+
+.mia-reality-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.mia-lens-toggle {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(6, 8, 12, 0.75);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  gap: 4px;
+}
+html[data-theme="porcelain"] .mia-lens-toggle {
+  background: rgba(15, 23, 42, 0.06);
+  border-color: rgba(15, 23, 42, 0.12);
+}
+
+.mia-lens-btn {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Bricolage Grotesque', sans-serif;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.mia-lens-btn.active[data-lens="angel"] {
+  background: #2dd4bf;
+  color: #041311;
+}
+.mia-lens-btn.active[data-lens="devil"] {
+  background: #fb7185;
+  color: #190408;
+}
+
+.mia-scenario-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.mia-scenario-tab {
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-soft);
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+html[data-theme="porcelain"] .mia-scenario-tab {
+  background: rgba(15, 23, 42, 0.03);
+  border-color: rgba(15, 23, 42, 0.11);
+  color: #334155;
+}
+.mia-scenario-tab.active {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--text);
+}
+html[data-theme="porcelain"] .mia-scenario-tab.active {
+  background: #0f172a;
+  border-color: #0f172a;
+  color: #ffffff;
+}
+
+.mia-reality-stage {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 20px;
+  align-items: center;
+  padding: 22px;
+  border-radius: 20px;
+  background: rgba(6, 8, 13, 0.66);
+  border: 1px solid rgba(45, 212, 191, 0.28);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+html[data-theme="porcelain"] .mia-reality-stage {
+  background: rgba(241, 245, 249, 0.85);
+}
+.mia-reality-stage.is-devil {
+  border-color: rgba(251, 113, 133, 0.36);
+}
+@media (max-width: 640px) {
+  .mia-reality-stage {
+    grid-template-columns: 1fr;
+    text-align: left;
+  }
+}
+
+.mia-reality-figure {
+  width: 84px;
+  height: 84px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+}
+.mia-reality-figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.mia-reality-kicker {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #2dd4bf;
+}
+.mia-reality-stage.is-devil .mia-reality-kicker {
+  color: #fb7185;
+}
+.mia-reality-quote {
+  font-family: 'Atkinson Hyperlegible Next', sans-serif;
+  font-size: clamp(16px, 1.8vw, 18.5px);
+  line-height: 1.55;
+  color: var(--text);
+  margin: 6px 0 14px;
+}
+.mia-reality-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
