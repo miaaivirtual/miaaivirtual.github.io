@@ -399,8 +399,9 @@
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
     const span = getTimelineSpan();
-    const usable = Math.max(300, Math.round(span * getPxPerSec()));
-    return { tracks, usable, offsetX: 116, span, pxPerSec: getPxPerSec() };
+    const wantUsable = Math.max(300, Math.round(span * getPxPerSec()));
+    const actualUsable = tracks ? Math.max(wantUsable, tracks.clientWidth - 126) : wantUsable;
+    return { tracks, usable: wantUsable, actualUsable, offsetX: 116, span, pxPerSec: actualUsable / span };
   }
 
   function updateTimeUI() {
@@ -1851,8 +1852,17 @@
       if (S.videoEl && S.videoEl !== curVid) try { S.videoEl.pause(); } catch (e) {}
       if (S.mode === 'video' && curVid && curClip) {
         const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
-        if (curVid.paused) { curVid.playbackRate = S.speed; curVid.play().catch(() => {}); }
-        if (Math.abs(curVid.currentTime - want) > 0.35) try { curVid.currentTime = want; } catch (e) {}
+        if (curVid.paused) {
+          try { curVid.currentTime = want; } catch (e) {}
+          curVid.playbackRate = S.speed;
+          curVid.play().catch(() => {});
+        } else if (!curVid.ended && curVid.readyState >= 2) {
+          // AUDIO-CLOCK MASTER SYNC: lock timeline playhead to exact hardware video/audio playback clock (zero drift!)
+          const vidTimelineT = curClip.start + (curVid.currentTime - (curClip.srcOffset || 0));
+          if (vidTimelineT >= curClip.start - 0.05 && vidTimelineT <= curClip.end + 0.15) {
+            S.curTime = Math.min(curClip.end + 0.02, Math.max(curClip.start, vidTimelineT));
+          }
+        }
       }
       // Enforce Link/Unlink Audio Gate on A1 (mute video audio cleanly outside active A1 audio clips!)
       if (S.vidGain) {
