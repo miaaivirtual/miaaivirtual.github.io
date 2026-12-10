@@ -226,6 +226,60 @@
     }
     .sim-alert-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+    /* Dedicated Just Chatting Studio Layout (70% Big Cam + 30% Tall Chat + Bottom Ticker) */
+    .sim-jc-wrap {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      gap: 10px;
+      height: 100%;
+    }
+    .sim-jc-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(180px, 0.85fr);
+      gap: 14px;
+      min-height: 0;
+    }
+    .sim-jc-cam {
+      position: relative;
+      border-radius: 12px;
+      border: 2px solid var(--sim-c1, #e8c97e);
+      background: rgba(9, 9, 12, 0.42);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: rgba(247, 249, 250, 0.78);
+    }
+    .sim-jc-chat {
+      border-radius: 12px;
+      background: rgba(9, 9, 12, 0.86);
+      border: 1.5px solid var(--sim-c1, #e8c97e);
+      padding: 12px 14px;
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: #e4e4e7;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .sim-jc-ticker {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: rgba(9, 9, 12, 0.90);
+      border: 1px solid var(--sim-c1, #e8c97e);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--sim-c2, #fff);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (max-width: 640px) { .sim-jc-grid { grid-template-columns: 1fr; } .sim-jc-chat { display: none; } }
+
     /* BUNDLES ("BUY 1, GET 3") */
     .ov-bundles {
       display: grid;
@@ -439,6 +493,31 @@
               <div><b style="color:var(--sim-c2,#fff);">Nova:</b> Love the corner decorations</div>
               <div><b style="color:var(--sim-c2,#fff);">Miko:</b> Cleanest stream HUD!</div>
             </div>
+          </div>
+
+          <!-- Dedicated Just Chatting Studio View -->
+          <div class="sim-jc-wrap" id="sim-jc-wrap">
+            <div class="sim-jc-grid">
+              <div class="sim-jc-cam">
+                <span class="sim-orn tl" data-orn="1"></span>
+                <span class="sim-orn tr" data-orn="1"></span>
+                <span class="sim-orn bl" data-orn="1"></span>
+                <span class="sim-orn br" data-orn="1"></span>
+                <div style="text-align:center;">
+                  <div style="font-size:13px;font-weight:700;color:#fff;">MAIN STUDIO WEBCAM (70%)</div>
+                  <div style="font-size:10.5px;opacity:.7;margin-top:4px;">Just Chatting · Podcast · Reacts</div>
+                </div>
+                <span class="sim-cam-tag" id="sim-jc-tag">● JUST CHATTING</span>
+              </div>
+              <div class="sim-jc-chat">
+                <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.14em;color:var(--sim-c1,#e8c97e);border-bottom:1px solid rgba(255,255,255,0.12);padding-bottom:6px;">COMMUNITY CHAT</div>
+                <div><b style="color:var(--sim-c2,#fff);">Elena:</b> Loving the cozy studio layout!</div>
+                <div><b style="color:var(--sim-c2,#fff);">Kuro:</b> What game are we playing next?</div>
+                <div><b style="color:var(--sim-c2,#fff);">Zoe:</b> That decorated frame is 10/10</div>
+                <div><b style="color:var(--sim-c2,#fff);">Alex:</b> Subbed for 6 months!</div>
+              </div>
+            </div>
+            <div class="sim-jc-ticker" id="sim-jc-ticker">● LIVE NOW · FOLLOW &amp; TURN ON NOTIFICATIONS · MIAFUTURE.COM</div>
           </div>
         </div>
       </div>
@@ -735,9 +814,15 @@
 
         const isHud = curScene === 'hud';
         const isChat = curScene === 'chatting';
-        hudTop.style.display = (isHud || isChat) ? 'inline-flex' : 'none';
-        hudBot.style.display = (isHud || isChat) ? 'flex' : 'none';
-        centerBox.style.display = (isHud || isChat) ? 'none' : 'block';
+        const jcWrap = document.getElementById('sim-jc-wrap');
+        const jcTag = document.getElementById('sim-jc-tag');
+        const jcTicker = document.getElementById('sim-jc-ticker');
+        hudTop.style.display = isHud ? 'inline-flex' : 'none';
+        hudBot.style.display = isHud ? 'flex' : 'none';
+        if (jcWrap) jcWrap.style.display = isChat ? 'flex' : 'none';
+        if (jcTag) jcTag.textContent = `● JUST CHATTING · ${curOv.name.toUpperCase()}`;
+        if (jcTicker) jcTicker.textContent = `● LIVE NOW · ${curOv.name.toUpperCase()} · FOLLOW & TURN ON NOTIFICATIONS · MIAFUTURE.COM`;
+        centerBox.style.display = (!isHud && !isChat) ? 'block' : 'none';
         if (curScene === 'starting') {
           cBadge.textContent = `● ${curOv.name.toUpperCase()}`;
           cTitle.textContent = 'STARTING SOON';
