@@ -653,21 +653,37 @@
 
   function syncLayerInspector() {
     const bar = document.getElementById('layerInspector');
+    const empty = document.getElementById('liEmpty');
     if (!bar) return;
     const isLayer = (S.selected && S.selected.type === 'layer') || (S.canvasSel && S.canvasSel.kind === 'layer');
     const idx = S.selected && S.selected.type === 'layer' ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
     const l = idx >= 0 ? S.layers[idx] : null;
-    if (!isLayer || !l) { bar.classList.remove('show'); return; }
-    bar.classList.add('show');
-    document.getElementById('liTag').textContent = `${l.type.toUpperCase()} #${idx + 1}`;
+    if (!isLayer || !l) {
+      bar.style.display = 'none';
+      if (empty) empty.style.display = '';
+      const tag = document.getElementById('liTag'); if (tag) tag.textContent = 'INSPECTOR';
+      return;
+    }
+    bar.style.display = 'block';
+    if (empty) empty.style.display = 'none';
+    document.getElementById('liTag').textContent = `${l.type.toUpperCase()} LAYER #${idx + 1}`;
+    const tWrap = document.getElementById('liTextWrap');
+    const cWrap = document.getElementById('liColorWrap');
     const tInp = document.getElementById('liText');
     const cInp = document.getElementById('liColor');
-    tInp.style.display = l.type === 'text' ? '' : 'none';
-    cInp.parentElement.style.display = l.type === 'text' ? 'flex' : 'none';
+    if (tWrap) tWrap.style.display = l.type === 'text' ? '' : 'none';
+    if (cWrap) cWrap.style.display = l.type === 'text' ? '' : 'none';
+    if (tWrap && tWrap.parentElement) tWrap.parentElement.style.display = l.type === 'text' ? '' : 'none';
     if (l.type === 'text') { tInp.value = l.text || ''; cInp.value = l.color || '#ffffff'; }
-    document.getElementById('liScale').value = l.scale || 1;
-    const lr = document.getElementById('liRot'); if (lr) lr.value = l.rot || 0;
-    document.getElementById('liAlpha').value = l.alpha !== undefined ? l.alpha : 1;
+    const sc = l.scale || 1, rot = l.rot || 0, al = l.alpha !== undefined ? l.alpha : 1;
+    document.getElementById('liScale').value = sc;
+    const ls = document.getElementById('lblLiScale'); if (ls) ls.textContent = Math.round(sc * 100) + '%';
+    const lr = document.getElementById('liRot'); if (lr) lr.value = rot;
+    const lrl = document.getElementById('lblLiRot'); if (lrl) lrl.textContent = Math.round(rot) + '°';
+    document.getElementById('liAlpha').value = al;
+    const la = document.getElementById('lblLiAlpha'); if (la) la.textContent = Math.round(al * 100) + '%';
+    const lb = document.getElementById('liBlend'); if (lb) lb.value = l.blend || 'source-over';
+    const lf = document.getElementById('liFlipH'); if (lf) lf.classList.toggle('active', !!l.flipH);
     const kfc = document.getElementById('liKfCount');
     const kfClr = document.getElementById('liKfClr');
     const klen = (l.kfs && l.kfs.length) || 0;
@@ -1187,9 +1203,11 @@
       l._rx = ev.x; l._ry = ev.y; l._rrot = ev.rot;
       ctx.save();
       ctx.globalAlpha = ev.alpha;
+      if (l.blend && l.blend !== 'source-over') ctx.globalCompositeOperation = l.blend;
       const cx = ev.x * S.w, cy = ev.y * S.h;
       ctx.translate(cx, cy);
       if (ev.rot) ctx.rotate((ev.rot * Math.PI) / 180);
+      if (l.flipH) ctx.scale(-1, 1);
       if (l.type === 'video' && l.mediaEl) {
         const sc = ev.scale;
         const lh = S.h * 0.38 * sc;
@@ -1419,6 +1437,12 @@
       const durTxt = m.duration ? `${m.duration.toFixed(1)}s` : m.kind.toUpperCase();
       const row = document.createElement('div');
       row.className = 'mc-bin-item';
+      row.draggable = true;
+      row.title = 'Drag straight onto Timeline (V1 or Overlay) — or click + V1 / + Layer';
+      row.addEventListener('dragstart', ev => {
+        ev.dataTransfer.setData('text/miacut-bin', String(m.id));
+        document.getElementById('tlInfo').textContent = `Drop "${m.name}" onto Timeline to place at cursor!`;
+      });
       row.innerHTML = `<span style="font-size:16px;">${icon}</span><div class="meta"><b title="${m.name}">${m.name}</b><span>${durTxt}</span></div><div class="mc-bin-act"></div>`;
       const act = row.querySelector('.mc-bin-act');
       if (m.kind === 'video') {
@@ -1977,11 +2001,17 @@
     S.tlZoom = Math.max(1, Math.min(6, +z.toFixed(1)));
     const lz = document.getElementById('lblTlZoom');
     if (lz) lz.textContent = Math.round(S.tlZoom * 100) + '%';
+    const sl = document.getElementById('tlZoomSlider');
+    if (sl) sl.value = S.tlZoom;
     renderAllTimeline();
     drawTimelineWave();
   }
   document.getElementById('btnZoomIn').onclick = () => setTlZoom(S.tlZoom + 0.5);
   document.getElementById('btnZoomOut').onclick = () => setTlZoom(S.tlZoom - 0.5);
+  const tlZSl = document.getElementById('tlZoomSlider');
+  if (tlZSl) tlZSl.oninput = e => setTlZoom(parseFloat(e.target.value));
+  const tlZFit = document.getElementById('btnZoomFit');
+  if (tlZFit) tlZFit.onclick = () => { setTlZoom(1); document.getElementById('mcScroll').scrollLeft = 0; };
   document.getElementById('btnJumpStart').onclick = () => { seekTo(0); document.getElementById('mcScroll').scrollLeft = 0; };
   document.getElementById('btnStepBack').onclick = () => seekTo(S.curTime - 0.5);
   document.getElementById('btnStepFwd').onclick = () => seekTo(S.curTime + 0.5);
@@ -2011,6 +2041,26 @@
   mcTracks.addEventListener('pointerdown', (e) => {
     if (e.target.closest('.mc-vclip, .mc-sub-seg, .mc-lseg, .mc-track-lbl, button')) return;
     scrubbing = true; S.selected = null; renderAllTimeline(); scrubAt(e.clientX);
+  });
+  // Direct Drag-and-Drop from Project Media Bin straight onto the Timeline (CapCut Style!)
+  mcTracks.addEventListener('dragover', (e) => {
+    if (e.dataTransfer.types.includes('text/miacut-bin')) { e.preventDefault(); mcTracks.style.outline = '1px dashed var(--gold)'; }
+  });
+  mcTracks.addEventListener('dragleave', () => { mcTracks.style.outline = ''; });
+  mcTracks.addEventListener('drop', (e) => {
+    mcTracks.style.outline = '';
+    const binId = e.dataTransfer.getData('text/miacut-bin');
+    if (!binId) return;
+    e.preventDefault(); e.stopPropagation();
+    const m = S.mediaBin.find(x => String(x.id) === binId);
+    if (!m) return;
+    const rect = mcTracks.getBoundingClientRect();
+    const { usable, offsetX } = getTrackMetrics();
+    const dropPct = Math.max(0, Math.min(0.98, (e.clientX - rect.left - offsetX) / usable));
+    S.curTime = +(dropPct * S.duration).toFixed(2);
+    if (e.target.closest('#v1Track') && m.kind === 'video') appendBinVideoToV1(m);
+    else addBinItemAsLayer(m);
+    document.getElementById('tlInfo').textContent = `✅ Dropped "${m.name}" onto Timeline at ${fmtTc(S.curTime)}!`;
   });
   window.addEventListener('pointermove', (e) => { if (scrubbing) scrubAt(e.clientX); });
   window.addEventListener('pointerup', () => { scrubbing = false; });
@@ -2256,21 +2306,29 @@
   document.getElementById('liScale').oninput = e => {
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].scale = parseFloat(e.target.value);
+    const ls = document.getElementById('lblLiScale'); if (ls) ls.textContent = Math.round(S.layers[i].scale * 100) + '%';
     if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
   document.getElementById('liRot').oninput = e => {
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].rot = parseFloat(e.target.value);
+    const lrl = document.getElementById('lblLiRot'); if (lrl) lrl.textContent = Math.round(S.layers[i].rot) + '°';
     if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
   document.getElementById('liAlpha').oninput = e => {
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].alpha = parseFloat(e.target.value);
+    const la = document.getElementById('lblLiAlpha'); if (la) la.textContent = Math.round(S.layers[i].alpha * 100) + '%';
     if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
+  document.getElementById('liRot0').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].rot = 0; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liRot90').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].rot = (((S.layers[i].rot || 0) + 90 + 180) % 360) - 180; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liFlipH').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].flipH = !S.layers[i].flipH; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liResetTf').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; Object.assign(S.layers[i], { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1, flipH: false, blend: 'source-over' }); syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liBlend').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liKf').onclick = () => {
     const i = getCurLayerIdx(); if (i < 0) return;
     const l = S.layers[i];
@@ -2494,12 +2552,14 @@
       }
       obj.rot = Math.round(deg);
       const lr = document.getElementById('liRot'); if (lr) lr.value = obj.rot;
+      const lrl = document.getElementById('lblLiRot'); if (lrl) lrl.textContent = obj.rot + '°';
     } else if (cDrag.mode === 'resize') {
       const cx = (obj._rx !== undefined ? obj._rx : obj.x) * S.w;
       const cy = (obj._ry !== undefined ? obj._ry : obj.y) * S.h;
       const curDist = Math.max(15, Math.hypot(px - cx, py - cy));
       obj.scale = Math.max(0.2, Math.min(3.5, +(cDrag.origS * (curDist / cDrag.startDist)).toFixed(2)));
       const ls = document.getElementById('liScale'); if (ls) ls.value = obj.scale;
+      const lsl = document.getElementById('lblLiScale'); if (lsl) lsl.textContent = Math.round(obj.scale * 100) + '%';
     }
     if (cDrag.sel.kind === 'layer' && obj.kfs && obj.kfs.length) {
       upsertLayerKeyframe(obj, S.curTime);

@@ -59,17 +59,24 @@
     .mc-btn.primary:hover { filter: brightness(1.07); }
     .mc-btn.danger { background: rgba(224,72,86,.15); border-color: rgba(224,72,86,.45); color: #fda4af; }
 
-    /* Main NLE Grid */
+    /* Main 4-Quadrant CapCut/Premiere NLE Grid */
     .mc-app {
       display: grid;
-      grid-template-columns: 64px 330px minmax(0, 1fr);
+      grid-template-columns: 64px 310px minmax(0, 1fr) 268px;
       grid-template-rows: minmax(360px, calc(100vh - 306px)) 250px;
       height: calc(100vh - 56px);
       min-height: 640px;
     }
-    @media (max-width: 1020px) {
-      .mc-app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto; height: auto; }
+    @media (max-width: 1120px) {
+      .mc-app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; height: auto; }
     }
+    .mc-inspector {
+      background: var(--panel); border-left: 1px solid var(--border);
+      overflow-y: auto; padding: 14px; grid-column: 4; grid-row: 1;
+    }
+    @media (max-width: 1120px) { .mc-inspector { grid-column: auto; grid-row: auto; border-left: 0; border-top: 1px solid var(--border); } }
+    .mc-timeline { grid-column: 2 / 5; }
+    @media (max-width: 1120px) { .mc-timeline { grid-column: auto; } }
 
     /* Left Vertical Icon Rail */
     .mc-rail {
@@ -668,14 +675,98 @@
       </div>
     </main>
 
-    <!-- Bottom Multi-Track Pro Timeline v2.0 -->
+    <!-- Right Contextual Pro Inspector (CapCut / Premiere / DaVinci Style) -->
+    <aside class="mc-inspector" id="mcRightInspector" aria-label="Layer &amp; Clip Inspector">
+      <div class="mc-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span id="liTag">INSPECTOR</span>
+        <span style="font-size:9px;color:var(--gold);">CAPCUT PRO</span>
+      </div>
+
+      <div id="liEmpty" style="font-size:11.5px;color:var(--muted);line-height:1.55;">
+        <div class="mc-card" style="margin-bottom:10px;">
+          <strong style="color:#fff;font-size:12px;display:block;margin-bottom:4px;">Select Any Layer or Clip</strong>
+          Click an image, video overlay, or text on the monitor or timeline to adjust <strong>Transform, Rotation, Flip, Blend Mode &amp; Keyframes</strong>.
+        </div>
+        <div class="mc-card" style="margin-bottom:0;">
+          <strong style="color:var(--gold);font-size:11px;display:block;margin-bottom:6px;">PRO SHORTCUTS</strong>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;display:grid;gap:4px;color:#cfd2d7;">
+            <span><b>Drag Bin → Timeline</b> Drop at cursor</span>
+            <span><b>Drag Clip Up/Down</b> Switch Layer</span>
+            <span><b>S / B / C</b> Split at Playhead</span>
+            <span><b>Q / W</b> Ripple Trim Left / Right</span>
+            <span><b>N</b> Toggle Magnetic Snap</span>
+            <span><b>J / K / L</b> Rewind / Pause / Play</span>
+            <span><b>, / .</b> Step ±1 Frame</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="layerInspector" style="display:none;">
+        <div class="mc-card">
+          <div class="mc-field" id="liTextWrap">
+            <label><span>Layer Text</span></label>
+            <input class="mc-inp" type="text" id="liText" placeholder="Edit layer text live..." />
+          </div>
+          <div class="mc-field" id="liColorWrap" style="margin-bottom:0;">
+            <label><span>Text Color</span><input type="color" id="liColor" value="#ffffff" style="width:36px;height:22px;border:0;background:none;cursor:pointer;" /></label>
+          </div>
+        </div>
+
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Transform</div>
+          <div class="mc-field">
+            <label><span>Scale</span><strong id="lblLiScale">100%</strong></label>
+            <input type="range" id="liScale" min="0.2" max="3.5" step="0.05" value="1" />
+          </div>
+          <div class="mc-field">
+            <label><span>Rotation</span><strong id="lblLiRot">0°</strong></label>
+            <input type="range" id="liRot" min="-180" max="180" step="1" value="0" />
+          </div>
+          <div style="display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;">
+            <button type="button" class="mc-tbtn" id="liRot0" title="Reset Rotation to 0°">0°</button>
+            <button type="button" class="mc-tbtn" id="liRot90" title="Rotate +90°">+90°</button>
+            <button type="button" class="mc-tbtn" id="liFlipH" title="Mirror Flip Horizontal">⇆ Flip</button>
+            <button type="button" class="mc-tbtn" id="liResetTf" title="Center &amp; Reset Transform">↺ Reset</button>
+          </div>
+          <div class="mc-field">
+            <label><span>Opacity</span><strong id="lblLiAlpha">100%</strong></label>
+            <input type="range" id="liAlpha" min="0.05" max="1" step="0.05" value="1" />
+          </div>
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Blend Mode</span></label>
+            <select class="mc-sel" id="liBlend">
+              <option value="source-over">Normal</option>
+              <option value="screen">Screen (Lighten Glow)</option>
+              <option value="overlay">Overlay (Contrast)</option>
+              <option value="multiply">Multiply (Darken)</option>
+              <option value="lighten">Lighten</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="mc-card">
+          <div class="mc-sec-title" style="margin-bottom:8px;">Animation &amp; Layer Order</div>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <button type="button" class="mc-btn primary" id="liKf" style="flex:1;justify-content:center;padding:7px 10px;font-size:11.5px;">◆ Keyframe <span id="liKfCount"></span></button>
+            <button type="button" class="mc-tbtn danger" id="liKfClr" title="Clear Keyframes" style="display:none;">◆×</button>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mc-tbtn" id="liFront" style="flex:1;justify-content:center;">⬆ Front</button>
+            <button type="button" class="mc-tbtn" id="liBack" style="flex:1;justify-content:center;">⬇ Back</button>
+            <button type="button" class="mc-tbtn danger" id="liDel" title="Delete Layer">🗑</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Bottom Multi-Track Pro Timeline v8.0 -->
     <section class="mc-timeline" aria-label="Multi-track video timeline">
       <div class="mc-tl-bar">
         <div class="mc-tl-tools">
           <button type="button" class="mc-tbtn" id="btnSplit" title="Split video clip at playhead (Key: S)">✂️ Split (S)</button>
           <button type="button" class="mc-tbtn danger" id="btnDelSel" title="Delete selected clip or caption (Key: Del)">🗑 Delete</button>
-          <button type="button" class="mc-tbtn" id="btnUndo" title="Undo (Ctrl+Z)">↩ Undo</button>
-          <button type="button" class="mc-tbtn" id="btnRedo" title="Redo (Ctrl+Y)">↪ Redo</button>
+          <button type="button" class="mc-tbtn" id="btnUndo" title="Undo (Ctrl+Z)">↩</button>
+          <button type="button" class="mc-tbtn" id="btnRedo" title="Redo (Ctrl+Y)">↪</button>
           <select class="mc-tbtn" id="selTrans" title="Transition at cut points" style="padding:5px 8px;">
             <option value="none">Cut: Hard Cut</option>
             <option value="flash">Cut: Flash White</option>
@@ -690,11 +781,11 @@
             <option value="shake">Motion: Beat Shake</option>
           </select>
           <button type="button" class="mc-tbtn" id="btnSnapToggle" title="Magnetic Snapping (N)" style="border-color:var(--gold);color:var(--gold);">🧲 Snap</button>
-          <button type="button" class="mc-tbtn" id="btnTrimL" title="Ripple Trim Left to Playhead (Q)">[Q Trim</button>
-          <button type="button" class="mc-tbtn" id="btnTrimR" title="Ripple Trim Right to Playhead (W)">Trim W]</button>
-          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸 Frame</button>
+          <button type="button" class="mc-tbtn" id="btnTrimL" title="Ripple Trim Left to Playhead (Q)">[Q</button>
+          <button type="button" class="mc-tbtn" id="btnTrimR" title="Ripple Trim Right to Playhead (W)">W]</button>
+          <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸</button>
           <span style="width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px;"></span>
-          <button type="button" class="mc-tbtn" id="btnAddTextLayer" title="Add independent Text Layer (draggable on screen)">+ Text</button>
+          <button type="button" class="mc-tbtn" id="btnAddTextLayer" title="Add independent Text Layer">+ Text</button>
           <label class="mc-tbtn" title="Add Video / Image Overlay Layer (PiP)" style="cursor:pointer;">+ Video/Img<input type="file" id="inpAddVidLayer" accept="video/*,image/*" hidden /></label>
           <label class="mc-tbtn" title="Add extra Audio / SFX / Voice Layer" style="cursor:pointer;">+ Audio<input type="file" id="inpAddAudLayer" accept="audio/*" hidden /></label>
         </div>
@@ -702,24 +793,13 @@
           <button type="button" class="mc-tbtn" id="btnJumpStart" title="Jump to 00:00">⏮</button>
           <button type="button" class="mc-tbtn" id="btnStepBack" title="Step -0.5s">◀</button>
           <button type="button" class="mc-tbtn" id="btnStepFwd" title="Step +0.5s">▶</button>
-          <span style="font-size:10.5px;color:var(--muted);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="tlInfo">Wheel: Pan · Ctrl+Wheel: Zoom</span>
+          <span style="font-size:10.5px;color:var(--muted);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" id="tlInfo">Drag Media Bin → Timeline</span>
           <button type="button" class="mc-tbtn" id="btnZoomOut" title="Zoom Out Timeline">−</button>
-          <span id="lblTlZoom" style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--gold);min-width:36px;text-align:center;">100%</span>
+          <input type="range" id="tlZoomSlider" min="1" max="6" step="0.2" value="1" title="Timeline Zoom" style="width:76px;accent-color:var(--gold);" />
+          <span id="lblTlZoom" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);min-width:34px;text-align:center;">100%</span>
           <button type="button" class="mc-tbtn" id="btnZoomIn" title="Zoom In Timeline">+</button>
+          <button type="button" class="mc-tbtn" id="btnZoomFit" title="Fit Timeline">Fit</button>
         </div>
-      </div>
-      <div class="mc-linsp" id="layerInspector">
-        <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);font-weight:700;" id="liTag">LAYER</span>
-        <input type="text" id="liText" placeholder="Edit layer text live..." />
-        <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Color <input type="color" id="liColor" value="#ffffff" style="width:26px;height:20px;border:0;background:none;cursor:pointer;" /></label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Size <input type="range" id="liScale" min="0.25" max="2.8" step="0.05" value="1" style="width:68px;accent-color:var(--gold);" /></label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Rotate <input type="range" id="liRot" min="-180" max="180" step="1" value="0" style="width:68px;accent-color:var(--gold);" /></label>
-        <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Opacity <input type="range" id="liAlpha" min="0.1" max="1" step="0.05" value="1" style="width:58px;accent-color:var(--gold);" /></label>
-        <button type="button" class="mc-tbtn" id="liKf" title="Add/Update Keyframe at Playhead (Animates Position, Size, Rotate & Opacity)">◆ Keyframe <span id="liKfCount" style="color:var(--gold);margin-left:2px;"></span></button>
-        <button type="button" class="mc-tbtn" id="liKfClr" title="Clear Keyframes on this layer" style="display:none;">◆×</button>
-        <button type="button" class="mc-tbtn" id="liFront" title="Move layer UP / In Front">⬆ Front</button>
-        <button type="button" class="mc-tbtn" id="liBack" title="Move layer DOWN / Behind">⬇ Back</button>
-        <button type="button" class="mc-tbtn danger" id="liDel" title="Delete this layer">🗑</button>
       </div>
       <div class="mc-tracks-scroll" id="mcScroll">
         <div class="mc-tracks" id="mcTracks">
@@ -848,6 +928,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210s"></script>
+  <script src="miacut.js?v=20261210t"></script>
 </body>
 </html>
