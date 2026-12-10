@@ -688,6 +688,9 @@
             <option value="zoomout">Motion: Slow Zoom Out</option>
             <option value="shake">Motion: Beat Shake</option>
           </select>
+          <button type="button" class="mc-tbtn" id="btnSnapToggle" title="Magnetic Snapping (N)" style="border-color:var(--gold);color:var(--gold);">🧲 Snap</button>
+          <button type="button" class="mc-tbtn" id="btnTrimL" title="Ripple Trim Left to Playhead (Q)">[Q Trim</button>
+          <button type="button" class="mc-tbtn" id="btnTrimR" title="Ripple Trim Right to Playhead (W)">Trim W]</button>
           <button type="button" class="mc-tbtn" id="btnSnap" title="Export current frame as PNG">📸 Frame</button>
           <span style="width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 2px;"></span>
           <button type="button" class="mc-tbtn" id="btnAddTextLayer" title="Add independent Text Layer (draggable on screen)">+ Text</button>
@@ -711,6 +714,8 @@
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Size <input type="range" id="liScale" min="0.25" max="2.8" step="0.05" value="1" style="width:68px;accent-color:var(--gold);" /></label>
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Rotate <input type="range" id="liRot" min="-180" max="180" step="1" value="0" style="width:68px;accent-color:var(--gold);" /></label>
         <label style="display:flex;align-items:center;gap:4px;font-size:11px;color:#c4c6ca;">Opacity <input type="range" id="liAlpha" min="0.1" max="1" step="0.05" value="1" style="width:58px;accent-color:var(--gold);" /></label>
+        <button type="button" class="mc-tbtn" id="liKf" title="Add/Update Keyframe at Playhead (Animates Position, Size, Rotate & Opacity)">◆ Keyframe <span id="liKfCount" style="color:var(--gold);margin-left:2px;"></span></button>
+        <button type="button" class="mc-tbtn" id="liKfClr" title="Clear Keyframes on this layer" style="display:none;">◆×</button>
         <button type="button" class="mc-tbtn" id="liFront" title="Move layer UP / In Front">⬆ Front</button>
         <button type="button" class="mc-tbtn" id="liBack" title="Move layer DOWN / Behind">⬇ Back</button>
         <button type="button" class="mc-tbtn danger" id="liDel" title="Delete this layer">🗑</button>
@@ -771,21 +776,77 @@
     </div>
   </section>
 
-  <!-- PRO EXPORT LOCK MODAL (% PROGRESS + CANCEL) -->
+  <!-- PRO NLE 3-STAGE EXPORT DIALOG (SETTINGS + FOLDER PICKER -> LOCKED RENDER -> SAVE AS / MOBILE SHARE) -->
   <div class="mc-modal-bg" id="exportModal" role="dialog" aria-modal="true">
-    <div class="mc-modal">
-      <div class="mc-sec-title" style="margin-bottom:6px;">MIACUT RENDER ENGINE · ZERO WATERMARK</div>
-      <h3 id="expTitle" style="font-size:20px;margin-bottom:6px;">Exporting Your Video...</h3>
-      <div id="expPct" style="font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:800;color:var(--gold);">0%</div>
-      <div class="mc-prog-track"><div class="mc-prog-fill" id="expFill"></div></div>
-      <div id="expSub" style="font-size:12px;color:var(--muted);margin-bottom:18px;">Editor locked during render · 100% local on your PC</div>
-      <div style="display:flex;gap:10px;justify-content:center;">
-        <button type="button" class="mc-btn danger" id="btnCancelExport">❌ Cancel Export</button>
-        <button type="button" class="mc-btn primary" id="btnCloseExport" style="display:none;">✓ Back to Editor</button>
+    <div class="mc-modal" style="width:min(480px,94vw);text-align:left;">
+      <div class="mc-sec-title" style="margin-bottom:6px;text-align:center;">MIACUT DELIVER ENGINE · ZERO WATERMARK</div>
+
+      <!-- STAGE 1: EXPORT SETTINGS (CapCut / Premiere / DaVinci Deliver) -->
+      <div id="expSetup">
+        <h3 style="font-size:20px;margin-bottom:12px;text-align:center;">Export Video Settings</h3>
+        <div class="mc-field">
+          <label><span>File Name</span></label>
+          <input class="mc-inp" id="expFileName" value="MIACUT_Project" />
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div class="mc-field">
+            <label><span>Frame Rate</span></label>
+            <select class="mc-sel" id="expFps">
+              <option value="30" selected>30 fps (Standard)</option>
+              <option value="60">60 fps (Ultra Smooth)</option>
+            </select>
+          </div>
+          <div class="mc-field">
+            <label><span>Quality / Bitrate</span></label>
+            <select class="mc-sel" id="expBitrate">
+              <option value="6000000">High · 6 Mbps</option>
+              <option value="12000000" selected>Pro · 12 Mbps</option>
+              <option value="20000000">Master · 20 Mbps</option>
+            </select>
+          </div>
+        </div>
+        <div class="mc-field">
+          <label><span>Container Format</span></label>
+          <select class="mc-sel" id="expFormat">
+            <option value="auto" selected>Auto Best (MP4 if supported, else WebM VP9)</option>
+            <option value="webm">WebM (VP9 + Opus · Universal Browser)</option>
+          </select>
+        </div>
+        <p style="font-size:11px;color:var(--muted);line-height:1.45;margin:8px 0 14px;">
+          💻 <strong>PC (Chrome/Edge):</strong> Clicking Export below opens your native <em>Save As</em> folder window.<br/>
+          📱 <strong>Mobile (Android/iOS):</strong> After render, tap <em>Save / Share to Phone</em> to save to Gallery or Files.
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button type="button" class="mc-btn" id="btnCloseSetup">Cancel</button>
+          <button type="button" class="mc-btn primary" id="btnStartRender">📁 Choose Folder &amp; Export</button>
+        </div>
+      </div>
+
+      <!-- STAGE 2: LOCKED RENDER PROGRESS -->
+      <div id="expProgress" style="display:none;text-align:center;">
+        <h3 id="expTitle" style="font-size:20px;margin-bottom:6px;">Rendering Your Video...</h3>
+        <div id="expPct" style="font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:800;color:var(--gold);">0%</div>
+        <div class="mc-prog-track"><div class="mc-prog-fill" id="expFill"></div></div>
+        <div id="expSub" style="font-size:12px;color:var(--muted);margin-bottom:18px;">Editor locked during render · 100% local on your device</div>
+        <div style="display:flex;gap:10px;justify-content:center;">
+          <button type="button" class="mc-btn danger" id="btnCancelExport">❌ Cancel Export</button>
+        </div>
+      </div>
+
+      <!-- STAGE 3: RENDER COMPLETE (GUARANTEED SAVE AS + MOBILE SHARE + DOWNLOAD) -->
+      <div id="expDone" style="display:none;text-align:center;">
+        <h3 style="font-size:20px;margin-bottom:6px;color:#4ade80;">✅ Export Complete!</h3>
+        <div id="expDoneInfo" style="font-size:12.5px;color:#d4d6da;margin-bottom:16px;">Ready to save (zero watermark).</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:14px;">
+          <button type="button" class="mc-btn primary" id="btnSaveAsFolder">📁 Save As / Choose Folder</button>
+          <button type="button" class="mc-btn" id="btnShareMobile" style="display:none;">📲 Share / Save to Phone</button>
+          <button type="button" class="mc-btn" id="btnDirectDl">⬇ Download</button>
+        </div>
+        <button type="button" class="mc-btn" id="btnCloseExport">✓ Back to Editor</button>
       </div>
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210p"></script>
+  <script src="miacut.js?v=20261210q"></script>
 </body>
 </html>
