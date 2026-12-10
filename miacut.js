@@ -1751,7 +1751,7 @@
         renderAllTimeline();
         renderCueEditor();
         seekTo(0);
-        st.textContent = `✅ Synced ${built.length} CapCut blocks from 00:00 (16kHz exact)!`;
+        st.textContent = `✅ Synced ${built.length} caption blocks from 00:00 (16kHz exact)!`;
       } else {
         st.textContent = '⚠️ Loud music / no clear speech detected — import .SRT or click + Add Cue.';
       }
