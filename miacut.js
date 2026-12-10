@@ -379,38 +379,70 @@
     }
   }
 
-  function drawTimelineWave() {
-    const w = waveCanvas.width, h = waveCanvas.height;
-    wctx.clearRect(0, 0, w, h);
-    const badge = document.getElementById('a1Badge');
-    if (S.waveState === 'loading') {
-      if (badge) badge.textContent = '⏳ DECODING REAL AUDIO...';
-      wctx.fillStyle = 'rgba(232,201,126,0.22)';
-      wctx.fillRect(0, h / 2 - 1, w, 2);
-      return;
-    }
-    const peaks = S.wavePeaks;
-    const bars = 240;
-    const bw = w / bars;
-    const activeSegs = S.audioLinked ? S.clips : S.audioClips;
-    const span = getTimelineSpan();
-    if (badge) badge.textContent = (S.audioLinked ? '🔗 LINKED · ' : '🔓 UNLINKED · ') + (S.waveState === 'real' ? 'REAL WAVEFORM' : 'AUDIO');
-    for (let i = 0; i < bars; i++) {
-      const tAtBar = (i / bars) * span;
-      // Only draw waveform inside active audio segments (so trimming V1 or A1 trims the waveform too!)
-      const inSeg = activeSegs.find(seg => tAtBar >= seg.start && tAtBar <= seg.end);
-      if (!inSeg) continue;
-      const srcT = Math.max(0, tAtBar - inSeg.start + (inSeg.srcOffset || 0));
-      let amp = 0.04;
-      if (peaks) {
-        const pi = Math.floor((srcT / Math.max(0.5, S.duration)) * peaks.length);
-        amp = (pi >= 0 && pi < peaks.length) ? (peaks[pi] || 0.03) : 0.03;
-      } else if (S.waveState === 'demo') {
-        amp = 0.22 + 0.62 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 0.08));
+  function drawClipWaveCanvas(cvs, peaks, srcDur, srcOffset, clipDur, isUnlinked) {
+    if (!cvs) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cssW = Math.max(40, Math.round(clipDur * getPxPerSec()));
+    const cssH = 28;
+    cvs.width = Math.min(4096, Math.round(cssW * dpr));
+    cvs.height = Math.round(cssH * dpr);
+    const c = cvs.getContext('2d');
+    c.scale(dpr, dpr);
+    c.clearRect(0, 0, cssW, cssH);
+    const barW = 2, gap = 1.5, step = barW + gap;
+    const nBars = Math.max(8, Math.floor(cssW / step));
+    for (let i = 0; i < nBars; i++) {
+      const localSec = srcOffset + (i / nBars) * clipDur;
+      let amp = 0.06;
+      if (peaks && peaks.length) {
+        const idx = Math.floor((localSec / Math.max(0.1, srcDur || clipDur)) * peaks.length);
+        amp = (idx >= 0 && idx < peaks.length) ? Math.max(0.05, peaks[idx]) : 0.04;
+      } else {
+        amp = 0.08 + 0.14 * Math.abs(Math.sin(localSec * 9.3) * Math.cos(localSec * 3.7));
       }
-      const bh = Math.max(2, amp * (h - 4));
-      wctx.fillStyle = S.muted ? 'rgba(138,139,144,0.35)' : (S.audioLinked ? 'rgba(232,201,126,0.86)' : 'rgba(74,222,128,0.88)');
-      wctx.fillRect(i * bw, (h - bh) / 2, Math.max(1.5, bw - 1.5), bh);
+      const bh = Math.max(2, amp * (cssH - 4));
+      c.fillStyle = S.muted ? 'rgba(138,139,144,0.35)' : (amp > 0.72 ? '#e8c97e' : (isUnlinked ? '#10b981' : '#34d399'));
+      c.fillRect(i * step, cssH - bh - 2, barW, bh);
+    }
+  }
+
+  function decodeFilePeaks(file, cb) {
+    if (!file || !file.arrayBuffer) return;
+    file.arrayBuffer().then(buf => {
+      const actx = new (window.AudioContext || window.webkitAudioContext)();
+      return actx.decodeAudioData(buf.slice(0)).then(ab => {
+        const ch = ab.getChannelData(0), ch2 = ab.numberOfChannels > 1 ? ab.getChannelData(1) : null;
+        const buckets = Math.min(2000, Math.max(240, Math.round(ab.duration * 30)));
+        const block = Math.max(1, Math.floor(ch.length / buckets));
+        const peaks = new Float32Array(buckets);
+        let maxP = 0.001;
+        for (let i = 0; i < buckets; i++) {
+          let sumSq = 0, cnt = 0;
+          const base = i * block, step = Math.max(1, Math.floor(block / 48));
+          for (let j = 0; j < block && base + j < ch.length; j += step) {
+            const s = ch2 ? (Math.abs(ch[base + j]) + Math.abs(ch2[base + j])) * 0.5 : Math.abs(ch[base + j]);
+            sumSq += s * s; cnt++;
+          }
+          const rms = Math.sqrt(sumSq / Math.max(1, cnt));
+          peaks[i] = rms; if (rms > maxP) maxP = rms;
+        }
+        for (let i = 0; i < buckets; i++) peaks[i] = Math.min(1, peaks[i] / maxP);
+        try { actx.close(); } catch (e) {}
+        cb(peaks, ab.duration);
+      }).catch(() => { try { actx.close(); } catch (e) {} });
+    }).catch(() => {});
+  }
+
+  function drawTimelineWave() {
+    // Crisp per-clip waveforms are rendered inside renderA1AudioClips() — keep legacy canvas hidden/clear!
+    if (waveCanvas) {
+      wctx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+    }
+    const badge = document.getElementById('a1Badge');
+    if (badge) {
+      badge.textContent = S.waveState === 'loading'
+        ? '⏳ DECODING AUDIO...'
+        : ((S.audioLinked ? '🔗 LINKED · ' : '🔓 UNLINKED · ') + (S.waveState === 'real' ? 'REAL RMS WAVEFORM' : 'AUDIO'));
     }
   }
 
@@ -418,22 +450,44 @@
     const a1 = document.getElementById('a1Track');
     if (!a1) return;
     a1.querySelectorAll('.mc-aclip').forEach(e => e.remove());
-    if (S.audioLinked) return;
     const { span } = getTrackMetrics();
-    S.audioClips.forEach((a, idx) => {
+    const list = S.audioLinked ? S.clips : S.audioClips;
+    list.forEach((a, idx) => {
+      const dur = Math.max(0.1, a.end - a.start);
       const el = document.createElement('div');
-      const isSel = S.selected && S.selected.type === 'aclip' && S.selected.index === idx;
+      const isSel = !S.audioLinked && S.selected && S.selected.type === 'aclip' && S.selected.index === idx;
       el.className = 'mc-lseg t-audio mc-aclip' + (isSel ? ' selected' : '');
       el.style.left = ((a.start / span) * 100) + '%';
-      el.style.width = Math.max(0.4, ((a.end - a.start) / span) * 100) + '%';
-      el.style.background = 'rgba(74,222,128,0.16)';
-      el.innerHTML = `<div class="mc-handle l"></div><span>🎵 ${String(a.label || 'Audio').replace(/</g, '&lt;')} (${(a.end - a.start).toFixed(1)}s)</span><button type="button" class="mc-xbtn" title="Delete audio clip">×</button><div class="mc-handle r"></div>`;
-      const xb = el.querySelector('.mc-xbtn');
-      if (xb) {
+      el.style.width = Math.max(0.4, (dur / span) * 100) + '%';
+      el.style.background = S.audioLinked ? 'rgba(16,185,129,0.18)' : 'rgba(16,185,129,0.28)';
+      el.style.borderColor = S.audioLinked ? 'rgba(52,211,153,0.55)' : '#4ade80';
+      el.style.padding = '0';
+      el.style.overflow = 'hidden';
+      const cvs = document.createElement('canvas');
+      cvs.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.92;';
+      el.appendChild(cvs);
+      const mediaItem = a.mediaId ? S.mediaBin.find(m => m.id === a.mediaId) : null;
+      const peaks = a.peaks || (mediaItem && mediaItem.peaks) || S.wavePeaks;
+      const srcDur = a.srcDur || (mediaItem && mediaItem.duration) || S.duration;
+      drawClipWaveCanvas(cvs, peaks, srcDur, a.srcOffset || 0, dur, !S.audioLinked);
+
+      const lbl = document.createElement('span');
+      lbl.style.cssText = 'position:relative;z-index:2;padding:0 10px;font-size:10px;font-weight:700;text-shadow:0 1px 4px #000;pointer-events:none;';
+      lbl.textContent = `🎵 ${a.label || S.videoName || 'Audio'} (${dur.toFixed(1)}s)`;
+      el.appendChild(lbl);
+
+      if (!S.audioLinked) {
+        const hL = document.createElement('div'); hL.className = 'mc-handle l'; el.appendChild(hL);
+        const hR = document.createElement('div'); hR.className = 'mc-handle r'; el.appendChild(hR);
+        const xb = document.createElement('button'); xb.type = 'button'; xb.className = 'mc-xbtn'; xb.textContent = '×'; xb.title = 'Delete audio clip';
         xb.addEventListener('pointerdown', ev => ev.stopPropagation());
         xb.addEventListener('click', ev => { ev.stopPropagation(); pushUndo(); S.audioClips.splice(idx, 1); S.selected = null; renderAllTimeline(); });
+        el.appendChild(xb);
+        attachDragResize(el, a, 'aclip', idx, 0.25);
+      } else {
+        el.style.cursor = 'default';
+        el.title = 'Linked to V1 — click 🔗 on A1 header to Unlink & edit independently';
       }
-      attachDragResize(el, a, 'aclip', idx, 0.25);
       a1.appendChild(el);
     });
   }
@@ -505,6 +559,23 @@
     return best;
   }
 
+  function getMaxClipDuration(item, type) {
+    if (type === 'cue') return Infinity;
+    if (type === 'layer') {
+      if (item.type === 'text' || item.isImg) return Infinity;
+      if (item.srcDur) return item.srcDur;
+      if (item.mediaEl && isFinite(item.mediaEl.duration) && item.mediaEl.duration > 0) return item.mediaEl.duration;
+      return Infinity;
+    }
+    if (item.srcDur) return item.srcDur;
+    if (item.mediaId) {
+      const m = S.mediaBin.find(x => x.id === item.mediaId);
+      if (m && m.duration) return m.duration;
+    }
+    if (S.videoEl && isFinite(S.videoEl.duration) && S.videoEl.duration > 0) return S.videoEl.duration;
+    return S.duration || 10;
+  }
+
   /* ============================================================================
      PRO DRAG & RESIZE INTERACTION HELPER (V1 CLIPS + T1 CAPTIONS + LAYERS)
   ============================================================================ */
@@ -523,6 +594,7 @@
       let lastSwapY = ev.clientY;
       let curIdx = idx;
       const origS = item.start, origE = item.end;
+      item._origOff = item.srcOffset || 0;
       const { pxPerSec } = getTrackMetrics();
 
       const onMove = (me) => {
@@ -561,12 +633,23 @@
         } else if (mode === 'left') {
           let ns = Math.max(0, Math.min(origE - minDur, origS + dt));
           ns = Math.max(0, Math.min(origE - minDur, snapTime(ns, item)));
+          // Clamp video/audio trim so srcOffset never goes below 0
+          const deltaS = ns - origS;
+          if ((type === 'clip' || type === 'aclip' || (type === 'layer' && !item.isImg && item.type !== 'text')) && (item._origOff || 0) + deltaS < 0) {
+            ns = origS - (item._origOff || 0);
+          }
+          if (type === 'clip' || type === 'aclip') item.srcOffset = Math.max(0, +((item._origOff || 0) + (ns - origS)).toFixed(2));
           item.start = +ns.toFixed(2);
         } else if (mode === 'right') {
           let ne = Math.max(origS + minDur, origE + dt);
           ne = Math.max(origS + minDur, snapTime(ne, item));
+          // HARD PRO NLE RULE: Never stretch a video/audio clip beyond its real source duration! (Images & Text can stretch infinitely!)
+          const maxSrcDur = getMaxClipDuration(item, type);
+          if (maxSrcDur !== Infinity) {
+            const maxEnd = item.start + Math.max(minDur, maxSrcDur - (item.srcOffset || 0));
+            ne = Math.min(ne, maxEnd);
+          }
           item.end = +ne.toFixed(2);
-          // Elastic Pro Timeline: automatically expand timeline duration when stretching past the right edge!
           if (item.end > S.duration) {
             S.duration = +(item.end + 1).toFixed(2);
             S.trimOut = S.duration;
@@ -579,6 +662,43 @@
       const onUp = () => {
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        // INVIOLABLE NON-OVERLAP RULE: If a V1 clip or A1 audio overlaps another clip on the SAME track, auto-promote it to its own independent layer!
+        if (type === 'clip') {
+          const hitOther = S.clips.some((c, ci) => ci !== curIdx && item.start < c.end - 0.05 && item.end > c.start + 0.05);
+          if (hitOther) {
+            const [moved] = S.clips.splice(curIdx, 1);
+            const mItem = moved.mediaId ? S.mediaBin.find(m => m.id === moved.mediaId) : null;
+            const srcUrl = (mItem && mItem.url) || (S.videoEl && S.videoEl.src);
+            if (srcUrl) {
+              const vClone = document.createElement('video');
+              vClone.src = srcUrl; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
+              vClone.addEventListener('seeked', () => drawFrame(S.curTime));
+              vClone.addEventListener('loadeddata', () => drawFrame(S.curTime));
+              vClone.load();
+              S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: moved.label, mediaEl: vClone, srcDur: moved.srcDur || (mItem && mItem.duration) || S.duration, srcOffset: moved.srcOffset || 0, thumb: (mItem && mItem.thumb) || null, alpha: 1, start: moved.start, end: moved.end, x: 0.5, y: 0.5, scale: 1 });
+              S.selected = { type: 'layer', index: S.layers.length - 1 };
+              S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
+              document.getElementById('tlInfo').textContent = `⬆️ Moved "${moved.label}" to new V${S.layers.length + 1} layer (no overlap allowed on V1)!`;
+              renderAllTimeline(); seekTo(S.curTime); syncLayerInspector();
+            }
+          }
+        } else if (type === 'aclip') {
+          const hitOther = S.audioClips.some((a, ai) => ai !== curIdx && item.start < a.end - 0.05 && item.end > a.start + 0.05);
+          if (hitOther) {
+            const [moved] = S.audioClips.splice(curIdx, 1);
+            const mItem = moved.mediaId ? S.mediaBin.find(m => m.id === moved.mediaId) : null;
+            const srcUrl = (mItem && mItem.url) || (S.videoEl && S.videoEl.src);
+            if (srcUrl) {
+              ensureAudio();
+              const aClone = document.createElement('audio'); aClone.src = srcUrl; aClone.preload = 'auto';
+              try { const src = S.audioCtx.createMediaElementSource(aClone); src.connect(S.analyser); } catch (e) {}
+              S.layers.push({ id: S.nextLayerId++, type: 'audio', label: moved.label, mediaEl: aClone, peaks: moved.peaks || (mItem && mItem.peaks) || S.wavePeaks, srcDur: moved.srcDur || S.duration, srcOffset: moved.srcOffset || 0, start: moved.start, end: moved.end, x: 0.5, y: 0.5, scale: 1 });
+              S.selected = { type: 'layer', index: S.layers.length - 1 };
+              document.getElementById('tlInfo').textContent = `⬇️ Moved "${moved.label}" to new A${S.layers.length + 1} audio track (no overlap on A1)!`;
+              renderAllTimeline(); seekTo(S.curTime);
+            }
+          }
+        }
       };
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
@@ -634,7 +754,13 @@
       const w = Math.max(0.4, ((c.end - c.start) / span) * 100);
       el.style.left = l + '%';
       el.style.width = w + '%';
-      el.innerHTML = `<div class="mc-handle l"></div><span>${c.label} (${(c.end - c.start).toFixed(1)}s)</span>${S.clips.length > 1 ? '<button type="button" class="mc-xbtn" title="Delete clip segment">×</button>' : ''}<div class="mc-handle r"></div>`;
+      const mItem = c.mediaId ? S.mediaBin.find(m => m.id === c.mediaId) : S.mediaBin.find(m => m.kind === 'video' && m.name === c.label);
+      if (mItem && mItem.thumb) {
+        el.style.backgroundImage = `linear-gradient(rgba(10,10,14,0.48), rgba(10,10,14,0.48)), url(${mItem.thumb})`;
+        el.style.backgroundSize = 'auto 100%';
+        el.style.backgroundRepeat = 'repeat-x';
+      }
+      el.innerHTML = `<div class="mc-handle l"></div><span style="text-shadow:0 1px 4px #000;">${c.label} (${(c.end - c.start).toFixed(1)}s)</span><button type="button" class="mc-xbtn" title="Delete clip segment">×</button><div class="mc-handle r"></div>`;
       const xb = el.querySelector('.mc-xbtn');
       if (xb) {
         xb.addEventListener('pointerdown', ev => ev.stopPropagation());
@@ -870,12 +996,24 @@
       seg.style.left = left + '%';
       seg.style.width = width + '%';
       const txt = l.type === 'text' ? (l.text || 'Text') : l.label;
+      if (l.type === 'video' && (l.thumb || (l.isImg && l.mediaEl && l.mediaEl.src))) {
+        const bgThumb = l.thumb || l.mediaEl.src;
+        seg.style.backgroundImage = `linear-gradient(rgba(15,10,25,0.45), rgba(15,10,25,0.45)), url(${bgThumb})`;
+        seg.style.backgroundSize = 'auto 100%';
+        seg.style.backgroundRepeat = 'repeat-x';
+      }
       const editBtn = l.type === 'text' ? '<button type="button" class="mc-t-edit" title="Edit text (Popup)" style="background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-right:6px;cursor:pointer;flex-shrink:0;">✏️</button>' : '';
       const kfDiamonds = (l.kfs || []).map(k => {
         const kp = Math.max(2, Math.min(98, ((k.t - l.start) / Math.max(0.1, l.end - l.start)) * 100));
         return `<i title="Keyframe at ${fmtTc(k.t)}" style="position:absolute;left:${kp}%;top:50%;transform:translate(-50%,-50%);color:#e8c97e;font-style:normal;font-size:11px;pointer-events:none;text-shadow:0 0 4px #000;">◆</i>`;
       }).join('');
-      seg.innerHTML = `<div class="mc-handle l"></div>${editBtn}<span>${l.locked ? '🔒 ' : ''}${String(txt).replace(/</g, '&lt;')}</span>${kfDiamonds}<div class="mc-handle r"></div>`;
+      seg.innerHTML = `<div class="mc-handle l"></div>${editBtn}<span style="position:relative;z-index:2;text-shadow:0 1px 4px #000;">${l.locked ? '🔒 ' : ''}${String(txt).replace(/</g, '&lt;')}</span>${kfDiamonds}<div class="mc-handle r"></div>`;
+      if (l.type === 'audio') {
+        const acvs = document.createElement('canvas');
+        acvs.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:0.9;';
+        seg.insertBefore(acvs, seg.firstChild);
+        drawClipWaveCanvas(acvs, l.peaks || S.wavePeaks, l.srcDur || (l.end - l.start), l.srcOffset || 0, Math.max(0.1, l.end - l.start), true);
+      }
       const eb = seg.querySelector('.mc-t-edit');
       if (eb) {
         eb.addEventListener('pointerdown', ev => ev.stopPropagation());
@@ -1625,8 +1763,9 @@
           } catch (e) {}
         }, { once: true });
         v.onloadedmetadata = () => {
-          const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5), thumb: null };
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5), thumb: null, peaks: null };
           S.mediaBin.push(item);
+          decodeFilePeaks(file, (pk) => { item.peaks = pk; renderA1AudioClips(); });
           try { v.currentTime = Math.min(0.2, (v.duration || 1) * 0.1); } catch (e) {}
           renderMediaBin();
           // If timeline has no real video yet, load onto V1 automatically; otherwise keep in Bin without erasing!
@@ -1640,8 +1779,9 @@
       } else if (file.type.startsWith('audio/')) {
         const a = document.createElement('audio'); a.src = url;
         a.onloadedmetadata = () => {
-          const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5), thumb: null };
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5), thumb: null, peaks: null };
           S.mediaBin.push(item);
+          decodeFilePeaks(file, (pk) => { item.peaks = pk; renderAllTimeline(); });
           renderMediaBin();
           document.getElementById('tlInfo').textContent = `🎵 Added "${file.name}" to Project Bin! Drag onto Timeline.`;
         };
@@ -1662,7 +1802,7 @@
     const prevEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : 0;
     const newStart = +prevEnd.toFixed(2);
     const newEnd = +(newStart + m.duration).toFixed(2);
-    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, mediaId: m.id, transIn: 'none' });
+    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, srcDur: m.duration, mediaId: m.id, transIn: 'none' });
     S.duration = Math.max(S.duration, newEnd);
     S.trimOut = S.duration;
     S.mode = 'video';
@@ -1685,7 +1825,7 @@
     } else if (m.kind === 'video') {
       const vClone = document.createElement('video');
       vClone.src = m.url; vClone.preload = 'auto'; vClone.muted = true; vClone.playsInline = true; vClone.crossOrigin = 'anonymous';
-      const lObj = { id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 };
+      const lObj = { id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, srcDur: m.duration, srcOffset: 0, thumb: m.thumb || null, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 };
       vClone.addEventListener('loadeddata', () => {
         try { vClone.currentTime = Math.max(0.02, S.curTime - lObj.start); } catch (e) {}
         drawFrame(S.curTime);
@@ -1697,7 +1837,7 @@
       ensureAudio();
       const aClone = document.createElement('audio'); aClone.src = m.url;
       try { const src = S.audioCtx.createMediaElementSource(aClone); src.connect(S.analyser); } catch (e) {}
-      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: m.name, mediaEl: aClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: m.name, mediaEl: aClone, peaks: m.peaks || null, srcDur: m.duration, srcOffset: 0, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
     }
     const ni = S.layers.length - 1;
     S.selected = { type: 'layer', index: ni };
