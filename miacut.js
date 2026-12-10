@@ -967,18 +967,22 @@
     const bar = document.getElementById('layerInspector');
     if (!bar) return;
     const isLayer = (S.selected && S.selected.type === 'layer') || (S.canvasSel && S.canvasSel.kind === 'layer');
+    const isClip = (S.selected && S.selected.type === 'clip') || (S.canvasSel && S.canvasSel.kind === 'clip');
     const isAclip = S.selected && S.selected.type === 'aclip';
-    const idx = S.selected && S.selected.type === 'layer' ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
-    const l = isLayer && idx >= 0 ? S.layers[idx] : (isAclip ? S.audioClips[S.selected.index] : null);
+    const idx = isLayer
+      ? (S.selected && S.selected.type === 'layer' ? S.selected.index : S.canvasSel.idx)
+      : (isClip ? (S.selected && S.selected.type === 'clip' ? S.selected.index : S.canvasSel.idx) : -1);
+    const l = isLayer && idx >= 0 ? S.layers[idx] : (isClip && idx >= 0 ? S.clips[idx] : (isAclip ? S.audioClips[S.selected.index] : null));
     if (!l) {
       bar.style.display = 'none';
       if (app) app.classList.remove('insp-open');
       return;
     }
+    if (isClip) { if (l.x === undefined) l.x = 0.5; if (l.y === undefined) l.y = 0.5; if (l.scale === undefined) l.scale = 1; }
     bar.style.display = 'block';
     if (app) app.classList.add('insp-open');
-    const isAudio = isAclip || l.type === 'audio';
-    document.getElementById('liTag').textContent = isAclip ? `A1 AUDIO #${S.selected.index + 1}` : `${l.type.toUpperCase()} LAYER #${idx + 1}`;
+    const isAudio = isAclip || (!isClip && l.type === 'audio');
+    document.getElementById('liTag').textContent = isAclip ? `A1 AUDIO #${S.selected.index + 1}` : (isClip ? `V1 CLIP #${idx + 1}` : `${l.type.toUpperCase()} LAYER #${idx + 1}`);
     const aWrap = document.getElementById('liAudioWrap');
     const tCard = document.getElementById('liTextCard');
     const tfCard = document.getElementById('liTransformCard');
@@ -1478,18 +1482,27 @@
       if (S.v1Hidden) return;
       ctx.save();
       ctx.filter = baseFilter || 'none';
-      if (activeTr === 'fade' && transAlpha > 0) ctx.globalAlpha = Math.max(0.12, 1 - transAlpha);
+      const cEv = activeClip ? evalLayerAt({ x: activeClip.x ?? 0.5, y: activeClip.y ?? 0.5, scale: activeClip.scale ?? 1, rot: activeClip.rot ?? 0, alpha: activeClip.alpha ?? 1, start: activeClip.start, end: activeClip.end, animIn: activeClip.animIn, animOut: activeClip.animOut, kfs: activeClip.kfs }, t) : { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1 };
+      if (activeClip) { activeClip._rx = cEv.x; activeClip._ry = cEv.y; activeClip._rrot = cEv.rot; }
+      let vAlpha = cEv.alpha;
+      if (activeTr === 'fade' && transAlpha > 0) vAlpha *= Math.max(0.12, 1 - transAlpha);
+      ctx.globalAlpha = vAlpha;
+      if (activeClip && activeClip.blend && activeClip.blend !== 'source-over') ctx.globalCompositeOperation = activeClip.blend;
       if (activeTr === 'iris' && transAlpha > 0) {
         ctx.beginPath(); ctx.arc(S.w / 2, S.h / 2, Math.max(20, (1 - transAlpha) * Math.max(S.w, S.h) * 0.8), 0, Math.PI * 2); ctx.clip();
       }
-      ctx.translate(S.w / 2 + ox, S.h / 2 + oy);
-      if (rot) ctx.rotate(rot);
-      if (S.vfx.mirror) ctx.scale(-z, z); else ctx.scale(z, z);
+      ctx.translate(cEv.x * S.w + ox, cEv.y * S.h + oy);
+      if (rot || cEv.rot) ctx.rotate(rot + (cEv.rot * Math.PI) / 180);
+      const totalZ = z * cEv.scale;
+      const flipX = (S.vfx.mirror ? -1 : 1) * (activeClip && activeClip.flipH ? -1 : 1);
+      ctx.scale(flipX * totalZ, totalZ);
       ctx.translate(-S.w / 2, -S.h / 2);
       if (activeClip && S.mode === 'video' && activeVidEl && activeVidEl.readyState >= 2) {
         const vw = activeVidEl.videoWidth || S.w, vh = activeVidEl.videoHeight || S.h;
         const scale = Math.max(S.w / vw, S.h / vh);
         const dw = vw * scale, dh = vh * scale;
+        activeClip._bw = Math.min(S.w, dw) * totalZ;
+        activeClip._bh = Math.min(S.h, dh) * totalZ;
         ctx.drawImage(activeVidEl, (S.w - dw) / 2, (S.h - dh) / 2, dw, dh);
       } else if (!activeClip && S.mode === 'video') {
         // Real black gap between clips (overlays, text & audio still play cleanly!)
@@ -2958,8 +2971,15 @@
   };
   document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
 
-  // Live Inline Layer Inspector Controls
+  // Live Inline Layer & V1 Clip Inspector Controls
   const getCurLayerIdx = () => (S.selected && S.selected.type === 'layer') ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
+  const getCurEditableObj = () => {
+    const li = getCurLayerIdx();
+    if (li >= 0 && S.layers[li]) return S.layers[li];
+    const ci = (S.selected && S.selected.type === 'clip') ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'clip' ? S.canvasSel.idx : -1);
+    if (ci >= 0 && S.clips[ci]) return S.clips[ci];
+    return null;
+  };
   document.getElementById('liText').oninput = e => {
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].text = e.target.value; renderExtraLayers(); drawFrame(S.curTime); scheduleSave();
@@ -2969,33 +2989,33 @@
     S.layers[i].color = e.target.value; drawFrame(S.curTime); scheduleSave();
   };
   document.getElementById('liScale').oninput = e => {
-    const i = getCurLayerIdx(); if (i < 0) return;
-    S.layers[i].scale = parseFloat(e.target.value);
-    const ls = document.getElementById('lblLiScale'); if (ls) ls.textContent = Math.round(S.layers[i].scale * 100) + '%';
-    if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
+    const obj = getCurEditableObj(); if (!obj) return;
+    obj.scale = parseFloat(e.target.value);
+    const ls = document.getElementById('lblLiScale'); if (ls) ls.textContent = Math.round(obj.scale * 100) + '%';
+    if (obj.kfs && obj.kfs.length) { upsertLayerKeyframe(obj, S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
   document.getElementById('liRot').oninput = e => {
-    const i = getCurLayerIdx(); if (i < 0) return;
-    S.layers[i].rot = parseFloat(e.target.value);
-    const lrl = document.getElementById('lblLiRot'); if (lrl) lrl.textContent = Math.round(S.layers[i].rot) + '°';
-    if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
+    const obj = getCurEditableObj(); if (!obj) return;
+    obj.rot = parseFloat(e.target.value);
+    const lrl = document.getElementById('lblLiRot'); if (lrl) lrl.textContent = Math.round(obj.rot) + '°';
+    if (obj.kfs && obj.kfs.length) { upsertLayerKeyframe(obj, S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
   document.getElementById('liAlpha').oninput = e => {
-    const i = getCurLayerIdx(); if (i < 0) return;
-    S.layers[i].alpha = parseFloat(e.target.value);
-    const la = document.getElementById('lblLiAlpha'); if (la) la.textContent = Math.round(S.layers[i].alpha * 100) + '%';
-    if (S.layers[i].kfs && S.layers[i].kfs.length) { upsertLayerKeyframe(S.layers[i], S.curTime); renderExtraLayers(); }
+    const obj = getCurEditableObj(); if (!obj) return;
+    obj.alpha = parseFloat(e.target.value);
+    const la = document.getElementById('lblLiAlpha'); if (la) la.textContent = Math.round(obj.alpha * 100) + '%';
+    if (obj.kfs && obj.kfs.length) { upsertLayerKeyframe(obj, S.curTime); renderExtraLayers(); }
     drawFrame(S.curTime); scheduleSave();
   };
-  document.getElementById('liRot0').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].rot = 0; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liRot90').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].rot = (((S.layers[i].rot || 0) + 90 + 180) % 360) - 180; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liFlipH').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].flipH = !S.layers[i].flipH; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liResetTf').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; Object.assign(S.layers[i], { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1, flipH: false, blend: 'source-over' }); syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liBlend').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liAnimIn').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].animIn = e.target.value; drawFrame(S.curTime); scheduleSave(); };
-  document.getElementById('liAnimOut').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].animOut = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liRot0').onclick = () => { const obj = getCurEditableObj(); if (!obj) return; obj.rot = 0; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liRot90').onclick = () => { const obj = getCurEditableObj(); if (!obj) return; obj.rot = (((obj.rot || 0) + 90 + 180) % 360) - 180; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liFlipH').onclick = () => { const obj = getCurEditableObj(); if (!obj) return; obj.flipH = !obj.flipH; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liResetTf').onclick = () => { const obj = getCurEditableObj(); if (!obj) return; Object.assign(obj, { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1, flipH: false, blend: 'source-over' }); syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liBlend').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liAnimIn').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.animIn = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('liAnimOut').onchange = e => { const obj = getCurEditableObj(); if (!obj) return; obj.animOut = e.target.value; drawFrame(S.curTime); scheduleSave(); };
   const getCurAudioObj = () => (S.selected && S.selected.type === 'aclip') ? S.audioClips[S.selected.index] : ((S.selected && S.selected.type === 'layer' && S.layers[S.selected.index]?.type === 'audio') ? S.layers[S.selected.index] : null);
   document.getElementById('liVol').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.vol = +e.target.value; document.getElementById('lblLiVol').textContent = a.vol + '%'; scheduleSave(); };
   document.getElementById('liFadeIn').oninput = e => { const a = getCurAudioObj(); if (!a) return; a.fadeIn = parseFloat(e.target.value); document.getElementById('lblLiFadeIn').textContent = a.fadeIn.toFixed(1) + 's'; scheduleSave(); };
@@ -3134,6 +3154,7 @@
     if (!sel) return null;
     if (sel.kind === 'sticker') return S.stickers[sel.idx] || null;
     if (sel.kind === 'layer') return S.layers[sel.idx] || null;
+    if (sel.kind === 'clip') return S.clips[sel.idx] || null;
     return S.elPos[sel.kind] || null;
   }
   function getTargetBoxPx(sel, obj) {
@@ -3180,6 +3201,17 @@
     if (S.waveBar) list.push({ sel: { kind: 'wave' }, obj: S.elPos.wave });
     if (S.topText.trim()) list.push({ sel: { kind: 'hook' }, obj: S.elPos.hook });
     if (S.pipCutout) list.push({ sel: { kind: 'cutout' }, obj: S.elPos.cutout });
+    // Main V1 active video clip is ALSO selectable, resizable & rotatable directly on the monitor!
+    if (!S.v1Hidden && S.mode === 'video') {
+      const ci = S.clips.findIndex(c => S.curTime >= c.start && S.curTime <= c.end);
+      if (ci >= 0) {
+        const c = S.clips[ci];
+        if (c.x === undefined) c.x = 0.5;
+        if (c.y === undefined) c.y = 0.5;
+        if (c.scale === undefined) c.scale = 1;
+        list.push({ sel: { kind: 'clip', idx: ci }, obj: c });
+      }
+    }
     return list;
   }
 
@@ -3222,6 +3254,7 @@
       }
       S.canvasSel = hit.sel;
       if (hit.sel.kind === 'layer') S.selected = { type: 'layer', index: hit.sel.idx };
+      else if (hit.sel.kind === 'clip') S.selected = { type: 'clip', index: hit.sel.idx };
       cDrag = {
         sel: hit.sel, mode: 'move',
         startPx: px, startPy: py, startDist: 100,
