@@ -393,10 +393,13 @@
 
   function getTrackMetrics() {
     const tracks = document.getElementById('mcTracks');
+    const v1 = document.getElementById('v1Track');
     const span = getTimelineSpan();
     const wantUsable = Math.max(300, Math.round(span * getPxPerSec()));
-    const actualUsable = tracks ? Math.max(wantUsable, tracks.clientWidth - 126) : wantUsable;
-    return { tracks, usable: wantUsable, actualUsable, offsetX: 116, span, pxPerSec: actualUsable / span };
+    // Measure exact live DOM geometry of #v1Track so Playhead, Ruler, V1, T1 & A1 align to 0.00px!
+    const actualUsable = (v1 && v1.clientWidth > 100) ? v1.clientWidth : wantUsable;
+    const offsetX = (v1 && v1.offsetLeft > 0) ? v1.offsetLeft : 116;
+    return { tracks, usable: wantUsable, actualUsable, offsetX, span, pxPerSec: actualUsable / span };
   }
 
   function updateTimeUI() {
@@ -2295,11 +2298,13 @@
         const w = String(ch.text || '').trim();
         return w && ch.timestamp && typeof ch.timestamp[0] === 'number' && typeof ch.timestamp[1] === 'number' && ch.timestamp[1] > ch.timestamp[0] + 0.02 && ch.timestamp[1] <= clipDur + 0.5;
       });
-      const isWordLevel = validWordChunks.length >= 4 && validWordChunks.every(ch => String(ch.text || '').trim().split(/\s+/).length <= 2);
+      // Only use word-level chunks if Whisper kept >= 85% of words cleanly (never drop numbers/words like "95%"!)
+      const totalWordsAll = rawChunks.map(c => String(c.text || '').trim()).join(' ').split(/\s+/).filter(Boolean).length;
+      const isWordLevel = validWordChunks.length >= 4 && validWordChunks.length >= totalWordsAll * 0.85 && validWordChunks.every(ch => String(ch.text || '').trim().split(/\s+/).length <= 2);
 
       const built = [];
       let lastText = '', repeatCount = 0;
-      const WHISPER_LEAD = -0.20; // Compensate ~200ms Whisper cross-attention & visual reading lead
+      const WHISPER_LEAD = -0.08; // Gentle 80ms visual reading lead (zero early-jump drift!)
       const pushBlock = (s, e, textStr) => {
         const txt = String(textStr || '').replace(/\s+/g, ' ').trim().toUpperCase();
         if (!txt) return;
