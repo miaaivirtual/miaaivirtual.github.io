@@ -475,6 +475,30 @@
   (function(){
     'use strict';
 
+    // Bilingual EN / PT-PT hero & tab sync
+    const DP_PT = {
+      kicker: 'ESTÚDIO DE PACKS DIGITAIS · 40 FICHEIROS ENGENHEIRADOS (ZERO BÁSICOS) · GRÁTIS €0 + PRO',
+      h1: '40 <em>Packs Digitais</em> Prontos a Usar',
+      sub: 'Organizados em 4 estúdios limpos — sem confusão. Cada pack é um ficheiro funcional real (código 9:16 60fps, widgets HTML5 para Notion, fórmulas .xlsx em Excel/Sheets e soundboards WAV 44.1kHz) que pode testar ao vivo antes de descarregar.',
+      t1: '01 · Live Vertical 9:16', t1s: '10 Overlays TikTok & Shorts',
+      t2: '02 · Widgets Notion/PC', t2s: '10 Ferramentas HTML5',
+      t3: '03 · Sheets & Notion', t3s: '10 Fórmulas .XLSX Reais',
+      t4: '04 · SFX Soundboards', t4s: '10 Packs (60 WAVs Limpos)'
+    };
+    const DP_EN = {};
+    document.querySelectorAll('[data-dp]').forEach(el => { DP_EN[el.dataset.dp] = el.innerHTML; });
+    function syncDpLang(lang){
+      const map = lang === 'pt' ? DP_PT : DP_EN;
+      document.querySelectorAll('[data-dp]').forEach(el => {
+        if (map[el.dataset.dp]) el.innerHTML = map[el.dataset.dp];
+      });
+    }
+    syncDpLang(localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en');
+    document.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lang], #v3LangSwitch button');
+      if (b) setTimeout(() => syncDpLang(localStorage.getItem('mia_lang') === 'pt' ? 'pt' : 'en'), 30);
+    });
+
     // Tab switcher
     document.querySelectorAll('.dp-tab').forEach(btn => {
       btn.addEventListener('click', () => {
