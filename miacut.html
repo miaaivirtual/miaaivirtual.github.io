@@ -552,9 +552,18 @@
           <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;cursor:pointer;">
             <input type="checkbox" id="chkVoicePro" /> 🎙️ Enhance Voice (Cut Rumble + Clarity Boost)
           </label>
-          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;">
-            <input type="checkbox" id="chkWaveBar" checked /> 📊 Show Live Beat-Synced Sound Bars
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;margin-bottom:8px;cursor:pointer;">
+            <input type="checkbox" id="chkWaveBar" /> 📊 Audio Visualizer (Optional · Drag &amp; Resize on Screen)
           </label>
+          <div class="mc-field" style="margin-bottom:0;">
+            <label><span>Visualizer Style</span></label>
+            <select class="mc-sel" id="waveStyle">
+              <option value="bars">Classic Gold Bars</option>
+              <option value="neon">Neon Audio Wave Line</option>
+              <option value="circle">Circular Beat Halo</option>
+              <option value="mirror">Symmetrical Mirror EQ</option>
+            </select>
+          </div>
         </div>
       </section>
 
@@ -672,6 +681,6 @@
     </div>
   </section>
 
-  <script src="miacut.js?v=20261210i"></script>
+  <script src="miacut.js?v=20261210j"></script>
 </body>
 </html>

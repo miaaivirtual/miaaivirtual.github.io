@@ -61,7 +61,16 @@
     lut: 'none',
     bri: 100, con: 100, sat: 100, vig: 25, zoom: 100,
     chroma: false, chromaSens: 55,
-    topText: '', handle: '', progBar: true, waveBar: true,
+    topText: '', handle: '', progBar: true, waveBar: false,
+    waveStyle: 'bars',
+    // Unified On-Screen Drag & Resize Transform Boxes (normalized 0..1)
+    elPos: {
+      wave:   { x: 0.5, y: 0.90, scale: 1.0 },
+      cap:    { x: 0.5, y: 0.78, scale: 1.0 },
+      hook:   { x: 0.5, y: 0.08, scale: 1.0 },
+      cutout: { x: 0.80, y: 0.72, scale: 1.0 }
+    },
+    canvasSel: null, // { kind: 'wave'|'cap'|'hook'|'cutout'|'sticker', idx?: number }
     stickers: [], // { text, x (0..1), y (0..1), bg, color, scale }
     voicePro: false, hpNode: null, eqNode: null, compNode: null,
     // Cutout Studio
@@ -136,6 +145,7 @@
       lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, zoom: S.zoom,
       chroma: S.chroma, chromaSens: S.chromaSens,
       topText: S.topText, handle: S.handle, progBar: S.progBar, waveBar: S.waveBar,
+      waveStyle: S.waveStyle, elPos: S.elPos,
       stickers: S.stickers, voicePro: S.voicePro
     };
   }
@@ -168,6 +178,10 @@
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
+      if (p.waveStyle) S.waveStyle = p.waveStyle;
+      if (p.elPos) Object.assign(S.elPos, p.elPos);
+      const wbChk = document.getElementById('chkWaveBar'); if (wbChk) wbChk.checked = !!S.waveBar;
+      const wsSel = document.getElementById('waveStyle'); if (wsSel) wsSel.value = S.waveStyle || 'bars';
       document.getElementById('ovTopText').value = S.topText || '';
       document.getElementById('ovHandle').value = S.handle || '';
       renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
@@ -205,6 +219,10 @@
       if (Array.isArray(p.cues)) S.cues = p.cues;
       if (Array.isArray(p.stickers)) S.stickers = p.stickers;
       if (p.vfx) Object.assign(S.vfx, p.vfx);
+      if (p.waveStyle) S.waveStyle = p.waveStyle;
+      if (p.elPos) Object.assign(S.elPos, p.elPos);
+      const wbChk = document.getElementById('chkWaveBar'); if (wbChk) wbChk.checked = !!S.waveBar;
+      const wsSel = document.getElementById('waveStyle'); if (wsSel) wsSel.value = S.waveStyle || 'bars';
       document.getElementById('ovTopText').value = S.topText || '';
       document.getElementById('ovHandle').value = S.handle || '';
       const savedVid = await idbGet('video');
@@ -624,9 +642,10 @@
     const words = cue.text.trim().split(/\s+/);
     const prog = Math.max(0, Math.min(0.999, (t - cue.start) / Math.max(0.1, cue.end - cue.start)));
     const activeIdx = Math.floor(prog * words.length);
-    const scale = S.w / 1280;
-    const fsize = Math.round(S.capSize * Math.max(0.62, scale));
-    const y = (S.capY / 100) * S.h;
+    const scale = (S.w / 1280) * (S.elPos.cap.scale || 1);
+    const fsize = Math.round(S.capSize * Math.max(0.45, scale));
+    const cxPos = (S.elPos.cap.x || 0.5) * S.w;
+    const y = (S.elPos.cap.y || (S.capY / 100)) * S.h;
 
     ctx.save();
     ctx.textBaseline = 'middle';
@@ -653,7 +672,7 @@
       const ly = startY + li * lineH;
       const fullStr = line.map(x => x.w).join(' ');
       const totalW = ctx.measureText(fullStr).width;
-      let x = (S.w - totalW) / 2;
+      let x = cxPos - totalW / 2;
 
       if (S.capStyle === 'karaoke' || S.capStyle === 'minimal') {
         const padX = fsize * 0.36, padY = fsize * 0.24;
@@ -692,18 +711,53 @@
 
   function drawAudioBars(t) {
     if (!S.waveBar) return;
-    const bars = 28;
-    const bw = (S.w * 0.42) / bars;
-    const startX = (S.w - bars * bw) / 2;
-    const baseY = S.h - 24;
+    const wp = S.elPos.wave;
+    const cx = wp.x * S.w, cy = wp.y * S.h, sc = wp.scale || 1;
+    const totalW = S.w * 0.44 * sc, maxH = 52 * sc;
     if (S.analyser && S.playing) S.analyser.getByteFrequencyData(S.freqData);
+    const getVal = (i, total) => {
+      if (S.freqData && S.playing && S.mode === 'video') return Math.max(0.08, S.freqData[i % S.freqData.length] / 255);
+      return 0.22 + 0.58 * Math.abs(Math.sin(t * 7 + i * (14 / total)));
+    };
     ctx.save();
-    for (let i = 0; i < bars; i++) {
-      let val = 0.25 + 0.55 * Math.abs(Math.sin(t * 7 + i * 0.55));
-      if (S.freqData && S.playing && S.mode === 'video') val = Math.max(0.08, S.freqData[i % S.freqData.length] / 255);
-      const bh = Math.max(4, val * 44);
-      ctx.fillStyle = i % 3 === 0 ? S.capAccent : 'rgba(247,249,250,0.75)';
-      ctx.fillRect(startX + i * bw, baseY - bh, Math.max(2, bw - 3), bh);
+    if (S.waveStyle === 'circle') {
+      const r0 = 58 * sc, bars = 40;
+      for (let i = 0; i < bars; i++) {
+        const ang = (i / bars) * Math.PI * 2;
+        const len = getVal(i, bars) * 38 * sc;
+        ctx.strokeStyle = i % 2 === 0 ? S.capAccent : 'rgba(247,249,250,0.82)';
+        ctx.lineWidth = Math.max(2, 3.5 * sc);
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+        ctx.lineTo(cx + Math.cos(ang) * (r0 + len), cy + Math.sin(ang) * (r0 + len));
+        ctx.stroke();
+      }
+    } else if (S.waveStyle === 'neon') {
+      ctx.strokeStyle = S.capAccent;
+      ctx.lineWidth = Math.max(2, 4 * sc);
+      ctx.shadowColor = S.capAccent; ctx.shadowBlur = 16;
+      ctx.beginPath();
+      const pts = 48, x0 = cx - totalW / 2;
+      for (let i = 0; i <= pts; i++) {
+        const px = x0 + (i / pts) * totalW;
+        const py = cy + (getVal(i, pts) - 0.5) * maxH * 1.4 * Math.sin(i * 0.9);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    } else if (S.waveStyle === 'mirror') {
+      const bars = 30, bw = totalW / bars, x0 = cx - totalW / 2;
+      for (let i = 0; i < bars; i++) {
+        const bh = Math.max(4, getVal(i, bars) * maxH);
+        ctx.fillStyle = i % 3 === 0 ? S.capAccent : 'rgba(247,249,250,0.82)';
+        ctx.fillRect(x0 + i * bw, cy - bh / 2, Math.max(2, bw - 3), bh);
+      }
+    } else {
+      const bars = 28, bw = totalW / bars, x0 = cx - totalW / 2;
+      for (let i = 0; i < bars; i++) {
+        const bh = Math.max(4, getVal(i, bars) * maxH);
+        ctx.fillStyle = i % 3 === 0 ? S.capAccent : 'rgba(247,249,250,0.78)';
+        ctx.fillRect(x0 + i * bw, cy + maxH / 2 - bh, Math.max(2, bw - 3), bh);
+      }
     }
     ctx.restore();
   }
@@ -853,9 +907,10 @@
     }
 
     if (S.pipCutout) {
-      const ph = S.h * 0.42;
+      const cp = S.elPos.cutout;
+      const ph = S.h * 0.42 * (cp.scale || 1);
       const pw = ph * (S.pipCutout.width / Math.max(1, S.pipCutout.height));
-      ctx.drawImage(S.pipCutout, S.w - pw - 26, S.h - ph - 36, pw, ph);
+      ctx.drawImage(S.pipCutout, cp.x * S.w - pw / 2, cp.y * S.h - ph / 2, pw, ph);
     }
 
     if (S.vig > 0) {
@@ -865,13 +920,15 @@
     }
 
     if (S.topText.trim()) {
-      const pad = 14, fs = Math.round(S.w * 0.028);
+      const hp = S.elPos.hook, sc = hp.scale || 1;
+      const pad = 14 * sc, fs = Math.round(S.w * 0.028 * sc);
+      const hx = hp.x * S.w, hy = hp.y * S.h;
       ctx.save(); ctx.font = `800 ${fs}px Inter, sans-serif`;
       const tw = ctx.measureText(S.topText).width;
       ctx.fillStyle = 'rgba(232,201,126,0.95)';
-      ctx.beginPath(); ctx.roundRect((S.w - tw) / 2 - pad * 1.4, 24, tw + pad * 2.8, fs + pad * 1.3, 10); ctx.fill();
+      ctx.beginPath(); ctx.roundRect(hx - tw / 2 - pad * 1.4, hy - (fs + pad * 1.3) / 2, tw + pad * 2.8, fs + pad * 1.3, 10); ctx.fill();
       ctx.fillStyle = '#090909'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText(S.topText, S.w / 2, 24 + (fs + pad * 1.3) / 2);
+      ctx.fillText(S.topText, hx, hy);
       ctx.restore();
     }
 
@@ -905,6 +962,24 @@
         ctx.fillText(st.text, 0, 1);
         ctx.restore();
       });
+    }
+
+    // Clean CapCut Selection Box + Bottom-Right Resize Handle on Canvas (hidden during Export!)
+    if (S.canvasSel && !S.exporting) {
+      const target = getCanvasTargetObj(S.canvasSel);
+      if (target) {
+        const bx = target.x * S.w, by = target.y * S.h;
+        const bw = (S.canvasSel.kind === 'wave' ? S.w * 0.46 : (S.canvasSel.kind === 'cap' ? S.w * 0.62 : S.w * 0.30)) * (target.scale || 1);
+        const bh = (S.canvasSel.kind === 'cutout' ? S.h * 0.42 : 96) * (target.scale || 1);
+        ctx.save();
+        ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
+        ctx.strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
+        ctx.setLineDash([]);
+        // Bottom-right resize handle
+        ctx.fillStyle = '#e8c97e';
+        ctx.fillRect(bx + bw / 2 - 9, by + bh / 2 - 9, 18, 18);
+        ctx.restore();
+      }
     }
 
     if (S.progBar) {
@@ -1351,7 +1426,7 @@
     drawFrame(S.curTime);
   });
   document.getElementById('capSize').oninput = e => { S.capSize = +e.target.value; document.getElementById('lblCapSize').textContent = S.capSize + 'px'; drawFrame(S.curTime); };
-  document.getElementById('capY').oninput = e => { S.capY = +e.target.value; document.getElementById('lblCapY').textContent = S.capY + '%'; drawFrame(S.curTime); };
+  document.getElementById('capY').oninput = e => { S.capY = +e.target.value; S.elPos.cap.y = S.capY / 100; document.getElementById('lblCapY').textContent = S.capY + '%'; drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('capAccent').oninput = e => { S.capAccent = e.target.value; drawFrame(S.curTime); };
   document.getElementById('btnAddCue').onclick = () => {
     pushUndo();
@@ -1416,7 +1491,8 @@
   dropM.onclick = () => inpM.click(); inpM.onchange = () => loadMusicFile(inpM.files[0]);
   document.getElementById('volVid').oninput = e => { document.getElementById('lblVolVid').textContent = e.target.value + '%'; if (S.vidGain) S.vidGain.gain.value = e.target.value / 100; };
   document.getElementById('volMus').oninput = e => { document.getElementById('lblVolMus').textContent = e.target.value + '%'; if (S.musGain) S.musGain.gain.value = e.target.value / 100; };
-  document.getElementById('chkWaveBar').onchange = e => { S.waveBar = e.target.checked; drawFrame(S.curTime); };
+  document.getElementById('chkWaveBar').onchange = e => { S.waveBar = e.target.checked; drawFrame(S.curTime); scheduleSave(); };
+  document.getElementById('waveStyle').onchange = e => { S.waveStyle = e.target.value; drawFrame(S.curTime); scheduleSave(); };
 
   document.getElementById('ovTopText').oninput = e => { S.topText = e.target.value; drawFrame(S.curTime); };
   document.getElementById('ovHandle').oninput = e => { S.handle = e.target.value; drawFrame(S.curTime); };
@@ -1521,24 +1597,76 @@
   };
   document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
 
-  // Drag stickers directly on the video canvas!
-  let dragStk = null;
+  // UNIFIED ON-SCREEN DRAG & RESIZE FOR ALL CANVAS ELEMENTS (Stickers, Wave, Captions, Hook, Cutout!)
+  function getCanvasTargetObj(sel) {
+    if (!sel) return null;
+    if (sel.kind === 'sticker') return S.stickers[sel.idx] || null;
+    return S.elPos[sel.kind] || null;
+  }
+  let cDrag = null; // { sel, mode: 'move'|'resize', startX, startY, origX, origY, origS }
   canvas.addEventListener('pointerdown', (e) => {
-    if (!S.stickers.length) return;
     const r = canvas.getBoundingClientRect();
     const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
-    let best = null, bestD = 0.14;
-    S.stickers.forEach(st => { const d = Math.hypot(st.x - nx, st.y - ny); if (d < bestD) { bestD = d; best = st; } });
-    dragStk = best;
+    const candidates = [];
+    S.stickers.forEach((st, idx) => candidates.push({ sel: { kind: 'sticker', idx }, obj: st, rad: 0.12 }));
+    if (S.pipCutout) candidates.push({ sel: { kind: 'cutout' }, obj: S.elPos.cutout, rad: 0.16 });
+    if (S.topText.trim()) candidates.push({ sel: { kind: 'hook' }, obj: S.elPos.hook, rad: 0.12 });
+    if (S.waveBar) candidates.push({ sel: { kind: 'wave' }, obj: S.elPos.wave, rad: 0.14 });
+    if (S.cues.length) candidates.push({ sel: { kind: 'cap' }, obj: S.elPos.cap, rad: 0.15 });
+
+    // Check resize handle of currently selected element first
+    if (S.canvasSel) {
+      const cur = getCanvasTargetObj(S.canvasSel);
+      if (cur) {
+        const bw = (S.canvasSel.kind === 'wave' ? 0.46 : (S.canvasSel.kind === 'cap' ? 0.62 : 0.30)) * (cur.scale || 1);
+        const bh = (S.canvasSel.kind === 'cutout' ? 0.42 : (96 / S.h)) * (cur.scale || 1);
+        const hx = cur.x + bw / 2, hy = cur.y + bh / 2;
+        if (Math.hypot(nx - hx, ny - hy) < 0.06) {
+          cDrag = { sel: S.canvasSel, mode: 'resize', startX: nx, startY: ny, origX: cur.x, origY: cur.y, origS: cur.scale || 1 };
+          return;
+        }
+      }
+    }
+
+    let hit = null, bestD = 99;
+    candidates.forEach(c => {
+      const d = Math.hypot(c.obj.x - nx, c.obj.y - ny);
+      if (d < c.rad * (c.obj.scale || 1) && d < bestD) { bestD = d; hit = c; }
+    });
+    if (hit) {
+      S.canvasSel = hit.sel;
+      cDrag = { sel: hit.sel, mode: 'move', startX: nx, startY: ny, origX: hit.obj.x, origY: hit.obj.y, origS: hit.obj.scale || 1 };
+      document.getElementById('tlInfo').textContent = `🖐️ Dragging ${hit.sel.kind.toUpperCase()} — drag corner ◢ or scroll mouse wheel to resize!`;
+      drawFrame(S.curTime);
+    } else {
+      S.canvasSel = null;
+      drawFrame(S.curTime);
+    }
   });
   window.addEventListener('pointermove', (e) => {
-    if (!dragStk) return;
+    if (!cDrag) return;
     const r = canvas.getBoundingClientRect();
-    dragStk.x = Math.max(0.08, Math.min(0.92, (e.clientX - r.left) / r.width));
-    dragStk.y = Math.max(0.08, Math.min(0.92, (e.clientY - r.top) / r.height));
+    const nx = (e.clientX - r.left) / r.width, ny = (e.clientY - r.top) / r.height;
+    const obj = getCanvasTargetObj(cDrag.sel);
+    if (!obj) return;
+    if (cDrag.mode === 'move') {
+      obj.x = Math.max(0.05, Math.min(0.95, cDrag.origX + (nx - cDrag.startX)));
+      obj.y = Math.max(0.05, Math.min(0.95, cDrag.origY + (ny - cDrag.startY)));
+    } else {
+      const delta = (nx - cDrag.startX) + (ny - cDrag.startY);
+      obj.scale = Math.max(0.35, Math.min(2.6, +(cDrag.origS + delta * 2.2).toFixed(2)));
+    }
     drawFrame(S.curTime);
   });
-  window.addEventListener('pointerup', () => { dragStk = null; });
+  window.addEventListener('pointerup', () => { if (cDrag) { cDrag = null; scheduleSave(); } });
+  canvas.addEventListener('wheel', (e) => {
+    if (!S.canvasSel) return;
+    e.preventDefault();
+    const obj = getCanvasTargetObj(S.canvasSel);
+    if (!obj) return;
+    obj.scale = Math.max(0.35, Math.min(2.6, +((obj.scale || 1) + (e.deltaY < 0 ? 0.08 : -0.08)).toFixed(2)));
+    drawFrame(S.curTime); scheduleSave();
+  }, { passive: false });
 
   // 1-Click AutoCut Dead Silences (CapCut Magic)
   document.getElementById('btnAutoCut').onclick = () => {
