@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stream Extras: OBS Stinger Transitions, Widgets &amp; Sub Badges · MIA FUTURE</title>
+  <meta name="description" content="Pro 60fps OBS Stinger Transitions, Customizable Stream Widgets &amp; Twitch/Kick Sub Badges with live interactive demos, free €0 starter packs &amp; clear installation guides." />
+  <link rel="canonical" href="https://miafuture.com/stream-extras.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261210e" />
+  <style>
+    .ex-hero {
+      padding: 32px;
+      border-radius: 16px;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.14);
+      margin-top: 16px;
+    }
+    .ex-h1 { margin: 10px 0; font-size: clamp(26px, 3.6vw, 44px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+    .ex-h1 em { font-family: 'Lora', Georgia, serif; font-style: italic; font-weight: 400; color: var(--mia-angel, #e8c97e); }
+
+    /* Clean 3-Pillar Section Switcher */
+    .ex-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    @media (max-width: 720px) { .ex-tabs { grid-template-columns: 1fr; } }
+    .ex-tab-btn {
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.16);
+      color: #8a8b8e;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .ex-tab-btn b { display: block; font-size: 15px; color: #f7f9fa; margin-bottom: 3px; }
+    .ex-tab-btn span { font-size: 12px; }
+    .ex-tab-btn.active { border-color: #e8c97e; background: rgba(232, 201, 126, 0.08); }
+    .ex-tab-btn.active b { color: #e8c97e; }
+
+    .ex-panel { display: none; margin-top: 28px; }
+    .ex-panel.active { display: block; }
+
+    .ex-demo-box {
+      padding: 24px;
+      border-radius: 16px;
+      background: #0f0f10;
+      border: 1px solid rgba(232, 201, 126, 0.32);
+    }
+
+    /* Stinger Stage */
+    .stinger-stage {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      max-height: 400px;
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #050507;
+      border: 1px solid rgba(247, 249, 250, 0.18);
+      margin-top: 16px;
+    }
+    .stinger-scene {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      background-size: cover;
+      background-position: center;
+    }
+    .stinger-scene-tag {
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(9, 9, 12, 0.85);
+      border: 1px solid rgba(247, 249, 250, 0.3);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+    }
+    .stinger-wipe {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      transform: translateX(-115%);
+      pointer-events: none;
+    }
+    .stinger-wipe.play { animation: stingerSweep 1.2s cubic-bezier(.77, 0, .18, 1) forwards; }
+    .stinger-wipe-lbl {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(24px, 4vw, 48px);
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #090909;
+      text-transform: uppercase;
+    }
+    @keyframes stingerSweep {
+      0% { transform: translateX(-115%); }
+      45%, 55% { transform: translateX(0%); }
+      100% { transform: translateX(115%); }
+    }
+
+    /* Widget Live Customizer */
+    .wdg-layout {
+      display: grid;
+      grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
+      gap: 24px;
+      margin-top: 16px;
+      align-items: center;
+    }
+    @media (max-width: 780px) { .wdg-layout { grid-template-columns: 1fr; } }
+    .wdg-stage {
+      min-height: 220px;
+      border-radius: 12px;
+      background: radial-gradient(circle at 50% 40%, #17171c, #070709);
+      border: 1px solid rgba(247, 249, 250, 0.16);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .wdg-card {
+      min-width: 280px;
+      max-width: 100%;
+      padding: 16px 22px;
+      border-radius: 14px;
+      background: rgba(9, 9, 11, 0.94);
+      border: 1.5px solid var(--wc, #e8c97e);
+    }
+
+    /* Badges Chat Simulator */
+    .chat-sim {
+      margin-top: 16px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #0e0e10;
+      border: 1px solid rgba(247, 249, 250, 0.16);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .chat-sim.is-light { background: #f7f7f8; color: #111; border-color: #d4d4d8; }
+    .chat-line { display: flex; align-items: center; gap: 8px; }
+    .badge-ico { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Packs & Setup Cards */
+    .ex-packs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+    @media (max-width: 720px) { .ex-packs { grid-template-columns: 1fr; } }
+    .ex-pack {
+      padding: 22px;
+      border-radius: 14px;
+      background: #0f0f10;
+      border: 1px solid rgba(247, 249, 250, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ex-pack.is-pro { border-color: rgba(232, 201, 126, 0.42); }
+    .ex-guide {
+      margin-top: 20px;
+      padding: 20px 24px;
+      border-radius: 14px;
+      background: #0c0c0e;
+      border: 1px solid rgba(247, 249, 250, 0.12);
+    }
+    .ex-guide ol { margin: 10px 0 0; padding-left: 20px; color: #a1a1aa; font-size: 13.5px; line-height: 1.65; }
+    .ex-guide li b { color: #f7f9fa; }
+  </style>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
+  <link rel="stylesheet" href="mia-theme.css?v=20261210f" />
+</head>
+<body>
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <span>MIA FUTURE</span>
+      </a>
+      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
+        <a href="index.html" data-nav-id="home">Home</a>
+        <a href="scam-shield.html" data-nav-id="protect">Protect</a>
+        <a href="academy.html" data-nav-id="learn">Learn</a>
+        <a href="apps.html" data-nav-id="tools">Tools</a>
+        <a class="active" href="kits.html" data-nav-id="vault">Vault</a>
+        <a href="community.html" data-nav-id="community">Community</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="v3-wrap">
+    <nav class="v3-vault-nav" aria-label="Creator Vault Categories">
+      <a href="kits.html">Courses &amp; Kits</a>
+      <a href="overlays.html">79 OBS Overlays</a>
+      <a class="active" href="stream-extras.html">Stream Extras</a>
+      <a href="emotes.html">Emotes</a>
+      <a href="luts.html">3D LUTs</a>
+      <a href="audio.html">Audio &amp; SFX</a>
+    </nav>
+
+    <section class="ex-hero">
+      <div class="v3-kicker" data-ex-i18n="kicker">STREAM EXTRAS · TRANSITIONS, WIDGETS &amp; BADGES · FREE €0 STARTERS + PRO €4–€5</div>
+      <h1 class="ex-h1" data-ex-i18n="h1">Everything Else Your <em>Stream Needs</em></h1>
+      <p class="v3-sub" data-ex-i18n="sub">
+        Cleanly organized into 3 dedicated modules — zero clutter. Test every Stinger Transition, customize live OBS Widgets, and preview Twitch/Kick Sub Badges in real time before downloading.
+      </p>
+
+      <div class="ex-tabs" role="tablist">
+        <button type="button" class="ex-tab-btn active" data-extab="stingers">
+          <b data-ex-i18n="t1">01 · Stinger Transitions</b>
+          <span data-ex-i18n="t1s">60fps OBS Scene Cuts · Free + Pro (€5)</span>
+        </button>
+        <button type="button" class="ex-tab-btn" data-extab="widgets">
+          <b data-ex-i18n="t2">02 · Live OBS Widgets</b>
+          <span data-ex-i18n="t2s">Goal Bar, Music, Clock &amp; Timer · Free + Pro (€5)</span>
+        </button>
+        <button type="button" class="ex-tab-btn" data-extab="badges">
+          <b data-ex-i18n="t3">03 · Sub Badges &amp; Icons</b>
+          <span data-ex-i18n="t3s">Twitch/Kick 72·36·18px PNGs · Free + Pro (€4)</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 1: ANIMATED STINGER TRANSITIONS (60FPS)
+         =================================================================== -->
+    <section class="ex-panel active" id="panel-stingers">
+      <div class="ex-demo-box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:#e8c97e;">LIVE 60FPS STINGER DEMO</div>
+            <h2 style="margin:4px 0 0;font-size:20px;" data-ex-i18n="stTitle">Click Any Transition to Cut Between Scenes</h2>
+          </div>
+          <div class="v3-pills" style="margin:0;" id="stinger-btns">
+            <button class="v3-pill active" data-st="0">Katana Slash</button>
+            <button class="v3-pill" data-st="1">Cyber 2099</button>
+            <button class="v3-pill" data-st="2">Sakura Bloom</button>
+            <button class="v3-pill" data-st="3">Christmas Snow</button>
+            <button class="v3-pill" data-st="4">GTA Vice Neon</button>
+            <button class="v3-pill" data-st="5">Angel vs Devil</button>
+          </div>
+        </div>
+
+        <div class="stinger-stage">
+          <div class="stinger-scene" id="stinger-scene" style="background-image:url('assets/overlays_gaming/bg_26.jpg');">
+            <span class="stinger-scene-tag" id="stinger-scene-lbl">SCENE A · LIVE GAMEPLAY</span>
+          </div>
+          <div class="stinger-wipe" id="stinger-wipe">
+            <span class="stinger-wipe-lbl" id="stinger-wipe-lbl">KATANA SLASH</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-packs">
+        <article class="ex-pack">
+          <div>
+            <span class="v3-badge">100% FREE · €0</span>
+            <h3 style="margin:10px 0 6px;">Starter Angel Gold Stinger (€0)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">1 clean 60fps HTML5 OBS Stinger Transition (Angel Gold Flash) + OBS setup instructions. Instant €0 download.</p>
+          </div>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_stinger_starter.zip" download>Download Free ZIP (€0) &darr;</a>
+        </article>
+        <article class="ex-pack is-pro">
+          <div>
+            <span class="v3-badge">PRO PACK · €5</span>
+            <h3 style="margin:10px 0 6px;">10 Pro Animated OBS Stingers Pack (€5)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">All 10 60fps themed transitions (Katana, Cyber 2099, Sakura, Christmas, Tactical, Angel/Devil, Vice Neon, Dino, Gothic, Synthwave).</p>
+          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">Get 10-Stinger Pack (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="ex-guide">
+        <b style="font-size:14px;" data-ex-i18n="stGuideH">How to Install Stinger Transitions in OBS Studio (3 Steps)</b>
+        <ol>
+          <li data-ex-i18n="stG1"><b>Unzip the pack</b> into your OBS assets folder and open OBS Studio.</li>
+          <li data-ex-i18n="stG2">Add the HTML stinger as a <b>Browser Source (1920×1080, 60fps)</b> with <i>"Refresh browser when scene becomes active"</i> checked — or record a 1.5s transparent WebM clip and assign it under <b>Scene Transitions &rarr; + &rarr; Stinger</b>.</li>
+          <li data-ex-i18n="stG3">Set <b>Transition Point</b> to <code>600 ms</code> so the scene switches cleanly while the screen is fully covered.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 2: LIVE CUSTOMIZABLE OBS WIDGETS
+         =================================================================== -->
+    <section class="ex-panel" id="panel-widgets">
+      <div class="ex-demo-box">
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:#e8c97e;">INTERACTIVE WIDGET CUSTOMIZER</div>
+        <h2 style="margin:4px 0 0;font-size:20px;" data-ex-i18n="wdTitle">Customize &amp; Preview Your OBS Widget Live</h2>
+
+        <div class="wdg-layout">
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <label style="font-size:12px;color:#8a8b8e;">Widget Type
+              <select id="wd-type" style="width:100%;margin-top:4px;padding:9px 12px;border-radius:8px;border:1px solid rgba(247,249,250,0.2);">
+                <option value="goal">Sub / Follower Goal Bar</option>
+                <option value="music">Now Playing Music Card</option>
+                <option value="clock">Minimal Live Stream Clock</option>
+                <option value="social">Social Handle Rotator</option>
+                <option value="timer">Countdown Timer (05:00)</option>
+              </select>
+            </label>
+            <label style="font-size:12px;color:#8a8b8e;">Custom Title / Track
+              <input type="text" id="wd-title" value="MONTHLY SUB GOAL" style="width:100%;margin-top:4px;padding:9px 12px;border-radius:8px;border:1px solid rgba(247,249,250,0.2);" />
+            </label>
+            <div style="display:flex;gap:8px;">
+              <label style="flex:1;font-size:12px;color:#8a8b8e;">Current
+                <input type="number" id="wd-cur" value="74" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:8px;border:1px solid rgba(247,249,250,0.2);" />
+              </label>
+              <label style="flex:1;font-size:12px;color:#8a8b8e;">Goal
+                <input type="number" id="wd-tot" value="100" style="width:100%;margin-top:4px;padding:9px 10px;border-radius:8px;border:1px solid rgba(247,249,250,0.2);" />
+              </label>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;margin-top:4px;">
+              <span style="font-size:12px;color:#8a8b8e;">Accent:</span>
+              <button type="button" class="v3-pill active" data-wcol="#e8c97e" style="padding:5px 10px;font-size:11px;">Angel Gold</button>
+              <button type="button" class="v3-pill" data-wcol="#e04856" style="padding:5px 10px;font-size:11px;">Devil Red</button>
+              <button type="button" class="v3-pill" data-wcol="#00f0ff" style="padding:5px 10px;font-size:11px;">Cyber Cyan</button>
+              <button type="button" class="v3-pill" data-wcol="#ff8fab" style="padding:5px 10px;font-size:11px;">Sakura</button>
+            </div>
+          </div>
+
+          <div class="wdg-stage">
+            <div class="wdg-card" id="wd-preview"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ex-packs">
+        <article class="ex-pack">
+          <div>
+            <span class="v3-badge">100% FREE · €0</span>
+            <h3 style="margin:10px 0 6px;">Starter Clock &amp; Sub Goal Widgets (€0)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">2 plug-and-play HTML5 OBS Widgets (Minimal Live Clock + Customizable Sub Goal Bar). Instant €0 download.</p>
+          </div>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_widgets_starter.zip" download>Download Free ZIP (€0) &darr;</a>
+        </article>
+        <article class="ex-pack is-pro">
+          <div>
+            <span class="v3-badge">PRO PACK · €5</span>
+            <h3 style="margin:10px 0 6px;">10 Pro OBS Stream Widgets Pack (€5)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">Goal Bar, Now Playing Equalizer, Live Clock, Social Rotator &amp; Countdown Timer in 2 signature themes (Angel Gold &amp; Cyber Neon).</p>
+          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">Get 10-Widget Pack (€5) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="ex-guide">
+        <b style="font-size:14px;" data-ex-i18n="wdGuideH">How to Install &amp; Customize Widgets in OBS (60 Seconds)</b>
+        <ol>
+          <li data-ex-i18n="wdG1">Add any widget HTML file in OBS via <b>Sources &rarr; + &rarr; Browser Source &rarr; Local file</b> (Width <code>460</code>, Height <code>120</code>).</li>
+          <li data-ex-i18n="wdG2">Customize text, numbers &amp; colors without coding by adding URL params (e.g. <code>?title=Sub+Goal&amp;current=74&amp;goal=100&amp;color=e8c97e</code>).</li>
+          <li data-ex-i18n="wdG3">Position anywhere above your gameplay — transparent background works automatically.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         MODULE 3: SUB BADGES & CHANNEL POINT ICONS (TWITCH / KICK)
+         =================================================================== -->
+    <section class="ex-panel" id="panel-badges">
+      <div class="ex-demo-box">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+          <div>
+            <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:0.14em;color:#e8c97e;">TWITCH &amp; KICK CHAT SIMULATOR</div>
+            <h2 style="margin:4px 0 0;font-size:20px;" data-ex-i18n="bdTitle">Preview Sub Badge Evolution (1M &rarr; 2Y)</h2>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;" id="bd-themes">
+            <button class="v3-pill active" data-bth="halo">Angel &amp; Devil</button>
+            <button class="v3-pill" data-bth="shield">Gamer Shields</button>
+            <button class="v3-pill" data-bth="star">Kawaii Stars</button>
+            <button class="v3-pill" data-bth="claw">Dino Claws</button>
+            <button class="v3-pill" data-bth="crown">Gothic Crowns</button>
+            <button class="v3-pill" id="bd-chat-mode">☀ Light Chat</button>
+          </div>
+        </div>
+
+        <div class="chat-sim" id="bd-chat-sim"></div>
+      </div>
+
+      <div class="ex-packs">
+        <article class="ex-pack">
+          <div>
+            <span class="v3-badge">100% FREE · €0</span>
+            <h3 style="margin:10px 0 6px;">Free Angel &amp; Devil Starter Badges (€0)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">4 subscriber badge tiers (1M, 3M, 6M, 1Y) pre-exported in exact Twitch/Kick sizes (72×72, 36×36, 18×18 transparent PNG).</p>
+          </div>
+          <a class="v3-btn v3-btn-ghost" href="assets/packs/mia_free_badges_starter.zip" download>Download Free ZIP (€0) &darr;</a>
+        </article>
+        <article class="ex-pack is-pro">
+          <div>
+            <span class="v3-badge">PRO VAULT · €4</span>
+            <h3 style="margin:10px 0 6px;">5-Theme Ultimate Sub Badges Vault (€4)</h3>
+            <p style="margin:0;font-size:13.5px;color:#8a8b8e;line-height:1.5;">75 transparent PNG files across 5 full themes (Angel &amp; Devil, Gamer Shields, Kawaii Stars, Dino Claws, Gothic Crowns — 1M to 2Y).</p>
+          </div>
+          <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">Get 5-Theme Vault (€4) &rarr;</a>
+        </article>
+      </div>
+
+      <div class="ex-guide">
+        <b style="font-size:14px;" data-ex-i18n="bdGuideH">How to Upload Sub Badges on Twitch &amp; Kick (3 Steps)</b>
+        <ol>
+          <li data-ex-i18n="bdG1">Open your <b>Twitch Creator Dashboard &rarr; Viewer Rewards &rarr; Subscriber Badges</b> (or Kick Channel Settings &rarr; Badges).</li>
+          <li data-ex-i18n="bdG2">Pick a milestone tier (Base / 3 Months / 6 Months / 1 Year / 2 Years).</li>
+          <li data-ex-i18n="bdG3">Upload the matching <code>72×72</code>, <code>36×36</code>, and <code>18×18</code> PNG files from the unzipped folder — zero resizing required!</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CLEAN CROSS-LINKS TO EXISTING VAULT DEPARTMENTS (ZERO DUPLICATION) -->
+    <section class="v3-sec" style="margin-top:44px;padding-top:28px;border-top:1px solid rgba(247,249,250,0.14);">
+      <div class="v3-kicker">MORE FREE &amp; PRO CREATOR VAULT DEPARTMENTS</div>
+      <div class="ex-packs" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+        <a class="ex-pack" href="luts.html" style="text-decoration:none;">
+          <b>🎨 3D LUTs &amp; Presets</b>
+          <span style="font-size:13px;color:#8a8b8e;">24 .cube LUTs + interactive Before/After slider</span>
+        </a>
+        <a class="ex-pack" href="audio.html" style="text-decoration:none;">
+          <b>🔊 Audio, Music &amp; 25 SFX</b>
+          <span style="font-size:13px;color:#8a8b8e;">DMCA-safe WAV Soundboard + Lo-Fi / Synthwave tracks</span>
+        </a>
+        <a class="ex-pack" href="emotes.html" style="text-decoration:none;">
+          <b>😇 20 Transparent Emotes</b>
+          <span style="font-size:13px;color:#8a8b8e;">Twitch, Discord &amp; WhatsApp Angel/Devil packs (€0)</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="v3-footer">
+    <div class="v3-footer-links">
+      <a href="index.html">Home</a>
+      <a href="overlays.html">79 OBS Overlays</a>
+      <a href="emotes.html">Emotes</a>
+      <a href="luts.html">3D LUTs</a>
+      <a href="audio.html">Audio &amp; SFX</a>
+      <a href="privacy.html">Privacy</a>
+      <a href="terms.html">Terms</a>
+    </div>
+    <p>&copy; 2026 MIA FUTURE &middot; miafuture.com &middot; Stream Extras Vault · 100% Royalty-Free Stream License</p>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* 3-Module Tab Switcher */
+      document.querySelectorAll('.ex-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.extab;
+          document.querySelectorAll('.ex-tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+          document.querySelectorAll('.ex-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + t));
+        });
+      });
+
+      /* 1. Live Stinger Transition Demo */
+      const STINGERS = [
+        { lbl: 'KATANA SLASH', bg: 'linear-gradient(125deg,#dc2626,#090909)' },
+        { lbl: 'CYBER 2099', bg: 'linear-gradient(125deg,#00f0ff,#ff007f)' },
+        { lbl: 'SAKURA BLOOM', bg: 'linear-gradient(125deg,#ff8fab,#ffd6e0)' },
+        { lbl: 'WINTER MAGIC', bg: 'linear-gradient(125deg,#e8c97e,#dc2626)' },
+        { lbl: 'VICE NEON', bg: 'linear-gradient(125deg,#ff4d94,#ffd166)' },
+        { lbl: 'ANGEL VS DEVIL', bg: 'linear-gradient(125deg,#e8c97e,#e04856)' }
+      ];
+      let sceneFlip = false;
+      const wipe = document.getElementById('stinger-wipe');
+      const wipeLbl = document.getElementById('stinger-wipe-lbl');
+      const stScene = document.getElementById('stinger-scene');
+      const stLbl = document.getElementById('stinger-scene-lbl');
+
+      document.querySelectorAll('#stinger-btns button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#stinger-btns button').forEach(b => b.classList.toggle('active', b === btn));
+          const s = STINGERS[Number(btn.dataset.st) || 0];
+          wipe.style.background = s.bg;
+          wipeLbl.textContent = s.lbl;
+          wipe.classList.remove('play');
+          void wipe.offsetWidth;
+          wipe.classList.add('play');
+          setTimeout(() => {
+            sceneFlip = !sceneFlip;
+            stScene.style.backgroundImage = sceneFlip ? "url('assets/overlays/bg_21.jpg')" : "url('assets/overlays_gaming/bg_26.jpg')";
+            stLbl.textContent = sceneFlip ? 'SCENE B · JUST CHATTING' : 'SCENE A · LIVE GAMEPLAY';
+          }, 560);
+        });
+      });
+
+      /* 2. Live Customizable OBS Widget Demo */
+      let wCol = '#e8c97e';
+      const wType = document.getElementById('wd-type');
+      const wTitle = document.getElementById('wd-title');
+      const wCur = document.getElementById('wd-cur');
+      const wTot = document.getElementById('wd-tot');
+      const wPrev = document.getElementById('wd-preview');
+
+      function renderWidget() {
+        wPrev.style.setProperty('--wc', wCol);
+        const t = wType.value;
+        const title = (wTitle.value || 'SUB GOAL').toUpperCase();
+        const cur = Number(wCur.value || 74), tot = Math.max(1, Number(wTot.value || 100));
+        const pct = Math.min(100, Math.round((cur / tot) * 100));
+        if (t === 'goal') {
+          wPrev.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:8px;font-family:'JetBrains Mono',monospace;font-size:11px;"><span style="color:${wCol};font-weight:700;">${title}</span><b>${cur} / ${tot}</b></div><div style="height:9px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="width:${pct}%;height:100%;background:${wCol};border-radius:999px;"></div></div>`;
+        } else if (t === 'music') {
+          wPrev.innerHTML = `<div style="display:flex;align-items:center;gap:12px;"><span style="font-size:20px;color:${wCol};">♫</span><div><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${wCol};letter-spacing:.14em;">NOW PLAYING</div><div style="font-size:14.5px;font-weight:600;">${title}</div></div></div>`;
+        } else if (t === 'clock') {
+          wPrev.innerHTML = `<div style="display:flex;align-items:center;gap:12px;"><span style="width:9px;height:9px;border-radius:50%;background:#e04856;display:inline-block;"></span><span style="font-family:'JetBrains Mono',monospace;font-size:24px;font-weight:700;">${new Date().toTimeString().slice(0, 8)}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${wCol};">LIVE</span></div>`;
+        } else if (t === 'social') {
+          wPrev.innerHTML = `<div style="display:flex;align-items:center;gap:10px;"><span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:${wCol};letter-spacing:.14em;">FOLLOW</span><b style="font-size:15px;">${title}</b></div>`;
+        } else {
+          wPrev.innerHTML = `<div style="text-align:center;"><div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:${wCol};letter-spacing:.14em;">${title}</div><div style="font-family:'JetBrains Mono',monospace;font-size:28px;font-weight:800;margin-top:4px;">04:59</div></div>`;
+        }
+      }
+      [wType, wTitle, wCur, wTot].forEach(el => el.addEventListener('input', renderWidget));
+      document.querySelectorAll('[data-wcol]').forEach(b => b.addEventListener('click', () => {
+        wCol = b.dataset.wcol;
+        document.querySelectorAll('[data-wcol]').forEach(x => x.classList.toggle('active', x === b));
+        renderWidget();
+      }));
+      renderWidget();
+
+      /* 3. Live Sub Badges Chat Simulator */
+      let bTheme = 'halo';
+      const TIERS = [
+        { lbl: '1 Month', user: 'Kai99', col: '#94a3b8', msg: 'Just subscribed!! Loving the stream!' },
+        { lbl: '3 Months', user: 'LunaVibes', col: '#38bdf8', msg: '3 months badge unlocked!!' },
+        { lbl: '6 Months', user: 'NovaGG', col: '#a855f7', msg: 'Half a year in the community!' },
+        { lbl: '1 Year', user: 'ShadowKnight', col: '#e8c97e', msg: '1-Year Golden Founder checking in!' },
+        { lbl: '2 Years', user: 'MiaVIP', col: '#e04856', msg: '2-Year Crimson Legend tier!!' }
+      ];
+      function badgeSVG(th, col) {
+        if (th === 'crown') return `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M3 18V7l5 4 4-6 4 6 5-4v11H3z" fill="${col}"/></svg>`;
+        if (th === 'star') return `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l2.9 6.3L22 9.2l-5 4.8 1.2 7L12 17.7 5.8 21l1.2-7-5-4.8 7.1-.9L12 2z" fill="${col}"/></svg>`;
+        if (th === 'shield') return `<svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 2l8 4v6c0 5-3.4 9.4-8 10-4.6-.6-8-5-8-10V6l8-4z" fill="#18181b" stroke="${col}" stroke-width="2"/></svg>`;
+        if (th === 'claw') return `<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#18181b" stroke="${col}" stroke-width="2"/><path d="M7 7l2 10M12 6v12M17 7l-2 10" stroke="${col}" stroke-width="2" stroke-linecap="round"/></svg>`;
+        return `<svg width="20" height="20" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#18181b" stroke="${col}" stroke-width="2"/><ellipse cx="12" cy="10" rx="6" ry="2.5" fill="none" stroke="#f7f9fa" stroke-width="1.8"/></svg>`;
+      }
+      const chatSim = document.getElementById('bd-chat-sim');
+      function renderBadges() {
+        chatSim.innerHTML = TIERS.map(t => `<div class="chat-line"><span class="badge-ico">${badgeSVG(bTheme, t.col)}</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;opacity:.6;min-width:60px;">${t.lbl}</span><b style="color:${t.col};">${t.user}:</b><span>${t.msg}</span></div>`).join('');
+      }
+      document.querySelectorAll('#bd-themes button[data-bth]').forEach(b => b.addEventListener('click', () => {
+        bTheme = b.dataset.bth;
+        document.querySelectorAll('#bd-themes button[data-bth]').forEach(x => x.classList.toggle('active', x === b));
+        renderBadges();
+      }));
+      document.getElementById('bd-chat-mode').addEventListener('click', e => {
+        chatSim.classList.toggle('is-light');
+        e.target.textContent = chatSim.classList.contains('is-light') ? '🌑 Dark Chat' : '☀ Light Chat';
+      });
+      renderBadges();
+    })();
+  </script>
+  <script src="v3-i18n.js?v=20261210f"></script>
+  <script src="mia-future-fx.js?v=20261210e" defer></script>
+</body>
+</html>
