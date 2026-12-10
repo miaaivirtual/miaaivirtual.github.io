@@ -799,11 +799,17 @@
       seg.style.left = left + '%';
       seg.style.width = width + '%';
       const txt = l.type === 'text' ? (l.text || 'Text') : l.label;
+      const editBtn = l.type === 'text' ? '<button type="button" class="mc-t-edit" title="Edit text (Popup)" style="background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:4px;font-size:10px;padding:1px 5px;margin-right:6px;cursor:pointer;flex-shrink:0;">✏️</button>' : '';
       const kfDiamonds = (l.kfs || []).map(k => {
         const kp = Math.max(2, Math.min(98, ((k.t - l.start) / Math.max(0.1, l.end - l.start)) * 100));
         return `<i title="Keyframe at ${fmtTc(k.t)}" style="position:absolute;left:${kp}%;top:50%;transform:translate(-50%,-50%);color:#e8c97e;font-style:normal;font-size:11px;pointer-events:none;text-shadow:0 0 4px #000;">◆</i>`;
       }).join('');
-      seg.innerHTML = `<div class="mc-handle l"></div><span>${l.locked ? '🔒 ' : ''}${String(txt).replace(/</g, '&lt;')}</span>${kfDiamonds}<div class="mc-handle r"></div>`;
+      seg.innerHTML = `<div class="mc-handle l"></div>${editBtn}<span>${l.locked ? '🔒 ' : ''}${String(txt).replace(/</g, '&lt;')}</span>${kfDiamonds}<div class="mc-handle r"></div>`;
+      const eb = seg.querySelector('.mc-t-edit');
+      if (eb) {
+        eb.addEventListener('pointerdown', ev => ev.stopPropagation());
+        eb.addEventListener('click', ev => { ev.stopPropagation(); openTextEditModal(idx); });
+      }
       seg.addEventListener('click', (ev) => {
         ev.stopPropagation();
         S.selected = { type: 'layer', index: idx };
@@ -812,12 +818,7 @@
       });
       seg.addEventListener('dblclick', (ev) => {
         ev.stopPropagation();
-        if (l.type === 'text') {
-          S.selected = { type: 'layer', index: idx };
-          S.canvasSel = { kind: 'layer', idx };
-          syncLayerInspector();
-          const ti = document.getElementById('liText'); if (ti) { ti.focus(); ti.select(); }
-        }
+        if (l.type === 'text') openTextEditModal(idx);
       });
       attachDragResize(seg, l, 'layer', idx, 0.3);
       row.appendChild(seg);
@@ -1225,12 +1226,18 @@
         const fs = Math.round(S.w * 0.036 * ev.scale);
         ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        l._bw = Math.max(120, ctx.measureText(l.text).width + 32);
-        l._bh = fs * 1.4;
+        const lines = String(l.text).split(/\r?\n/);
+        const lh = fs * 1.24;
+        const maxW = Math.max(120, ...lines.map(ln => ctx.measureText(ln).width)) + 32;
+        l._bw = maxW;
+        l._bh = Math.max(fs * 1.4, lines.length * lh + 12);
         ctx.lineWidth = Math.max(3, fs * 0.12); ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
-        ctx.strokeText(l.text, 0, 0);
         ctx.fillStyle = l.color || '#ffffff';
-        ctx.fillText(l.text, 0, 0);
+        const y0 = -((lines.length - 1) * lh) / 2;
+        lines.forEach((ln, li) => {
+          ctx.strokeText(ln, 0, y0 + li * lh);
+          ctx.fillText(ln, 0, y0 + li * lh);
+        });
       }
       ctx.restore();
     });
@@ -2382,16 +2389,66 @@
     renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
   };
 
+  // Instant Text Layer Popup Editor (Double-click text on canvas/timeline, click ✏️, or + Text!)
+  let teLayerIdx = -1;
+  function openTextEditModal(idx) {
+    const l = S.layers[idx];
+    if (!l || l.type !== 'text') return;
+    teLayerIdx = idx;
+    S.selected = { type: 'layer', index: idx };
+    S.canvasSel = { kind: 'layer', idx };
+    const inp = document.getElementById('teInput');
+    const col = document.getElementById('teColor');
+    const sc = document.getElementById('teScale');
+    const scl = document.getElementById('teScaleLbl');
+    inp.value = l.text || '';
+    col.value = l.color || '#ffffff';
+    sc.value = l.scale || 1;
+    if (scl) scl.textContent = Math.round((l.scale || 1) * 100) + '%';
+    document.getElementById('textEditModal').classList.add('show');
+    setTimeout(() => { inp.focus(); inp.select(); }, 30);
+  }
+  function closeTextEditModal() {
+    document.getElementById('textEditModal').classList.remove('show');
+    teLayerIdx = -1;
+  }
+  document.getElementById('teScale').oninput = e => {
+    const v = parseFloat(e.target.value);
+    document.getElementById('teScaleLbl').textContent = Math.round(v * 100) + '%';
+    if (teLayerIdx >= 0 && S.layers[teLayerIdx]) { S.layers[teLayerIdx].scale = v; drawFrame(S.curTime); }
+  };
+  document.getElementById('teColor').oninput = e => {
+    if (teLayerIdx >= 0 && S.layers[teLayerIdx]) { S.layers[teLayerIdx].color = e.target.value; drawFrame(S.curTime); }
+  };
+  document.getElementById('teInput').oninput = e => {
+    if (teLayerIdx >= 0 && S.layers[teLayerIdx]) { S.layers[teLayerIdx].text = e.target.value; drawFrame(S.curTime); }
+  };
+  document.getElementById('btnTeSave').onclick = () => {
+    if (teLayerIdx >= 0 && S.layers[teLayerIdx]) {
+      const l = S.layers[teLayerIdx];
+      l.text = document.getElementById('teInput').value || 'TEXT';
+      l.color = document.getElementById('teColor').value;
+      l.scale = parseFloat(document.getElementById('teScale').value);
+      renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector(); scheduleSave();
+    }
+    closeTextEditModal();
+  };
+  document.getElementById('btnTeCancel').onclick = closeTextEditModal;
+  document.getElementById('teInput').addEventListener('keydown', e => {
+    if (e.key === 'Escape') closeTextEditModal();
+    else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') document.getElementById('btnTeSave').click();
+  });
+
   // + Add Independent Text / Video-Img / Audio Layers
   document.getElementById('btnAddTextLayer').onclick = () => {
     const s = Math.max(0, Math.min(S.duration - 0.5, S.curTime));
     const e = Math.min(S.duration, s + Math.min(4, S.duration - s));
-    S.layers.push({ id: S.nextLayerId++, type: 'text', label: 'Text', text: 'NEW TEXT LAYER', color: '#ffffff', alpha: 1, start: +s.toFixed(2), end: +e.toFixed(2), x: 0.5, y: 0.25, scale: 1 });
+    S.layers.push({ id: S.nextLayerId++, type: 'text', label: 'Text', text: 'YOUR TEXT HERE', color: '#ffffff', alpha: 1, start: +s.toFixed(2), end: +e.toFixed(2), x: 0.5, y: 0.25, scale: 1 });
     const ni = S.layers.length - 1;
     S.selected = { type: 'layer', index: ni };
     S.canvasSel = { kind: 'layer', idx: ni };
     renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
-    const ti = document.getElementById('liText'); if (ti) { ti.focus(); ti.select(); }
+    openTextEditModal(ni);
   };
   document.getElementById('inpAddVidLayer').onchange = (ev) => {
     const f = ev.target.files[0]; if (!f) return; ev.target.value = '';
@@ -2607,6 +2664,22 @@
   });
   window.addEventListener('pointerup', () => {
     if (cDrag) { cDrag = null; drawFrame(S.curTime); scheduleSave(); }
+  });
+  canvas.addEventListener('dblclick', (e) => {
+    const r = canvas.getBoundingClientRect();
+    const px = ((e.clientX - r.left) / r.width) * S.w;
+    const py = ((e.clientY - r.top) / r.height) * S.h;
+    for (let i = S.layers.length - 1; i >= 0; i--) {
+      const l = S.layers[i];
+      if (!l.hidden && l.type === 'text' && S.curTime >= l.start && S.curTime <= l.end) {
+        const box = getTargetBoxPx({ kind: 'layer', idx: i }, l);
+        const { lx, ly } = toLocalPx(px, py, box);
+        if (Math.abs(lx) <= box.bw / 2 + 20 && Math.abs(ly) <= box.bh / 2 + 20) {
+          openTextEditModal(i);
+          return;
+        }
+      }
+    }
   });
   canvas.addEventListener('wheel', (e) => {
     if (!S.canvasSel) return;

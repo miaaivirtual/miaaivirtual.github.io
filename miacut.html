@@ -25,7 +25,8 @@
       --green: #4ade80;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; overflow-x: hidden; }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Inter', system-ui, sans-serif; overflow: hidden; }
+    @media (max-width: 1120px) { html, body { overflow: auto; } }
     button, input, select, textarea { font-family: inherit; }
 
     /* Top Studio Bar */
@@ -380,7 +381,8 @@
       <button type="button" class="mc-btn" id="btnSaveProj" title="Save .miacut project file to your PC">💾 Save .miacut</button>
       <label class="mc-btn" style="cursor:pointer;" title="Open a .miacut project file from your PC">📂 Open .miacut<input type="file" id="inpOpenProj" accept=".miacut,.json" hidden /></label>
       <button type="button" class="mc-btn danger" id="btnNewProj" title="Clear timeline &amp; start fresh">🆕 New</button>
-      <a class="mc-btn" href="apps.html">← Tools</a>
+      <a class="mc-btn" href="miacut-guide.html" target="_blank" rel="noopener" title="Open MIACUT Guide &amp; Shortcuts in new tab">📖 Guide</a>
+      <a class="mc-btn" href="apps.html" target="_blank" rel="noopener">← Tools</a>
       <button type="button" class="mc-btn primary" id="btnExport">⬇ Export Video</button>
     </div>
   </header>
@@ -814,39 +816,30 @@
     </section>
   </div>
 
-  <!-- BELOW-THE-FOLD: MIACUT MAGIC TOOLS HUB + STRATEGIC ADSENSE (ZERO EDITOR CLUTTER) -->
-  <section class="mc-hub" aria-label="MIACUT Magic Tools &amp; Guides">
-    <div class="mc-ad-band" aria-label="Advertisement">
-      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-0441684522112180" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-
-    <div style="display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px;">
-      <div>
-        <div class="mc-sec-title">MIACUT · MAGIC TOOLS ECOSYSTEM (100% BROWSER-NATIVE)</div>
-        <h2 style="font-size:clamp(22px,3vw,32px);font-weight:700;letter-spacing:-0.02em;">Pro Video Editing Without Subscriptions or Watermarks</h2>
+  <!-- INSTANT TEXT LAYER POPUP EDITOR (Double-click text on canvas/timeline or click + Text / ✏️) -->
+  <div class="mc-modal-bg" id="textEditModal" role="dialog" aria-modal="true">
+    <div class="mc-modal" style="width:min(460px,94vw);text-align:left;">
+      <div class="mc-sec-title" style="margin-bottom:6px;text-align:center;">EDIT TEXT LAYER · MIACUT PRO</div>
+      <h3 style="font-size:19px;margin-bottom:12px;text-align:center;">Write Your Text</h3>
+      <div class="mc-field">
+        <label><span>Text Content (Enter for new line)</span></label>
+        <textarea class="mc-inp" id="teInput" rows="3" placeholder="Type your title, callout, or caption..." style="resize:vertical;font-size:15px;font-weight:700;"></textarea>
       </div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;">
-        <a class="mc-btn" href="overlays.html">79 OBS Overlays</a>
-        <a class="mc-btn" href="digital-packs.html">60 SFX &amp; 9:16 Packs</a>
-        <a class="mc-btn" href="thumb-lab.html">Thumbnail Lab</a>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;">
+        <div class="mc-field" style="margin-bottom:0;">
+          <label><span>Text Color</span><input type="color" id="teColor" value="#ffffff" style="width:42px;height:24px;border:0;background:none;cursor:pointer;" /></label>
+        </div>
+        <div class="mc-field" style="margin-bottom:0;">
+          <label><span>Size</span><strong id="teScaleLbl">100%</strong></label>
+          <input type="range" id="teScale" min="0.3" max="3.0" step="0.05" value="1" />
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="mc-btn" id="btnTeCancel">Cancel</button>
+        <button type="button" class="mc-btn primary" id="btnTeSave">✓ Apply Text</button>
       </div>
     </div>
-
-    <div class="mc-hub-grid">
-      <article class="mc-hub-card"><div class="mc-sec-title">01 · PRO MULTI-TRACK TIMELINE</div><h3>Split, Trim &amp; 16 Drag-and-Drop Transitions</h3><p>Press <strong>S</strong> to slice video clips at the playhead, delete dead pauses, and drag transitions onto glowing <strong>[+]</strong> cut nodes.</p></article>
-      <article class="mc-hub-card"><div class="mc-sec-title">02 · LOCAL WHISPER AI</div><h3>Word-Synced Kinetic Captions</h3><p>Auto-transcribe speech locally in EN, PT, or ES into 3–4 word Hormozi, Neon, or Karaoke blocks — plus full .SRT import/export.</p></article>
-      <article class="mc-hub-card"><div class="mc-sec-title">03 · NEURAL AI CUTOUT</div><h3>Background Remover + Sticker Outline</h3><p>Isolate subjects locally with RMBG-1.4, add YouTube thumbnail borders, DSLR background blur, or drop cutouts straight onto video.</p></article>
-      <article class="mc-hub-card"><div class="mc-sec-title">04 · VIRAL TEMPLATES</div><h3>12 One-Click TikTok / Reels Presets</h3><p>Switch instantly between Podcast Clips, Gaming Montages, Motivation Reels, News Alerts, and Funny Memes with zero setup.</p></article>
-      <article class="mc-hub-card"><div class="mc-sec-title">05 · STUDIO AUDIO</div><h3>Voice Enhancer + AutoCut Silences</h3><p>Real-time high-pass rumble cut, vocal presence EQ, dynamic compression, live waveform view, and automatic silence removal.</p></article>
-      <article class="mc-hub-card"><div class="mc-sec-title">06 · 100% PRIVATE</div><h3>Zero Uploads · Zero Watermarks</h3><p>Every frame renders on your own computer. Your footage never leaves your device, and 1080p exports stay completely watermark-free.</p></article>
-    </div>
-
-    <div class="mc-ad-band" aria-label="Advertisement">
-      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-0441684522112180" data-ad-format="auto" data-full-width-responsive="true"></ins>
-      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    </div>
-  </section>
+  </div>
 
   <!-- PRO NLE 3-STAGE EXPORT DIALOG (SETTINGS + FOLDER PICKER -> LOCKED RENDER -> SAVE AS / MOBILE SHARE) -->
   <div class="mc-modal-bg" id="exportModal" role="dialog" aria-modal="true">
@@ -919,6 +912,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210w"></script>
+  <script src="miacut.js?v=20261210x"></script>
 </body>
 </html>
