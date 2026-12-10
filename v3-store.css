@@ -3564,3 +3564,292 @@ html[data-theme="porcelain"] .mia-reality-stage {
   gap: 10px;
 }
 
+
+/* ============================================================================
+ * MIA FUTURE 2035+ — MIDNIGHT TERMINAL & VIOLET BEACON (ARCHITECTURAL FINISH)
+ * 95% Achromatic (#090909 -> #f7f9fa) · 1 Rationed Signal Beacon (#af50ff)
+ * Flat Hairline Surfaces · JetBrains Mono Boarding-Pass Stamps · Zero Shadows
+ * ============================================================================ */
+:root {
+  --mia-void: #090909;
+  --mia-ink: #f7f9fa;
+  --mia-ink-soft: #d4d7dc;
+  --mia-ash: #828384;
+  --mia-line: rgba(247, 249, 250, 0.11);
+  --mia-line-hi: rgba(247, 249, 250, 0.24);
+  --mia-beacon: #af50ff;
+  --mia-beacon-soft: #e1bdff;
+}
+
+body {
+  background: var(--mia-void);
+}
+html[data-theme="porcelain"] body {
+  background: #f5f4f0;
+}
+
+/* Single rationed violet beacon horizon wash — replaces generic rainbow glows */
+body::before {
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(175, 80, 255, 0.14) 0%, transparent 64%) !important;
+}
+html[data-theme="porcelain"] body::before {
+  background:
+    radial-gradient(ellipse 68% 42% at 50% -6%, rgba(175, 80, 255, 0.08) 0%, transparent 64%) !important;
+}
+
+/* Boarding-pass monospace stamp utility */
+.mia-stamp,
+.mia-portal-num,
+.mia-omni-mode,
+.mia-portal-status,
+.mia-reality-kicker,
+.mia-stack-badge {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace !important;
+  letter-spacing: 0.16em !important;
+  text-transform: uppercase;
+}
+
+/* Hero refined typography & violet beacon italic */
+.mia2035-hero {
+  padding: clamp(36px, 6vw, 74px) 0 34px;
+}
+
+.mia-presence-pill {
+  background: rgba(9, 9, 9, 0.85);
+  border: 1px solid var(--mia-line);
+  box-shadow: none;
+}
+.mia-presence-led {
+  background: var(--mia-beacon);
+  box-shadow: 0 0 12px var(--mia-beacon);
+}
+
+.mia2035-title {
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1.01;
+  color: var(--mia-ink);
+}
+html[data-theme="porcelain"] .mia2035-title {
+  color: #090909;
+}
+.mia2035-title em {
+  color: var(--mia-beacon-soft);
+  font-weight: 400;
+}
+html[data-theme="porcelain"] .mia2035-title em {
+  color: #7c3aed;
+}
+
+.mia2035-lead {
+  color: var(--mia-ash);
+  font-weight: 400;
+}
+html[data-theme="porcelain"] .mia2035-lead {
+  color: #4b5563;
+}
+
+/* Omnibar: flat precision terminal with single violet beacon focus */
+.mia-omnibar {
+  background: rgba(12, 12, 14, 0.92);
+  border: 1px solid var(--mia-line-hi);
+  border-radius: 16px;
+  box-shadow: 0 0 0 1px rgba(175, 80, 255, 0.08);
+}
+.mia-omnibar:focus-within {
+  border-color: var(--mia-beacon);
+  box-shadow: 0 0 0 1px var(--mia-beacon), 0 0 42px rgba(175, 80, 255, 0.18);
+}
+.mia-omni-mode {
+  background: rgba(175, 80, 255, 0.14);
+  border: 1px solid rgba(175, 80, 255, 0.42);
+  color: var(--mia-beacon-soft);
+  border-radius: 8px;
+  font-size: 10.5px;
+}
+html[data-theme="porcelain"] .mia-omni-mode {
+  background: rgba(124, 58, 237, 0.10);
+  border-color: rgba(124, 58, 237, 0.30);
+  color: #6d28d9;
+}
+.mia-omni-submit {
+  background: var(--mia-beacon);
+  color: #ffffff;
+  border-radius: 11px;
+  font-weight: 600;
+}
+.mia-omni-submit:hover {
+  background: #be6cff;
+}
+
+.mia-omni-chip {
+  background: transparent;
+  border: 1px solid var(--mia-line);
+  border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--mia-ink-soft);
+}
+.mia-omni-chip:hover {
+  border-color: var(--mia-beacon);
+  background: rgba(175, 80, 255, 0.08);
+  color: #ffffff;
+}
+html[data-theme="porcelain"] .mia-omni-chip:hover {
+  color: #090909;
+}
+
+/* Seamless 1px Architectural Hairline Grid (Zero heavy floating card shadows) */
+.mia-bento-2035 {
+  gap: 1px;
+  background: var(--mia-line);
+  border: 1px solid var(--mia-line);
+  border-radius: 20px;
+  overflow: hidden;
+}
+html[data-theme="porcelain"] .mia-bento-2035 {
+  background: rgba(9, 9, 9, 0.11);
+  border-color: rgba(9, 9, 9, 0.11);
+}
+
+.mia-portal {
+  border-radius: 0;
+  border: 0;
+  background: rgba(9, 9, 9, 0.94);
+  box-shadow: none;
+  padding: 32px 30px;
+  transition: background 0.22s ease;
+}
+html[data-theme="porcelain"] .mia-portal {
+  background: rgba(250, 249, 246, 0.96);
+  box-shadow: none;
+}
+.mia-portal::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--mia-beacon), transparent);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.mia-portal:hover {
+  transform: none;
+  background: rgba(16, 13, 22, 0.96);
+}
+html[data-theme="porcelain"] .mia-portal:hover {
+  background: #ffffff;
+}
+.mia-portal:hover::after {
+  opacity: 1;
+}
+
+.mia-portal-num {
+  color: var(--mia-beacon-soft);
+  font-size: 11px;
+}
+html[data-theme="porcelain"] .mia-portal-num {
+  color: #7c3aed;
+}
+.mia-portal-status {
+  background: transparent;
+  border: 1px solid var(--mia-line);
+  border-radius: 6px;
+  font-size: 10px;
+  color: var(--mia-ash);
+}
+.mia-portal h2 {
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--mia-ink);
+}
+html[data-theme="porcelain"] .mia-portal h2 {
+  color: #090909;
+}
+.mia-portal p {
+  color: var(--mia-ash);
+}
+html[data-theme="porcelain"] .mia-portal p {
+  color: #4b5563;
+}
+
+.mia-portal-primary {
+  background: var(--mia-ink);
+  color: #090909;
+  border-radius: 8px;
+  font-weight: 600;
+}
+.mia-portal-primary.amber {
+  background: var(--mia-beacon);
+  color: #ffffff;
+}
+.mia-portal-sub {
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid var(--mia-line);
+}
+.mia-portal-sub:hover {
+  border-color: var(--mia-beacon);
+  background: rgba(175, 80, 255, 0.08);
+}
+
+/* Dual-Lens Reality Switch — Flat Terminal Hairline */
+.mia-reality-box {
+  background: rgba(9, 9, 9, 0.94);
+  border: 1px solid var(--mia-line);
+  border-radius: 20px;
+  box-shadow: none;
+}
+.mia-lens-btn.active[data-lens="angel"] {
+  background: var(--mia-beacon);
+  color: #ffffff;
+}
+.mia-lens-btn.active[data-lens="devil"] {
+  background: #f7f9fa;
+  color: #090909;
+}
+.mia-reality-stage {
+  background: rgba(15, 15, 18, 0.92);
+  border: 1px solid rgba(175, 80, 255, 0.35);
+  border-radius: 14px;
+}
+.mia-reality-stage.is-devil {
+  border-color: rgba(247, 249, 250, 0.32);
+}
+.mia-reality-kicker {
+  color: var(--mia-beacon-soft);
+}
+.mia-reality-stage.is-devil .mia-reality-kicker {
+  color: #f7f9fa;
+}
+
+/* Verified Stack — Seamless Monochrome Hairline */
+.mia-stack-card {
+  background: rgba(9, 9, 9, 0.92) !important;
+  border: 1px solid var(--mia-line) !important;
+  border-radius: 14px !important;
+  box-shadow: none !important;
+}
+.mia-stack-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--mia-beacon) !important;
+  box-shadow: 0 0 28px rgba(175, 80, 255, 0.14) !important;
+}
+.mia-stack-badge {
+  background: rgba(175, 80, 255, 0.12) !important;
+  border: 1px solid rgba(175, 80, 255, 0.35) !important;
+  color: var(--mia-beacon-soft) !important;
+  border-radius: 6px !important;
+  font-size: 10px !important;
+}
+html[data-theme="porcelain"] .mia-stack-card {
+  background: #ffffff !important;
+  border-color: rgba(9, 9, 9, 0.11) !important;
+}
+html[data-theme="porcelain"] .mia-stack-badge {
+  color: #6d28d9 !important;
+}
