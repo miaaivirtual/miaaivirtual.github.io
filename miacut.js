@@ -303,12 +303,18 @@
     renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
   }
 
-  function pushUndo() {
-    S.undoStack.push(JSON.stringify({
-      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
+  function captureUndoState() {
+    return {
+      clips: S.clips.map(c => ({ ...c, kfs: c.kfs ? c.kfs.map(k => ({ ...k })) : undefined })),
+      cues: S.cues.map(c => ({ ...c })),
+      audioClips: S.audioClips.map(a => ({ ...a })),
       lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
-      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
-    }));
+      // Keep exact Z-order & live mediaEl/peaks references for ALL layers (video, audio, stickers, text, fx)!
+      layers: S.layers.map(l => ({ ...l, kfs: l.kfs ? l.kfs.map(k => ({ ...k })) : undefined }))
+    };
+  }
+  function pushUndo() {
+    S.undoStack.push(captureUndoState());
     if (S.undoStack.length > 40) S.undoStack.shift();
     S.redoStack = [];
     scheduleSave();
@@ -318,30 +324,19 @@
     S.cues = snap.cues || S.cues;
     if (Array.isArray(snap.audioClips)) S.audioClips = snap.audioClips;
     if (snap.lut !== undefined) { S.lut = snap.lut; S.bri = snap.bri; S.con = snap.con; S.sat = snap.sat; S.vig = snap.vig; S.capStyle = snap.capStyle; }
-    if (Array.isArray(snap.layers)) {
-      const mediaLayers = S.layers.filter(l => l.type !== 'text' && l.type !== 'fx');
-      S.layers = [...mediaLayers, ...snap.layers];
-    }
+    if (Array.isArray(snap.layers)) S.layers = snap.layers;
     S.selected = null; S.canvasSel = null;
     renderAllTimeline(); renderCueEditor(); syncLayerInspector(); drawFrame(S.curTime);
   }
   function doUndo() {
     if (!S.undoStack.length) return;
-    S.redoStack.push(JSON.stringify({
-      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
-      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
-      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
-    }));
-    applyUndoSnap(JSON.parse(S.undoStack.pop()));
+    S.redoStack.push(captureUndoState());
+    applyUndoSnap(S.undoStack.pop());
   }
   function doRedo() {
     if (!S.redoStack.length) return;
-    S.undoStack.push(JSON.stringify({
-      clips: S.clips, cues: S.cues, audioClips: S.audioClips,
-      lut: S.lut, bri: S.bri, con: S.con, sat: S.sat, vig: S.vig, capStyle: S.capStyle,
-      layers: S.layers.filter(l => l.type === 'text' || l.type === 'fx').map(l => ({ ...l, mediaEl: undefined }))
-    }));
-    applyUndoSnap(JSON.parse(S.redoStack.pop()));
+    S.undoStack.push(captureUndoState());
+    applyUndoSnap(S.redoStack.pop());
   }
 
   function setRatio(r) {
@@ -2848,8 +2843,9 @@
     pushUndo();
     capTotalShift = +(capTotalShift + delta).toFixed(2);
     S.cues.forEach(c => {
-      const dur = Math.max(0.2, c.end - c.start);
-      c.start = +Math.max(0, c.start + delta).toFixed(2);
+      if (c._baseStart === undefined) { c._baseStart = c.start; c._baseEnd = c.end; }
+      const dur = Math.max(0.2, c._baseEnd - c._baseStart);
+      c.start = +Math.max(0, c._baseStart + capTotalShift).toFixed(2);
       c.end = +(c.start + dur).toFixed(2);
     });
     const lb = document.getElementById('lblCapShift');
@@ -3123,6 +3119,11 @@
     b.onclick = () => {
       pushUndo();
       S.lut = tpl.lut; S.bri = tpl.bri; S.con = tpl.con; S.sat = tpl.sat; S.vig = tpl.vig; S.capStyle = tpl.cap;
+      // Sync Color UI sliders & active LUT chip!
+      const syncC = (id, lbl, val) => { const el = document.getElementById(id); if (el) el.value = val; const lb = document.getElementById(lbl); if (lb) lb.textContent = val + '%'; };
+      syncC('fxBri', 'lblBri', S.bri); syncC('fxCon', 'lblCon', S.con); syncC('fxSat', 'lblSat', S.sat); syncC('fxVig', 'lblVig', S.vig);
+      document.querySelectorAll('#lutGrid .mc-chip').forEach(x => x.classList.toggle('active', x.dataset.lut === S.lut));
+      document.querySelectorAll('#capStyles .mc-chip').forEach(x => x.classList.toggle('active', x.dataset.cs === S.capStyle));
       // Remove previous template FX layers & add real FX layers for this cinematic look!
       S.layers = S.layers.filter(l => !(l.type === 'fx' && l._fromTpl));
       const pEnd = Math.max(4, getProjectEnd());

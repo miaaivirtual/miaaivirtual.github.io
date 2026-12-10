@@ -285,8 +285,10 @@
     }
     .mc-cut-node.has-tr { background: var(--gold); color: #090909; }
     .mc-cut-node.drop-over { transform: translate(-50%, -50%) scale(1.55); border-color: #fff; background: #e04856; color: #fff; }
+    .mc-sub-seg span { padding-right: 22px; overflow: hidden; text-overflow: ellipsis; }
     .mc-sub-seg .mc-xbtn { opacity: 0; transition: opacity .12s; }
-    .mc-sub-seg:hover .mc-xbtn { opacity: 1; }
+    .mc-sub-seg:hover .mc-xbtn, .mc-sub-seg.selected .mc-xbtn { opacity: 1; }
+    @media (hover: none) { .mc-sub-seg .mc-xbtn { opacity: 1; } }
     #v1Track.tr-dragging .mc-cut-node {
       transform: translate(-50%, -25%) scale(1.45);
       background: var(--gold); color: #090909; border-color: #fff;
@@ -911,10 +913,10 @@
   </div>
 
   <!-- INSTANT TEXT LAYER POPUP EDITOR (Double-click text on canvas/timeline or click + Text / ✏️) -->
-  <div class="mc-modal-bg" id="textEditModal" role="dialog" aria-modal="true">
+  <div class="mc-modal-bg" id="textEditModal" role="dialog" aria-modal="true" aria-labelledby="teTitle">
     <div class="mc-modal" style="width:min(460px,94vw);text-align:left;">
       <div class="mc-sec-title" style="margin-bottom:6px;text-align:center;">EDIT TEXT LAYER · MIACUT PRO</div>
-      <h3 style="font-size:19px;margin-bottom:12px;text-align:center;">Write Your Text</h3>
+      <h3 id="teTitle" style="font-size:19px;margin-bottom:12px;text-align:center;">Write Your Text</h3>
       <div class="mc-field">
         <label><span>Text Content (Enter for new line)</span></label>
         <textarea class="mc-inp" id="teInput" rows="3" placeholder="Type your title, callout, or caption..." style="resize:vertical;font-size:15px;font-weight:700;"></textarea>
@@ -936,13 +938,13 @@
   </div>
 
   <!-- PRO NLE 3-STAGE EXPORT DIALOG (SETTINGS + FOLDER PICKER -> LOCKED RENDER -> SAVE AS / MOBILE SHARE) -->
-  <div class="mc-modal-bg" id="exportModal" role="dialog" aria-modal="true">
+  <div class="mc-modal-bg" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="expSetupTitle">
     <div class="mc-modal" style="width:min(480px,94vw);text-align:left;">
       <div class="mc-sec-title" style="margin-bottom:6px;text-align:center;">MIACUT DELIVER ENGINE · ZERO WATERMARK</div>
 
       <!-- STAGE 1: EXPORT SETTINGS (CapCut / Premiere / DaVinci Deliver) -->
       <div id="expSetup">
-        <h3 style="font-size:20px;margin-bottom:12px;text-align:center;">Export Video Settings</h3>
+        <h3 id="expSetupTitle" style="font-size:20px;margin-bottom:12px;text-align:center;">Export Video Settings</h3>
         <div class="mc-field">
           <label><span>File Name</span></label>
           <input class="mc-inp" id="expFileName" value="MIACUT_Project" />
@@ -1009,6 +1011,6 @@
   <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
   <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
 
-  <script src="miacut.js?v=20261210v25"></script>
+  <script src="miacut.js?v=20261210v26"></script>
 </body>
 </html>
