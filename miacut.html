@@ -260,6 +260,7 @@
       color: #fff; font-size: 12px; min-width: 170px; flex: 1;
     }
     .mc-lseg {
+      box-sizing: border-box;
       position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
       font-size: 10px; color: #fff; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
       display: flex; align-items: center; cursor: grab;
@@ -269,6 +270,7 @@
     .mc-lseg.t-audio { background: rgba(74,222,128,.24); border: 1.5px solid rgba(74,222,128,.7); }
     .mc-lseg.t-fx { background: linear-gradient(90deg, rgba(124,58,237,.65), rgba(99,102,241,.55)); border: 1.5px solid #38bdf8; }
     .mc-vclip {
+      box-sizing: border-box;
       position: absolute; top: 2px; bottom: 2px; border-radius: 6px;
       background: linear-gradient(90deg, rgba(232,201,126,.28), rgba(232,201,126,.14));
       border: 1.5px solid rgba(232,201,126,.55); display: flex; align-items: center;
@@ -302,9 +304,10 @@
     .mc-tr-card:hover { border-color: var(--gold); color: var(--gold); background: rgba(232,201,126,.08); }
     .mc-tr-card:active { cursor: grabbing; }
     .mc-sub-seg {
+      box-sizing: border-box;
       position: absolute; top: 3px; bottom: 3px; border-radius: 5px;
       background: rgba(224,72,86,.34); border: 1.5px solid rgba(224,72,86,.72);
-      font-size: 10px; color: #fff; padding: 0 10px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+      font-size: 10px; color: #fff; padding: 0 6px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
       display: flex; align-items: center; cursor: grab;
     }
     .mc-sub-seg.selected { border-color: #fff; background: rgba(224,72,86,.52); }
@@ -1027,6 +1030,6 @@
   <!-- PRO RIGHT-CLICK CONTEXT MENU FOR TIMELINE CLIPS & LAYERS -->
   <div class="mc-ctx" id="mcCtxMenu" role="menu"></div>
 
-  <script src="miacut.js?v=20261210v30"></script>
+  <script src="miacut.js?v=20261210v31"></script>
 </body>
 </html>
