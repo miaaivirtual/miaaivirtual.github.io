@@ -1,62 +1,96 @@
 {
-  "updated_utc": "2026-12-09T14:50:00Z",
+  "updated_utc": "2026-12-10T09:22:14Z",
   "overall_sentiment": {
-    "score": 68,
+    "score": 66,
     "label": "Constructive · High Disruption",
-    "summary": "Strong infrastructure & creator-tool demand offset by tighter platform monetization rules on generic AI content."
+    "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
-    { "name": "AI Models & Agents", "score": 82, "trend": "+6%", "stance": "bullish" },
-    { "name": "Creator Economy & Monetization", "score": 54, "trend": "-4%", "stance": "watch" },
-    { "name": "GPU & AI Infrastructure", "score": 79, "trend": "+3%", "stance": "bullish" },
-    { "name": "Copyright & AI Regulation", "score": 41, "trend": "-8%", "stance": "risk" },
-    { "name": "Cybersecurity & Scam Defense", "score": 76, "trend": "+9%", "stance": "bullish" }
+    {
+      "name": "AI Models & Agents",
+      "score": 78,
+      "trend": "+2%",
+      "stance": "bullish"
+    },
+    {
+      "name": "Creator Economy & Monetization",
+      "score": 56,
+      "trend": "+2%",
+      "stance": "watch"
+    },
+    {
+      "name": "GPU & AI Infrastructure",
+      "score": 76,
+      "trend": "+2%",
+      "stance": "bullish"
+    },
+    {
+      "name": "Copyright & AI Regulation",
+      "score": 44,
+      "trend": "+2%",
+      "stance": "risk"
+    },
+    {
+      "name": "Cybersecurity & Scam Defense",
+      "score": 74,
+      "trend": "+2%",
+      "stance": "bullish"
+    }
   ],
   "events": [
     {
-      "date": "2026-12-09",
-      "sector": "Creator Economy & Monetization",
-      "stance": "risk",
-      "impact": "High",
-      "title": "YouTube Tightens Music Royalty Payouts on Mass-Produced AI Tracks",
-      "summary": "Distributors confirm stricter monetization filtering for purely automated AI music catalogs on YouTube Art Tracks, shifting revenue advantage toward owned channels, original storytelling, and long-form watch time.",
-      "takeaway": "Creators who pair music or AI visuals with owned YouTube channels, narrative episodes, and website traffic protect margins."
-    },
-    {
-      "date": "2026-12-09",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "Voice-Clone & Deepfake Impersonation Alerts Surge Across Messaging Apps",
-      "summary": "Consumer protection agencies report a sharp rise in 3-second voice-clone scams targeting families and small businesses, driving record search demand for verification checklists and browser-side scam scanners.",
-      "takeaway": "Family code-words, callback verification, and URL/message risk tools remain the fastest-growing consumer defense category."
-    },
-    {
-      "date": "2026-12-08",
+      "date": "2026-12-10",
       "sector": "AI Models & Agents",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "Lightweight Multimodal & Local Inference Models Slash Creator API Costs",
-      "summary": "Flash-tier multimodal models and quantized local video/audio pipelines continue pushing per-minute production costs downward, enabling solo creators to ship broadcast-grade formats without enterprise budgets.",
-      "takeaway": "Workflow orchestration and packaging quality—not raw compute spend—now separate winning media brands."
-    },
-    {
-      "date": "2026-12-08",
-      "sector": "Copyright & AI Regulation",
       "stance": "watch",
-      "impact": "Medium",
-      "title": "Social Platforms Expand Mandatory AI Disclosure & Link-Limit Paywalls",
-      "summary": "Major social feeds are tightening external link limits on unpaid business pages while prioritizing native watch-time, carousels, and high-retention short-form formats.",
-      "takeaway": "Keep social captions link-free where penalized; route high-intent traffic via bio hubs, search-indexed tools, and email."
+      "impact": "High",
+      "title": "How much water and electricity does AI use?",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-07",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Edge & Desktop GPU Optimization Unlocks Real-Time Lip-Sync and Live Avatars",
-      "summary": "Improved FP8 quantization and frame-cached lip-sync engines allow 16 GB consumer GPUs to drive real-time interactive broadcasts without cloud GPU bottlenecks.",
-      "takeaway": "Live interactive programming is becoming viable for independent studios as a daily retention anchor."
+      "date": "2026-12-10",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "The agentic AI paradox: Control isn't a brake, it's an accelerator",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-10",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Why We Will Not Publish AI Writing",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-10",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "AI attacks targeted at least 17 US states’ unemployment systems",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-10",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Australia calls for global response to wave of AI",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-10",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Chinese AI models lose ground as U.S. rivals dominate on performance, overcome cost gap",
+      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     }
   ]
 }
