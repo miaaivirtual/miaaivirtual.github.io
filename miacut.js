@@ -1676,45 +1676,52 @@
     if (S.v1OnTop) drawBaseV1();
     if (!S.t1Hidden && S.t1OnTop) drawKineticCaption(t);
 
-    // TIMELINE FX ADJUSTMENT LAYERS (Affect full video ONLY while playhead is inside the FX block!)
+    // TIMELINE FX ADJUSTMENT LAYERS (60fps GPU-safe via offscreen buffer — zero getImageData freeze!)
+    const fxOff = drawFrame._fxOff || (drawFrame._fxOff = document.createElement('canvas'));
     S.layers.forEach(l => {
       if (l.type !== 'fx' || l.hidden || t < l.start || t > l.end) return;
       const p = Math.max(0, Math.min(1, (t - l.start) / Math.max(0.05, l.end - l.start)));
       const fx = l.fxId;
       ctx.save();
-      if (fx === 'dip_from_black') {
-        ctx.fillStyle = `rgba(0,0,0,${(1 - p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
-      } else if (fx === 'dip_to_black') {
-        ctx.fillStyle = `rgba(0,0,0,${p.toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
-      } else if (fx === 'flash_w') {
-        ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
-      } else if (fx === 'shake') {
-        const snap = ctx.getImageData(0, 0, S.w, S.h);
-        const sx = Math.round(Math.sin(t * 42) * 14), sy = Math.round(Math.cos(t * 35) * 11);
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, S.h);
-        ctx.putImageData(snap, sx, sy);
-      } else if (fx === 'blur') {
-        ctx.filter = 'blur(8px)'; ctx.drawImage(canvas, 0, 0); ctx.filter = 'none';
-      } else if (fx === 'rgbSplit') {
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = 'rgba(224,72,86,0.18)'; ctx.fillRect(-8, 0, S.w, S.h);
-        ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(8, 0, S.w, S.h);
-      } else if (fx === 'scanlines') {
-        ctx.fillStyle = 'rgba(0,0,0,0.32)';
-        for (let y = 0; y < S.h; y += 5) ctx.fillRect(0, y, S.w, 2);
-      } else if (fx === 'grain') {
-        ctx.fillStyle = 'rgba(255,255,255,0.09)';
-        for (let i = 0; i < 240; i++) ctx.fillRect(Math.random() * S.w, Math.random() * S.h, 2, 2);
-      } else if (fx === 'glow') {
-        ctx.globalCompositeOperation = 'screen';
-        ctx.fillStyle = 'rgba(232,201,126,0.16)'; ctx.fillRect(0, 0, S.w, S.h);
-      } else if (fx === 'letterbox') {
-        const barH = Math.round(S.h * 0.11);
-        ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, barH); ctx.fillRect(0, S.h - barH, S.w, barH);
-      } else if (fx === 'invert') {
-        ctx.globalCompositeOperation = 'difference';
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, S.w, S.h);
-      }
+      try {
+        if (fx === 'dip_from_black') {
+          ctx.fillStyle = `rgba(0,0,0,${(1 - p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+        } else if (fx === 'dip_to_black') {
+          ctx.fillStyle = `rgba(0,0,0,${p.toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+        } else if (fx === 'flash_w') {
+          ctx.fillStyle = `rgba(255,255,255,${Math.sin(Math.PI * p).toFixed(3)})`; ctx.fillRect(0, 0, S.w, S.h);
+        } else if (fx === 'shake') {
+          if (fxOff.width !== S.w || fxOff.height !== S.h) { fxOff.width = S.w; fxOff.height = S.h; }
+          fxOff.getContext('2d').drawImage(canvas, 0, 0);
+          const sx = Math.sin(t * 38) * 14, sy = Math.cos(t * 31) * 11;
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, S.h);
+          ctx.translate(S.w / 2 + sx, S.h / 2 + sy); ctx.scale(1.05, 1.05);
+          ctx.drawImage(fxOff, -S.w / 2, -S.h / 2);
+        } else if (fx === 'blur') {
+          if (fxOff.width !== S.w || fxOff.height !== S.h) { fxOff.width = S.w; fxOff.height = S.h; }
+          fxOff.getContext('2d').drawImage(canvas, 0, 0);
+          ctx.filter = 'blur(8px)'; ctx.drawImage(fxOff, 0, 0); ctx.filter = 'none';
+        } else if (fx === 'rgbSplit') {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.fillStyle = 'rgba(224,72,86,0.18)'; ctx.fillRect(-8, 0, S.w, S.h);
+          ctx.fillStyle = 'rgba(56,189,248,0.18)'; ctx.fillRect(8, 0, S.w, S.h);
+        } else if (fx === 'scanlines') {
+          ctx.fillStyle = 'rgba(0,0,0,0.32)';
+          for (let y = 0; y < S.h; y += 5) ctx.fillRect(0, y, S.w, 2);
+        } else if (fx === 'grain') {
+          ctx.fillStyle = 'rgba(255,255,255,0.09)';
+          for (let i = 0; i < 200; i++) ctx.fillRect(Math.random() * S.w, Math.random() * S.h, 2, 2);
+        } else if (fx === 'glow') {
+          ctx.globalCompositeOperation = 'screen';
+          ctx.fillStyle = 'rgba(232,201,126,0.16)'; ctx.fillRect(0, 0, S.w, S.h);
+        } else if (fx === 'letterbox') {
+          const barH = Math.round(S.h * 0.11);
+          ctx.fillStyle = '#000'; ctx.fillRect(0, 0, S.w, barH); ctx.fillRect(0, S.h - barH, S.w, barH);
+        } else if (fx === 'invert') {
+          ctx.globalCompositeOperation = 'difference';
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, S.w, S.h);
+        }
+      } catch (e) {}
       ctx.restore();
     });
 
@@ -1913,7 +1920,7 @@
         if (avg > S.wavePeaks[bi]) { S.wavePeaks[bi] = avg; drawTimelineWave(); }
       }
       updateTimeUI();
-      drawFrame(S.curTime);
+      try { drawFrame(S.curTime); } catch (e) {}
     }
     requestAnimationFrame(loop);
   }
