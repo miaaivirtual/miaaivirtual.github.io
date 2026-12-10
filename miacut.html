@@ -784,13 +784,23 @@
           <div class="mc-playhead" id="mcPlayhead"></div>
           <div id="extraVisualTracks" style="display:flex;flex-direction:column;gap:6px;"></div>
           <div class="mc-track" id="t1Track">
-            <span class="mc-track-lbl">T1</span>
+            <span class="mc-track-lbl" id="t1Header" title="Captions Track · 👁 Hide/Show · ▲/▼ Front/Back">
+              <button type="button" class="mc-layer-mv" id="t1Eye" title="Hide / Show T1 Captions">👁</button>
+              <span style="font-weight:700;color:#e4e6ea;">T1</span>
+              <button type="button" class="mc-layer-mv" id="t1Up" title="Keep T1 Captions in Front">▲</button>
+              <button type="button" class="mc-layer-mv" id="t1Down" title="Send T1 Behind Overlays">▼</button>
+            </span>
           </div>
           <div class="mc-track" id="v1Track">
-            <span class="mc-track-lbl">V1</span>
+            <span class="mc-track-lbl" id="v1Header" title="Main Video Track · 👁 Hide/Show · ▲/▼ Front/Back">
+              <button type="button" class="mc-layer-mv" id="v1Eye" title="Hide / Show V1 Video">👁</button>
+              <span style="font-weight:700;color:var(--gold);">V1</span>
+              <button type="button" class="mc-layer-mv" id="v1Up" title="Bring V1 Above Overlays">▲</button>
+              <button type="button" class="mc-layer-mv" id="v1Down" title="Send V1 to Base Layer">▼</button>
+            </span>
           </div>
           <div class="mc-track" id="a1Track">
-            <span class="mc-track-lbl" id="a1MuteBtn" title="Click to Mute / Unmute Audio" style="cursor:pointer;">🔊 A1</span>
+            <span class="mc-track-lbl" id="a1MuteBtn" title="Click to Mute / Unmute Audio A1" style="cursor:pointer;">🔊 <span style="font-weight:700;color:#4ade80;">A1</span></span>
             <canvas id="mcWaveCanvas" width="1200" height="32"></canvas>
             <span class="mc-a1-badge" id="a1Badge">DEMO WAVE</span>
           </div>
@@ -896,6 +906,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210y"></script>
+  <script src="miacut.js?v=20261210z"></script>
 </body>
 </html>
