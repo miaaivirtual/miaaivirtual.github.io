@@ -368,8 +368,9 @@
           Every pack includes 6 animated 60fps HTML5 scenes, custom themed corner ornaments (holly &amp; snowflakes, sakura blossoms, gothic filigree, cat ears, tactical sights), 2 transparent PNG webcam frames, 6 Twitch/Kick panels &amp; 4 WAV alert SFX.
         </p>
         <div class="v3-actions" style="margin-top:18px;">
-          <a class="v3-btn v3-btn-primary" href="#live-sim" data-ov-i18n="ctaDemo">▶ Test All 25 Live Now</a>
-          <a class="v3-btn v3-btn-ghost" href="#bundles" data-ov-i18n="ctaBundles">Buy 1, Get 3 Bundles (€7–€8) &darr;</a>
+          <a class="v3-btn v3-btn-primary" href="#live-sim" data-ov-i18n="ctaDemo">▶ Test All 75 Live Now</a>
+          <a class="v3-btn v3-btn-ghost" href="#top-games-50" data-ov-i18n="ctaGames">🎮 50 Top Games Pro (€5–€10)</a>
+          <a class="v3-btn v3-btn-ghost" href="#free-starter" data-ov-i18n="ctaFree">4 Free Packs (€0)</a>
           <a class="v3-btn v3-btn-ghost" href="#obs-setup" data-ov-i18n="ctaSetup">How to Install in OBS (2 min)</a>
         </div>
       </div>
@@ -565,6 +566,35 @@
       <div class="ov-grid" id="ov-grid"></div>
     </section>
 
+    <!-- 3B. NEW: 50 TOP GAMES PRO EDITION (€5–€10) + 5 GAMING BUNDLES -->
+    <section class="v3-sec" id="top-games-50" style="margin-top:52px;padding-top:36px;border-top:1px solid rgba(247,249,250,0.14);">
+      <div class="v3-sec-head">
+        <div>
+          <div class="v3-kicker" data-ov-i18n="g50Kicker">🎮 50 TOP STREAMED GAMES PRO EDITION · €5 TO €10 · CHARACTERS, WEAPONS &amp; DINOS</div>
+          <h2 class="v3-h2" data-ov-i18n="g50Title">50 Top Games Pro Overlays (GTA 6, ARK, Aniimo, Elden Ring &amp; More)</h2>
+        </div>
+      </div>
+
+      <!-- 5 Gaming "Buy 1, Get 3" Bundles (€9–€10) -->
+      <div class="ov-bundles" id="g50-bundles" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:28px;"></div>
+
+      <!-- Search + Genre Filter Bar -->
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <input type="search" id="g50-search" placeholder="Search 50 games (GTA 6, ARK, Aniimo, Valorant, DOOM, Elden Ring...)" style="flex:1;min-width:260px;padding:11px 16px;border-radius:10px;border:1px solid rgba(247,249,250,0.22);background:#090909;color:#f7f9fa;font-size:14px;" />
+        <div class="v3-pills" id="g50-filters" style="margin:0;">
+          <button class="v3-pill active" data-gcat="all">All 50</button>
+          <button class="v3-pill" data-gcat="openworld">Open World &amp; Survival</button>
+          <button class="v3-pill" data-gcat="fps">FPS &amp; Shooters</button>
+          <button class="v3-pill" data-gcat="rpg">RPG &amp; Fantasy</button>
+          <button class="v3-pill" data-gcat="anime">Anime &amp; Creature</button>
+          <button class="v3-pill" data-gcat="horror">Horror &amp; Co-Op</button>
+          <button class="v3-pill" data-gcat="racing">Racing &amp; Sports</button>
+        </div>
+      </div>
+
+      <div class="ov-grid" id="g50-grid"></div>
+    </section>
+
     <!-- 4. CRYSTAL-CLEAR 4-STEP OBS / STREAMLABS INSTALLATION GUIDE -->
     <section class="v3-sec" id="obs-setup" style="margin-top:48px;">
       <div class="v3-sec-head">
@@ -683,7 +713,7 @@
         const pad = String(curOv.num).padStart(2, '0');
         stage.style.setProperty('--sim-c1', curOv.c1);
         stage.style.setProperty('--sim-c2', curOv.c2);
-        bgImg.src = `assets/overlays/bg_${pad}.jpg`;
+        bgImg.src = curOv.bgPath || `assets/overlays/bg_${pad}.jpg`;
         activeName.textContent = `${pad} · ${curOv.name} (€${curOv.price})`;
         camTag.textContent = `● LIVE · ${curOv.name.toUpperCase()}`;
         const svg = ornSVG(curOv.orn, curOv.c1, curOv.c2);
@@ -803,13 +833,89 @@
         });
       });
 
+      /* Load & Render 50 Top Games Pro Collection */
+      let G50_DATA = [], G50_CAT = 'all', G50_Q = '';
+      const g50Grid = document.getElementById('g50-grid');
+      const g50Bundles = document.getElementById('g50-bundles');
+      const g50Search = document.getElementById('g50-search');
+
+      function renderG50() {
+        if (!g50Grid || !G50_DATA.length) return;
+        const lang = getLang();
+        const q = G50_Q.toLowerCase().trim();
+        const items = G50_DATA.filter(g => {
+          if (G50_CAT !== 'all' && g.cat !== G50_CAT) return false;
+          if (q && !(g.name + ' ' + g.label).toLowerCase().includes(q)) return false;
+          return true;
+        });
+        g50Grid.innerHTML = items.map(g => {
+          const pad = String(g.num).padStart(2, '0');
+          const buyLbl = lang === 'pt' ? `Comprar €${g.price} →` : `Get Pro €${g.price} →`;
+          return `<article class="ov-card">
+            <div class="ov-card-img" data-gpreview="${g.num}">
+              <img src="assets/overlays_gaming/ov_${pad}.jpg" alt="${g.name}" loading="lazy" />
+            </div>
+            <div class="ov-card-body">
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:${g.c1};">${g.label}</div>
+              <h3>${g.name}</h3>
+              <p>${lang === 'pt' ? 'Pack Pro 60fps: 6 cenas HTML5, moldura webcam PNG decorada, 6 painéis e 4 alertas WAV.' : 'Pro 60fps Pack: 6 animated HTML5 OBS scenes, decorated PNG webcam frame, 6 panels &amp; 4 WAV SFX.'}</p>
+              <div class="ov-card-actions">
+                <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;padding:9px 10px;font-size:12.5px;" data-gpreview="${g.num}">▶ Live Demo</button>
+                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">${buyLbl}</a>
+              </div>
+            </div>
+          </article>`;
+        }).join('');
+        g50Grid.querySelectorAll('[data-gpreview]').forEach(el => {
+          el.addEventListener('click', () => {
+            const num = Number(el.dataset.gpreview);
+            const g = G50_DATA.find(x => x.num === num);
+            if (!g) return;
+            const pad = String(g.num).padStart(2, '0');
+            curOv = { ...g, bgPath: `assets/overlays_gaming/bg_${pad}.jpg` };
+            applyDemo();
+            document.getElementById('live-sim').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        });
+      }
+
+      fetch('data/overlays-gaming-50.json?v=20261210g')
+        .then(r => r.json())
+        .then(d => {
+          G50_DATA = d.games || [];
+          if (g50Bundles && d.bundles) {
+            g50Bundles.innerHTML = d.bundles.map(b => `<article class="ov-bundle-card is-season">
+              <div>
+                <span class="ov-bundle-pill">BUY 1, GET 3 GAMING · €${b.price}</span>
+                <h3 style="margin:10px 0 6px;font-size:15.5px;">${b.name.split('(')[0].trim()}</h3>
+                <p style="margin:0;font-size:12.5px;color:#8a8b8e;line-height:1.45;">${(b.name.match(/\(([^)]+)\)/) || ['','4 Pro Packs'])[1]}. <s style="opacity:.6">€${b.compare}</s> &rarr; <b style="color:#e8c97e;">€${b.price}</b></p>
+              </div>
+              <a class="v3-btn v3-btn-primary" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">Get 4-Pack (€${b.price}) &rarr;</a>
+            </article>`).join('');
+          }
+          renderG50();
+        })
+        .catch(() => {});
+
+      if (g50Search) g50Search.addEventListener('input', () => { G50_Q = g50Search.value; renderG50(); });
+      document.querySelectorAll('#g50-filters button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          G50_CAT = btn.dataset.gcat;
+          document.querySelectorAll('#g50-filters button').forEach(b => b.classList.toggle('active', b === btn));
+          renderG50();
+        });
+      });
+
       const PT_UI = {
-        kicker: '25 PACKS OBS 60FPS DECORADOS · €1 A €8 · BUNDLES COMPRA 1 LEVA 3',
+        kicker: '75 PACKS OBS 60FPS DECORADOS (25 ESTÚDIO + 50 TOP JOGOS) · BUNDLES COMPRA 1 LEVA 3',
         h1: 'Overlays <em>OBS &amp; Twitch</em> de Estúdio',
-        sub: 'Cada pack inclui 6 cenas HTML5 animadas a 60fps, ornamentos temáticos reais nos cantos (azevinho e flocos de Natal, flores de sakura, filigrana gótica, orelhas kawaii, miras táticas), 2 molduras PNG transparentes, 6 painéis Twitch/Kick e 4 alertas WAV.',
-        ctaDemo: '▶ Testar os 25 ao Vivo',
-        ctaBundles: 'Bundles Compra 1, Leva 3 (€7–€8) ↓',
+        sub: '4 packs grátis de entrada (€0), 25 temas decorados + 5 Seasons (€1–€6) e 50 Packs Pro dedicados aos maiores jogos de 2026 (GTA 6, ARK, Aniimo, Valorant, Elden Ring, DOOM &amp; mais) a €5–€10.',
+        ctaDemo: '▶ Testar os 75 ao Vivo',
+        ctaGames: '🎮 50 Top Jogos Pro (€5–€10)',
+        ctaFree: '4 Packs Grátis (€0)',
         ctaSetup: 'Como Instalar no OBS (2 min)',
+        g50Kicker: '🎮 EDIÇÃO PRO 50 TOP JOGOS 2026 · €5 A €10 · PERSONAGENS, ARMAS &amp; DINOSSAUROS',
+        g50Title: '50 Overlays Pro dos Maiores Jogos (GTA 6, ARK, Aniimo, Elden Ring &amp; Mais)',
         scHud: 'HUD In-Game', scStart: 'A Começar', scChat: 'Just Chatting', btnAlert: '🔔 Testar Alerta + Som',
         freeKicker: 'COFRE COMUNITÁRIO 100% GRÁTIS · DOWNLOAD €0',
         freeTitle: '4 Overlays Grátis de Entrada (+ Bundle Grátis dos 4)',
@@ -840,6 +946,7 @@
           });
         }
         renderGrid();
+        renderG50();
       }
       window.addEventListener('click', e => {
         if (e.target && e.target.closest && e.target.closest('.v3-lang-btn')) setTimeout(syncOvLang, 40);
