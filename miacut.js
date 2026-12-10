@@ -247,12 +247,15 @@
     S.wavePeaks = null; S.waveState = 'empty'; S.pipCutout = null; S.cutResultCanvas = null;
     S.lut = 'none'; S.bri = 100; S.con = 100; S.sat = 100; S.vig = 0; S.zoom = 100;
     S.topText = ''; S.handle = ''; S.cutTrans = 'none'; S.motionFx = 'none';
+    S.waveBar = false; S.progBar = false; S.canvasSel = null;
     Object.keys(S.vfx).forEach(k => S.vfx[k] = false);
     document.getElementById('ovTopText').value = '';
     document.getElementById('ovHandle').value = '';
+    const wb = document.getElementById('chkWaveBar'); if (wb) wb.checked = false;
+    const pb = document.getElementById('chkProgBar'); if (pb) pb.checked = false;
     document.getElementById('musicName').textContent = 'No music track loaded';
     document.getElementById('tlInfo').textContent = '🆕 Clean project ready — drag & drop any video, audio, or image!';
-    localStorage.setItem(LS_KEY, JSON.stringify({ mode: 'empty', ratio: S.ratio, clips: [], cues: [], stickers: [], vfx: S.vfx }));
+    localStorage.setItem(LS_KEY, JSON.stringify({ mode: 'empty', ratio: S.ratio, clips: [], cues: [], stickers: [], vfx: S.vfx, waveBar: false, progBar: false }));
     await idbClear();
     renderCueEditor(); renderAllTimeline(); drawTimelineWave(); drawFrame(0);
   }
