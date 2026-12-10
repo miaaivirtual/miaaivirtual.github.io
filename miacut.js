@@ -652,20 +652,19 @@
   }
 
   function syncLayerInspector() {
+    const app = document.querySelector('.mc-app');
     const bar = document.getElementById('layerInspector');
-    const empty = document.getElementById('liEmpty');
     if (!bar) return;
     const isLayer = (S.selected && S.selected.type === 'layer') || (S.canvasSel && S.canvasSel.kind === 'layer');
     const idx = S.selected && S.selected.type === 'layer' ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
     const l = idx >= 0 ? S.layers[idx] : null;
     if (!isLayer || !l) {
       bar.style.display = 'none';
-      if (empty) empty.style.display = '';
-      const tag = document.getElementById('liTag'); if (tag) tag.textContent = 'INSPECTOR';
+      if (app) app.classList.remove('insp-open');
       return;
     }
     bar.style.display = 'block';
-    if (empty) empty.style.display = 'none';
+    if (app) app.classList.add('insp-open');
     document.getElementById('liTag').textContent = `${l.type.toUpperCase()} LAYER #${idx + 1}`;
     const tWrap = document.getElementById('liTextWrap');
     const cWrap = document.getElementById('liColorWrap');
@@ -2368,6 +2367,11 @@
   document.getElementById('liFlipH').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].flipH = !S.layers[i].flipH; syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liResetTf').onclick = () => { const i = getCurLayerIdx(); if (i < 0) return; Object.assign(S.layers[i], { x: 0.5, y: 0.5, scale: 1, rot: 0, alpha: 1, flipH: false, blend: 'source-over' }); syncLayerInspector(); drawFrame(S.curTime); scheduleSave(); };
   document.getElementById('liBlend').onchange = e => { const i = getCurLayerIdx(); if (i < 0) return; S.layers[i].blend = e.target.value; drawFrame(S.curTime); scheduleSave(); };
+  const btnCloseInsp = document.getElementById('btnCloseInsp');
+  if (btnCloseInsp) btnCloseInsp.onclick = () => {
+    S.selected = null; S.canvasSel = null;
+    syncLayerInspector(); renderAllTimeline(); drawFrame(S.curTime);
+  };
   document.getElementById('liKf').onclick = () => {
     const i = getCurLayerIdx(); if (i < 0) return;
     const l = S.layers[i];

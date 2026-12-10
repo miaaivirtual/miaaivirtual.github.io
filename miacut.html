@@ -60,20 +60,25 @@
     .mc-btn.primary:hover { filter: brightness(1.07); }
     .mc-btn.danger { background: rgba(224,72,86,.15); border-color: rgba(224,72,86,.45); color: #fda4af; }
 
-    /* Main 4-Quadrant Pro NLE Grid */
+    /* Main Pro NLE Grid (Right Inspector auto-collapses to 0px when nothing is selected!) */
     .mc-app {
       display: grid;
-      grid-template-columns: 64px 300px minmax(0, 1fr) 264px;
+      grid-template-columns: 64px 300px minmax(0, 1fr) 0px;
       grid-template-rows: minmax(340px, calc(100vh - 340px)) 284px;
       height: calc(100vh - 56px);
       min-height: 640px;
+      transition: grid-template-columns .18s ease;
     }
+    .mc-app.insp-open { grid-template-columns: 64px 300px minmax(0, 1fr) 264px; }
     @media (max-width: 1120px) {
-      .mc-app { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; height: auto; }
+      .mc-app, .mc-app.insp-open { grid-template-columns: 1fr; grid-template-rows: auto auto auto auto auto; height: auto; }
     }
     .mc-inspector {
-      background: var(--panel); border-left: 1px solid var(--border);
-      overflow-y: auto; padding: 14px; grid-column: 4; grid-row: 1;
+      background: var(--panel); border-left: 0; overflow: hidden; padding: 0;
+      grid-column: 4; grid-row: 1; opacity: 0; pointer-events: none; transition: opacity .15s ease;
+    }
+    .mc-app.insp-open .mc-inspector {
+      border-left: 1px solid var(--border); overflow-y: auto; padding: 14px; opacity: 1; pointer-events: auto;
     }
     @media (max-width: 1120px) { .mc-inspector { grid-column: auto; grid-row: auto; border-left: 0; border-top: 1px solid var(--border); } }
     .mc-timeline { grid-column: 2 / 5; }
@@ -679,30 +684,11 @@
       </div>
     </main>
 
-    <!-- Right Contextual Pro Inspector (CapCut / Premiere / DaVinci Style) -->
+    <!-- Right Contextual Pro Inspector (Auto-Collapses when idle — Zero wasted space!) -->
     <aside class="mc-inspector" id="mcRightInspector" aria-label="Layer &amp; Clip Inspector">
       <div class="mc-sec-title" style="display:flex;justify-content:space-between;align-items:center;">
         <span id="liTag">INSPECTOR</span>
-        <span style="font-size:9px;color:var(--gold);">MIACUT PRO</span>
-      </div>
-
-      <div id="liEmpty" style="font-size:11.5px;color:var(--muted);line-height:1.55;">
-        <div class="mc-card" style="margin-bottom:10px;">
-          <strong style="color:#fff;font-size:12px;display:block;margin-bottom:4px;">Select Any Layer or Clip</strong>
-          Click an image, video overlay, or text on the monitor or timeline to adjust <strong>Transform, Rotation, Flip, Blend Mode &amp; Keyframes</strong>.
-        </div>
-        <div class="mc-card" style="margin-bottom:0;">
-          <strong style="color:var(--gold);font-size:11px;display:block;margin-bottom:6px;">PRO SHORTCUTS</strong>
-          <div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;display:grid;gap:4px;color:#cfd2d7;">
-            <span><b>Drag Bin → Timeline</b> Drop at cursor</span>
-            <span><b>Drag Clip Up/Down</b> Switch Layer</span>
-            <span><b>S / B / C</b> Split at Playhead</span>
-            <span><b>Q / W</b> Ripple Trim Left / Right</span>
-            <span><b>N</b> Toggle Magnetic Snap</span>
-            <span><b>J / K / L</b> Rewind / Pause / Play</span>
-            <span><b>, / .</b> Step ±1 Frame</span>
-          </div>
-        </div>
+        <button type="button" class="mc-tbtn" id="btnCloseInsp" title="Collapse Inspector" style="padding:2px 7px;font-size:11px;">✕</button>
       </div>
 
       <div id="layerInspector" style="display:none;">
@@ -912,6 +898,6 @@
     </div>
   </div>
 
-  <script src="miacut.js?v=20261210x"></script>
+  <script src="miacut.js?v=20261210y"></script>
 </body>
 </html>
