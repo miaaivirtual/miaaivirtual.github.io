@@ -379,7 +379,18 @@
   async function extractRealWaveform(fileOrUrl) {
     S.wavePeaks = null;
     S.waveState = 'loading';
-    renderMediaBin();
+    // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
   drawTimelineWave();
     try {
       const ab = (fileOrUrl instanceof Blob) ? await fileOrUrl.arrayBuffer() : await (await fetch(fileOrUrl)).arrayBuffer();
@@ -407,12 +418,34 @@
       S.wavePeaks = peaks;
       S.waveState = 'real';
       try { actx.close(); } catch (e) {}
-      renderMediaBin();
+      // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
   drawTimelineWave();
     } catch (e) {
       S.wavePeaks = new Float32Array(240);
       S.waveState = 'live';
-      renderMediaBin();
+      // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
   drawTimelineWave();
     }
   }
@@ -604,6 +637,7 @@
     cInp.parentElement.style.display = l.type === 'text' ? 'flex' : 'none';
     if (l.type === 'text') { tInp.value = l.text || ''; cInp.value = l.color || '#ffffff'; }
     document.getElementById('liScale').value = l.scale || 1;
+    const lr = document.getElementById('liRot'); if (lr) lr.value = l.rot || 0;
     document.getElementById('liAlpha').value = l.alpha !== undefined ? l.alpha : 1;
   }
 
@@ -619,19 +653,22 @@
   }
 
   function renderExtraLayers() {
-    const box = document.getElementById('extraTracks');
-    if (!box) return;
-    box.innerHTML = '';
-    // Render TOP-TO-BOTTOM so higher index (drawn IN FRONT on canvas) appears HIGHER in the timeline!
+    const vBox = document.getElementById('extraVisualTracks');
+    const aBox = document.getElementById('extraAudioTracks');
+    if (!vBox || !aBox) return;
+    vBox.innerHTML = '';
+    aBox.innerHTML = '';
+    // Visual layers (V2+, T2+) sit ABOVE V1 (top = rendered IN FRONT!); Audio layers (A2+) sit BELOW A1!
     for (let idx = S.layers.length - 1; idx >= 0; idx--) {
       const l = S.layers[idx];
+      const targetBox = l.type === 'audio' ? aBox : vBox;
       const code = l.type === 'video' ? `V${idx + 2}` : (l.type === 'audio' ? `A${idx + 2}` : `T${idx + 2}`);
       const row = document.createElement('div');
       row.className = 'mc-track';
       const lbl = document.createElement('span');
       lbl.className = 'mc-track-lbl';
       lbl.style.width = '56px'; lbl.style.left = '-60px';
-      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-mv="1" title="Bring Forward (On Top)">▲</button><span>${code}</span><button type="button" class="mc-layer-mv" data-mv="-1" title="Send Back">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
+      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-mv="1" title="Move Layer Up (In Front)">▲</button><span>${code}</span><button type="button" class="mc-layer-mv" data-mv="-1" title="Move Layer Down">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
       lbl.querySelector('[data-mv="1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, 1); };
       lbl.querySelector('[data-mv="-1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, -1); };
       lbl.querySelector('.mc-layer-del').onclick = (ev) => {
@@ -660,7 +697,7 @@
       });
       attachDragResize(seg, l, 'layer', idx, 0.3);
       row.appendChild(seg);
-      box.appendChild(row);
+      targetBox.appendChild(row);
     }
     syncLayerInspector();
   }
@@ -1040,28 +1077,32 @@
       if (t < l.start || t > l.end) return;
       ctx.save();
       ctx.globalAlpha = l.alpha !== undefined ? l.alpha : 1;
+      const cx = l.x * S.w, cy = l.y * S.h;
+      ctx.translate(cx, cy);
+      if (l.rot) ctx.rotate((l.rot * Math.PI) / 180);
       if (l.type === 'video' && l.mediaEl) {
         const sc = l.scale || 1;
-        const lh = S.h * 0.34 * sc;
+        const lh = S.h * 0.38 * sc;
         const nw = l.isImg ? (l.mediaEl.naturalWidth || 320) : (l.mediaEl.videoWidth || 320);
         const nh = l.isImg ? (l.mediaEl.naturalHeight || 180) : (l.mediaEl.videoHeight || 180);
         const lw = lh * (nw / Math.max(1, nh));
-        const lx = l.x * S.w - lw / 2, ly = l.y * S.h - lh / 2;
+        l._bw = lw; l._bh = lh;
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.clip();
-        if (l.isImg || l.mediaEl.readyState >= 2) ctx.drawImage(l.mediaEl, lx, ly, lw, lh);
+        ctx.beginPath(); ctx.roundRect(-lw / 2, -lh / 2, lw, lh, 12); ctx.clip();
+        if (l.isImg || l.mediaEl.readyState >= 2) ctx.drawImage(l.mediaEl, -lw / 2, -lh / 2, lw, lh);
         ctx.restore();
-        ctx.strokeStyle = 'rgba(232,201,126,0.65)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.stroke();
+        ctx.strokeStyle = 'rgba(232,201,126,0.55)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(-lw / 2, -lh / 2, lw, lh, 12); ctx.stroke();
       } else if (l.type === 'text' && l.text) {
         const fs = Math.round(S.w * 0.036 * (l.scale || 1));
-        const tx = l.x * S.w, ty = l.y * S.h;
         ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        l._bw = Math.max(120, ctx.measureText(l.text).width + 32);
+        l._bh = fs * 1.4;
         ctx.lineWidth = Math.max(3, fs * 0.12); ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
-        ctx.strokeText(l.text, tx, ty);
+        ctx.strokeText(l.text, 0, 0);
         ctx.fillStyle = l.color || '#ffffff';
-        ctx.fillText(l.text, tx, ty);
+        ctx.fillText(l.text, 0, 0);
       }
       ctx.restore();
     });
@@ -1090,20 +1131,27 @@
       });
     }
 
-    // Clean CapCut Selection Box + Bottom-Right Resize Handle on Canvas (hidden during Export!)
+    // Clean CapCut Selection Box + Exact Bounds + Corner Resize (◢) + Top Rotate Handle (↻)
     if (S.canvasSel && !S.exporting) {
       const target = getCanvasTargetObj(S.canvasSel);
       if (target) {
         const bx = target.x * S.w, by = target.y * S.h;
-        const bw = (S.canvasSel.kind === 'wave' ? S.w * 0.46 : (S.canvasSel.kind === 'cap' ? S.w * 0.62 : S.w * 0.30)) * (target.scale || 1);
-        const bh = (S.canvasSel.kind === 'cutout' ? S.h * 0.42 : 96) * (target.scale || 1);
+        const bw = target._bw || ((S.canvasSel.kind === 'wave' ? S.w * 0.46 : (S.canvasSel.kind === 'cap' ? S.w * 0.62 : S.w * 0.30)) * (target.scale || 1));
+        const bh = target._bh || ((S.canvasSel.kind === 'cutout' ? S.h * 0.42 : 96) * (target.scale || 1));
         ctx.save();
+        ctx.translate(bx, by);
+        if (target.rot) ctx.rotate((target.rot * Math.PI) / 180);
         ctx.strokeStyle = '#e8c97e'; ctx.lineWidth = 2; ctx.setLineDash([7, 5]);
-        ctx.strokeRect(bx - bw / 2, by - bh / 2, bw, bh);
+        ctx.strokeRect(-bw / 2, -bh / 2, bw, bh);
         ctx.setLineDash([]);
         // Bottom-right resize handle
         ctx.fillStyle = '#e8c97e';
-        ctx.fillRect(bx + bw / 2 - 9, by + bh / 2 - 9, 18, 18);
+        ctx.fillRect(bw / 2 - 10, bh / 2 - 10, 20, 20);
+        // Top-center rotate handle (↻)
+        ctx.beginPath(); ctx.moveTo(0, -bh / 2); ctx.lineTo(0, -bh / 2 - 28); ctx.strokeStyle = '#e8c97e'; ctx.stroke();
+        ctx.beginPath(); ctx.arc(0, -bh / 2 - 34, 11, 0, Math.PI * 2); ctx.fillStyle = '#e8c97e'; ctx.fill();
+        ctx.fillStyle = '#090909'; ctx.font = '800 13px Inter, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('↻', 0, -bh / 2 - 34);
         ctx.restore();
       }
     }
@@ -1258,7 +1306,18 @@
         v.onloadedmetadata = () => {
           const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5) };
           S.mediaBin.push(item);
-          renderMediaBin();
+          // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
           // If timeline has no real video yet, load onto V1 automatically; otherwise keep in Bin without erasing!
           if (S.mode !== 'video') {
             loadVideoFile(file, false, item);
@@ -1271,7 +1330,18 @@
         a.onloadedmetadata = () => {
           const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5) };
           S.mediaBin.push(item);
-          renderMediaBin();
+          // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
           document.getElementById('tlInfo').textContent = `🎵 Added "${file.name}" to Project Bin! Click [+ Layer] to place on timeline.`;
         };
       } else if (file.type.startsWith('image/')) {
@@ -1279,7 +1349,18 @@
         im.onload = () => {
           const item = { id: S.nextMediaId++, name: file.name, kind: 'image', url, file, el: im, duration: 4 };
           S.mediaBin.push(item);
-          renderMediaBin();
+          // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
           document.getElementById('tlInfo').textContent = `🖼️ Added "${file.name}" to Project Bin! Click [+ Layer] to place on screen.`;
         };
       }
@@ -1668,7 +1749,18 @@
     const lz = document.getElementById('lblTlZoom');
     if (lz) lz.textContent = Math.round(S.tlZoom * 100) + '%';
     renderAllTimeline();
-    renderMediaBin();
+    // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
   drawTimelineWave();
   }
   document.getElementById('btnZoomIn').onclick = () => setTlZoom(S.tlZoom + 0.5);
@@ -1777,6 +1869,17 @@
   });
 
   // 12 One-Click Viral Templates (CapCut-Style)
+  // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
   renderMediaBin();
   drawTimelineWave(); renderAllTimeline(); seekTo(0); togglePlay(true);
   };
@@ -1978,6 +2081,10 @@
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].scale = parseFloat(e.target.value); drawFrame(S.curTime); scheduleSave();
   };
+  document.getElementById('liRot').oninput = e => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    S.layers[i].rot = parseFloat(e.target.value); drawFrame(S.curTime); scheduleSave();
+  };
   document.getElementById('liAlpha').oninput = e => {
     const i = getCurLayerIdx(); if (i < 0) return;
     S.layers[i].alpha = parseFloat(e.target.value); drawFrame(S.curTime); scheduleSave();
@@ -2061,14 +2168,21 @@
     if (S.waveBar) candidates.push({ sel: { kind: 'wave' }, obj: S.elPos.wave, rad: 0.14 });
     if (S.cues.length) candidates.push({ sel: { kind: 'cap' }, obj: S.elPos.cap, rad: 0.15 });
 
-    // Check resize handle of currently selected element first
+    // Check resize & rotate handles of currently selected element first
     if (S.canvasSel) {
       const cur = getCanvasTargetObj(S.canvasSel);
       if (cur) {
-        const bw = (S.canvasSel.kind === 'wave' ? 0.46 : (S.canvasSel.kind === 'cap' ? 0.62 : 0.30)) * (cur.scale || 1);
-        const bh = (S.canvasSel.kind === 'cutout' ? 0.42 : (96 / S.h)) * (cur.scale || 1);
-        const hx = cur.x + bw / 2, hy = cur.y + bh / 2;
-        if (Math.hypot(nx - hx, ny - hy) < 0.06) {
+        const bw = (cur._bw ? cur._bw / S.w : (S.canvasSel.kind === 'wave' ? 0.46 : (S.canvasSel.kind === 'cap' ? 0.62 : 0.30)) * (cur.scale || 1));
+        const bh = (cur._bh ? cur._bh / S.h : (S.canvasSel.kind === 'cutout' ? 0.42 : (96 / S.h)) * (cur.scale || 1));
+        const rotRad = ((cur.rot || 0) * Math.PI) / 180;
+        const rotPt = (dx, dy) => [cur.x + (dx * Math.cos(rotRad) - dy * Math.sin(rotRad)), cur.y + (dx * Math.sin(rotRad) + dy * Math.cos(rotRad))];
+        const [rx, ry] = rotPt(0, -bh / 2 - 34 / S.h);
+        if (Math.hypot(nx - rx, ny - ry) < 0.055) {
+          cDrag = { sel: S.canvasSel, mode: 'rotate', startX: nx, startY: ny, origX: cur.x, origY: cur.y, origS: cur.scale || 1 };
+          return;
+        }
+        const [hx, hy] = rotPt(bw / 2, bh / 2);
+        if (Math.hypot(nx - hx, ny - hy) < 0.065) {
           cDrag = { sel: S.canvasSel, mode: 'resize', startX: nx, startY: ny, origX: cur.x, origY: cur.y, origS: cur.scale || 1 };
           return;
         }
@@ -2102,9 +2216,14 @@
     if (cDrag.mode === 'move') {
       obj.x = Math.max(0.05, Math.min(0.95, cDrag.origX + (nx - cDrag.startX)));
       obj.y = Math.max(0.05, Math.min(0.95, cDrag.origY + (ny - cDrag.startY)));
+    } else if (cDrag.mode === 'rotate') {
+      const ang = Math.atan2((ny - obj.y) * S.h, (nx - obj.x) * S.w) * (180 / Math.PI) + 90;
+      obj.rot = Math.round(((ang + 180) % 360 + 360) % 360 - 180);
+      const lr = document.getElementById('liRot'); if (lr) lr.value = obj.rot;
     } else {
       const delta = (nx - cDrag.startX) + (ny - cDrag.startY);
-      obj.scale = Math.max(0.35, Math.min(2.6, +(cDrag.origS + delta * 2.2).toFixed(2)));
+      obj.scale = Math.max(0.25, Math.min(2.8, +(cDrag.origS + delta * 2.2).toFixed(2)));
+      const ls = document.getElementById('liScale'); if (ls) ls.value = obj.scale;
     }
     drawFrame(S.curTime);
   });
@@ -2165,9 +2284,31 @@
     a1Mute.textContent = S.muted ? '🔇 A1' : '🔊 A1';
     if (S.vidGain) S.vidGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volVid').value) || 100) / 100;
     if (S.musGain) S.musGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volMus').value) || 30) / 100;
-    renderMediaBin();
+    // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
+
+  renderMediaBin();
   drawTimelineWave();
   };
+
+  // Monitor Canvas Zoom (50% .. 225% + Fit)
+  let monZoom = 1;
+  const applyMonZoom = () => {
+    canvas.style.transform = monZoom === 1 ? '' : `scale(${monZoom})`;
+    canvas.style.transformOrigin = 'center center';
+    document.getElementById('btnMonFit').textContent = monZoom === 1 ? 'Fit' : Math.round(monZoom * 100) + '%';
+  };
+  document.getElementById('btnMonIn').onclick = () => { monZoom = Math.min(2.25, +(monZoom + 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonOut').onclick = () => { monZoom = Math.max(0.5, +(monZoom - 0.25).toFixed(2)); applyMonZoom(); };
+  document.getElementById('btnMonFit').onclick = () => { monZoom = 1; applyMonZoom(); };
 
   renderMediaBin();
   drawTimelineWave();
