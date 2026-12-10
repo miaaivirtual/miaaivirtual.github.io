@@ -24,6 +24,8 @@
     t1Hidden: false,
     t1OnTop: true,
     v1OnTop: false,
+    audioLinked: true,
+    audioClips: [], // Independent A1 audio segments when audioLinked === false
     videoName: 'Demo Sequence',
     videoEl: null,
     musicEl: null,
@@ -336,6 +338,7 @@
     S.clips.forEach(c => { if (c.end > mx) mx = c.end; });
     S.layers.forEach(l => { if (l.end > mx) mx = l.end; });
     S.cues.forEach(c => { if (c.end > mx) mx = c.end; });
+    if (!S.audioLinked) S.audioClips.forEach(a => { if (a.end > mx) mx = a.end; });
     return Math.max(mx, 0.5);
   }
 
@@ -389,15 +392,50 @@
     const peaks = S.wavePeaks;
     const bars = 240;
     const bw = w / bars;
-    if (badge) badge.textContent = S.waveState === 'real' ? '✓ REAL AUDIO WAVEFORM' : (S.waveState === 'live' ? '● LIVE AUDIO CAPTURE' : 'DEMO PREVIEW');
+    const activeSegs = S.audioLinked ? S.clips : S.audioClips;
+    const span = getTimelineSpan();
+    if (badge) badge.textContent = (S.audioLinked ? '🔗 LINKED · ' : '🔓 UNLINKED · ') + (S.waveState === 'real' ? 'REAL WAVEFORM' : 'AUDIO');
     for (let i = 0; i < bars; i++) {
+      const tAtBar = (i / bars) * span;
+      // Only draw waveform inside active audio segments (so trimming V1 or A1 trims the waveform too!)
+      const inSeg = activeSegs.find(seg => tAtBar >= seg.start && tAtBar <= seg.end);
+      if (!inSeg) continue;
+      const srcT = Math.max(0, tAtBar - inSeg.start + (inSeg.srcOffset || 0));
       let amp = 0.04;
-      if (peaks) amp = peaks[Math.floor((i / bars) * peaks.length)] || 0.03;
-      else if (S.waveState === 'demo') amp = 0.22 + 0.62 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 0.08));
+      if (peaks) {
+        const pi = Math.floor((srcT / Math.max(0.5, S.duration)) * peaks.length);
+        amp = (pi >= 0 && pi < peaks.length) ? (peaks[pi] || 0.03) : 0.03;
+      } else if (S.waveState === 'demo') {
+        amp = 0.22 + 0.62 * Math.abs(Math.sin(i * 0.21) * Math.cos(i * 0.08));
+      }
       const bh = Math.max(2, amp * (h - 4));
-      wctx.fillStyle = S.muted ? 'rgba(138,139,144,0.35)' : (peaks ? 'rgba(232,201,126,0.86)' : 'rgba(232,201,126,0.38)');
+      wctx.fillStyle = S.muted ? 'rgba(138,139,144,0.35)' : (S.audioLinked ? 'rgba(232,201,126,0.86)' : 'rgba(74,222,128,0.88)');
       wctx.fillRect(i * bw, (h - bh) / 2, Math.max(1.5, bw - 1.5), bh);
     }
+  }
+
+  function renderA1AudioClips() {
+    const a1 = document.getElementById('a1Track');
+    if (!a1) return;
+    a1.querySelectorAll('.mc-aclip').forEach(e => e.remove());
+    if (S.audioLinked) return;
+    const { span } = getTrackMetrics();
+    S.audioClips.forEach((a, idx) => {
+      const el = document.createElement('div');
+      const isSel = S.selected && S.selected.type === 'aclip' && S.selected.index === idx;
+      el.className = 'mc-lseg t-audio mc-aclip' + (isSel ? ' selected' : '');
+      el.style.left = ((a.start / span) * 100) + '%';
+      el.style.width = Math.max(0.4, ((a.end - a.start) / span) * 100) + '%';
+      el.style.background = 'rgba(74,222,128,0.16)';
+      el.innerHTML = `<div class="mc-handle l"></div><span>🎵 ${String(a.label || 'Audio').replace(/</g, '&lt;')} (${(a.end - a.start).toFixed(1)}s)</span><button type="button" class="mc-xbtn" title="Delete audio clip">×</button><div class="mc-handle r"></div>`;
+      const xb = el.querySelector('.mc-xbtn');
+      if (xb) {
+        xb.addEventListener('pointerdown', ev => ev.stopPropagation());
+        xb.addEventListener('click', ev => { ev.stopPropagation(); pushUndo(); S.audioClips.splice(idx, 1); S.selected = null; renderAllTimeline(); });
+      }
+      attachDragResize(el, a, 'aclip', idx, 0.25);
+      a1.appendChild(el);
+    });
   }
 
   async function extractRealWaveform(fileOrUrl) {
@@ -861,23 +899,36 @@
   }
 
   function renderAllTimeline() {
-    const { tracks, usable, span } = getTrackMetrics();
+    const { tracks, usable } = getTrackMetrics();
     tracks.style.width = (126 + usable) + 'px';
-    if (waveCanvas) {
-      const aDur = Math.max(0.5, S.duration || 10);
-      waveCanvas.style.width = Math.min(100, (aDur / span) * 100) + '%';
-    }
+    if (waveCanvas) waveCanvas.style.width = '100%';
     renderRuler();
     renderV1Clips();
     renderTimelineSubs();
     renderExtraLayers();
+    renderA1AudioClips();
+    drawTimelineWave();
     updateTimeUI();
     scheduleSave();
   }
 
-  /* SPLIT AT PLAYHEAD (CAPCUT RAZOR TOOL) */
+  /* SPLIT AT PLAYHEAD (RAZOR TOOL — Works on V1 Clips AND Unlinked A1 Audio Clips!) */
   function splitAtPlayhead() {
     const t = S.curTime;
+    if (!S.audioLinked && S.selected && S.selected.type === 'aclip') {
+      const aidx = S.audioClips.findIndex(a => t > a.start + 0.2 && t < a.end - 0.2);
+      if (aidx >= 0) {
+        pushUndo();
+        const oa = S.audioClips[aidx];
+        const pb = { id: Date.now(), label: oa.label, start: +t.toFixed(2), end: oa.end, srcOffset: (oa.srcOffset || 0) + (t - oa.start) };
+        oa.end = +t.toFixed(2);
+        S.audioClips.splice(aidx + 1, 0, pb);
+        S.selected = { type: 'aclip', index: aidx + 1 };
+        document.getElementById('tlInfo').textContent = `✂️ Split A1 Audio at ${fmtTc(t)}!`;
+        renderAllTimeline();
+        return;
+      }
+    }
     const idx = S.clips.findIndex(c => t > c.start + 0.25 && t < c.end - 0.25);
     if (idx === -1) {
       document.getElementById('tlInfo').textContent = 'Move playhead inside a clip to Split (S)';
@@ -903,6 +954,11 @@
       S.selected = null;
       document.getElementById('tlInfo').textContent = '🗑 Deleted clip — gap plays as black while overlays & audio continue!';
       renderAllTimeline(); drawFrame(S.curTime);
+    } else if (sel && sel.type === 'aclip') {
+      S.audioClips.splice(sel.index, 1);
+      S.selected = null;
+      document.getElementById('tlInfo').textContent = '🗑 Deleted unlinked A1 audio clip!';
+      renderAllTimeline();
     } else if (sel && sel.type === 'cue') {
       S.cues.splice(sel.index, 1);
       S.selected = null;
@@ -1465,6 +1521,13 @@
         const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
         if (curVid.paused) { curVid.playbackRate = S.speed; curVid.play().catch(() => {}); }
         if (Math.abs(curVid.currentTime - want) > 0.35) try { curVid.currentTime = want; } catch (e) {}
+      }
+      // Enforce Link/Unlink Audio Gate on A1 (mute video audio cleanly outside active A1 audio clips!)
+      if (S.vidGain) {
+        const baseVol = S.muted ? 0 : (parseFloat(document.getElementById('volVid')?.value || 100) / 100);
+        const aSegs = S.audioLinked ? S.clips : S.audioClips;
+        const inA = aSegs.some(a => S.curTime >= a.start && S.curTime <= a.end);
+        S.vidGain.gain.value = inA ? baseVol : 0;
       }
       // Keep extra V2+ / A2+ layers in sync continuously (even during black gaps on V1!)
       S.layers.forEach(l => {
@@ -2861,14 +2924,35 @@
   };
 
   const a1Mute = document.getElementById('a1MuteBtn');
-  if (a1Mute) a1Mute.onclick = (e) => {
-    e.stopPropagation();
-    S.muted = !S.muted;
-    a1Mute.textContent = S.muted ? '🔇 A1' : '🔊 A1';
-    if (S.vidGain) S.vidGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volVid').value) || 100) / 100;
-    if (S.musGain) S.musGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volMus').value) || 30) / 100;
-    drawTimelineWave();
-  };
+  if (a1Mute) {
+    a1Mute.addEventListener('pointerdown', e => e.stopPropagation());
+    a1Mute.onclick = (e) => {
+      e.stopPropagation();
+      S.muted = !S.muted;
+      a1Mute.textContent = S.muted ? '🔇' : '🔊';
+      if (S.vidGain) S.vidGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volVid').value) || 100) / 100;
+      if (S.musGain) S.musGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volMus').value) || 30) / 100;
+      drawTimelineWave();
+    };
+  }
+  const a1Link = document.getElementById('a1LinkBtn');
+  if (a1Link) {
+    a1Link.addEventListener('pointerdown', e => e.stopPropagation());
+    a1Link.onclick = (e) => {
+      e.stopPropagation();
+      S.audioLinked = !S.audioLinked;
+      a1Link.textContent = S.audioLinked ? '🔗' : '🔓';
+      a1Link.style.color = S.audioLinked ? 'var(--gold)' : '#4ade80';
+      if (!S.audioLinked) {
+        // Clone current V1 clips into independent editable A1 audio blocks!
+        S.audioClips = S.clips.map(c => ({ id: c.id + 1000, label: c.label, start: c.start, end: c.end, srcOffset: c.srcOffset || 0 }));
+        document.getElementById('tlInfo').textContent = '🔓 Audio UNLINKED from V1! Drag, trim, split (S) or delete A1 audio independently.';
+      } else {
+        document.getElementById('tlInfo').textContent = '🔗 Audio LINKED to V1 clips again!';
+      }
+      renderAllTimeline();
+    };
+  }
 
   // Monitor Canvas Zoom (50% .. 225% + Fit)
   let monZoom = 1;
