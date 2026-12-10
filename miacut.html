@@ -325,7 +325,15 @@
       <section class="mc-pane" id="pane-captions">
         <div class="mc-sec-title">02 · Kinetic Audio-Synced Captions</div>
         <div class="mc-card">
-          <button type="button" class="mc-btn primary" style="width:100%;justify-content:center;margin-bottom:8px;" id="btnWhisper">🤖 AI Auto-Caption Video (Whisper Local)</button>
+          <div style="display:flex;gap:6px;margin-bottom:8px;">
+            <select class="mc-sel" id="whisperLang" style="width:96px;flex-shrink:0;" title="Audio Language">
+              <option value="english">EN</option>
+              <option value="portuguese">PT</option>
+              <option value="spanish">ES</option>
+              <option value="auto">Auto</option>
+            </select>
+            <button type="button" class="mc-btn primary" style="flex:1;justify-content:center;" id="btnWhisper">🤖 AI Auto-Caption (CapCut Split)</button>
+          </div>
           <div style="display:flex;gap:6px;">
             <label class="mc-btn" style="flex:1;justify-content:center;font-size:11.5px;">📥 Import .SRT<input type="file" id="inpSrt" accept=".srt,.vtt,.txt" hidden /></label>
             <button type="button" class="mc-btn" style="flex:1;justify-content:center;font-size:11.5px;" id="btnExportSrt">📤 Export .SRT</button>
@@ -551,6 +559,6 @@
     </section>
   </div>
 
-  <script src="miacut.js?v=20261210c"></script>
+  <script src="miacut.js?v=20261210d"></script>
 </body>
 </html>
