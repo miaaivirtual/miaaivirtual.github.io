@@ -583,47 +583,80 @@
     });
   }
 
+  function syncLayerInspector() {
+    const bar = document.getElementById('layerInspector');
+    if (!bar) return;
+    const isLayer = (S.selected && S.selected.type === 'layer') || (S.canvasSel && S.canvasSel.kind === 'layer');
+    const idx = S.selected && S.selected.type === 'layer' ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
+    const l = idx >= 0 ? S.layers[idx] : null;
+    if (!isLayer || !l) { bar.classList.remove('show'); return; }
+    bar.classList.add('show');
+    document.getElementById('liTag').textContent = `${l.type.toUpperCase()} #${idx + 1}`;
+    const tInp = document.getElementById('liText');
+    const cInp = document.getElementById('liColor');
+    tInp.style.display = l.type === 'text' ? '' : 'none';
+    cInp.parentElement.style.display = l.type === 'text' ? 'flex' : 'none';
+    if (l.type === 'text') { tInp.value = l.text || ''; cInp.value = l.color || '#ffffff'; }
+    document.getElementById('liScale').value = l.scale || 1;
+    document.getElementById('liAlpha').value = l.alpha !== undefined ? l.alpha : 1;
+  }
+
+  function moveLayer(idx, dir) {
+    // dir = +1 brings forward (later in S.layers = drawn ON TOP, shown higher visually)
+    const ni = idx + dir;
+    if (ni < 0 || ni >= S.layers.length) return;
+    const [item] = S.layers.splice(idx, 1);
+    S.layers.splice(ni, 0, item);
+    S.selected = { type: 'layer', index: ni };
+    S.canvasSel = { kind: 'layer', idx: ni };
+    renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+  }
+
   function renderExtraLayers() {
     const box = document.getElementById('extraTracks');
     if (!box) return;
     box.innerHTML = '';
-    let vCnt = 2, tCnt = 2, aCnt = 2;
-    S.layers.forEach((l, idx) => {
-      const code = l.type === 'video' ? `V${vCnt++}` : (l.type === 'audio' ? `A${aCnt++}` : `T${tCnt++}`);
+    // Render TOP-TO-BOTTOM so higher index (drawn IN FRONT on canvas) appears HIGHER in the timeline!
+    for (let idx = S.layers.length - 1; idx >= 0; idx--) {
+      const l = S.layers[idx];
+      const code = l.type === 'video' ? `V${idx + 2}` : (l.type === 'audio' ? `A${idx + 2}` : `T${idx + 2}`);
       const row = document.createElement('div');
       row.className = 'mc-track';
       const lbl = document.createElement('span');
       lbl.className = 'mc-track-lbl';
-      lbl.innerHTML = `<span>${code}</span><button type="button" class="mc-layer-del" title="Delete ${code} layer">×</button>`;
+      lbl.style.width = '56px'; lbl.style.left = '-60px';
+      lbl.innerHTML = `<button type="button" class="mc-layer-mv" data-mv="1" title="Bring Forward (On Top)">▲</button><span>${code}</span><button type="button" class="mc-layer-mv" data-mv="-1" title="Send Back">▼</button><button type="button" class="mc-layer-del" title="Delete ${code}">×</button>`;
+      lbl.querySelector('[data-mv="1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, 1); };
+      lbl.querySelector('[data-mv="-1"]').onclick = (ev) => { ev.stopPropagation(); moveLayer(idx, -1); };
       lbl.querySelector('.mc-layer-del').onclick = (ev) => {
         ev.stopPropagation();
         if (l.mediaEl && l.mediaEl.pause) try { l.mediaEl.pause(); } catch (e) {}
         S.layers.splice(idx, 1);
-        if (S.canvasSel && S.canvasSel.kind === 'layer' && S.canvasSel.idx === idx) S.canvasSel = null;
-        renderAllTimeline(); drawFrame(S.curTime);
+        S.selected = null; S.canvasSel = null;
+        renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
       };
       row.appendChild(lbl);
 
       const seg = document.createElement('div');
-      seg.className = `mc-lseg t-${l.type}`;
+      const isSel = (S.selected && S.selected.type === 'layer' && S.selected.index === idx) || (S.canvasSel && S.canvasSel.kind === 'layer' && S.canvasSel.idx === idx);
+      seg.className = `mc-lseg t-${l.type}` + (isSel ? ' selected' : '');
       const left = (l.start / Math.max(0.1, S.duration)) * 100;
       const width = Math.max(3, ((l.end - l.start) / Math.max(0.1, S.duration)) * 100);
       seg.style.left = left + '%';
       seg.style.width = width + '%';
       const txt = l.type === 'text' ? (l.text || 'Text') : l.label;
       seg.innerHTML = `<div class="mc-handle l"></div><span>${String(txt).replace(/</g, '&lt;')}</span><div class="mc-handle r"></div>`;
-      if (l.type === 'text') {
-        seg.title = 'Drag to move timing · Drag edges to resize · Double-click to edit text · Drag on screen to position!';
-        seg.ondblclick = (ev) => {
-          ev.stopPropagation();
-          const nt = prompt('Edit text layer:', l.text);
-          if (nt !== null) { l.text = nt; renderAllTimeline(); drawFrame(S.curTime); }
-        };
-      }
+      seg.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        S.selected = { type: 'layer', index: idx };
+        S.canvasSel = { kind: 'layer', idx };
+        renderExtraLayers(); syncLayerInspector(); drawFrame(S.curTime);
+      });
       attachDragResize(seg, l, 'layer', idx, 0.3);
       row.appendChild(seg);
       box.appendChild(row);
-    });
+    }
+    syncLayerInspector();
   }
 
   function renderAllTimeline() {
@@ -998,6 +1031,8 @@
     // Render Extra Dynamic Multi-Layers (V2+ Video/Image PiP & T2+ Independent Text Layers!)
     S.layers.forEach(l => {
       if (t < l.start || t > l.end) return;
+      ctx.save();
+      ctx.globalAlpha = l.alpha !== undefined ? l.alpha : 1;
       if (l.type === 'video' && l.mediaEl) {
         const sc = l.scale || 1;
         const lh = S.h * 0.34 * sc;
@@ -1009,20 +1044,19 @@
         ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.clip();
         if (l.isImg || l.mediaEl.readyState >= 2) ctx.drawImage(l.mediaEl, lx, ly, lw, lh);
         ctx.restore();
-        ctx.save(); ctx.strokeStyle = 'rgba(232,201,126,0.65)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.stroke(); ctx.restore();
+        ctx.strokeStyle = 'rgba(232,201,126,0.65)'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 12); ctx.stroke();
       } else if (l.type === 'text' && l.text) {
         const fs = Math.round(S.w * 0.036 * (l.scale || 1));
         const tx = l.x * S.w, ty = l.y * S.h;
-        ctx.save();
         ctx.font = `800 ${fs}px Inter, system-ui, sans-serif`;
         ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         ctx.lineWidth = Math.max(3, fs * 0.12); ctx.strokeStyle = '#000'; ctx.lineJoin = 'round';
         ctx.strokeText(l.text, tx, ty);
         ctx.fillStyle = l.color || '#ffffff';
         ctx.fillText(l.text, tx, ty);
-        ctx.restore();
       }
+      ctx.restore();
     });
 
     // Draggable Funny Stickers & Meme Callouts
@@ -1721,15 +1755,43 @@
   };
   document.getElementById('btnClearStk').onclick = () => { S.stickers = []; drawFrame(S.curTime); };
 
+  // Live Inline Layer Inspector Controls
+  const getCurLayerIdx = () => (S.selected && S.selected.type === 'layer') ? S.selected.index : (S.canvasSel && S.canvasSel.kind === 'layer' ? S.canvasSel.idx : -1);
+  document.getElementById('liText').oninput = e => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    S.layers[i].text = e.target.value; renderExtraLayers(); drawFrame(S.curTime); scheduleSave();
+  };
+  document.getElementById('liColor').oninput = e => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    S.layers[i].color = e.target.value; drawFrame(S.curTime); scheduleSave();
+  };
+  document.getElementById('liScale').oninput = e => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    S.layers[i].scale = parseFloat(e.target.value); drawFrame(S.curTime); scheduleSave();
+  };
+  document.getElementById('liAlpha').oninput = e => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    S.layers[i].alpha = parseFloat(e.target.value); drawFrame(S.curTime); scheduleSave();
+  };
+  document.getElementById('liFront').onclick = () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, 1); };
+  document.getElementById('liBack').onclick = () => { const i = getCurLayerIdx(); if (i >= 0) moveLayer(i, -1); };
+  document.getElementById('liDel').onclick = () => {
+    const i = getCurLayerIdx(); if (i < 0) return;
+    if (S.layers[i].mediaEl && S.layers[i].mediaEl.pause) try { S.layers[i].mediaEl.pause(); } catch (e) {}
+    S.layers.splice(i, 1); S.selected = null; S.canvasSel = null;
+    renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+  };
+
   // + Add Independent Text / Video-Img / Audio Layers
   document.getElementById('btnAddTextLayer').onclick = () => {
-    const txt = prompt('Text for new layer (you can drag & resize it anywhere on screen!):', 'EXTRA TITLE TEXT');
-    if (!txt || !txt.trim()) return;
     const s = Math.max(0, Math.min(S.duration - 0.5, S.curTime));
     const e = Math.min(S.duration, s + Math.min(4, S.duration - s));
-    S.layers.push({ id: S.nextLayerId++, type: 'text', label: 'Text', text: txt.trim(), color: '#ffffff', start: +s.toFixed(2), end: +e.toFixed(2), x: 0.5, y: 0.25, scale: 1 });
-    S.canvasSel = { kind: 'layer', idx: S.layers.length - 1 };
-    renderAllTimeline(); drawFrame(S.curTime);
+    S.layers.push({ id: S.nextLayerId++, type: 'text', label: 'Text', text: 'NEW TEXT LAYER', color: '#ffffff', alpha: 1, start: +s.toFixed(2), end: +e.toFixed(2), x: 0.5, y: 0.25, scale: 1 });
+    const ni = S.layers.length - 1;
+    S.selected = { type: 'layer', index: ni };
+    S.canvasSel = { kind: 'layer', idx: ni };
+    renderAllTimeline(); drawFrame(S.curTime); syncLayerInspector();
+    const ti = document.getElementById('liText'); if (ti) { ti.focus(); ti.select(); }
   };
   document.getElementById('inpAddVidLayer').onchange = (ev) => {
     const f = ev.target.files[0]; if (!f) return; ev.target.value = '';
@@ -1811,11 +1873,14 @@
     });
     if (hit) {
       S.canvasSel = hit.sel;
+      if (hit.sel.kind === 'layer') S.selected = { type: 'layer', index: hit.sel.idx };
       cDrag = { sel: hit.sel, mode: 'move', startX: nx, startY: ny, origX: hit.obj.x, origY: hit.obj.y, origS: hit.obj.scale || 1 };
       document.getElementById('tlInfo').textContent = `🖐️ Dragging ${hit.sel.kind.toUpperCase()} — drag corner ◢ or scroll mouse wheel to resize!`;
+      syncLayerInspector();
       drawFrame(S.curTime);
     } else {
       S.canvasSel = null;
+      syncLayerInspector();
       drawFrame(S.curTime);
     }
   });
