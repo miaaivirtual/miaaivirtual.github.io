@@ -318,6 +318,35 @@
       color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; text-align: center;
     }
     .mc-stk-btn:hover { border-color: var(--gold); color: var(--gold); }
+    .mc-bin { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; max-height: 220px; overflow-y: auto; }
+    .mc-bin-item {
+      display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px;
+      background: #09090a; border: 1px solid var(--border); font-size: 11px;
+    }
+    .mc-bin-item .meta { flex: 1; min-width: 0; }
+    .mc-bin-item .meta b { display: block; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mc-bin-item .meta span { color: var(--muted); font-family: 'JetBrains Mono', monospace; font-size: 9.5px; }
+    .mc-bin-act { display: flex; gap: 4px; flex-shrink: 0; }
+    .mc-bin-act button {
+      padding: 4px 6px; border-radius: 5px; background: #16161b; border: 1px solid var(--border);
+      color: var(--gold); font-size: 10px; font-weight: 700; cursor: pointer;
+    }
+    .mc-bin-act button:hover { background: var(--gold); color: #090909; }
+    .mc-bin-act button.rm { color: #e04856; }
+    .mc-bin-act button.rm:hover { background: #e04856; color: #fff; }
+    /* Pro Export Lock Modal */
+    .mc-modal-bg {
+      position: fixed; inset: 0; z-index: 9999; background: rgba(4,4,6,.82);
+      backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .mc-modal-bg.show { display: flex; }
+    .mc-modal {
+      width: min(440px, 100%); padding: 26px; border-radius: 16px;
+      background: #101014; border: 1px solid rgba(232,201,126,.45);
+      box-shadow: 0 24px 60px rgba(0,0,0,.85); text-align: center;
+    }
+    .mc-prog-track { height: 10px; border-radius: 99px; background: #1c1c22; overflow: hidden; margin: 16px 0 10px; }
+    .mc-prog-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e8c97e, #f5e1a8); transition: width .15s linear; }
   </style>
 </head>
 <body>
@@ -362,16 +391,17 @@
 
     <!-- Left Tool Inspector -->
     <aside class="mc-drawer">
-      <!-- 1. MEDIA & TRIM -->
+      <!-- 1. PROJECT MEDIA BIN & TRIM -->
       <section class="mc-pane active" id="pane-media">
-        <div class="mc-sec-title">01 · Import Video &amp; Media</div>
+        <div class="mc-sec-title">01 · Project Media Bin (Videos · Audio · Images)</div>
         <div class="mc-drop" id="dropVideo">
-          <input type="file" id="inpVideo" accept="video/*" hidden />
-          <div style="font-size:24px;margin-bottom:4px;">🎬</div>
-          <strong style="font-size:13px;">Drop Video (MP4 / WebM)</strong>
-          <div style="font-size:11px;color:var(--muted);margin-top:3px;">100% local in your browser · Zero upload</div>
+          <input type="file" id="inpVideo" accept="video/*,audio/*,image/*" multiple hidden />
+          <div style="font-size:22px;margin-bottom:4px;">📁</div>
+          <strong style="font-size:12.5px;">+ Import Media (Multiple Files)</strong>
+          <div style="font-size:10.5px;color:var(--muted);margin-top:2px;">Videos, Audio &amp; Images stay in your Project Bin</div>
         </div>
-        <button type="button" class="mc-btn" style="width:100%;justify-content:center;margin-bottom:8px;" id="btnLoadDemo">⚡ Load Instant Demo Video + Synced Captions</button>
+        <div class="mc-bin" id="mediaBin"></div>
+        <button type="button" class="mc-btn" style="width:100%;justify-content:center;margin-bottom:8px;" id="btnLoadDemo">⚡ Load Instant Demo Sequence</button>
         <button type="button" class="mc-btn primary" style="width:100%;justify-content:center;margin-bottom:12px;" id="btnAutoCut">✂️ AutoCut Dead Silences (CapCut Magic)</button>
 
         <div class="mc-card">
@@ -734,6 +764,21 @@
     </div>
   </section>
 
-  <script src="miacut.js?v=20261210m"></script>
+  <!-- PRO EXPORT LOCK MODAL (% PROGRESS + CANCEL) -->
+  <div class="mc-modal-bg" id="exportModal" role="dialog" aria-modal="true">
+    <div class="mc-modal">
+      <div class="mc-sec-title" style="margin-bottom:6px;">MIACUT RENDER ENGINE · ZERO WATERMARK</div>
+      <h3 id="expTitle" style="font-size:20px;margin-bottom:6px;">Exporting Your Video...</h3>
+      <div id="expPct" style="font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:800;color:var(--gold);">0%</div>
+      <div class="mc-prog-track"><div class="mc-prog-fill" id="expFill"></div></div>
+      <div id="expSub" style="font-size:12px;color:var(--muted);margin-bottom:18px;">Editor locked during render · 100% local on your PC</div>
+      <div style="display:flex;gap:10px;justify-content:center;">
+        <button type="button" class="mc-btn danger" id="btnCancelExport">❌ Cancel Export</button>
+        <button type="button" class="mc-btn primary" id="btnCloseExport" style="display:none;">✓ Back to Editor</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="miacut.js?v=20261210n"></script>
 </body>
 </html>

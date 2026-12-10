@@ -72,8 +72,11 @@
     },
     canvasSel: null, // { kind: 'wave'|'cap'|'hook'|'cutout'|'sticker', idx?: number }
     stickers: [], // { text, x (0..1), y (0..1), bg, color, scale }
+    mediaBin: [], // { id, name, kind: 'video'|'audio'|'image', url, file, el, duration }
+    nextMediaId: 1,
     layers: [], // { id, type: 'text'|'video'|'audio', label, start, end, text?, color?, x, y, scale, mediaEl?, isImg? }
     nextLayerId: 1,
+    exportCancelled: false,
     voicePro: false, hpNode: null, eqNode: null, compNode: null,
     // Cutout Studio
     cutOrigImg: null,
@@ -251,7 +254,7 @@
     togglePlay(false);
     S.mode = 'empty'; S.videoEl = null; S.musicEl = null; S.videoName = '';
     S.duration = 10; S.trimIn = 0; S.trimOut = 10; S.curTime = 0;
-    S.clips = []; S.cues = []; S.stickers = []; S.layers = []; S.selected = null;
+    S.clips = []; S.cues = []; S.stickers = []; S.layers = []; S.mediaBin = []; S.selected = null; renderMediaBin();
     S.wavePeaks = null; S.waveState = 'empty'; S.pipCutout = null; S.cutResultCanvas = null;
     S.lut = 'none'; S.bri = 100; S.con = 100; S.sat = 100; S.vig = 0; S.zoom = 100;
     S.topText = ''; S.handle = ''; S.cutTrans = 'none'; S.motionFx = 'none';
@@ -376,7 +379,8 @@
   async function extractRealWaveform(fileOrUrl) {
     S.wavePeaks = null;
     S.waveState = 'loading';
-    drawTimelineWave();
+    renderMediaBin();
+  drawTimelineWave();
     try {
       const ab = (fileOrUrl instanceof Blob) ? await fileOrUrl.arrayBuffer() : await (await fetch(fileOrUrl)).arrayBuffer();
       const actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -403,11 +407,13 @@
       S.wavePeaks = peaks;
       S.waveState = 'real';
       try { actx.close(); } catch (e) {}
-      drawTimelineWave();
+      renderMediaBin();
+  drawTimelineWave();
     } catch (e) {
       S.wavePeaks = new Float32Array(240);
       S.waveState = 'live';
-      drawTimelineWave();
+      renderMediaBin();
+  drawTimelineWave();
     }
   }
 
@@ -909,11 +915,12 @@
     if (S.vfx.mirror) ctx.scale(-z, z); else ctx.scale(z, z);
     ctx.translate(-S.w / 2, -S.h / 2);
 
-    if (S.mode === 'video' && S.videoEl && S.videoEl.readyState >= 2) {
-      const vw = S.videoEl.videoWidth || S.w, vh = S.videoEl.videoHeight || S.h;
+    const activeVidEl = getClipVideoEl(activeClip);
+    if (S.mode === 'video' && activeVidEl && activeVidEl.readyState >= 2) {
+      const vw = activeVidEl.videoWidth || S.w, vh = activeVidEl.videoHeight || S.h;
       const scale = Math.max(S.w / vw, S.h / vh);
       const dw = vw * scale, dh = vh * scale;
-      ctx.drawImage(S.videoEl, (S.w - dw) / 2, (S.h - dh) / 2, dw, dh);
+      ctx.drawImage(activeVidEl, (S.w - dw) / 2, (S.h - dh) / 2, dw, dh);
     } else if (S.mode === 'empty') {
       ctx.fillStyle = '#09090b'; ctx.fillRect(0, 0, S.w, S.h);
       ctx.fillStyle = 'rgba(232,201,126,0.55)';
@@ -1120,7 +1127,14 @@
 
   function seekTo(t) {
     S.curTime = Math.max(0, Math.min(S.duration, t));
-    if (S.videoEl) S.videoEl.currentTime = S.curTime;
+    const activeClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
+    const activeVid = getClipVideoEl(activeClip);
+    S.mediaBin.forEach(m => { if (m.kind === 'video' && m.el && m.el !== activeVid) try { m.el.pause(); } catch (e) {} });
+    if (activeVid) {
+      const localT = activeClip && activeClip.mediaId ? Math.max(0, S.curTime - activeClip.start + (activeClip.srcOffset || 0)) : S.curTime;
+      try { activeVid.currentTime = localT; } catch (e) {}
+      if (S.playing) { activeVid.playbackRate = S.speed; activeVid.play().catch(() => {}); }
+    }
     if (S.musicEl) S.musicEl.currentTime = Math.max(0, S.curTime - S.trimIn);
     S.layers.forEach(l => {
       if ((l.type === 'video' && !l.isImg) || l.type === 'audio') {
@@ -1161,8 +1175,26 @@
     const dt = (now - S.lastRaf) / 1000;
     S.lastRaf = now;
     if (S.playing) {
-      if (S.mode === 'video' && S.videoEl) S.curTime = S.videoEl.currentTime;
-      else S.curTime += dt * S.speed;
+      const curClip = S.clips.find(c => S.curTime >= c.start && S.curTime <= c.end);
+      const curVid = getClipVideoEl(curClip);
+      if (S.mode === 'video' && curVid && !curClip?.mediaId) S.curTime = curVid.currentTime;
+      else {
+        S.curTime += dt * S.speed;
+        if (S.mode === 'video' && curVid && curClip && curClip.mediaId) {
+          const want = Math.max(0, S.curTime - curClip.start + (curClip.srcOffset || 0));
+          if (curVid.paused) curVid.play().catch(() => {});
+          if (Math.abs(curVid.currentTime - want) > 0.35) try { curVid.currentTime = want; } catch (e) {}
+        }
+      }
+      if (S.exporting) {
+        const expStart = S.clips.length ? Math.min(...S.clips.map(c => c.start)) : 0;
+        const expEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : S.duration;
+        const pct = Math.max(0, Math.min(100, Math.round(((S.curTime - expStart) / Math.max(0.1, expEnd - expStart)) * 100)));
+        const ep = document.getElementById('expPct'), ef = document.getElementById('expFill'), es = document.getElementById('expSub');
+        if (ep) ep.textContent = pct + '%';
+        if (ef) ef.style.width = pct + '%';
+        if (es) es.textContent = `Rendering ${fmtTc(S.curTime)} / ${fmtTc(expEnd)} · Editor locked`;
+      }
 
       // Auto-skip deleted cut gaps!
       const valid = nextValidTime(S.curTime);
@@ -1184,8 +1216,126 @@
     requestAnimationFrame(loop);
   }
 
+  /* ============================================================================
+     PROJECT MEDIA BIN (Multi-Video, Multi-Audio, Multi-Image — Zero Overwrite!)
+  ============================================================================ */
+  function renderMediaBin() {
+    const box = document.getElementById('mediaBin');
+    if (!box) return;
+    if (!S.mediaBin.length) {
+      box.innerHTML = '<div style="font-size:11px;color:var(--muted);text-align:center;padding:6px;">Project Bin empty — import multiple videos, audio &amp; images above.</div>';
+      return;
+    }
+    box.innerHTML = '';
+    S.mediaBin.forEach((m, idx) => {
+      const icon = m.kind === 'video' ? '🎬' : (m.kind === 'audio' ? '🎵' : '🖼️');
+      const durTxt = m.duration ? `${m.duration.toFixed(1)}s` : m.kind.toUpperCase();
+      const row = document.createElement('div');
+      row.className = 'mc-bin-item';
+      row.innerHTML = `<span style="font-size:16px;">${icon}</span><div class="meta"><b title="${m.name}">${m.name}</b><span>${durTxt}</span></div><div class="mc-bin-act"></div>`;
+      const act = row.querySelector('.mc-bin-act');
+      if (m.kind === 'video') {
+        const bV1 = document.createElement('button'); bV1.textContent = '+ V1'; bV1.title = 'Append video onto main V1 track';
+        bV1.onclick = () => appendBinVideoToV1(m);
+        act.appendChild(bV1);
+      }
+      const bLay = document.createElement('button'); bLay.textContent = '+ Layer'; bLay.title = 'Add as overlay/audio layer at playhead';
+      bLay.onclick = () => addBinItemAsLayer(m);
+      act.appendChild(bLay);
+      const bRm = document.createElement('button'); bRm.className = 'rm'; bRm.textContent = '×'; bRm.title = 'Remove from bin';
+      bRm.onclick = () => { S.mediaBin.splice(idx, 1); renderMediaBin(); };
+      act.appendChild(bRm);
+      box.appendChild(row);
+    });
+  }
+
+  function importFilesToBin(fileList) {
+    if (!fileList || !fileList.length) return;
+    [...fileList].forEach(file => {
+      const url = URL.createObjectURL(file);
+      if (file.type.startsWith('video/')) {
+        const v = document.createElement('video'); v.src = url; v.playsInline = true; v.crossOrigin = 'anonymous';
+        v.onloadedmetadata = () => {
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'video', url, file, el: v, duration: Math.max(0.5, v.duration || 5) };
+          S.mediaBin.push(item);
+          renderMediaBin();
+          // If timeline has no real video yet, load onto V1 automatically; otherwise keep in Bin without erasing!
+          if (S.mode !== 'video') {
+            loadVideoFile(file, false, item);
+          } else {
+            document.getElementById('tlInfo').textContent = `📁 Added "${file.name}" to Project Bin! Click [+ V1] to append or [+ Layer] for PiP.`;
+          }
+        };
+      } else if (file.type.startsWith('audio/')) {
+        const a = document.createElement('audio'); a.src = url;
+        a.onloadedmetadata = () => {
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'audio', url, file, el: a, duration: Math.max(0.5, a.duration || 5) };
+          S.mediaBin.push(item);
+          renderMediaBin();
+          document.getElementById('tlInfo').textContent = `🎵 Added "${file.name}" to Project Bin! Click [+ Layer] to place on timeline.`;
+        };
+      } else if (file.type.startsWith('image/')) {
+        const im = new Image(); im.src = url;
+        im.onload = () => {
+          const item = { id: S.nextMediaId++, name: file.name, kind: 'image', url, file, el: im, duration: 4 };
+          S.mediaBin.push(item);
+          renderMediaBin();
+          document.getElementById('tlInfo').textContent = `🖼️ Added "${file.name}" to Project Bin! Click [+ Layer] to place on screen.`;
+        };
+      }
+    });
+  }
+
+  function appendBinVideoToV1(m) {
+    pushUndo();
+    const prevEnd = S.clips.length ? Math.max(...S.clips.map(c => c.end)) : 0;
+    const newStart = +prevEnd.toFixed(2);
+    const newEnd = +(newStart + m.duration).toFixed(2);
+    S.clips.push({ id: S.nextClipId++, label: m.name, start: newStart, end: newEnd, srcOffset: 0, mediaId: m.id, transIn: 'flash_gold' });
+    S.duration = Math.max(S.duration, newEnd);
+    S.trimOut = S.duration;
+    S.mode = 'video';
+    if (!S.videoEl) S.videoEl = m.el;
+    ensureAudio();
+    try {
+      const src = S.audioCtx.createMediaElementSource(m.el);
+      const g = S.audioCtx.createGain();
+      src.connect(g); g.connect(S.voicePro && S.hpNode ? S.hpNode : S.analyser);
+    } catch (e) {}
+    document.getElementById('tlInfo').textContent = `🎬 Appended "${m.name}" to V1 (${fmtTc(newStart)} → ${fmtTc(newEnd)})!`;
+    renderAllTimeline(); drawTimelineWave(); drawFrame(S.curTime);
+  }
+
+  function addBinItemAsLayer(m) {
+    const s = Math.max(0, Math.min(S.duration - 0.4, S.curTime));
+    const dur = Math.min(S.duration - s, m.duration || 4);
+    if (m.kind === 'image') {
+      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: true, label: m.name, mediaEl: m.el, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+    } else if (m.kind === 'video') {
+      const vClone = document.createElement('video'); vClone.src = m.url; vClone.muted = true; vClone.playsInline = true;
+      S.layers.push({ id: S.nextLayerId++, type: 'video', isImg: false, label: m.name, mediaEl: vClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.5, dur)).toFixed(2), x: 0.72, y: 0.30, scale: 1 });
+    } else if (m.kind === 'audio') {
+      ensureAudio();
+      const aClone = document.createElement('audio'); aClone.src = m.url;
+      try { const src = S.audioCtx.createMediaElementSource(aClone); src.connect(S.analyser); } catch (e) {}
+      S.layers.push({ id: S.nextLayerId++, type: 'audio', label: m.name, mediaEl: aClone, alpha: 1, start: +s.toFixed(2), end: +(s + Math.max(0.4, dur)).toFixed(2), x: 0.5, y: 0.5, scale: 1 });
+    }
+    const ni = S.layers.length - 1;
+    S.selected = { type: 'layer', index: ni };
+    if (m.kind !== 'audio') S.canvasSel = { kind: 'layer', idx: ni };
+    renderAllTimeline(); seekTo(S.curTime); syncLayerInspector();
+  }
+
+  function getClipVideoEl(clip) {
+    if (clip && clip.mediaId) {
+      const m = S.mediaBin.find(x => x.id === clip.mediaId);
+      if (m && m.el) return m.el;
+    }
+    return S.videoEl;
+  }
+
   /* VIDEO & MUSIC LOADERS */
-  function loadVideoFile(file, isRestore) {
+  function loadVideoFile(file, isRestore, binItem) {
     if (!file) return;
     if (!isRestore) idbPut('video', file);
     const url = URL.createObjectURL(file);
@@ -1399,12 +1549,23 @@
     }
   }
 
-  /* EXPORT */
+  /* LOCKED PRO EXPORT MODAL (% PROGRESS + CANCEL) */
   let recorder = null, recChunks = [];
   function startExport() {
     if (S.exporting) return;
+    S.exportCancelled = false;
+    S.canvasSel = null;
     S.mode = S.videoEl ? 'video' : 'demo';
     ensureAudio();
+    const modal = document.getElementById('exportModal');
+    document.getElementById('expTitle').textContent = 'Exporting Your Video...';
+    document.getElementById('expPct').textContent = '0%';
+    document.getElementById('expFill').style.width = '0%';
+    document.getElementById('expSub').textContent = 'Editor locked during render · 100% local on your PC';
+    document.getElementById('btnCancelExport').style.display = '';
+    document.getElementById('btnCloseExport').style.display = 'none';
+    modal.classList.add('show');
+
     const cStream = canvas.captureStream(30);
     const tracks = [...cStream.getVideoTracks()];
     if (S.mediaDest) tracks.push(...S.mediaDest.stream.getAudioTracks());
@@ -1413,17 +1574,24 @@
     recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 6000000 });
     recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
     recorder.onstop = () => {
+      S.exporting = false;
+      if (S.exportCancelled) {
+        modal.classList.remove('show');
+        document.getElementById('tlInfo').textContent = 'Export cancelled — back to editing.';
+        return;
+      }
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(recChunks, { type: mime }));
       a.download = `MIACUT_${S.ratio.replace(':', 'x')}_${Date.now()}.webm`;
       a.click();
-      document.getElementById('btnExport').textContent = '⬇ Export Video (0 Watermark)';
-      document.getElementById('exportNote').textContent = '✅ Exported cleanly with zero watermark!';
-      S.exporting = false;
+      document.getElementById('expTitle').textContent = '✅ Export Complete!';
+      document.getElementById('expPct').textContent = '100%';
+      document.getElementById('expFill').style.width = '100%';
+      document.getElementById('expSub').textContent = 'Downloaded cleanly to your PC with zero watermark.';
+      document.getElementById('btnCancelExport').style.display = 'none';
+      document.getElementById('btnCloseExport').style.display = '';
     };
     S.exporting = true;
-    document.getElementById('btnExport').textContent = '⏺ Recording Export...';
-    document.getElementById('exportNote').textContent = 'Rendering real-time stream (skipping cut gaps)...';
     seekTo(S.clips.length ? Math.min(...S.clips.map(c => c.start)) : S.trimIn);
     recorder.start();
     togglePlay(true);
@@ -1431,6 +1599,12 @@
   function finishExport() {
     togglePlay(false);
     if (recorder && recorder.state !== 'inactive') recorder.stop();
+  }
+  function cancelExport() {
+    S.exportCancelled = true;
+    togglePlay(false);
+    if (recorder && recorder.state !== 'inactive') recorder.stop();
+    else { S.exporting = false; document.getElementById('exportModal').classList.remove('show'); }
   }
 
   /* UI WIRING */
@@ -1447,6 +1621,8 @@
   document.getElementById('btnPrevFrame').onclick = () => seekTo(S.curTime - 1);
   document.getElementById('btnNextFrame').onclick = () => seekTo(S.curTime + 1);
   document.getElementById('btnExport').onclick = startExport;
+  document.getElementById('btnCancelExport').onclick = cancelExport;
+  document.getElementById('btnCloseExport').onclick = () => document.getElementById('exportModal').classList.remove('show');
   document.getElementById('btnNewProj').onclick = startNewProject;
   document.getElementById('btnSaveProj').onclick = exportProjectFile;
   document.getElementById('inpOpenProj').onchange = e => { if (e.target.files[0]) importProjectFile(e.target.files[0]); e.target.value = ''; };
@@ -1463,7 +1639,8 @@
     const lz = document.getElementById('lblTlZoom');
     if (lz) lz.textContent = Math.round(S.tlZoom * 100) + '%';
     renderAllTimeline();
-    drawTimelineWave();
+    renderMediaBin();
+  drawTimelineWave();
   }
   document.getElementById('btnZoomIn').onclick = () => setTlZoom(S.tlZoom + 0.5);
   document.getElementById('btnZoomOut').onclick = () => setTlZoom(S.tlZoom - 0.5);
@@ -1500,20 +1677,22 @@
   window.addEventListener('pointermove', (e) => { if (scrubbing) scrubAt(e.clientX); });
   window.addEventListener('pointerup', () => { scrubbing = false; });
 
-  // Global Window Drag-and-Drop (Video, Audio, or Image anywhere!)
+  // Global Window Drag-and-Drop (Multiple Videos, Audio, Images -> Project Bin, or .miacut project!)
   window.addEventListener('dragover', e => e.preventDefault());
   window.addEventListener('drop', e => {
     e.preventDefault();
-    const f = e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!f) return;
-    if (f.name && (f.name.endsWith('.miacut') || f.name.endsWith('.json'))) importProjectFile(f);
-    else if (f.type.startsWith('video/')) loadVideoFile(f);
-    else if (f.type.startsWith('audio/')) loadMusicFile(f);
-    else if (f.type.startsWith('image/')) processCutoutImage(f);
+    const files = e.dataTransfer.files;
+    if (!files || !files.length) return;
+    if (files.length === 1 && files[0].name && (files[0].name.endsWith('.miacut') || files[0].name.endsWith('.json'))) {
+      importProjectFile(files[0]);
+    } else {
+      importFilesToBin(files);
+    }
   });
 
-  // Keyboard Shortcuts (Space, S, Del, Ctrl+Z, Ctrl+Y, Arrows)
+  // Keyboard Shortcuts (Locked while exporting!)
   window.addEventListener('keydown', (e) => {
+    if (S.exporting) { e.preventDefault(); return; }
     if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
     else if (e.key === 's' || e.key === 'S') { e.preventDefault(); splitAtPlayhead(); }
@@ -1524,10 +1703,10 @@
     else if (e.key === 'ArrowRight') { e.preventDefault(); seekTo(S.curTime + 0.5); }
   });
 
-  // Media, Trim, Captions, Cutout, Color, Audio, Overlays
+  // Project Media Bin Multi-File Import (Never erases existing videos!)
   const dropV = document.getElementById('dropVideo'), inpV = document.getElementById('inpVideo');
   dropV.onclick = () => inpV.click();
-  inpV.onchange = () => loadVideoFile(inpV.files[0]);
+  inpV.onchange = () => { importFilesToBin(inpV.files); inpV.value = ''; };
   document.getElementById('btnLoadDemo').onclick = () => {
     S.mode = 'demo'; S.videoEl = null; S.videoName = 'Demo Sequence'; S.duration = 10; S.trimIn = 0; S.trimOut = 10;
     S.clips = [{ id: 1, label: 'Demo Sequence', start: 0, end: 10 }]; S.wavePeaks = null;
@@ -1569,6 +1748,7 @@
   });
 
   // 12 One-Click Viral Templates (CapCut-Style)
+  renderMediaBin();
   drawTimelineWave(); renderAllTimeline(); seekTo(0); togglePlay(true);
   };
   document.getElementById('trimIn').oninput = e => { S.trimIn = Math.min(S.trimOut - 0.5, parseFloat(e.target.value)); document.getElementById('lblTrimIn').textContent = S.trimIn.toFixed(1) + 's'; if (S.clips[0]) { S.clips[0].start = S.trimIn; renderAllTimeline(); } };
@@ -1956,9 +2136,11 @@
     a1Mute.textContent = S.muted ? '🔇 A1' : '🔊 A1';
     if (S.vidGain) S.vidGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volVid').value) || 100) / 100;
     if (S.musGain) S.musGain.gain.value = S.muted ? 0 : (parseFloat(document.getElementById('volMus').value) || 30) / 100;
-    drawTimelineWave();
+    renderMediaBin();
+  drawTimelineWave();
   };
 
+  renderMediaBin();
   drawTimelineWave();
   renderCueEditor();
   renderAllTimeline();
