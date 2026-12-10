@@ -93,18 +93,8 @@
   applyGlobalAtmosphere(getSavedTheme(), getSavedLargeText());
 
   function initAmbientCaustics() {
-    if (!document.body) return;
-    if (
-      document.querySelector('.mia-ambient-caustics') ||
-      document.getElementById('lens-canvas') ||
-      document.getElementById('lens-webgl')
-    ) {
-      return;
-    }
-    const caustics = document.createElement('div');
-    caustics.className = 'mia-ambient-caustics';
-    caustics.setAttribute('aria-hidden', 'true');
-    document.body.insertBefore(caustics, document.body.firstChild);
+    // Disabled for pure #090909 B&W monochrome performance (zero GPU/CPU scroll lag)
+    return;
   }
 
   function mountGlobalControls() {
@@ -168,9 +158,7 @@
   function initOrbitalDawnCanvas() {
     const canvas = document.getElementById('orbital-dawn-canvas');
     if (!canvas) {
-      if (!document.getElementById('lens-webgl')) {
-        initOpticalCausticCanvas();
-      }
+      // Pure B&W monochrome canvas: skip heavy background caustic animation loop for 60fps scroll
       return;
     }
 
