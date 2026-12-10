@@ -1549,19 +1549,36 @@
     }
   }
 
-  /* LOCKED PRO EXPORT MODAL (% PROGRESS + CANCEL) */
-  let recorder = null, recChunks = [];
-  function startExport() {
+  /* LOCKED PRO EXPORT MODAL (% PROGRESS + SAVE-AS FOLDER PICKER + CANCEL) */
+  let recorder = null, recChunks = [], saveFileHandle = null;
+  async function startExport() {
     if (S.exporting) return;
     S.exportCancelled = false;
     S.canvasSel = null;
     S.mode = S.videoEl ? 'video' : 'demo';
+
+    // Ask user WHERE to save (Windows/Mac native "Save As" folder picker in Chrome/Edge!)
+    saveFileHandle = null;
+    const defaultName = `MIACUT_${S.ratio.replace(':', 'x')}_${Date.now()}.webm`;
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        saveFileHandle = await window.showSaveFilePicker({
+          suggestedName: defaultName,
+          types: [{ description: 'MIACUT Video (WebM)', accept: { 'video/webm': ['.webm'] } }]
+        });
+      } catch (e) {
+        if (e && e.name === 'AbortError') return; // User clicked Cancel in Save As dialog
+      }
+    }
+
     ensureAudio();
     const modal = document.getElementById('exportModal');
     document.getElementById('expTitle').textContent = 'Exporting Your Video...';
     document.getElementById('expPct').textContent = '0%';
     document.getElementById('expFill').style.width = '0%';
-    document.getElementById('expSub').textContent = 'Editor locked during render · 100% local on your PC';
+    document.getElementById('expSub').textContent = saveFileHandle
+      ? `Saving directly to "${saveFileHandle.name}" · Editor locked`
+      : 'Editor locked during render · 100% local on your PC';
     document.getElementById('btnCancelExport').style.display = '';
     document.getElementById('btnCloseExport').style.display = 'none';
     modal.classList.add('show');
@@ -1573,21 +1590,33 @@
     recChunks = [];
     recorder = new MediaRecorder(new MediaStream(tracks), { mimeType: mime, videoBitsPerSecond: 6000000 });
     recorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
-    recorder.onstop = () => {
+    recorder.onstop = async () => {
       S.exporting = false;
       if (S.exportCancelled) {
+        saveFileHandle = null;
         modal.classList.remove('show');
         document.getElementById('tlInfo').textContent = 'Export cancelled — back to editing.';
         return;
       }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(recChunks, { type: mime }));
-      a.download = `MIACUT_${S.ratio.replace(':', 'x')}_${Date.now()}.webm`;
-      a.click();
+      const blob = new Blob(recChunks, { type: mime });
+      if (saveFileHandle) {
+        try {
+          const writable = await saveFileHandle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+        } catch (err) {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = defaultName; a.click();
+        }
+      } else {
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = defaultName; a.click();
+      }
       document.getElementById('expTitle').textContent = '✅ Export Complete!';
       document.getElementById('expPct').textContent = '100%';
       document.getElementById('expFill').style.width = '100%';
-      document.getElementById('expSub').textContent = 'Downloaded cleanly to your PC with zero watermark.';
+      document.getElementById('expSub').textContent = saveFileHandle
+        ? `Saved to "${saveFileHandle.name}" with zero watermark.`
+        : 'Downloaded cleanly to your Downloads folder (zero watermark).';
+      saveFileHandle = null;
       document.getElementById('btnCancelExport').style.display = 'none';
       document.getElementById('btnCloseExport').style.display = '';
     };
