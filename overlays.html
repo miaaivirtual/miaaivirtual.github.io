@@ -906,6 +906,21 @@
 
       document.querySelectorAll('.sim-tab').forEach(b => b.addEventListener('click', () => { curScene = b.dataset.scene; applyDemo(); }));
 
+      const CAT_GUMROAD = {
+        girls: 'https://miaaivirtual.gumroad.com/l/bundle-girls-cozy',
+        gamers: 'https://miaaivirtual.gumroad.com/l/bundle-gamer-cyber',
+        futuristic: 'https://miaaivirtual.gumroad.com/l/bundle-gamer-cyber',
+        signature: 'https://miaaivirtual.gumroad.com/l/bundle-gamer-cyber',
+        gothic: 'https://miaaivirtual.gumroad.com/l/bundle-gothic-horror',
+        seasons: 'https://miaaivirtual.gumroad.com/l/bundle-seasons-5',
+        openworld: 'https://miaaivirtual.gumroad.com/l/bundle-gta6-openworld',
+        fps: 'https://miaaivirtual.gumroad.com/l/bundle-fps-pro',
+        rpg: 'https://miaaivirtual.gumroad.com/l/bundle-rpg-fantasy',
+        anime: 'https://miaaivirtual.gumroad.com/l/bundle-anime-creature',
+        horror: 'https://miaaivirtual.gumroad.com/l/bundle-horror-coop',
+        racing: 'https://miaaivirtual.gumroad.com/l/bundle-gta6-openworld'
+      };
+
       /* Render 25-Overlay Catalog */
       const grid = document.getElementById('ov-grid');
       function renderGrid() {
@@ -915,6 +930,7 @@
           const pad = String(o.num).padStart(2, '0');
           const desc = lang === 'pt' ? o.ptDesc : o.desc;
           const buyLbl = lang === 'pt' ? `Comprar €${o.price} →` : `Get Pack €${o.price} →`;
+          const buyUrl = CAT_GUMROAD[o.cat] || 'https://miaaivirtual.gumroad.com/';
           return `<article class="ov-card">
             <div class="ov-card-img" data-preview="${o.num}">
               <img src="assets/overlays/ov_${pad}.jpg" alt="${o.name}" loading="lazy" />
@@ -925,7 +941,7 @@
               <p>${desc}</p>
               <div class="ov-card-actions">
                 <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;padding:9px 10px;font-size:12.5px;" data-preview="${o.num}">▶ Live Demo</button>
-                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">${buyLbl}</a>
+                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="${buyUrl}" target="_blank" rel="noopener">${buyLbl}</a>
               </div>
             </div>
           </article>`;
@@ -966,6 +982,7 @@
         g50Grid.innerHTML = items.map(g => {
           const pad = String(g.num).padStart(2, '0');
           const buyLbl = lang === 'pt' ? `Comprar €${g.price} →` : `Get Pro €${g.price} →`;
+          const buyUrl = CAT_GUMROAD[g.cat] || 'https://miaaivirtual.gumroad.com/';
           return `<article class="ov-card">
             <div class="ov-card-img" data-gpreview="${g.num}">
               <img src="assets/overlays_gaming/ov_${pad}.jpg" alt="${g.name}" loading="lazy" />
@@ -976,7 +993,7 @@
               <p>${lang === 'pt' ? 'Pack Pro 60fps: 6 cenas HTML5, moldura webcam PNG decorada, 6 painéis e 4 alertas WAV.' : 'Pro 60fps Pack: 6 animated HTML5 OBS scenes, decorated PNG webcam frame, 6 panels &amp; 4 WAV SFX.'}</p>
               <div class="ov-card-actions">
                 <button type="button" class="v3-btn v3-btn-ghost" style="flex:1;padding:9px 10px;font-size:12.5px;" data-gpreview="${g.num}">▶ Live Demo</button>
-                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="https://miaaivirtual.gumroad.com/" target="_blank" rel="noopener">${buyLbl}</a>
+                <a class="v3-btn v3-btn-primary" style="flex:1;padding:9px 10px;font-size:12.5px;" href="${buyUrl}" target="_blank" rel="noopener">${buyLbl}</a>
               </div>
             </div>
           </article>`;
