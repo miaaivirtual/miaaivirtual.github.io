@@ -1032,8 +1032,10 @@
     });
   }
 
+  // t631u: se a página já tem o seletor do menu (v3-i18n.js), não se monta o segundo (EN/PT/ES flutuante)
+  function usaV3() { return !!document.querySelector('script[src*="v3-i18n"]'); }   // avaliado so no init (o v3-i18n.js vem depois no HTML)
   function mountSwitcher() {
-    if (document.querySelector(".mia-lang-pill")) return;
+    if (usaV3() || document.querySelector(".mia-lang-pill")) return;
     const pill = document.createElement("div");
     pill.className = "mia-lang-pill";
     pill.style.cssText =
@@ -1064,6 +1066,17 @@
     try {
       saved = localStorage.getItem("mia_site_lang");
     } catch (e) {}
+    try {
+      const v3 = localStorage.getItem("mia_lang");
+      if (usaV3() && (v3 === "en" || v3 === "pt")) saved = v3;
+    } catch (e) {}
+    if (usaV3()) {
+      // o botão do menu (v3) passa a comandar também estas traduções
+      document.addEventListener("click", function (ev) {
+        const b = ev.target && ev.target.closest && ev.target.closest(".v3-lang-btn");
+        if (b && b.dataset.lang) applyLang(b.dataset.lang);
+      });
+    }
     const nav = (navigator.language || "en").toLowerCase();
     const initial = saved || (nav.startsWith("pt") ? "pt" : nav.startsWith("es") ? "es" : "en");
     applyLang(initial);

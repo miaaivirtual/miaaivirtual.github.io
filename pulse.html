@@ -164,6 +164,9 @@
 
   <script>
     let allEvents = [];
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function safeUrl(u) { return /^https?:\/\//i.test(String(u || '')) ? String(u) : ''; }
+    const PT_UI = (function () { try { return localStorage.getItem('mia_lang') === 'pt'; } catch (e) { return false; } })();
     function renderEvents(stance) {
       const box = document.getElementById('signal-list');
       const list = stance === 'all' ? allEvents : allEvents.filter(e => e.stance === stance);
@@ -174,8 +177,9 @@
             <span style="color:#93c5fd;font-weight:600;">${e.sector}</span>
             <span style="color:rgba(148,163,184,.85);">Impact: ${e.impact} · ${e.date}</span>
           </div>
-          <h3>${e.title}</h3>
-          <p>${e.summary}</p>
+          <h3>${esc(e.title)}</h3>
+          <p>${esc(e.summary)}</p>
+          ${safeUrl(e.url) ? `<p class="signal-src" style="font-size:13px;margin:8px 0 0;color:rgba(148,163,184,.95);">${PT_UI ? 'Fonte' : 'Source'}: <strong>${esc(e.source || (PT_UI ? 'Artigo original' : 'Original article'))}</strong> &middot; <a href="${esc(safeUrl(e.url))}" target="_blank" rel="noopener nofollow" style="color:#93c5fd;font-weight:700;">${PT_UI ? 'Ler mais' : 'Read more'} &rarr;</a></p>` : ''}
           <div class="signal-takeaway"><strong>Builder Takeaway:</strong> ${e.takeaway}</div>
         </article>
       `).join('');
@@ -211,5 +215,6 @@
   </script>
   <script src="mia-future-fx.js?v=20261210e" defer></script>
   <script src="v3-i18n.js?v=20261210f"></script>
+  <script src="mia-follow.js?v=20261211a" defer></script>
 </body>
 </html>

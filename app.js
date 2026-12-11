@@ -338,7 +338,7 @@ document.querySelectorAll('.goal-chip').forEach((btn) => {
 });
 if (document.getElementById('finder-result')) renderStack('voice');
 
-/* ===== 7. Auto-Load Live Vlog Feed (data/feed.json updated by MiniAI) & One-Click Copy ===== */
+/* ===== 7. Auto-Load Live Vlog Feed (data/feed.json) & One-Click Copy ===== */
 function bindCopyButtons(root = document) {
   root.querySelectorAll('.copy-btn').forEach((btn) => {
     if (btn.dataset.bound) return;

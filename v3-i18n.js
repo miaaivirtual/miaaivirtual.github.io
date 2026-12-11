@@ -649,6 +649,8 @@
     if (!['en', 'pt', 'es'].includes(lang)) lang = 'en';
     localStorage.setItem('mia_lang', lang);
     document.documentElement.lang = lang;
+    // t631u: academy.html / scam-shield.html têm o seu próprio estado de idioma; acompanhar a escolha do menu
+    try { document.querySelectorAll('.lang-btn[data-lang="' + lang + '"]').forEach(function (b) { if (!b.classList.contains('active')) b.click(); }); } catch (e) {}
     collectTextNodes();
     const map = DICT[lang] || {};
     ORIG.forEach((info, node) => {

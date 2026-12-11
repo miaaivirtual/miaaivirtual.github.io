@@ -361,8 +361,8 @@ function renderGuidePage(guide, lang, categories, allTutorials) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;500;600;700&family=Bricolage+Grotesque:wght@500;600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../../../v3-store.css" />
-  <script src="../../../mia-future-fx.js" defer></script>
+  <link rel="stylesheet" href="../../../v3-store.css?v=20261210e" />
+  <script src="../../../mia-future-fx.js?v=20261210e" defer></script>
 
   <script type="application/ld+json">
 ${safeJsonLd(jsonLd)}
@@ -760,6 +760,7 @@ ${safeJsonLd(jsonLd)}
       .step-item { grid-template-columns: 1fr; gap: 10px; }
     }
   </style>
+  <link rel="stylesheet" href="../../../mia-theme.css?v=20261210f" />
 </head>
 <body>
   <header class="v3-nav">
@@ -856,6 +857,7 @@ ${scamBlock}
     </div>
     <p>${escHtml(labels.footerCopy)}</p>
   </footer>
+  <script src="../../../mia-follow.js?v=20261211a" defer></script>
 </body>
 </html>
 `;
