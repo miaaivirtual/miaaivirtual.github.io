@@ -58,6 +58,19 @@
       'Community Forum': 'Fórum da Comunidade',
       'Advertise / Sponsor': 'Publicidade / Patrocínios',
       'Terms': 'Termos',
+      // t631u: links do rodapé que ficavam em inglês no modo PT
+      'Calculators': 'Calculadoras',
+      'Creator Calculators': 'Calculadoras para Criadores',
+      'Privacy': 'Privacidade',
+      'Prompts & Swaps': 'Prompts e trocas',
+      'Scam Alerts': 'Alertas de burlas',
+      'Sponsor': 'Patrocínio',
+      'All Tools': 'Todas as ferramentas',
+      'OBS Overlays': 'Overlays OBS',
+      '79 OBS Overlays': '79 Overlays OBS',
+      'Stream Extras': 'Extras para streaming',
+      '3D LUTs': 'LUTs 3D',
+      '49+ Free Guides': '49+ Guias Grátis',
       'Live · 22:00': 'Direto · 22:00',
 
       // Homepage Hero, Quick Scam Shield, Optical Lens Showcase & 3 Clear Doors
