@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-11T03:04:34Z",
+  "updated_utc": "2026-12-11T20:46:49Z",
   "overall_sentiment": {
-    "score": 64,
+    "score": 68,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 78,
-      "trend": "+2%",
+      "score": 86,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
@@ -20,77 +20,89 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 76,
-      "trend": "+2%",
+      "score": 84,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 44,
-      "trend": "+2%",
+      "score": 38,
+      "trend": "-6%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 68,
-      "trend": "-6%",
-      "stance": "watch"
+      "score": 74,
+      "trend": "+2%",
+      "stance": "bullish"
     }
   ],
   "events": [
     {
       "date": "2026-12-11",
-      "sector": "Cybersecurity & Scam Defense",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "OpenAI Says GPT-6.3 Astra Now Natively Understands Video and Audio",
+      "summary": "OpenAI is rolling out GPT-6.3 Astra, its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time. Now…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-11",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "OpenAI Announces GPT-6.3 Astra After Lukewarm Reception to Its Previous Model",
+      "summary": "OpenAI's latest release lands roughly a month after the launch of GPT-6.2 Astra, which disappointed users.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-11",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "Nvidia CEO 'Jensen Huang Was Focused on One Thing: Cash over Country,' Rep. Gottheimer Says",
+      "summary": "House Intelligence Committee member Rep. Josh Gottheimer said he was concerned about Nvidia's chips being in compliance with U.S. export controls.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/11/nvidia-jensen-huang-house-intelligence-gotteheimer-chips.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-11",
+      "sector": "Copyright & AI Regulation",
       "stance": "risk",
-      "impact": "High",
-      "title": "The rise of AI scam marketing",
-      "summary": "Tracked via Google News Scams: developing industry shift in cybersecurity & scam defense with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
+      "impact": "Medium",
+      "title": "Elizabeth Warren Is Sharpening Her Knives for the AI Industry",
+      "summary": "Sen. Elizabeth Warren (D-MA) is ready to use her power as incoming chair of the Senate Banking Committee to rein in AI - even if it means threatening executives with…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/policy/1054194/elizabeth-warren-ai-jensen-huang",
+      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
     },
     {
       "date": "2026-12-11",
-      "sector": "AI Models & Agents",
+      "sector": "Creator Economy & Monetization",
       "stance": "watch",
-      "impact": "High",
-      "title": "ai automation business",
-      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "impact": "Medium",
+      "title": "Supermarkets, Banks, Government Departments: Australia Reels from a Week of Relentless Cyber-attacks",
+      "summary": "Experts point the finger at AI for enabling rapid cyber disruption across multiple fronts, but Anthony Albanese’s government also does not escape blame Australian…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/12/supermarkets-banks-government-departments-australia-reels-from-a-week-of-relentless-cyber-attacks",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
       "date": "2026-12-11",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "ai animation for storytelling",
-      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-11",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "ai prompts for business",
-      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-11",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "future this is ai",
-      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-11",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Research Shaping the Future of AI: Microsoft at NeurIPS 2026",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Huang Testimony Angers US Lawmakers Despite Vow to Overhaul Nvidia's Chip Sales",
+      "summary": "Huang's remarks to US lawmakers come just days after he admitted that the firm's AI chips were smuggled into China, fuelling concerns over national security.",
+      "source": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
 }
