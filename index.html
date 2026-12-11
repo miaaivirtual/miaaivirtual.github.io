@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+  <meta name="robots" content="noindex,nofollow" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>MIA FUTURE · AI Safety, Guides &amp; 15 Free Browser Tools</title>
@@ -613,6 +614,36 @@
       location.replace('/community.html' + location.search + location.hash);
     }
   </script>
+
+  <style id="v2-evolution">
+    /* v2: evolução da homepage — mesmas fontes, cores e componentes do site */
+    html[data-lang="pt"] .en, html[data-lang="en"] .pt, html:not([data-lang]) .pt { }
+    html[lang^="pt"] .en, html[data-lang="pt"] .en { display:none !important; }
+    html[data-lang="en"] .pt { display:none !important; }
+    html:not([lang^="pt"]) .pt { display:none !important; }
+    .bw-board-row{flex-wrap:wrap;min-height:64px;padding-top:18px;padding-bottom:18px}
+    .v2-sub{flex-basis:100%;order:3;padding-left:24px;font-family:var(--font-sans);font-size:15px;line-height:1.4;color:var(--bw-muted);letter-spacing:0}
+    .bw-row-left{flex:1 1 auto}
+    .bw-row-tag{font-size:12.5px !important}
+    .v2-title{font-family:var(--font-mono);font-size:clamp(18px,2.35vw,30px);font-weight:500;line-height:1.1;letter-spacing:.14em;text-transform:uppercase;color:var(--bw-white)}
+    .v2-soon{opacity:.75;cursor:default}
+    .v2-pulse .bw-board-row{align-items:flex-start}
+    .v2-pulse .v2-news-title{font-family:var(--font-sans);font-size:18px;font-weight:600;color:var(--bw-white);line-height:1.35;white-space:normal}
+    .v2-pulse .v2-news-meta{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bw-muted)}
+    .v2-help-fab{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--angel);background:transparent;color:var(--angel);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;margin-left:auto;margin-right:10px}
+    .v2-help-fab:hover{background:rgba(232,201,126,.12)}
+    .v2-help-fab .v2-help-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--angel);font-family:var(--font-sans);font-size:13px;font-weight:700}
+    @media(max-width:860px){.v2-help-fab{height:34px;padding:0 10px 0 7px;margin-right:6px;font-size:11px}}
+    @media(max-width:560px){.v2-help-fab .v2-help-txt{display:none}.v2-help-fab{padding:0 6px}}
+    .v2-help{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
+    .v2-help[hidden]{display:none}
+    .v2-help-box{background:#0e0e0e;border:1px solid var(--bw-line,rgba(247,249,250,.14));border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px;color:var(--bw-white)}
+    .v2-help-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:20px}
+    .v2-help-note{color:var(--bw-muted);font-size:15px}
+    .v2-contacts{list-style:none;padding:0;margin:6px 0 16px;font-size:16px;line-height:1.7}
+    .v2-contacts a{color:var(--angel)}
+    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  </style>
 </head>
 <body>
   <header class="v3-nav">
@@ -621,6 +652,7 @@
         <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
         <span>MIA FUTURE</span>
       </a>
+      <button type="button" class="v2-help-fab" id="v2HelpBtn" aria-label="Precisas de ajuda? / Need help?" title="Precisas de ajuda? / Need help?"><span class="v2-help-ico" aria-hidden="true">?</span><span class="v2-help-txt"><span class="pt">Precisas de ajuda?</span><span class="en">Need help?</span></span></button>
       <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
         <a class="active" href="index.html" data-nav-id="home" data-i18n-bw="navHome">Home</a>
         <a href="scam-shield.html" data-nav-id="protect" data-i18n-bw="navProtect">Protect</a>
@@ -710,11 +742,35 @@
   </section>
 
   <main class="bw-wrap">
+
+    <!-- v2: 3 entradas simples, no mesmo estilo da lista -->
+    <section class="bw-board-sec v2-start" aria-label="Start here">
+      <p class="bw-sec-label"><span class="pt">COMEÇAR AQUI</span><span class="en">START HERE</span></p>
+      <div class="bw-board">
+        <a class="bw-board-row tone-devil" href="scam-shield.html">
+          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title"><span class="pt">RECEBI UMA MENSAGEM ESTRANHA</span><span class="en">GOT A STRANGE MESSAGE?</span></span></span>
+          <span class="v2-sub"><span class="pt">Cola a mensagem e vê se é burla</span><span class="en">Paste the message and see if it is a scam</span></span>
+          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">A · VERIFICAR</span><span class="en">A · CHECK</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="bw-board-row tone-devil" href="#v2-ajuda" data-help="1">
+          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title"><span class="pt">JÁ FUI BURLADO, O QUE FAÇO?</span><span class="en">I'VE BEEN SCAMMED, WHAT NOW?</span></span></span>
+          <span class="v2-sub"><span class="pt">Passos calmos e contactos oficiais</span><span class="en">Calm steps and official contacts</span></span>
+          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">B · AJUDA</span><span class="en">B · HELP</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+        <a class="bw-board-row tone-angel" href="academy.html">
+          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title"><span class="pt">APRENDER A USAR IA</span><span class="en">LEARN TO USE AI</span></span></span>
+          <span class="v2-sub"><span class="pt">Guias simples, passo a passo, grátis</span><span class="en">Simple step-by-step guides, free</span></span>
+          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">C · ACADEMIA</span><span class="en">C · ACADEMY</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
+        </a>
+      </div>
+    </section>
+
     <!-- 2. COMPACT SILKY-SMOOTH SCRAMBLE TERMINAL BOARD -->
     <section class="bw-board-sec" aria-label="Direct Terminal Index">
       <div class="bw-board" id="bw-board">
         <a class="bw-board-row tone-devil" href="scam-shield.html" data-en="SCAM SHIELD" data-pt="ESCUDO ANTI-BURLAS">
           <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="bw-scramble-text">SCAM SHIELD</span></span>
+          <span class="v2-sub"><span class="pt">Verifica se uma mensagem ou link é burla</span><span class="en">Checks whether a message or link is a scam</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t1">01 · LOCAL PRIVACY</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
@@ -722,6 +778,7 @@
         </a>
         <a class="bw-board-row tone-devil" href="lens.html" data-en="OPTICAL X-RAY LENS" data-pt="LENTE OTICA RAIO-X">
           <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="bw-scramble-text">OPTICAL X-RAY LENS</span></span>
+          <span class="v2-sub"><span class="pt">Examina fotos e links suspeitos ao pormenor</span><span class="en">Inspects suspicious photos and links closely</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t2">02 · 60FPS INSPECTOR</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
@@ -729,6 +786,7 @@
         </a>
         <a class="bw-board-row tone-angel" href="prompts.html#free-alternatives" data-en="28 FREE AI SWAPS" data-pt="28 TROCAS GRATIS">
           <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">28 FREE AI SWAPS</span></span>
+          <span class="v2-sub"><span class="pt">Alternativas grátis a aplicações pagas</span><span class="en">Free alternatives to paid apps</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t3">03 · SAVE €3500/YR</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
@@ -736,6 +794,7 @@
         </a>
         <a class="bw-board-row tone-angel" href="apps.html" data-en="15 FREE STUDIO APPS" data-pt="15 APPS GRATIS">
           <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">15 FREE STUDIO APPS</span></span>
+          <span class="v2-sub"><span class="pt">Ferramentas grátis que funcionam no browser</span><span class="en">Free tools that work in your browser</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t4">04 · ZERO WATERMARK</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
@@ -743,6 +802,7 @@
         </a>
         <a class="bw-board-row tone-angel" href="emotes.html" data-en="CREATOR EMOTES VAULT" data-pt="COFRE DE EMOTES">
           <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">CREATOR EMOTES VAULT</span></span>
+          <span class="v2-sub"><span class="pt">Emotes grátis para criadores</span><span class="en">Free emotes for creators</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t5">05 · 20 FREE PNG ZIP</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
@@ -750,12 +810,26 @@
         </a>
         <a class="bw-board-row tone-angel" href="pulse.html" data-en="DAILY AI PULSE" data-pt="RADAR DIARIO IA">
           <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">DAILY AI PULSE</span></span>
+          <span class="v2-sub"><span class="pt">As notícias de IA de hoje, com a fonte</span><span class="en">Today’s AI news, with the source</span></span>
           <span class="bw-row-right">
             <span class="bw-row-tag" data-i18n-bw="t6">06 · LIVE BRIEFINGS</span>
             <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
           </span>
         </a>
+        <a class="bw-board-row tone-angel v2-soon" href="#v2-jogos" aria-disabled="true" onclick="return false">
+          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title"><span class="pt">JOGOS</span><span class="en">GAMES</span></span></span>
+          <span class="v2-sub"><span class="pt">Jogos simples da Mia. Ainda não estão prontos.</span><span class="en">Mia's simple games. Not ready yet.</span></span>
+          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">07 · EM BREVE</span><span class="en">07 · COMING SOON</span></span></span>
+        </a>
       </div>
+    </section>
+
+
+    <!-- v2: Notícias de IA de hoje (dados reais de data/pulse-feed.json) -->
+    <section class="bw-board-sec v2-pulse" id="v2-noticias" aria-label="Today's AI news">
+      <p class="bw-sec-label"><span class="pt">NOTÍCIAS DE IA DE HOJE</span><span class="en">TODAY'S AI NEWS</span> &nbsp;//&nbsp; <span class="pt">RADAR DIÁRIO IA</span><span class="en">DAILY AI PULSE</span></p>
+      <div class="bw-board" id="v2-pulse-list"></div>
+      <p style="margin-top:14px"><a class="bw-btn-box" href="pulse.html"><span class="pt">Ver todas as notícias</span><span class="en">See all news</span> &rarr;</a></p>
     </section>
 
     <!-- 3. COMPACT EDITORIAL STATEMENT + ANGEL VS DEVIL DUO SWITCH -->
@@ -1104,5 +1178,35 @@
   <script src="v3-i18n.js?v=20261210f"></script>
   <script src="mia-future-fx.js?v=20261210e" defer></script>
   <script src="mia-follow.js?v=20261211a" defer></script>
+
+    <div class="v2-help" id="v2-ajuda" hidden>
+    <div class="v2-help-box" role="dialog" aria-modal="true">
+      <div class="v2-help-top"><strong><span class="pt">Precisas de ajuda?</span><span class="en">Need help?</span></strong><button type="button" class="bw-btn-box" id="v2HelpClose"><span class="pt">Fechar</span><span class="en">Close</span></button></div>
+      <p class="v2-help-note"><span class="pt">Se estás em perigo agora, liga primeiro para o número de emergência. Só contactos oficiais, com a fonte.</span><span class="en">If you are in danger right now, call the emergency number first. Official contacts only, with the source.</span></p>
+      <p class="bw-sec-label">PORTUGAL</p>
+      <ul class="v2-contacts">
+        <li><a href="tel:112">112</a> — <span class="pt">perigo imediato.</span><span class="en">immediate danger.</span> <small><a href="https://queixaselectronicas.mai.gov.pt/" target="_blank" rel="noopener">MAI</a></small></li>
+        <li><a href="https://queixaselectronicas.mai.gov.pt/" target="_blank" rel="noopener">Queixa Eletrónica (GNR / PSP)</a> — <span class="pt">apresentar queixa de burla online.</span><span class="en">file an online fraud complaint.</span></li>
+        <li><a href="tel:116006">116 006</a> — <span class="pt">APAV, Linha de Apoio à Vítima, gratuita.</span><span class="en">APAV victim support line, free.</span> <small><a href="https://apav.pt/linha-de-apoio-a-vitima-116-006" target="_blank" rel="noopener">APAV</a></small></li>
+        <li><a href="tel:800219090">800 21 90 90</a> — <span class="pt">Linha Internet Segura (APAV), gratuita.</span><span class="en">Safe Internet Line (APAV), free.</span> <small><a href="https://cibercrime.apav.pt/linha-internet-segura" target="_blank" rel="noopener">APAV</a></small></li>
+      </ul>
+      <p class="bw-sec-label"><span class="pt">REINO UNIDO</span><span class="en">UNITED KINGDOM</span></p>
+      <ul class="v2-contacts">
+        <li><a href="tel:03001232040">0300 123 2040</a> — Report Fraud. <small><a href="https://www.reportfraud.police.uk/contact-us/" target="_blank" rel="noopener">reportfraud.police.uk</a></small></li>
+        <li><a href="tel:159">159</a> — <span class="pt">falar com o teu banco.</span><span class="en">speak to your bank.</span> <small><a href="https://stopscamsuk.org.uk/campaign/get-help-now/" target="_blank" rel="noopener">Stop Scams UK</a></small></li>
+      </ul>
+      <p class="bw-sec-label"><span class="pt">EUA</span><span class="en">UNITED STATES</span></p>
+      <ul class="v2-contacts">
+        <li><a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a> — FTC. &nbsp; <a href="https://www.identitytheft.gov/" target="_blank" rel="noopener">IdentityTheft.gov</a> &nbsp; <a href="https://complaint.ic3.gov/" target="_blank" rel="noopener">ic3.gov</a></li>
+      </ul>
+      <p class="bw-sec-label"><span class="pt">EUROPA (GERAL)</span><span class="en">EUROPE (GENERAL)</span></p>
+      <ul class="v2-contacts">
+        <li><a href="tel:112">112</a> — <span class="pt">número europeu de emergência.</span><span class="en">European emergency number.</span> &nbsp; <a href="https://www.europol.europa.eu/report-a-crime/report-cybercrime-online" target="_blank" rel="noopener"><span class="pt">Europol: denunciar por país</span><span class="en">Europol: report by country</span></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="mia-home-v2-data.js"></script>
+  <script src="v2.js"></script>
 </body>
 </html>
