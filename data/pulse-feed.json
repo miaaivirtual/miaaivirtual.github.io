@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-10T09:22:14Z",
+  "updated_utc": "2026-12-11T03:04:34Z",
   "overall_sentiment": {
-    "score": 66,
+    "score": 64,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
@@ -32,63 +32,63 @@
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 74,
-      "trend": "+2%",
-      "stance": "bullish"
+      "score": 68,
+      "trend": "-6%",
+      "stance": "watch"
     }
   ],
   "events": [
     {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "risk",
+      "impact": "High",
+      "title": "The rise of AI scam marketing",
+      "summary": "Tracked via Google News Scams: developing industry shift in cybersecurity & scam defense with direct implications for creators, AI workflows, and digital monetization.",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
+    },
+    {
+      "date": "2026-12-11",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "How much water and electricity does AI use?",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "title": "ai automation business",
+      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "The agentic AI paradox: Control isn't a brake, it's an accelerator",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "title": "ai animation for storytelling",
+      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "Why We Will Not Publish AI Writing",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "title": "ai prompts for business",
+      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "AI attacks targeted at least 17 US states’ unemployment systems",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
+      "title": "future this is ai",
+      "summary": "Tracked via TikTok S22 · Lacuna de Conteúdo: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-10",
+      "date": "2026-12-11",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "Australia calls for global response to wave of AI",
-      "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-10",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Chinese AI models lose ground as U.S. rivals dominate on performance, overcome cost gap",
+      "title": "Research Shaping the Future of AI: Microsoft at NeurIPS 2026",
       "summary": "Tracked via Google News AI/Tech: developing industry shift in ai models & agents with direct implications for creators, AI workflows, and digital monetization.",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     }
