@@ -2240,6 +2240,7 @@
     const lang = getDuoLang();
 
     function activePillar() {
+      if (path.indexOf('games') !== -1) return 'games';
       if (path.indexOf('scam') !== -1 || path.indexOf('lens') !== -1) return 'protect';
       if (path.indexOf('academy') !== -1 || path.indexOf('prompts') !== -1 || path.indexOf('pulse') !== -1 || path.indexOf('/guides/') !== -1 || path.indexOf('/guias/') !== -1) return 'learn';
       if (path.indexOf('apps') !== -1 || path.indexOf('calculators') !== -1 || path.indexOf('-studio') !== -1 || path.indexOf('visualizer') !== -1) return 'tools';
@@ -2250,8 +2251,8 @@
 
     const cur = activePillar();
     const L = lang === 'pt'
-      ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade' }
-      : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community' };
+      ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade', games: 'Jogos' }
+      : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community', games: 'Games' };
 
     // Normalize top .v3-links to the 5 clear 2035+ pillars (zero 7-link wrap clutter)
     const navLinks = document.querySelector('.v3-nav-inner .v3-links');
@@ -2263,7 +2264,8 @@
         { id: 'learn', href: prefix + 'academy.html', label: L.learn },
         { id: 'tools', href: prefix + 'apps.html', label: L.tools },
         { id: 'vault', href: prefix + 'kits.html', label: L.vault },
-        { id: 'community', href: prefix + 'community.html', label: L.community }
+        { id: 'community', href: prefix + 'community.html', label: L.community },
+        { id: 'games', href: prefix + 'games.html', label: L.games }
       ];
       navLinks.innerHTML = items.map(function (it) {
         return '<a href="' + it.href + '"' + (cur === it.id ? ' class="active"' : '') + ' data-nav-id="' + it.id + '">' + it.label + '</a>';
@@ -2281,7 +2283,8 @@
         { id: 'protect', href: prefix + 'scam-shield.html', label: L.protect, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l7 3v6c0 5-3.5 8.5-7 9.5C8.5 20.5 5 17 5 12V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>' },
         { id: 'learn', href: prefix + 'academy.html', label: L.learn, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>' },
         { id: 'tools', href: prefix + 'apps.html', label: L.tools, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>' },
-        { id: 'vault', href: prefix + 'kits.html', label: L.vault, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' }
+        { id: 'vault', href: prefix + 'kits.html', label: L.vault, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>' },
+        { id: 'games', href: prefix + 'games.html', label: L.games, svg: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="2.5" y="7" width="19" height="11" rx="4"/><path d="M7 10.5v4M5 12.5h4"/><circle cx="15.5" cy="11.5" r="0.9"/><circle cx="18" cy="13.8" r="0.9"/></svg>' }
       ];
       dock.innerHTML = dockItems.map(function (it) {
         return '<a class="mia-thumb-item' + (cur === it.id ? ' active' : '') + '" href="' + it.href + '" data-dock-id="' + it.id + '">' + it.svg + '<span>' + it.label + '</span></a>';
@@ -2295,8 +2298,8 @@
       if (!btn) return;
       const next = (btn.dataset.lang || 'en').toLowerCase();
       const map = next === 'pt'
-        ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade' }
-        : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community' };
+        ? { home: 'Início', protect: 'Proteger', learn: 'Aprender', tools: 'Apps', vault: 'Cofre', community: 'Comunidade', games: 'Jogos' }
+        : { home: 'Home', protect: 'Protect', learn: 'Learn', tools: 'Tools', vault: 'Vault', community: 'Community', games: 'Games' };
       document.querySelectorAll('[data-nav-id]').forEach(function (a) {
         const k = a.getAttribute('data-nav-id');
         if (map[k]) a.textContent = map[k];

@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt" data-theme="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Desafio do dia · Jogos MIA FUTURE</title>
+  <meta name="description" content="Adivinha a palavra de tecnologia do dia em 6 tentativas. Guess the tech word of the day." />
+  <meta property="og:title" content="Desafio do dia · Jogos MIA FUTURE" />
+  <meta property="og:description" content="Adivinha a palavra de tecnologia do dia em 6 tentativas. Guess the tech word of the day." />
+  <meta property="og:image" content="https://miafuture.com/assets/mia-avatar.jpg" />
+  <link rel="canonical" href="https://miafuture.com/games-daily.html" />
+  <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
+  <meta name="theme-color" content="#090909" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3-store.css?v=20261212b" />
+  <link rel="stylesheet" href="games.css?v=1" />
+</head>
+<body class="g-game">
+  <header class="v3-nav">
+    <div class="v3-nav-inner">
+      <a class="v3-brand" href="index.html">
+        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+        <span>MIA FUTURE</span>
+      </a>
+      <nav class="v3-links" aria-label="Primary Navigation">
+        <a href="index.html">Home</a>
+        <a href="scam-shield.html">Protect</a>
+        <a href="academy.html">Learn</a>
+        <a href="apps.html">Tools</a>
+        <a href="kits.html">Vault</a>
+        <a href="community.html">Community</a>
+        <a class="active g-nav-games" href="games.html"><span class="pt">Jogos</span><span class="en">Games</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="bw-wrap">
+    <div class="g-bar">
+      <div class="g-bar-title"><a class="g-back" href="games.html">&larr; <span class="pt">Jogos</span><span class="en">Games</span></a><span class="bw-dot is-angel"></span><span class="g-title"><span class="pt">Desafio do dia</span><span class="en">Daily challenge</span></span></div>
+      <div class="g-tools">
+        <button type="button" class="g-icon-btn" id="g-mute"></button>
+        <button type="button" class="g-icon-btn" id="g-ach">🏆 <span class="pt">Conquistas</span><span class="en">Achievements</span></button>
+        <span id="g-account"></span>
+      </div>
+    </div>
+
+    <div class="g-hud" id="day-hud"></div>
+    <div class="g-stage" id="stage"><canvas id="cv" aria-label="Board"></canvas>
+      <div class="g-overlay" id="ov" hidden><div class="g-ov-box" id="ov-box"></div></div>
+    </div>
+    <div id="kbd" class="d-kbd" aria-label="Keyboard"></div>
+    <div class="g-controls" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <button type="button" class="bw-btn-box bw-btn-ghost" id="btn-hint">💡 <span class="pt">Pista</span><span class="en">Hint</span> <span id="hint-n"></span></button>
+      <button type="button" class="bw-btn-box bw-btn-ghost" id="btn-mode"></button>
+      <button type="button" class="bw-btn-box bw-btn-ghost" id="btn-help">❔ <span class="pt">Como jogar</span><span class="en">How to play</span></button>
+      <button type="button" class="bw-btn-box bw-btn-ghost" id="btn-stats">📊 <span class="pt">Estatísticas</span><span class="en">Stats</span></button>
+    </div>
+  </main>
+
+  <script src="games-core.js?v=1"></script>
+  <script src="games-cloud.js?v=1"></script>
+  <script src="games-daily.js?v=1"></script>
+  <script src="v3-i18n.js?v=20261212a"></script>
+</body>
+</html>
