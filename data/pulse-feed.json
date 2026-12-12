@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-11T20:46:49Z",
+  "updated_utc": "2026-12-12T12:26:07Z",
   "overall_sentiment": {
-    "score": 68,
+    "score": 66,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 86,
-      "trend": "+10%",
+      "score": 78,
+      "trend": "+2%",
       "stance": "bullish"
     },
     {
@@ -39,36 +39,47 @@
   ],
   "events": [
     {
-      "date": "2026-12-11",
-      "sector": "AI Models & Agents",
+      "date": "2026-12-12",
+      "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "OpenAI Says GPT-6.3 Astra Now Natively Understands Video and Audio",
-      "summary": "OpenAI is rolling out GPT-6.3 Astra, its new, more efficient flagship AI model that the company says can perceive audio and video natively for the first time. Now…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1054987/openai-gpt-6-3-astra",
+      "title": "What Did China Get Out of the Jensen Huang Affair? the Looming Questions That Need Answers",
+      "summary": "Lawmakers have promised more scrutiny into Nvidia, but even after two Senate hearings, answers remain evasive Nvidia’s CEO Jensen Huang sat with lawmakers once again…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/12/jensen-huang-affair-china-inquiry",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-12",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Police Turn to A.I., Seeking More Tools to Help Solve Gun Crime",
+      "summary": "Some local agencies are using an artificial intelligence program to rapidly trace bullets from crime scenes, raising questions about the potential and limits of A.I. in…",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/12/us/politics/ai-gun-crime-revelen-police.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-11",
+      "date": "2026-12-12",
       "sector": "AI Models & Agents",
-      "stance": "bullish",
+      "stance": "watch",
       "impact": "High",
-      "title": "OpenAI Announces GPT-6.3 Astra After Lukewarm Reception to Its Previous Model",
-      "summary": "OpenAI's latest release lands roughly a month after the launch of GPT-6.2 Astra, which disappointed users.",
+      "title": "Europe Is Betting on Homegrown Energy Startups to Power Its AI Ambitions",
+      "summary": "European startups are raising capital for batteries, storage and synthetic fuels as AI power demand and clean-tech supply risks grow.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/11/openai-announces-gpt-6point3-astra-its-latest-ai-model.html",
+      "url": "https://www.cnbc.com/2026/12/12/-europe-energy-startups-ai-power-demand.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
       "date": "2026-12-11",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
-      "impact": "High",
-      "title": "Nvidia CEO 'Jensen Huang Was Focused on One Thing: Cash over Country,' Rep. Gottheimer Says",
-      "summary": "House Intelligence Committee member Rep. Josh Gottheimer said he was concerned about Nvidia's chips being in compliance with U.S. export controls.",
+      "impact": "Medium",
+      "title": "Trump’s Role in Huang Return Draws Increased Scrutiny as Nvidia Crisis Deepens",
+      "summary": "Nvidia’s delayed quarterly filing has renewed scrutiny of President Donald Trump’s role in Jensen Huang’s return as CEO.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/11/nvidia-jensen-huang-house-intelligence-gotteheimer-chips.html",
+      "url": "https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
@@ -92,17 +103,6 @@
       "source": "The Guardian",
       "url": "https://www.theguardian.com/technology/2026/dec/12/supermarkets-banks-government-departments-australia-reels-from-a-week-of-relentless-cyber-attacks",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-11",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Huang Testimony Angers US Lawmakers Despite Vow to Overhaul Nvidia's Chip Sales",
-      "summary": "Huang's remarks to US lawmakers come just days after he admitted that the firm's AI chips were smuggled into China, fuelling concerns over national security.",
-      "source": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cmglr31p7w87o?at_medium=RSS&at_campaign=rss",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
 }
