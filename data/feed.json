@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-11 21:55",
+  "atualizado": "2026-12-12 13:02",
   "dispatches": [
+    {
+      "badge": "AI History",
+      "data": "2026-12-12",
+      "titulo": "A machine that learned from examples was shown in 1958.",
+      "resumo": "A machine that learned from examples was shown in 1958. Frank Rosenblatt's perceptron was an early learning machine, backed by the US Navy's research office.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nA machine that learned from examples was shown in 1958.\nFrank Rosenblatt's perceptron was an early learning machine, backed by the US Navy's research office.\nIt learned to tell simple shapes apart.\nWhat would you teach a machine first?\n\n😇 ANGEL (opinion): My take: look at what you actually use before you pay for anything new.\n😈 DEVIL (opinion): Sarcastic, yes, but a deal is only",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI Dispatch",
       "data": "2026-12-11",
@@ -44,15 +53,6 @@
       "resumo": "Anthropic bans using Claude chatbot to crack encryption systems 😇 ANGEL: Simple, practical 2-step way to stay safe or profit from this today (free tools on miafuture.com).",
       "fb_copy": "🚨 BREAKING FROM THE MIA FUTURE DESK:\n\nAnthropic bans using Claude chatbot to crack encryption systems\n\n😇 ANGEL: Simple, practical 2-step way to stay safe or profit from this today (free tools on miafuture.com).\n😈 DEVIL: Sarcastic hot take exposing why big tech / scammers love when people ignore this.\n\nWhere do you stand — Team Angel 😇 or Team Devil 😈? Drop your take below! 👇\n\nFree AI guides & Scam Shield → link in bi",
       "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "",
-      "titulo": "🚨 BREAKING FROM THE MIA FUTURE DESK:",
-      "resumo": "YouTube just announced that 100% AI-generated music tracks will no longer earn YouTube Premium (Red) royalties — confirmed directly by DistroKid. Ad royalties still count, and Spotify/Apple Music are unchanged. 😇 ANGEL: ",
-      "fb_copy": "🚨 BREAKING FROM THE MIA FUTURE DESK:\n\nYouTube just announced that 100% AI-generated music tracks will no longer earn YouTube Premium (Red) royalties — confirmed directly by DistroKid. Ad royalties still count, and Spotify/Apple Music are unchanged.\n\n😇 ANGEL: Smart creators never rely on one platform payout. Build your own audience, monetize your videos directly, and own your brand.\n😈 DEVIL: Funny how YouTube still ha",
-      "link": "guides/local-ai-video-masterclass.html",
       "link_label": "Watch Vlog →"
     }
   ]
