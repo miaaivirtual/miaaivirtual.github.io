@@ -1,5 +1,110 @@
 [
   {
+    "slug": "money-mule-bancarias-ceder-contas",
+    "date": "2026-12-12",
+    "tipo": "money_mule",
+    "marca": null,
+    "regiao": "PT",
+    "risk": "High",
+    "channel": "Bank account / social media / job offers",
+    "channel_pt": "Conta bancária / redes sociais / ofertas de trabalho",
+    "title": "Scam alert: Bank-account “money mule” recruitment",
+    "title_pt": "Alerta de burla: Recrutamento de «mulas bancárias»",
+    "example": "“GNR alerta para “mulas bancárias”: ceder contas bancárias a terceiros pode dar origem a processos criminais” (SAPO)",
+    "example_pt": "«GNR alerta para “mulas bancárias”: ceder contas bancárias a terceiros pode dar origem a processos criminais» (SAPO)",
+    "how": "Criminals look for people who will lend or rent out their bank account, MB WAY or card, and use it to move money that comes from fraud. The person who lends the account can be investigated and held responsible.",
+    "how_pt": "Os criminosos procuram pessoas que cedam ou aluguem a conta bancária, o MB WAY ou o cartão, para fazer passar dinheiro de burlas. Quem cede a conta pode ser investigado e responsabilizado.",
+    "red_flags": [
+      "Someone offers you money or a “commission” just for receiving and forwarding a payment through your account.",
+      "A job or “easy income” offer that never asks for skills, only for your bank details or access.",
+      "You are told to keep it secret or to move the money on quickly."
+    ],
+    "red_flags_pt": [
+      "Alguém oferece dinheiro ou uma «comissão» só por receber e reenviar um pagamento através da sua conta.",
+      "Uma oferta de trabalho ou «rendimento fácil» que não pede competências, só os seus dados ou acesso bancário.",
+      "Pedem-lhe segredo ou que reencaminhe o dinheiro depressa."
+    ],
+    "steps": [
+      "Never lend, rent or sell access to your bank account, card or MB WAY to anyone, even someone you know.",
+      "Stop and verify through an official channel you already trust, never through the contact details in the message.",
+      "Never share one-time codes, PINs, passwords or approve payments you did not start.",
+      "Tell a relative or friend; scammers rely on you acting alone and fast."
+    ],
+    "steps_pt": [
+      "Nunca ceda, alugue ou venda o acesso à sua conta, cartão ou MB WAY a ninguém, mesmo conhecido.",
+      "Pare e confirme por um canal oficial que já conhece, nunca pelos contactos que vêm na mensagem.",
+      "Nunca partilhe códigos de uso único, PIN ou palavras-passe, nem aprove pagamentos que não iniciou.",
+      "Fale com um familiar ou amigo; os burlões contam que aja sozinho e depressa."
+    ],
+    "if_fell": [
+      "Contact your bank straight away on the number on your card to block cards or stop transfers.",
+      "Change the passwords of any account you used and turn on two-step verification.",
+      "Keep the messages and report it (see the links below)."
+    ],
+    "if_fell_pt": [
+      "Contacte já o banco pelo número do cartão para bloquear cartões ou travar transferências.",
+      "Mude as palavras-passe das contas que usou e ative a verificação em dois passos.",
+      "Guarde as mensagens e apresente queixa (ver ligações abaixo)."
+    ],
+    "report": [
+      {
+        "nome": "Queixa eletrónica (MAI)",
+        "url": "https://queixaselectronicas.mai.gov.pt/"
+      },
+      {
+        "nome": "CNCS",
+        "url": "https://www.cncs.gov.pt/"
+      },
+      {
+        "nome": "Polícia Judiciária",
+        "url": "https://www.policiajudiciaria.pt/"
+      }
+    ],
+    "sources": [
+      {
+        "nome": "SAPO",
+        "url": "https://news.google.com/rss/articles/CBMi5wFBVV95cUxQSG5GbFg3S1VDUmRhU0hqTmVnNUJxQU9rR3dPT0FOMC1LSDlLWHBxdnp0YWdyVkIySy1jZTE1ZmhUNVpVcFFZN0NJQVJDRUJlUDNZVGlUSVB2SVR2TTFYQnJndmx0M21RQVpwS2Fyc19xSl9MbTJGZnNmd0RCUVhMMEpkdnNtYTMzMk1ZUHltd2xmWW1wX1BxNXFmeDd5cndtMDRiU0FGVUdydUl5Nkc5Y3hPZTUyMVUyZExOTXo3bXR4RkRVWkhmUmE0TjVrMWFSTlFfMGJldHlUaDVkODg2UG5XdW5wazg?oc=5",
+        "titulo": "GNR alerta para “mulas bancárias”: ceder contas bancárias a terceiros pode dar origem a processos criminais",
+        "data": "2026-12-12",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "Público",
+        "url": "https://news.google.com/rss/articles/CBMi4AFBVV95cUxQNUx6a095TkJfazlvdm5WOTBRR1NBa1VHelZYZjhSbU1Na3JBYzhMN09LUTRUUFNUTXdMTXFzM2lLM2ZwS2MtekxET29FOHQ5OUs0VjduU1lzb0tiZmxoUEpfYnRYRDZfak0zLXIxM2NodC1OMWxDd1ZCVDF2X2NZb1B0ZDBqMzNHREx1QWdsVmNvOUF2aVkwYUM2R3ZBRi1tMVdhVl9lbTY1NDhGcE9zeXBSQms1a0EwWkJ2SUNEaWhXZ2swVlJBQy1YS29pTXNhbjZvLWtUdGhxejhkUTRNRg?oc=5",
+        "titulo": "“Mulas bancárias”: ceder a conta bancária por dinheiro fácil pode ser crime, avisa a GNR",
+        "data": "2026-12-11",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "CNN Portugal",
+        "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxNNm9oRjREdVF0WDVmdHNaQlFfMmJFOVhYRENWQllhbVl3OWxyTzFRTUZveTFYcVY2b3lPZWpqX0R0OGp6NEV1VXNuN1p0MjR4c0N2aFRlazgyQXFIRFBjNFlaMjBEalk3RXdYY3VqbGQ2emMtQnhHSVpDY1pQR0gzbkJWT2tXdkhvWjdZT3JCLXZvQ1FPakhyM2hQRGNFcGZTMGxrQmdfNElUeVFkd1E0ZWpEZmhpVlB4YWZ3aTE5X1hGY0NFY0xtM0lNSVU3U0VITzhmUDZDVWhZVjZHRkhjd1lIbU9qQQ?oc=5",
+        "titulo": "\"Mulas bancárias\": GNR alerta para os riscos de ceder contas bancárias a terceiros",
+        "data": "2026-12-11",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "RTP",
+        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNRFotNmkwM3p4djA0SFJxY2E0T0xyT3otbDJKcVFRMUFScWc5Yk5fTFVFUEN5WEdPU3E4VnR3SFh6a3ZXV2wwclR5a2pvWjJmaHgyT2NPUUVvcE8xRThxQ2xBMEU0bExmRjV4UEpmRXZuTHB1cW9yaFhTbGNwR3BhWDdkNWdQX2JxRkdjWDY2SjdzLUt1cWlkR0wyd1RKQ0w2ZVg0bkFUZGdUdVliRjRDS3l2RQ?oc=5",
+        "titulo": "\"Mulas bancárias\". GNR adverte para riscos de ceder contas a terceiros",
+        "data": "2026-12-11",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "Renascença",
+        "url": "https://news.google.com/rss/articles/CBMiygFBVV95cUxQd08xVDFBdk1HMXVBSGVYZkRKRWRwRE4wVndRcDJUeElDNEdtQ29GYUQ1UmhTZWNwVms4ZnY0YlJQUnM0ekZKRldMZjZxQWxnZExPbDA5N3M4NE1jMkpXWDZHSklFRmdVMHlkOGxTMEpyMFB0c3lEbkNNam05cU1DOUtrSjVwNVJMZHpnZUhoZzhlSnEzMkdwbWYxYURyMGZGcG9Xd1k1TGtSN0Z6Zk1IWEhBbGdCREhvNmIwQjhsZG83d0FoSWV6Q1h30gHPAUFVX3lxTFBJb2s4OWxsOHUyaGxjdUdKc3k4QUFhdzlXd3VxWW1OZ1NPNjVMYmZybU56SENuQmZWSThJVnY1dkNCOG1XOHc0Sm1jZktVTkZIUE9YU1daNTg4RnYwNEV5bVpsakNRSk1fSWVUMHEtb0tIZEVpZWZxU2sxamZRNDgtMkVjWU83cllFSXNBNUsyUHNXQmpqVC1hLXA4alBJcWVwZW1UdE5LRS1iVWZIeVQ3Y1Fka1pfb0VlMzdqQ1YyZkpJLWhLelA0NGxxN0pHWQ?oc=5",
+        "titulo": "GNR alerta para esquema das “mulas bancárias”: ceder a conta a terceiros pode ser crime",
+        "data": "2026-12-11",
+        "oficial": false,
+        "regiao": "PT"
+      }
+    ],
+    "reported_by": "CNN Portugal, Público, RTP, Renascença, SAPO"
+  },
+  {
     "slug": "usps-package-delivery-text-scam",
     "date": "2026-12-09",
     "channel": "SMS / Text (Smishing)",
