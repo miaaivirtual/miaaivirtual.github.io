@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-12T16:55:01Z",
+  "updated_utc": "2026-12-13T16:56:06Z",
   "overall_sentiment": {
-    "score": 67,
+    "score": 69,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
@@ -26,83 +26,72 @@
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 38,
-      "trend": "-6%",
+      "score": 44,
+      "trend": "+2%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 74,
-      "trend": "+2%",
+      "score": 78,
+      "trend": "+6%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-12",
-      "sector": "Creator Economy & Monetization",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Your iPhone Has a Built-in Gyroscope",
-      "summary": "The gyroscope lets your iPhone detect whether it's being held in portrait or landscape mode, but it does a lot more than just rotate YouTube videos.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2337929/iphone-built-in-gyroscope-what-for/",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-12",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Director Brad Bird on Ray Gunn, AI and His Advice to New Animators",
-      "summary": "After more than 30 years, Bird's sci-fi noir is finally here.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2344029/director-brad-bird-on-ray-gunn-ai-and-his-advice-to-new-animators/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-12",
-      "sector": "AI Models & Agents",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "ChatGPT Plus vs Pro: What Do You Get with These Pricy Subscription Plans?",
-      "summary": "While ChatGPT Plus and Pro subscriptions offer access to OpenAI's latest AI models and premium features, higher-priced tiers greatly expand what's included.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2337907/chatgpt-plus-vs-pro-what-get-with-subscription-plans/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-12",
+      "date": "2026-12-13",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
-      "impact": "Medium",
-      "title": "What Did China Get Out of the Jensen Huang Affair? the Looming Questions That Need Answers",
-      "summary": "Lawmakers have promised more scrutiny into Nvidia, but even after two Senate hearings, answers remain evasive Nvidia’s CEO Jensen Huang sat with lawmakers once again…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/12/jensen-huang-affair-china-inquiry",
+      "impact": "High",
+      "title": "Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China",
+      "summary": "Europe has long been in the middle of superpower jockeying for tech supremacy. Now it’s balancing its interests amid suspicions heightened by evidence of a lax U.S.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/10/business/nvidia-europe-asml-us.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-11",
-      "sector": "GPU & AI Infrastructure",
+      "date": "2026-12-13",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "There’s More to the AI Viking Slop That’s Circulating the Internet",
+      "summary": "These videos echo Viking-inspired imagery that lingers around far-right political movements.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/13/theres-more-to-the-ai-viking-slop-thats-circulating-the-internet/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-13",
+      "sector": "AI Models & Agents",
       "stance": "bullish",
-      "impact": "Medium",
-      "title": "Trump’s Role in Huang Return Draws Increased Scrutiny as Nvidia Crisis Deepens",
-      "summary": "Nvidia’s delayed quarterly filing has renewed scrutiny of President Donald Trump’s role in Jensen Huang’s return as CEO.",
+      "impact": "High",
+      "title": "Anthropic CEO Amodei Says AI Technology Is 'Unpredictable' and Industry Leaders Need to Be Deeply Concerned",
+      "summary": "Anthropic CEO Dario Amodei said people in the chip and software industries, like Jensen Huang and Mark Zuckerberg, don't understand the nature of AI systems.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/11/nvidia-10-q-jensen-huang-reinstatement-trump-sec.html",
+      "url": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-13",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Which Nvidia GPU Is Closest to the Xbox Series X? the Answer Isn't That Simple",
+      "summary": "The Series X has matched an RTX 2080 in one game and lost to an RTX 2060 Super in another.",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2338754/nvidia-gpu-closest-to-xbox-series-x/",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-11",
-      "sector": "Copyright & AI Regulation",
-      "stance": "risk",
+      "date": "2026-12-12",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "bullish",
       "impact": "Medium",
-      "title": "Elizabeth Warren Is Sharpening Her Knives for the AI Industry",
-      "summary": "Sen. Elizabeth Warren (D-MA) is ready to use her power as incoming chair of the Senate Banking Committee to rein in AI - even if it means threatening executives with…",
+      "title": "Researchers Derailed AI Cyberattacks with Video Games",
+      "summary": "Security firm Tracebit demonstrated that, in some cases, video games could distract AI agents tasked with executing cyberattacks. In an experimental setting, researchers…",
       "source": "The Verge",
-      "url": "https://www.theverge.com/policy/1054194/elizabeth-warren-ai-jensen-huang",
-      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     }
   ]
 }
