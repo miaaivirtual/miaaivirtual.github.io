@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-13T16:56:06Z",
+  "updated_utc": "2026-12-14T17:02:49Z",
   "overall_sentiment": {
-    "score": 69,
+    "score": 66,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 82,
-      "trend": "+6%",
+      "score": 86,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
@@ -20,78 +20,89 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 74,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 44,
-      "trend": "+2%",
+      "score": 38,
+      "trend": "-6%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 78,
-      "trend": "+6%",
+      "score": 74,
+      "trend": "+2%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-13",
-      "sector": "GPU & AI Infrastructure",
+      "date": "2026-12-14",
+      "sector": "AI Models & Agents",
       "stance": "bullish",
       "impact": "High",
-      "title": "Nvidia Saga Is a ‘Game Changer’ for Europe’s Ties to the U.S. and China",
-      "summary": "Europe has long been in the middle of superpower jockeying for tech supremacy. Now it’s balancing its interests amid suspicions heightened by evidence of a lax U.S.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/10/business/nvidia-europe-asml-us.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+      "title": "The Free Gemini Agent Begins Rolling Out in Gemini App Today",
+      "summary": "The Gemini Agent lives in a single continuous chat across mobile, web, macOS, and Windows.",
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/ai/2026/12/the-free-gemini-agent-begins-rolling-out-in-gemini-app-today/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "Google’s New Gemini Agent Takes on Muse and Instinct",
+      "summary": "Google is making the new Gemini agent available to users in the U.S., Canada, Australia, and South Korea.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/14/googles-new-gemini-agent-takes-on-muse-and-instinct/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-14",
+      "sector": "Creator Economy & Monetization",
       "stance": "watch",
       "impact": "High",
-      "title": "There’s More to the AI Viking Slop That’s Circulating the Internet",
-      "summary": "These videos echo Viking-inspired imagery that lingers around far-right political movements.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/13/theres-more-to-the-ai-viking-slop-thats-circulating-the-internet/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "title": "Publishers Say Meta Planned Book-scanning Operation to Train AI on Millions of Titles",
+      "summary": "Meta aimed to avoid book piracy concerns when training its AI models by purchasing millions of physical copies and running them through industrial scanners - potentially…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/tech/1055677/meta-project-vellum-book-scanning",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-13",
-      "sector": "AI Models & Agents",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "Anthropic CEO Amodei Says AI Technology Is 'Unpredictable' and Industry Leaders Need to Be Deeply Concerned",
-      "summary": "Anthropic CEO Dario Amodei said people in the chip and software industries, like Jensen Huang and Mark Zuckerberg, don't understand the nature of AI systems.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/13/anthropic-dario-amodei-ai-safety.html",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "Medium",
-      "title": "Which Nvidia GPU Is Closest to the Xbox Series X? the Answer Isn't That Simple",
-      "summary": "The Series X has matched an RTX 2080 in one game and lost to an RTX 2060 Super in another.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2338754/nvidia-gpu-closest-to-xbox-series-x/",
+      "title": "ASML, a Company Crucial to Nvidia's AI Chips, Is Caught in an Export Controls Dispute Heading to Trump’s G20",
+      "summary": "Dutch Prime Minister Rob Jetten plans to press Donald Trump at the G20 in Miami over proposed U.S. curbs that would impact ASML’s China sales.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/asml-match-act-g20-nvidia.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-12",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
+      "date": "2026-12-14",
+      "sector": "Copyright & AI Regulation",
+      "stance": "risk",
       "impact": "Medium",
-      "title": "Researchers Derailed AI Cyberattacks with Video Games",
-      "summary": "Security firm Tracebit demonstrated that, in some cases, video games could distract AI agents tasked with executing cyberattacks. In an experimental setting, researchers…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1055420/researchers-derailed-ai-cyberattacks-with-video-games",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
+      "title": "AI Vultures Devour Remains of Bankrupt Companies and Feast on Employee Data",
+      "summary": "FTC urged to stop sketchy bankruptcy sales as Google prepares to buy Spirit data.",
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/tech-policy/2026/12/ai-vultures-devour-remains-of-bankrupt-companies-and-feast-on-employee-data/",
+      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
+    },
+    {
+      "date": "2026-12-14",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "risk",
+      "impact": "Medium",
+      "title": "Nvidia Should Do the Chip Sector a Favor and Cut Its Guidance, Analyst Says as Peers Slash Earnings Estimates",
+      "summary": "Nvidia cutting its forecast for 2027 revenue growth from 75% to between 55% and 60% could reset investor expectations and help the chip stocks find a bottom.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/14/an-nvidia-guidance-cut-could-help-chip-stocks-find-a-floor-klay-group.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
 }
