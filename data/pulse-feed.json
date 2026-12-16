@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-15T17:06:01Z",
+  "updated_utc": "2026-12-16T17:12:33Z",
   "overall_sentiment": {
     "score": 68,
     "label": "Constructive · High Disruption",
@@ -20,89 +20,89 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 74,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 38,
-      "trend": "-6%",
+      "score": 44,
+      "trend": "+2%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 78,
-      "trend": "+6%",
+      "score": 82,
+      "trend": "+10%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-15",
-      "sector": "AI Models & Agents",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "Jackbox Officially Unveils Console-Free Streaming Service with 50+ Games",
-      "summary": "Jackbox Games and Samsung are teaming up to create a brand-new streaming service: the Jackbox Partyverse.",
-      "source": "Polygon",
-      "url": "https://www.polygon.com/jackbox-streaming-service-partyverse/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-15",
+      "date": "2026-12-16",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "Wikimedia Says Its Hardware Costs Have ‘Tripled,’ and AI Bot Traffic Isn’t Helping",
-      "summary": "The Wikimedia Foundation, the nonprofit that hosts Wikipedia, said in a blog post that price hikes from the ongoing shortage of RAM and other components have tripled its…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1056516/wikimedia-wikipedia-hardware-costs-ai-bots",
+      "title": "They Were Laid Off in the AI Boom. but They’re Still Betting on Tech",
+      "summary": "Tens of thousands of tech workers are reinventing themselves after companies laid them off to invest in AI When Michelle Brough first heard rumors that software giant…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/16/ai-boom-laid-off-tech-workers",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-15",
-      "sector": "Cybersecurity & Scam Defense",
+      "date": "2026-12-16",
+      "sector": "AI Models & Agents",
       "stance": "bullish",
       "impact": "High",
-      "title": "This Android 17 Privacy Feature Protects Your AI Activity, but Only for Some Users",
-      "summary": "AI seal locks personal AI data in a hardware vault.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2340242/android-17-privacy-feature-only-for-some-users-ai-seal/",
+      "title": "States Sue A.I. Companies over ‘Ultrahazardous Activity’",
+      "summary": "A group of states led by New Mexico urged a federal court to force OpenAI, Anthropic and others to more safely develop technology they compared to nuclear weapons.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/16/technology/ai-lawsuit-states-new-mexico.html",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-16",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "risk",
+      "impact": "High",
+      "title": "Cut Off from Nvidia, China’s A.I. Companies Fear Becoming ‘Cannon Fodder’",
+      "summary": "With domestic chip design and manufacture falling short, businesspeople in China lament new U.S. restrictions on exporting chips.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/16/business/china-nvidia-ai-chips.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-16",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Samsung Ups Texas Investment to $133 Billion, Will Build Three More Chip Fabs",
+      "summary": "Samsung ups Texas spend to $133 billion for three new U.S. chip plants as Texas fab race heats up.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-16",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Making Data Security an Advantage in the AI Era",
+      "summary": "From accelerating analytics to training more capable models, artificial intelligence promises to help enterprises extract new value from their data. But as organizations…",
+      "source": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/2026/12/16/1148156/making-data-security-an-advantage-in-the-ai-era/",
       "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
-      "date": "2026-12-15",
-      "sector": "Copyright & AI Regulation",
-      "stance": "risk",
-      "impact": "Medium",
-      "title": "GTA 6’s Crudest Achievement Is Getting Xbox Players in Trouble",
-      "summary": "GTA 6 players on Xbox might want to set their profiles to private, as completing Chapter 2 could earn you a two-day ban. Apparently thanks to AI moderation tools not…",
-      "source": "GameSpot",
-      "url": "https://www.gamespot.com/articles/gta-6s-crudest-achievement-is-getting-xbox-players-in-trouble/",
-      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
-    },
-    {
-      "date": "2026-12-15",
-      "sector": "GPU & AI Infrastructure",
+      "date": "2026-12-16",
+      "sector": "Cybersecurity & Scam Defense",
       "stance": "bullish",
       "impact": "Medium",
-      "title": "Nvidia Reportedly Pauses AI Chip Shipments to China",
-      "summary": "Nvidia is pausing shipments of several AI chips to China, even though it is technically permitted to sell these chips under current U.S. export control laws.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/15/nvidia-reportedly-pauses-ai-chip-shipments-to-china/",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-15",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "007 First Light Is Now Included with Prime, and You Don’t Need a Console or High-End PC to Play It",
-      "summary": "After selling 5 million copies, the well-regarded James Bond game 007 First Light is now available on Amazon's cloud-gaming service Luna, and Prime members don't have to…",
-      "source": "GameSpot",
-      "url": "https://www.gamespot.com/articles/007-first-light-is-now-included-with-prime-and-you-dont-need-a-console-or-high-end-pc-to-play-it/",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+      "title": "‘Deepfake’ and ‘AI Slop’ Among New Terms Added to British Sign Language",
+      "summary": "Team behind 100 new AI-related signs hope they will give deaf people greater ability to discuss the technology “Deepfake”, “AI slop” and “machine learning” have been…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/society/2026/dec/16/deepfake-ai-slop-new-terms-british-sign-language",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     }
   ]
 }
