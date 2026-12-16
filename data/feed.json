@@ -1,6 +1,24 @@
 {
-  "atualizado": "2026-12-15 15:10",
+  "atualizado": "2026-12-16 03:11",
   "dispatches": [
+    {
+      "badge": "AI History",
+      "data": "2026-12-16",
+      "titulo": "One neural network changed AI in 2012.",
+      "resumo": "One neural network changed AI in 2012. AlexNet won the ImageNet image-recognition contest by a wide margin.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nOne neural network changed AI in 2012.\nAlexNet won the ImageNet image-recognition contest by a wide margin.\nIt was trained on graphics cards, the same kind of chip that powers AI today.\nDid you know your games PC could train an AI?\n\n😇 ANGEL (opinion): Little habit I love: test first, share second.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitch with better lightin",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
+    {
+      "badge": "AI History",
+      "data": "2026-12-15",
+      "titulo": "In 2011 an AI beat human champions at Jeopardy!",
+      "resumo": "In 2011 an AI beat human champions at Jeopardy! IBM's Watson played against two of the show's best-ever players, Ken Jennings and Brad Rutter, and won.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nIn 2011 an AI beat human champions at Jeopardy!\nIBM's Watson played against two of the show's best-ever players, Ken Jennings and Brad Rutter, and won.\nIt had to understand clues written in everyday language.\nWould you go on a quiz show against an AI?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Hot take: most hype has a ver",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI History",
       "data": "2026-12-15",
@@ -34,24 +52,6 @@
       "titulo": "AI once lost its funding: the first «AI winter».",
       "resumo": "AI once lost its funding: the first «AI winter». In 1973 a UK government report by James Lighthill criticised AI research.",
       "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nAI once lost its funding: the first «AI winter».\nIn 1973 a UK government report by James Lighthill criticised AI research.\nFunding was cut, and a slow period followed. AI came back.\nWould you have bet on AI back then?\n\n😇 ANGEL (opinion): I'd read the original sources before forming a strong opinion.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitch with better light",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-13",
-      "titulo": "A robot that planned its own moves existed in the 1960s.",
-      "resumo": "A robot that planned its own moves existed in the 1960s. Shakey, built at SRI between 1966 and 1972, was the first mobile robot able to reason about its own actions.",
-      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nA robot that planned its own moves existed in the 1960s.\nShakey, built at SRI between 1966 and 1972, was the first mobile robot able to reason about its own actions.\nThe search method made for it, A*, still helps games and maps find routes.\nWhich route-finder do you use every day?\n\n😇 ANGEL (opinion): Little habit I love: test first, share second.\n😈 DEVIL (opinion): I say wait fo",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-13",
-      "titulo": "The first chatbot was built in 1966.",
-      "resumo": "The first chatbot was built in 1966. Joseph Weizenbaum's ELIZA at MIT mostly rephrased what you typed as a question.",
-      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThe first chatbot was built in 1966.\nJoseph Weizenbaum's ELIZA at MIT mostly rephrased what you typed as a question.\nEven so, some people felt it really understood them.\nHave you ever felt a chatbot «got» you?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Sarcastic, yes, but I'll believe it when I've seen it working in my own",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
