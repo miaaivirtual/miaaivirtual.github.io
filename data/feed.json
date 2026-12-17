@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-17 10:04",
+  "atualizado": "2026-12-17 16:21",
   "dispatches": [
+    {
+      "badge": "AI History",
+      "data": "2026-12-17",
+      "titulo": "GPT-3 had 175 billion parameters.",
+      "resumo": "GPT-3 had 175 billion parameters. That is more than 100 times as many as GPT-2, which had 1.5 billion.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nGPT-3 had 175 billion parameters.\nThat is more than 100 times as many as GPT-2, which had 1.5 billion.\nParameters are the numbers a model adjusts while it learns.\nIs bigger always better?\n\n😇 ANGEL (opinion): I like to learn one small thing today and use it tomorrow.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitch with better lighting.\n\nAngel, Devil or somewhere in",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI History",
       "data": "2026-12-17",
@@ -43,15 +52,6 @@
       "titulo": "In 2011 an AI beat human champions at Jeopardy!",
       "resumo": "In 2011 an AI beat human champions at Jeopardy! IBM's Watson played against two of the show's best-ever players, Ken Jennings and Brad Rutter, and won.",
       "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nIn 2011 an AI beat human champions at Jeopardy!\nIBM's Watson played against two of the show's best-ever players, Ken Jennings and Brad Rutter, and won.\nIt had to understand clues written in everyday language.\nWould you go on a quiz show against an AI?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Hot take: most hype has a ver",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-15",
-      "titulo": "In 1997 a computer beat the world chess champion.",
-      "resumo": "In 1997 a computer beat the world chess champion. IBM's Deep Blue won a six-game match against Garry Kasparov.",
-      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nIn 1997 a computer beat the world chess champion.\nIBM's Deep Blue won a six-game match against Garry Kasparov.\nIt was the first time a computer won a match against a reigning champion under tournament rules.\nCould you beat a chess AI today?\n\n😇 ANGEL (opinion): I like to learn one small thing today and use it tomorrow.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitc",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
