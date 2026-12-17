@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-17T17:18:52Z",
+  "updated_utc": "2026-12-17T22:04:48Z",
   "overall_sentiment": {
     "score": 66,
     "label": "Constructive · High Disruption",
@@ -8,8 +8,8 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 82,
-      "trend": "+6%",
+      "score": 86,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
@@ -43,21 +43,10 @@
       "sector": "AI Models & Agents",
       "stance": "bullish",
       "impact": "High",
-      "title": "Pocket Says It Has Sold 600k Devices as It Preps to Launch an Agent for Work Automation",
-      "summary": "Pocket currently has annualized, run-rate revenue of $200 million, up from $100 million earlier this year, and software counts for 30% to 40% of its revenue.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/17/pocket-says-it-has-sold-600k-devices-as-it-preps-to-launch-an-agent-for-work-automation/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-17",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "AI, Boy Kibble and Parasite Cleanses: The 20 Biggest Wellness Trends of 2026",
-      "summary": "Suggestions for improving your wellbeing are more plentiful than ever – and some may even be on to something Every year, the wellness industry churns out new products…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/wellness/2026/aug/07/biggest-wellness-trends-2026",
+      "title": "Micron Beats on Earnings as Revenue More than Quadruples. Stock Still Drops",
+      "summary": "Micron is in the midst of a growth surge due to AI demand and price hikes for memory.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
@@ -65,21 +54,32 @@
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Lutnick Says Indictment Coming for Alice Huang over Nvidia Scandal",
-      "summary": "During a Senate hearing, the commerce department secretary said that the Justice Department would soon indict the woman at the center of a scandal embroiling Nvidia as…",
+      "title": "Howard Lutnick to Face Senate Grilling About Nvidia and Jensen Huang",
+      "summary": "Commerce Secretary Howard Lutnick faced a grilling from the Senate on Thursday over his treatment of Nvidia and technology sales his department oversees.",
       "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/17/technology/alice-huang-kang-wei-indictments-nvidia-lutnick.html",
+      "url": "https://www.nytimes.com/2026/12/17/business/economy/lutnick-nvidia-testimony-congress.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-17",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "OpenAI Reportedly Delays Smart Speaker as It Mulls Potential Business Use",
+      "summary": "OpenAI canceled plans to unveil the gadget this year.",
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/gadgets/2026/12/openai-reportedly-delays-smart-speaker-as-it-mulls-potential-business-use/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
       "date": "2026-12-17",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "Medium",
-      "title": "California Cops Arrest Cargo Thieves Accused of Stealing Nvidia Chips Worth $200M",
-      "summary": "Nvidia got the chips back, but the US smuggling probe comes amid intense scrutiny.",
-      "source": "Ars Technica",
-      "url": "https://arstechnica.com/tech-policy/2026/12/california-cops-arrest-cargo-thieves-accused-of-stealing-nvidia-chips-worth-200m/",
+      "title": "Takeaways from Lutnick’s Senate Testimony on Nvidia and Megaspeed",
+      "summary": "The commerce secretary sought to deflect blame during bipartisan questioning and said he believed Alice Huang, the former Megaspeed executive who had an affair with…",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/17/technology/howard-lutnick-megaspeed-nvidia-testimony-takeaways.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
