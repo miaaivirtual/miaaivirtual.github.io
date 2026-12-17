@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-17 01:16",
+  "atualizado": "2026-12-17 10:04",
   "dispatches": [
+    {
+      "badge": "AI History",
+      "data": "2026-12-17",
+      "titulo": "Three «godfathers of deep learning» won the Turing Award.",
+      "resumo": "Three «godfathers of deep learning» won the Turing Award. In 2018 Yoshua Bengio, Geoffrey Hinton and Yann LeCun received computing's top prize.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThree «godfathers of deep learning» won the Turing Award.\nIn 2018 Yoshua Bengio, Geoffrey Hinton and Yann LeCun received computing's top prize.\nIt honoured their work on deep neural networks.\nWho inspired you to learn about AI?\n\n😇 ANGEL (opinion): I'd start small, test it for a week, and keep what truly helps.\n😈 DEVIL (opinion): Everyone loves savings until they check the renewa",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI History",
       "data": "2026-12-17",
@@ -43,15 +52,6 @@
       "titulo": "In 1997 a computer beat the world chess champion.",
       "resumo": "In 1997 a computer beat the world chess champion. IBM's Deep Blue won a six-game match against Garry Kasparov.",
       "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nIn 1997 a computer beat the world chess champion.\nIBM's Deep Blue won a six-game match against Garry Kasparov.\nIt was the first time a computer won a match against a reigning champion under tournament rules.\nCould you beat a chess AI today?\n\n😇 ANGEL (opinion): I like to learn one small thing today and use it tomorrow.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitc",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-14",
-      "titulo": "The trick that trains neural networks is from 1986.",
-      "resumo": "The trick that trains neural networks is from 1986. A 1986 paper in Nature by Rumelhart, Hinton and Williams popularised backpropagation.",
-      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThe trick that trains neural networks is from 1986.\nA 1986 paper in Nature by Rumelhart, Hinton and Williams popularised backpropagation.\nIt is how networks learn from their mistakes.\nWhat's the last mistake you learned from?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Sarcastic, yes, but I'll believe it when I've seen it w",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
