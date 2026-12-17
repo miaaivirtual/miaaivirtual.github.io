@@ -1,5 +1,94 @@
 [
   {
+    "slug": "phishing-email-bancario-causa-detem",
+    "date": "2026-12-17",
+    "tipo": "phishing_email",
+    "marca": null,
+    "regiao": "PT",
+    "risk": "High",
+    "channel": "Email / links / fake websites",
+    "channel_pt": "Email / links / sites falsos",
+    "title": "Scam alert: Phishing email or fake login page",
+    "title_pt": "Alerta de burla: Email de phishing ou página de acesso falsa",
+    "example": "“Esquema de phishing bancário causa prejuízos superiores a dois milhões de euros. PJ detém 12 suspeitos” (IOL)",
+    "example_pt": "«Esquema de phishing bancário causa prejuízos superiores a dois milhões de euros. PJ detém 12 suspeitos» (IOL)",
+    "how": "An email or message imitates a company or service and pushes you to a fake page that collects your password, card or personal data.",
+    "how_pt": "Um email ou mensagem imita uma empresa ou serviço e leva-o a uma página falsa que recolhe a palavra-passe, o cartão ou dados pessoais.",
+    "red_flags": [
+      "A sender address or link that does not match the company.",
+      "Warnings that your account will be closed or blocked.",
+      "A login page you reached through a link."
+    ],
+    "red_flags_pt": [
+      "Um remetente ou link que não corresponde à empresa.",
+      "Avisos de que a conta vai ser fechada ou bloqueada.",
+      "Uma página de acesso a que chegou por um link."
+    ],
+    "steps": [
+      "Go to the service by typing its address, and turn on two-step verification.",
+      "Stop and verify through an official channel you already trust, never through the contact details in the message.",
+      "Never share one-time codes, PINs, passwords or approve payments you did not start.",
+      "Tell a relative or friend; scammers rely on you acting alone and fast."
+    ],
+    "steps_pt": [
+      "Aceda ao serviço escrevendo o endereço, e ative a verificação em dois passos.",
+      "Pare e confirme por um canal oficial que já conhece, nunca pelos contactos que vêm na mensagem.",
+      "Nunca partilhe códigos de uso único, PIN ou palavras-passe, nem aprove pagamentos que não iniciou.",
+      "Fale com um familiar ou amigo; os burlões contam que aja sozinho e depressa."
+    ],
+    "if_fell": [
+      "Contact your bank straight away on the number on your card to block cards or stop transfers.",
+      "Change the passwords of any account you used and turn on two-step verification.",
+      "Keep the messages and report it (see the links below)."
+    ],
+    "if_fell_pt": [
+      "Contacte já o banco pelo número do cartão para bloquear cartões ou travar transferências.",
+      "Mude as palavras-passe das contas que usou e ative a verificação em dois passos.",
+      "Guarde as mensagens e apresente queixa (ver ligações abaixo)."
+    ],
+    "report": [
+      {
+        "nome": "Queixa eletrónica (MAI)",
+        "url": "https://queixaselectronicas.mai.gov.pt/"
+      },
+      {
+        "nome": "CNCS",
+        "url": "https://www.cncs.gov.pt/"
+      },
+      {
+        "nome": "Polícia Judiciária",
+        "url": "https://www.policiajudiciaria.pt/"
+      }
+    ],
+    "sources": [
+      {
+        "nome": "SAPO",
+        "url": "https://news.google.com/rss/articles/CBMi1AFBVV95cUxQdGZRVll4c0ZzTWcxdU5VLUN0eUZyV09vc2M5dnJFNW11NEZlNnk5eW56c2tNbGRDRnMtWUd1OTdSeVpEUjd6eFhNTmFpTVhKbnQtX1BfekVBTlpFbUVIS0dlT0s1anZsNzE4R3pzNk51eF9qbVZiQl9ZNlQ2aVNqUnhIU0xIaFE5dEZ4TVA1VmhKazJDV2J1UnJRMjh1enlrcW41RFQzNEZtR294dkhGdzFuWkdwd0JXdWhzcTlCOFZfRjBPZ0RUS001akxEZFJsYlRlUg?oc=5",
+        "titulo": "PJ detém 12 pessoas ligadas a esquema de phishing bancário que gerou prejuízos de 2 milhões",
+        "data": "2026-12-17",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "Público",
+        "url": "https://news.google.com/rss/articles/CBMisAFBVV95cUxPeFZYbHk0NjYwMUpwS182Y29NWWUzb0NacWtEa2lodFp2ZmtfUkh6ZHMxSTN3TlVldlpaeU5kLUQtZV9Ial85dGtvUkdRMnVtTTlVS2NFcGJNTHRSM0d1aUl3VXZ6eGRWNzlRLWlxa3gtdnFhTmNfR2RMSVFkREdPNVFKVDhpRHcyUXExaEpMbmlBRHdCTGZxVGhoSlViRDhING1qRmVIdldkU0NrM1BQdQ?oc=5",
+        "titulo": "Esquema de phishing lesa clientes do Eurobic em mais de dois milhões",
+        "data": "2026-12-17",
+        "oficial": false,
+        "regiao": "PT"
+      },
+      {
+        "nome": "IOL",
+        "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxOcVRHOXZOTUxJOU5TVF8zN3picU9Ec0dZemJGWmlUNHZuZy15SWlBYldfdmVUTmVrLXZiLXNZQWVHeGZRVlRnVDJmNWRodXBQWWNDSmhUb3liRW53N2lsVkZIdno4ZTljejFqQVk3Ulh2NXRMTUpSNUcwUlNjT244T2lSN1hEb01KcGNwMDB5alFFLThrV01RYUNydl85ejlPUGt0dUk5SHNQclN3RUVUaHktcGxKTkp1bHN5N05wYWg1ejNpNE1vLUhZZWp5Z29QOHRUNXdjUjNkYWRKY2NLdEtDMjlMMjZVTFBHcVBvU0pTbk94MGV0WjluUHZLMmxvNGNJ?oc=5",
+        "titulo": "Esquema de phishing bancário causa prejuízos superiores a dois milhões de euros. PJ detém 12 suspeitos",
+        "data": "2026-12-17",
+        "oficial": false,
+        "regiao": "PT"
+      }
+    ],
+    "reported_by": "IOL, Público, SAPO"
+  },
+  {
     "slug": "money-mule-bancarias-ceder-contas",
     "date": "2026-12-12",
     "tipo": "money_mule",
