@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-16 17:11",
+  "atualizado": "2026-12-17 01:16",
   "dispatches": [
+    {
+      "badge": "AI History",
+      "data": "2026-12-17",
+      "titulo": "The «T» in GPT comes from a 2017 paper.",
+      "resumo": "The «T» in GPT comes from a 2017 paper. Researchers at Google published «Attention Is All You Need», which introduced the Transformer.",
+      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThe «T» in GPT comes from a 2017 paper.\nResearchers at Google published «Attention Is All You Need», which introduced the Transformer.\nGPT stands for Generative Pre-trained Transformer.\nDid you know what GPT stood for?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Hot take: most hype has a very short shelf life.\n\nWhat would y",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI History",
       "data": "2026-12-16",
@@ -43,15 +52,6 @@
       "titulo": "The trick that trains neural networks is from 1986.",
       "resumo": "The trick that trains neural networks is from 1986. A 1986 paper in Nature by Rumelhart, Hinton and Williams popularised backpropagation.",
       "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThe trick that trains neural networks is from 1986.\nA 1986 paper in Nature by Rumelhart, Hinton and Williams popularised backpropagation.\nIt is how networks learn from their mistakes.\nWhat's the last mistake you learned from?\n\n😇 ANGEL (opinion): My rule: enthusiasm is great, but verify before you forward.\n😈 DEVIL (opinion): Sarcastic, yes, but I'll believe it when I've seen it w",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "",
-      "titulo": "Wait… Skull and Bones Deluxe Edition is actually FREE on the Epic Games Store right ",
-      "resumo": "😈 Devil: \"Cancel your plans tonight — we're playing until sunrise!\" 😇 Angel: \"At least claim it in your library before it expires so you don't regret it later!\"",
-      "fb_copy": "Wait… Skull and Bones Deluxe Edition is actually FREE on the Epic Games Store right now — and it's yours to keep forever if you claim it before DEC 17! 🎮🔥\n\n😈 Devil: \"Cancel your plans tonight — we're playing until sunrise!\"\n😇 Angel: \"At least claim it in your library before it expires so you don't regret it later!\"\n\nBe honest: is Skull and Bones Deluxe Edition actually worth downloading for free, or are you still ski",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
