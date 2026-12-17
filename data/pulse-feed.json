@@ -1,7 +1,7 @@
 {
-  "updated_utc": "2026-12-16T17:12:33Z",
+  "updated_utc": "2026-12-17T17:18:52Z",
   "overall_sentiment": {
-    "score": 68,
+    "score": 66,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
@@ -20,89 +20,89 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 74,
-      "trend": "-2%",
+      "score": 84,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 44,
-      "trend": "+2%",
+      "score": 38,
+      "trend": "-6%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 82,
-      "trend": "+10%",
-      "stance": "bullish"
+      "score": 68,
+      "trend": "-6%",
+      "stance": "watch"
     }
   ],
   "events": [
     {
-      "date": "2026-12-16",
+      "date": "2026-12-17",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "Pocket Says It Has Sold 600k Devices as It Preps to Launch an Agent for Work Automation",
+      "summary": "Pocket currently has annualized, run-rate revenue of $200 million, up from $100 million earlier this year, and software counts for 30% to 40% of its revenue.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/17/pocket-says-it-has-sold-600k-devices-as-it-preps-to-launch-an-agent-for-work-automation/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-17",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "They Were Laid Off in the AI Boom. but They’re Still Betting on Tech",
-      "summary": "Tens of thousands of tech workers are reinventing themselves after companies laid them off to invest in AI When Michelle Brough first heard rumors that software giant…",
+      "title": "AI, Boy Kibble and Parasite Cleanses: The 20 Biggest Wellness Trends of 2026",
+      "summary": "Suggestions for improving your wellbeing are more plentiful than ever – and some may even be on to something Every year, the wellness industry churns out new products…",
       "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/16/ai-boom-laid-off-tech-workers",
+      "url": "https://www.theguardian.com/wellness/2026/aug/07/biggest-wellness-trends-2026",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-16",
-      "sector": "AI Models & Agents",
+      "date": "2026-12-17",
+      "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "States Sue A.I. Companies over ‘Ultrahazardous Activity’",
-      "summary": "A group of states led by New Mexico urged a federal court to force OpenAI, Anthropic and others to more safely develop technology they compared to nuclear weapons.",
+      "title": "Lutnick Says Indictment Coming for Alice Huang over Nvidia Scandal",
+      "summary": "During a Senate hearing, the commerce department secretary said that the Justice Department would soon indict the woman at the center of a scandal embroiling Nvidia as…",
       "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/16/technology/ai-lawsuit-states-new-mexico.html",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "url": "https://www.nytimes.com/2026/12/17/technology/alice-huang-kang-wei-indictments-nvidia-lutnick.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-16",
+      "date": "2026-12-17",
       "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "California Cops Arrest Cargo Thieves Accused of Stealing Nvidia Chips Worth $200M",
+      "summary": "Nvidia got the chips back, but the US smuggling probe comes amid intense scrutiny.",
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/tech-policy/2026/12/california-cops-arrest-cargo-thieves-accused-of-stealing-nvidia-chips-worth-200m/",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-17",
+      "sector": "Cybersecurity & Scam Defense",
       "stance": "risk",
-      "impact": "High",
-      "title": "Cut Off from Nvidia, China’s A.I. Companies Fear Becoming ‘Cannon Fodder’",
-      "summary": "With domestic chip design and manufacture falling short, businesspeople in China lament new U.S. restrictions on exporting chips.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/16/business/china-nvidia-ai-chips.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-16",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
       "impact": "Medium",
-      "title": "Samsung Ups Texas Investment to $133 Billion, Will Build Three More Chip Fabs",
-      "summary": "Samsung ups Texas spend to $133 billion for three new U.S. chip plants as Texas fab race heats up.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/16/samsung-texas-chip-fab-expansion.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-16",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Making Data Security an Advantage in the AI Era",
-      "summary": "From accelerating analytics to training more capable models, artificial intelligence promises to help enterprises extract new value from their data. But as organizations…",
-      "source": "MIT Technology Review",
-      "url": "https://www.technologyreview.com/2026/12/16/1148156/making-data-security-an-advantage-in-the-ai-era/",
+      "title": "The Justice Department Was Targeted in an AI-powered Cyberattack",
+      "summary": "The Department of Justice has confirmed that it suffered a breach affecting a 'legacy system that was being decommissioned.'",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2348824/justice-department-targeted-ai-powered-cyberattack/",
       "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
       "date": "2026-12-16",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
+      "sector": "Copyright & AI Regulation",
+      "stance": "risk",
       "impact": "Medium",
-      "title": "‘Deepfake’ and ‘AI Slop’ Among New Terms Added to British Sign Language",
-      "summary": "Team behind 100 new AI-related signs hope they will give deaf people greater ability to discuss the technology “Deepfake”, “AI slop” and “machine learning” have been…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/society/2026/dec/16/deepfake-ai-slop-new-terms-british-sign-language",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
+      "title": "Google to Pay Record $1bn over 'Pushing' AI Tools on Children and Schools",
+      "summary": "Google also said schools would be allowed to use its search engine even if they ban AI - a major reversal from its announcement in November.",
+      "source": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/cr782p8756ggo?at_medium=RSS&at_campaign=rss",
+      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
     }
   ]
 }
