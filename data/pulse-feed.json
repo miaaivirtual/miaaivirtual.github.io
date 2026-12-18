@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-17T22:04:48Z",
+  "updated_utc": "2026-12-18T22:09:57Z",
   "overall_sentiment": {
     "score": 66,
     "label": "Constructive · High Disruption",
@@ -8,8 +8,8 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 86,
-      "trend": "+10%",
+      "score": 76,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
@@ -26,8 +26,8 @@
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 38,
-      "trend": "-6%",
+      "score": 44,
+      "trend": "+2%",
       "stance": "risk"
     },
     {
@@ -39,70 +39,70 @@
   ],
   "events": [
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "sector": "AI Models & Agents",
       "stance": "bullish",
       "impact": "High",
-      "title": "Micron Beats on Earnings as Revenue More than Quadruples. Stock Still Drops",
-      "summary": "Micron is in the midst of a growth surge due to AI demand and price hikes for memory.",
+      "title": "Anthropic Soars 12% to Close Above $2 Trillion Market Cap for the First Time",
+      "summary": "Anthropic carried out a record IPO in November, but trading got off to a rocky start following its Nasdaq debut.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/17/micron-mu-q1-earnings-report-2027.html",
+      "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
+      "sector": "AI Models & Agents",
+      "stance": "risk",
+      "impact": "High",
+      "title": "Mom Sues Google, Says Gemini Urged Teen Daughter to Run Away",
+      "summary": "Lawsuit: Chatbot called parents “emotional vampires,” told girl to “secure your freedom.”",
+      "source": "Ars Technica",
+      "url": "https://arstechnica.com/tech-policy/2026/12/mom-sues-google-says-gemini-urged-teen-daughter-to-run-away/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-18",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Howard Lutnick to Face Senate Grilling About Nvidia and Jensen Huang",
-      "summary": "Commerce Secretary Howard Lutnick faced a grilling from the Senate on Thursday over his treatment of Nvidia and technology sales his department oversees.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/17/business/economy/lutnick-nvidia-testimony-congress.html",
+      "title": "Commerce Blacklists Megaspeed Indonesia, Dozens More Entities After Lutnick Senate Hearing",
+      "summary": "The Commerce Department has faced criticism over diversion of advanced Nvidia chips to China.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/18/commerce-megaspeed-indonesia-lutnick-nvidia.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-17",
-      "sector": "AI Models & Agents",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "OpenAI Reportedly Delays Smart Speaker as It Mulls Potential Business Use",
-      "summary": "OpenAI canceled plans to unveil the gadget this year.",
-      "source": "Ars Technica",
-      "url": "https://arstechnica.com/gadgets/2026/12/openai-reportedly-delays-smart-speaker-as-it-mulls-potential-business-use/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "Medium",
-      "title": "Takeaways from Lutnick’s Senate Testimony on Nvidia and Megaspeed",
-      "summary": "The commerce secretary sought to deflect blame during bipartisan questioning and said he believed Alice Huang, the former Megaspeed executive who had an affair with…",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/17/technology/howard-lutnick-megaspeed-nvidia-testimony-takeaways.html",
+      "title": "Chocolate, Beer and Auto Parts Once Fueled This Corner of the Rust Belt. Now Comes Micron’s $100 Billion AI Chip Bet",
+      "summary": "After decades in decline, New York's Rust Belt finds itself at the center of the AI buildout. But can Micron spark a revival?",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-17",
+      "date": "2026-12-18",
       "sector": "Cybersecurity & Scam Defense",
       "stance": "risk",
       "impact": "Medium",
-      "title": "The Justice Department Was Targeted in an AI-powered Cyberattack",
-      "summary": "The Department of Justice has confirmed that it suffered a breach affecting a 'legacy system that was being decommissioned.'",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2348824/justice-department-targeted-ai-powered-cyberattack/",
+      "title": "Microsoft Accelerates Post-quantum Cryptography Readiness to 2027 After NSA Warning",
+      "summary": "The National Security Agency flagged AI discoveries as it urged vendors to speed up adoption of quantum-hardened encryption systems.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/18/microsoft-post-quantum-cryptography.html",
       "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
-      "date": "2026-12-16",
-      "sector": "Copyright & AI Regulation",
-      "stance": "risk",
+      "date": "2026-12-18",
+      "sector": "Creator Economy & Monetization",
+      "stance": "watch",
       "impact": "Medium",
-      "title": "Google to Pay Record $1bn over 'Pushing' AI Tools on Children and Schools",
-      "summary": "Google also said schools would be allowed to use its search engine even if they ban AI - a major reversal from its announcement in November.",
-      "source": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cr782p8756ggo?at_medium=RSS&at_campaign=rss",
-      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
+      "title": "Meta’s Massive AI Data Center Is Putting Congress’ New Permitting Law to the Test",
+      "summary": "To power Meta's planned data center in rural Louisiana, local utility Entergy wants to build seven new gas-fired power plants. It's an egregious example of how…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     }
   ]
 }
