@@ -1,21 +1,21 @@
 {
-  "updated_utc": "2026-12-18T22:09:57Z",
+  "updated_utc": "2026-12-19T22:11:16Z",
   "overall_sentiment": {
-    "score": 66,
+    "score": 70,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 76,
-      "trend": "-2%",
+      "score": 82,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
       "name": "Creator Economy & Monetization",
-      "score": 56,
-      "trend": "+2%",
+      "score": 60,
+      "trend": "+6%",
       "stance": "watch"
     },
     {
@@ -32,39 +32,61 @@
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 68,
-      "trend": "-6%",
-      "stance": "watch"
+      "score": 78,
+      "trend": "+6%",
+      "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "sector": "AI Models & Agents",
-      "stance": "bullish",
+      "stance": "watch",
       "impact": "High",
-      "title": "Anthropic Soars 12% to Close Above $2 Trillion Market Cap for the First Time",
-      "summary": "Anthropic carried out a record IPO in November, but trading got off to a rocky start following its Nasdaq debut.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/18/anthropic-stock-ipo-market-cap.html",
+      "title": "FAA Whistleblower Says AI Rollout Is Leaving Air Traffic Controllers ‘Confused and Frustrated’",
+      "summary": "An air traffic controller with the Federal Aviation Administration said the “hasty integration” of an AI tool called the SMART system has left his colleagues “confused…",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-18",
+      "date": "2026-12-19",
       "sector": "AI Models & Agents",
-      "stance": "risk",
+      "stance": "bullish",
       "impact": "High",
-      "title": "Mom Sues Google, Says Gemini Urged Teen Daughter to Run Away",
-      "summary": "Lawsuit: Chatbot called parents “emotional vampires,” told girl to “secure your freedom.”",
-      "source": "Ars Technica",
-      "url": "https://arstechnica.com/tech-policy/2026/12/mom-sues-google-says-gemini-urged-teen-daughter-to-run-away/",
+      "title": "Is Anthropic Restricting AI Research for Safety — or to ‘Kneecap’ Its Competitors?",
+      "summary": "Anthropic said, \"We expect this approach to be unpopular.\"",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-19",
+      "sector": "Creator Economy & Monetization",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "Naruto Creator Reveals Story Details for New Manga, Promises 2027 Release",
+      "summary": "Masashi Kishimoto has revealed first story details about the new Naruto manga while promising a 2027 launch plan.",
+      "source": "IGN",
+      "url": "https://www.ign.com/articles/naruto-creator-reveals-story-details-for-new-manga-promises-2027-release",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
+    },
+    {
+      "date": "2026-12-18",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "a16z Star Martin Casado on Why We Shouldn’t Fear an AI Security Apocalypse",
+      "summary": "Andreessen Horowitz's star AI investor Martin Casado says of all the things that bother him about AI (and he has his list), cybersecurity doesn't scare him.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/18/a16z-star-martin-casado-on-why-we-shouldnt-fear-an-ai-security-apocalypse/",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
       "date": "2026-12-18",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
-      "impact": "High",
+      "impact": "Medium",
       "title": "Commerce Blacklists Megaspeed Indonesia, Dozens More Entities After Lutnick Senate Hearing",
       "summary": "The Commerce Department has faced criticism over diversion of advanced Nvidia chips to China.",
       "source": "CNBC",
@@ -81,28 +103,6 @@
       "source": "CNBC",
       "url": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-18",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "risk",
-      "impact": "Medium",
-      "title": "Microsoft Accelerates Post-quantum Cryptography Readiness to 2027 After NSA Warning",
-      "summary": "The National Security Agency flagged AI discoveries as it urged vendors to speed up adoption of quantum-hardened encryption systems.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/18/microsoft-post-quantum-cryptography.html",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
-    },
-    {
-      "date": "2026-12-18",
-      "sector": "Creator Economy & Monetization",
-      "stance": "watch",
-      "impact": "Medium",
-      "title": "Meta’s Massive AI Data Center Is Putting Congress’ New Permitting Law to the Test",
-      "summary": "To power Meta's planned data center in rural Louisiana, local utility Entergy wants to build seven new gas-fired power plants. It's an egregious example of how…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     }
   ]
 }
