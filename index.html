@@ -1,1258 +1,297 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="robots" content="index,follow" />
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>MIA FUTURE · AI Safety, Guides &amp; 15 Free Browser Tools</title>
-  <meta name="description" content="Verify suspicious SMS &amp; links locally in 5 seconds, read 45+ plain-language AI guides, and launch 15 zero-watermark browser studios — €0, zero login." />
+  <meta name="robots" content="index,follow" />
+  <title>MIA FUTURE · Dark Tech Files, Deepfake Defense, GTA 6 Guides &amp; Pro AI Prompts</title>
+  <meta name="description" content="Real AI crime &amp; police forensics investigations (Dark Tech Files), 60-second Deepfake Survival Test, verified GTA 6 &amp; free-games hub, tested cinema AI prompts, and local Scam Shield." />
   <meta name="impact-site-verification" value="81e5504c-ab81-4435-9424-a127d9c20462" />
-  <meta property="og:title" content="MIA FUTURE · AI Safety &amp; Free Browser Studios" />
-  <meta property="og:description" content="Check suspicious SMS locally, swap paid subscriptions for 28 free open-source tools, and launch 15 browser studios — €0." />
+  <meta property="og:title" content="MIA FUTURE · Dark Tech Files, AI Safety, GTA 6 Hub &amp; Pro Prompts" />
+  <meta property="og:description" content="Investigations into real AI &amp; police cases, interactive Deepfake Survival Test, GTA 6 guides, weekly €0 free games, and tested cinema prompts." />
   <meta property="og:image" content="https://miafuture.com/assets/mia-avatar.jpg" />
   <meta property="og:type" content="website" />
   <link rel="canonical" href="https://miafuture.com/" />
   <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Lora:ital,wght@0,400;1,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="v3-store.css?v=20261212b" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
   <style>
-    /* ========================================================================
-     * MIA FUTURE · COMPACT B&W MONOCHROME + ANGEL GOLD & DEVIL CRIMSON
-     * Silky 60fps zero-lag scroll, compact human proportions, 92% B&W + 8% duo.
-     * ======================================================================== */
-    :root {
-      --bw-black: #090909;
-      --bw-card: #0f0f10;
-      --bw-white: #f7f9fa;
-      --bw-muted: #8a8b8e;
-      --bw-dim: #5c5d61;
-      --bw-line: rgba(247, 249, 250, 0.14);
-      --bw-line-hi: rgba(247, 249, 250, 0.34);
-      --angel: #e8c97e;
-      --angel-soft: rgba(232, 201, 126, 0.14);
-      --devil: #e04856;
-      --devil-soft: rgba(224, 72, 86, 0.14);
-      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-      --font-serif: 'Lora', Georgia, serif;
+    :root{
+      --bg:#09090b;--card:#111115;--card2:#17171d;--text:#f5f5f7;--muted:#a1a1aa;
+      --line:rgba(255,255,255,.11);--gold:#e8c97e;--red:#e04856;--cyan:#38e1ff;--green:#34d399;
     }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.65}
+    a{color:var(--gold);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+    header{border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);z-index:20}
+    .nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 0}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.1em;color:#fff;font-size:15px}
+    .brand img{width:30px;height:30px;border-radius:50%;object-fit:cover;border:1px solid var(--gold)}
+    .nav-links{display:flex;flex-wrap:wrap;gap:18px;font-size:14px}
+    .nav-links a{color:#d4d4d8;font-weight:500}
+    .nav-links a:hover{color:var(--gold);text-decoration:none}
 
-    body {
-      background: var(--bw-black) !important;
-      color: var(--bw-white);
-      font-family: var(--font-sans);
-      margin: 0;
-      padding-bottom: 56px;
-      overflow-x: hidden;
-    }
-    html[data-theme="porcelain"] body {
-      background: #f5f5f4 !important;
-      color: #090909;
-    }
-    html[data-theme="porcelain"] {
-      --angel: #b58624;
-      --devil: #c82e3d;
-    }
+    .hero{padding:54px 0 46px;border-bottom:1px solid var(--line)}
+    .hero-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(280px,.75fr);gap:36px;align-items:center}
+    @media(max-width:860px){.hero-grid{grid-template-columns:1fr}}
+    .eyebrow{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#09090b;background:var(--gold);padding:4px 11px;border-radius:999px;margin-bottom:14px}
+    .eyebrow.red{background:var(--red);color:#fff}
+    .eyebrow.cyan{background:var(--cyan);color:#09090b}
+    h1{font-size:clamp(34px,4.8vw,56px);line-height:1.08;margin:0 0 16px;letter-spacing:-.03em}
+    h1 em{font-family:Lora,Georgia,serif;color:var(--gold);font-style:italic;font-weight:500}
+    .lead{font-size:18px;color:#d4d4d8;margin:0 0 24px;max-width:640px}
+    .cta-row{display:flex;flex-wrap:wrap;gap:12px}
+    .btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#09090b;font-weight:700;font-size:14px;padding:12px 20px;border-radius:10px;border:none;cursor:pointer}
+    .btn:hover{opacity:.92;text-decoration:none}
+    .btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+    .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+    .btn.red{background:var(--red);color:#fff}
 
-    .bw-wrap {
-      max-width: 1160px;
-      margin: 0 auto;
-      padding: 0 24px;
-    }
+    .hero-card{background:var(--card);border:1px solid rgba(232,201,126,.3);border-radius:18px;padding:24px}
+    .hero-card h2{font-size:20px;margin:0 0 8px}
+    .hero-card p{font-size:14px;color:var(--muted);margin:0 0 16px}
+    .quick-list{display:flex;flex-direction:column;gap:10px}
+    .q-item{display:flex;justify-content:space-between;align-items:center;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:12px 14px;color:#fff;font-size:14px;font-weight:600}
+    .q-item:hover{border-color:var(--gold);text-decoration:none}
 
-    /* ========================================================================
-     * 1. COMPACT 55/45 SPLIT HERO + MIA ACCESS PASS
-     * ======================================================================== */
-    .bw-hero {
-      padding: 46px 0 54px;
-      border-bottom: 1px solid var(--bw-line);
-    }
-    html[data-theme="porcelain"] .bw-hero { border-bottom-color: rgba(9, 9, 9, 0.12); }
+    section.sec{padding:48px 0;border-bottom:1px solid var(--line)}
+    .sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:24px}
+    .sec-head h2{font-size:clamp(24px,3vw,32px);margin:0;letter-spacing:-.02em}
+    .sec-head p{margin:6px 0 0;color:var(--muted);max-width:660px}
 
-    .bw-hero-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.12fr) minmax(320px, 0.88fr);
-      gap: 44px;
-      align-items: center;
-    }
-    @media (max-width: 920px) {
-      .bw-hero { padding: 32px 0 40px; }
-      .bw-hero-grid { grid-template-columns: 1fr; gap: 28px; }
-    }
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;justify-content:space-between}
+    .card:hover{border-color:rgba(232,201,126,.4)}
+    .card h3{font-size:18px;margin:6px 0 10px;line-height:1.3;color:#fff}
+    .card p{font-size:14.5px;color:#c8c8cf;margin:0 0 16px}
+    .meta{font-size:12.5px;color:var(--muted);font-weight:600}
 
-    .bw-h1 { margin: 0; }
-    .bw-serif-top {
-      display: block;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(34px, 4.6vw, 62px);
-      line-height: 0.96;
-      letter-spacing: -0.025em;
-      color: var(--bw-white);
-    }
-    .bw-sans-mid {
-      display: block;
-      font-family: var(--font-sans);
-      font-weight: 600;
-      font-size: clamp(26px, 3.3vw, 44px);
-      line-height: 1.12;
-      letter-spacing: -0.035em;
-      color: var(--bw-white);
-      margin: 8px 0 6px;
-    }
-    .bw-serif-bot {
-      display: block;
-      font-family: var(--font-serif);
-      font-style: italic;
-      font-weight: 400;
-      font-size: clamp(28px, 3.8vw, 50px);
-      line-height: 1.02;
-      letter-spacing: -0.025em;
-      color: var(--angel);
-    }
-    html[data-theme="porcelain"] .bw-serif-top,
-    html[data-theme="porcelain"] .bw-sans-mid { color: #090909; }
+    .split{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+    .prompt-mini{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+    .code-bad{background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:12px;font-family:monospace;font-size:13px;color:#f4f4f6;margin:10px 0}
+    .code-pro{background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:12px;font-family:monospace;font-size:13px;color:#f4f4f6;margin:10px 0}
 
-    .bw-hero-sub {
-      margin: 18px 0 0;
-      max-width: 480px;
-      font-size: 15.5px;
-      font-weight: 300;
-      line-height: 1.56;
-      color: var(--bw-muted);
-    }
-    html[data-theme="porcelain"] .bw-hero-sub { color: #52525b; }
-
-    .bw-duo-legend {
-      display: inline-flex;
-      align-items: center;
-      gap: 16px;
-      margin-top: 20px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--bw-muted);
-    }
-    .bw-dot {
-      display: inline-block;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      margin-right: 6px;
-      vertical-align: middle;
-    }
-    .bw-dot.is-angel { background: var(--angel); }
-    .bw-dot.is-devil { background: var(--devil); }
-
-    /* Compact Monochrome Boarding-Pass Card */
-    .bw-pass {
-      border-radius: 16px;
-      background: var(--bw-card);
-      border: 1px solid rgba(247, 249, 250, 0.18);
-      padding: 24px 26px;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-    html[data-theme="porcelain"] .bw-pass {
-      background: #ffffff;
-      border-color: rgba(9, 9, 9, 0.16);
-    }
-
-    .bw-pass-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--bw-line);
-    }
-    html[data-theme="porcelain"] .bw-pass-top { border-bottom-color: rgba(9, 9, 9, 0.10); }
-
-    .bw-pass-id {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--bw-white);
-    }
-    html[data-theme="porcelain"] .bw-pass-id { color: #090909; }
-    .bw-pass-id img {
-      width: 22px; height: 22px; border-radius: 50%; object-fit: cover;
-      border: 1px solid var(--angel);
-    }
-
-    .bw-pass-route {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--bw-muted);
-      text-transform: uppercase;
-    }
-    .bw-pass-route strong { color: var(--bw-white); font-weight: 500; }
-    html[data-theme="porcelain"] .bw-pass-route strong { color: #090909; }
-
-    .bw-pass-title {
-      margin: 0;
-      font-size: 20px;
-      font-weight: 500;
-      line-height: 1.25;
-      letter-spacing: -0.02em;
-    }
-
-    .bw-omni {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 5px 5px 12px;
-      border-radius: 8px;
-      background: #090909;
-      border: 1px solid rgba(247, 249, 250, 0.22);
-    }
-    .bw-omni:focus-within { border-color: var(--angel); }
-    html[data-theme="porcelain"] .bw-omni {
-      background: #f5f5f4;
-      border-color: rgba(9, 9, 9, 0.22);
-    }
-    .bw-omni input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--bw-white);
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      padding: 6px 0;
-    }
-    .bw-omni input::placeholder { color: var(--bw-muted); }
-    html[data-theme="porcelain"] .bw-omni input { color: #090909; }
-
-    .bw-btn-box {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 15px;
-      border-radius: 7px;
-      background: var(--bw-white);
-      border: 1px solid var(--bw-white);
-      color: var(--bw-black);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .bw-btn-box:hover {
-      background: var(--angel);
-      border-color: var(--angel);
-      color: #090909;
-    }
-
-    .bw-pills { display: flex; flex-direction: column; gap: 8px; }
-    .bw-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 11px 18px;
-      border-radius: 999px;
-      background: transparent;
-      border: 1px solid rgba(247, 249, 250, 0.24);
-      color: var(--bw-white);
-      font-size: 13.5px;
-      font-weight: 400;
-      transition: border-color 0.16s ease, background 0.16s ease;
-    }
-    .bw-pill.is-devil:hover {
-      border-color: var(--devil);
-      background: var(--devil-soft);
-    }
-    .bw-pill.is-angel:hover {
-      border-color: var(--angel);
-      background: var(--angel-soft);
-    }
-    html[data-theme="porcelain"] .bw-pill {
-      border-color: rgba(9, 9, 9, 0.22);
-      color: #090909;
-    }
-
-    .bw-pass-foot {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 10px;
-      border-top: 1px solid var(--bw-line);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      letter-spacing: 0.14em;
-      color: var(--bw-dim);
-      text-transform: uppercase;
-    }
-    html[data-theme="porcelain"] .bw-pass-foot { border-top-color: rgba(9, 9, 9, 0.10); }
-
-    .bw-triage {
-      display: none;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background: #090909;
-      border: 1px solid var(--angel);
-    }
-    .bw-triage.is-open { display: block; }
-    html[data-theme="porcelain"] .bw-triage { background: #f5f5f4; }
-    .bw-triage a {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px solid var(--bw-line);
-      color: var(--bw-white);
-      font-size: 13px;
-    }
-    .bw-triage a:last-child { border-bottom: 0; }
-    html[data-theme="porcelain"] .bw-triage a { color: #090909; border-bottom-color: rgba(9, 9, 9, 0.08); }
-
-    /* ========================================================================
-     * 2. COMPACT SILKY-SMOOTH SCRAMBLE TERMINAL BOARD (ALL 6 ROWS FIT 1 VIEW)
-     * ======================================================================== */
-    .bw-board-sec {
-      padding: 44px 0 56px;
-    }
-    .bw-board {
-      border-top: 1px solid var(--bw-line);
-    }
-    html[data-theme="porcelain"] .bw-board { border-top-color: rgba(9, 9, 9, 0.14); }
-
-    .bw-board-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 17px 6px;
-      border-bottom: 1px solid var(--bw-line);
-      text-decoration: none;
-      transition: padding-left 0.16s ease, border-color 0.16s ease;
-    }
-    .bw-board-row:hover { padding-left: 14px; }
-    .bw-board-row.tone-devil:hover { border-bottom-color: var(--devil); }
-    .bw-board-row.tone-angel:hover { border-bottom-color: var(--angel); }
-    html[data-theme="porcelain"] .bw-board-row { border-bottom-color: rgba(9, 9, 9, 0.14); }
-
-    .bw-row-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
-    }
-    .bw-scramble-text {
-      font-family: var(--font-mono);
-      font-size: clamp(18px, 2.35vw, 30px);
-      font-weight: 500;
-      line-height: 1.1;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--bw-white);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bw-scramble-text.is-scrambling {
-      color: rgba(247, 249, 250, 0.56);
-    }
-    html[data-theme="porcelain"] .bw-scramble-text { color: #090909; }
-    html[data-theme="porcelain"] .bw-scramble-text.is-scrambling { color: rgba(9, 9, 9, 0.45); }
-
-    .bw-row-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 14px;
-      flex-shrink: 0;
-    }
-    .bw-row-tag {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--bw-muted);
-    }
-    @media (max-width: 780px) { .bw-row-tag { display: none; } }
-
-    .bw-row-arrow {
-      font-family: var(--font-mono);
-      font-size: 20px;
-      color: var(--bw-muted);
-      transition: transform 0.16s ease, color 0.16s ease;
-    }
-    .bw-board-row:hover .bw-row-arrow { transform: translateX(5px); }
-    .bw-board-row.tone-devil:hover .bw-row-arrow { color: var(--devil); }
-    .bw-board-row.tone-angel:hover .bw-row-arrow { color: var(--angel); }
-
-    /* ========================================================================
-     * 3. COMPACT EDITORIAL STATEMENT + ANGEL VS DEVIL DUO SWITCH
-     * ======================================================================== */
-    .bw-statement {
-      padding: 48px 0 56px;
-      border-bottom: 1px solid var(--bw-line);
-    }
-    html[data-theme="porcelain"] .bw-statement { border-bottom-color: rgba(9, 9, 9, 0.12); }
-
-    .bw-statement-h2 {
-      margin: 0;
-      max-width: 680px;
-      font-family: var(--font-sans);
-      font-size: clamp(28px, 3.6vw, 46px);
-      font-weight: 600;
-      line-height: 1.1;
-      letter-spacing: -0.035em;
-      color: var(--bw-white);
-    }
-    html[data-theme="porcelain"] .bw-statement-h2 { color: #090909; }
-
-    .bw-dotted {
-      border-bottom: 2px dashed var(--devil);
-      padding-bottom: 2px;
-    }
-
-    .bw-dual-box {
-      margin-top: 28px;
-      padding: 24px;
-      border-radius: 14px;
-      background: var(--bw-card);
-      border: 1px solid rgba(232, 201, 126, 0.34);
-      transition: border-color 0.2s ease;
-    }
-    .bw-dual-box.is-devil { border-color: rgba(224, 72, 86, 0.42); }
-    html[data-theme="porcelain"] .bw-dual-box { background: #ffffff; }
-
-    .bw-dual-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-    .bw-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    .bw-tab {
-      padding: 7px 12px;
-      border-radius: 6px;
-      background: transparent;
-      border: 1px solid var(--bw-line);
-      color: var(--bw-muted);
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-    .bw-tab:hover { border-color: var(--bw-line-hi); color: var(--bw-white); }
-    .bw-tab.active {
-      background: var(--bw-white);
-      border-color: var(--bw-white);
-      color: var(--bw-black);
-    }
-    .bw-tab[data-lens="angel"].active {
-      background: var(--angel);
-      border-color: var(--angel);
-      color: #090909;
-    }
-    .bw-tab[data-lens="devil"].active {
-      background: var(--devil);
-      border-color: var(--devil);
-      color: #ffffff;
-    }
-    html[data-theme="porcelain"] .bw-tab { border-color: rgba(9, 9, 9, 0.16); color: #52525b; }
-    html[data-theme="porcelain"] .bw-tab.active { background: #090909; border-color: #090909; color: #ffffff; }
-    html[data-theme="porcelain"] .bw-tab[data-lens="angel"].active { background: var(--angel); border-color: var(--angel); color: #ffffff; }
-    html[data-theme="porcelain"] .bw-tab[data-lens="devil"].active { background: var(--devil); border-color: var(--devil); color: #ffffff; }
-
-    .bw-dual-stage {
-      display: grid;
-      grid-template-columns: 78px minmax(0, 1fr);
-      gap: 22px;
-      align-items: center;
-    }
-    @media (max-width: 600px) { .bw-dual-stage { grid-template-columns: 1fr; gap: 14px; } }
-    .bw-dual-avatar {
-      width: 78px; height: 78px;
-      border-radius: 12px;
-      border: 1px solid var(--bw-line);
-      background: #090909;
-      display: grid;
-      place-items: center;
-    }
-    html[data-theme="porcelain"] .bw-dual-avatar { background: #f5f5f4; border-color: rgba(9, 9, 9, 0.12); }
-    .bw-dual-avatar img { width: 64px; height: 64px; object-fit: contain; }
-
-    .bw-dual-kicker {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--angel);
-    }
-    .bw-dual-box.is-devil .bw-dual-kicker { color: var(--devil); }
-
-    .bw-dual-quote {
-      margin: 8px 0 16px;
-      font-size: clamp(16px, 1.7vw, 20px);
-      font-weight: 300;
-      line-height: 1.48;
-      color: var(--bw-white);
-      max-width: 680px;
-    }
-    html[data-theme="porcelain"] .bw-dual-quote { color: #090909; }
-
-    /* ========================================================================
-     * 4. COMPACT VERIFIED STACK (4 ACTIVE AFFILIATE PARTNERS)
-     * ======================================================================== */
-    .bw-stack-sec {
-      padding: 48px 0 36px;
-    }
-    .bw-sec-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.16em;
-      text-transform: uppercase;
-      color: var(--bw-muted);
-      margin: 0 0 18px;
-    }
-    .bw-stack-list { border-top: 1px solid var(--bw-line); }
-    html[data-theme="porcelain"] .bw-stack-list { border-top-color: rgba(9, 9, 9, 0.12); }
-
-    .bw-stack-row {
-      display: grid;
-      grid-template-columns: minmax(210px, 0.34fr) minmax(0, 0.66fr);
-      gap: 18px;
-      align-items: baseline;
-      padding: 16px 0;
-      border-bottom: 1px solid var(--bw-line);
-    }
-    html[data-theme="porcelain"] .bw-stack-row { border-bottom-color: rgba(9, 9, 9, 0.12); }
-    @media (max-width: 720px) { .bw-stack-row { grid-template-columns: 1fr; gap: 6px; } }
-
-    .bw-stack-link {
-      font-size: 15.5px;
-      font-weight: 500;
-      color: var(--bw-white);
-    }
-    .bw-stack-link:hover { color: var(--angel); }
-    html[data-theme="porcelain"] .bw-stack-link { color: #090909; }
-
-    .bw-stack-desc {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 300;
-      line-height: 1.5;
-      color: var(--bw-muted);
-    }
-    html[data-theme="porcelain"] .bw-stack-desc { color: #52525b; }
-
-    .bw-foot-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 18px;
-      padding: 24px 0 28px;
-      border-top: 1px solid var(--bw-line);
-      font-size: 12.5px;
-      color: var(--bw-muted);
-    }
-    .bw-foot-links a:hover { color: var(--angel); }
-    html[data-theme="porcelain"] .bw-foot-links { border-top-color: rgba(9, 9, 9, 0.12); }
-
-    /* ========================================================================
-     * 5. ZERO-LAG PINNED COORDINATE HUD (NO BLUR = SILKY 60FPS SCROLL)
-     * ======================================================================== */
-    .bw-hud {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      background: rgba(9, 9, 9, 0.96);
-      border-top: 1px solid rgba(247, 249, 250, 0.12);
-      padding: 8px 24px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--bw-muted);
-    }
-    html[data-theme="porcelain"] .bw-hud {
-      background: rgba(245, 245, 244, 0.96);
-      border-top-color: rgba(9, 9, 9, 0.12);
-      color: #52525b;
-    }
-    .bw-hud strong { color: var(--bw-white); font-weight: 500; }
-    html[data-theme="porcelain"] .bw-hud strong { color: #090909; }
-    .bw-hud-heart { color: var(--devil); }
-
-    @media (max-width: 860px) {
-      .bw-hud { display: none; }
-      body { padding-bottom: 88px; }
-    }
-    @media (min-width: 861px) {
-      #mia-companion-trigger, .mia-companion-fab, .mia-angel-orb { bottom: 52px !important; }
-    }
-  </style>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
-  <script>
-    if (location.hash.includes('access_token=') || location.search.includes('code=')) {
-      location.replace('/community.html' + location.search + location.hash);
-    }
-  </script>
-
-  <style id="v2-evolution">
-    /* v2: evolução da homepage — mesmas fontes, cores e componentes do site */
-    html[data-lang="pt"] .en, html[data-lang="en"] .pt, html:not([data-lang]) .pt { }
-    html[lang^="pt"] .en, html[data-lang="pt"] .en { display:none !important; }
-    html[data-lang="en"] .pt { display:none !important; }
-    html:not([lang^="pt"]) .pt { display:none !important; }
-    .bw-board-row{flex-wrap:wrap;min-height:64px;padding-top:18px;padding-bottom:18px}
-    .v2-sub{flex-basis:100%;order:3;padding-left:24px;font-family:var(--font-sans);font-size:15px;line-height:1.4;color:var(--bw-muted);letter-spacing:0}
-    .bw-row-left{flex:1 1 auto}
-    .bw-row-tag{font-size:12.5px !important}
-    .v2-title{font-family:var(--font-mono);font-size:clamp(18px,2.35vw,30px);font-weight:500;line-height:1.1;letter-spacing:.14em;text-transform:uppercase;color:var(--bw-white)}
-    .v2-soon{opacity:.75;cursor:default}
-    @media (min-width:861px){.v3-nav-inner .v3-links a{padding-left:7px;padding-right:7px}}
-    @media (min-width:861px) and (max-width:1250px){.v3-nav-inner .v3-links a{padding-left:5px;padding-right:5px}}
-    .v2-pulse .bw-board-row{align-items:flex-start}
-    .v2-pulse .v2-news-title{font-family:var(--font-sans);font-size:18px;font-weight:600;color:var(--bw-white);line-height:1.35;white-space:normal}
-    .v2-pulse .v2-news-meta{font-family:var(--font-mono);font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--bw-muted)}
-    .v2-help-fab{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 10px;border-radius:999px;border:1px solid var(--angel);background:transparent;color:var(--angel);font-family:var(--font-mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;white-space:nowrap;margin-left:auto;margin-right:10px}
-    .v2-help-fab:hover{background:rgba(232,201,126,.12)}
-    .v2-help-fab .v2-help-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;border:1px solid var(--angel);font-family:var(--font-sans);font-size:13px;font-weight:700}
-    @media(max-width:860px){.v2-help-fab{height:34px;padding:0 10px 0 7px;margin-right:6px;font-size:11px}}
-    @media(max-width:560px){.v2-help-fab .v2-help-txt{display:none}.v2-help-fab{padding:0 6px}}
-    .v2-help{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px}
-    .v2-help[hidden]{display:none}
-    .v2-help-box{background:#0e0e0e;border:1px solid var(--bw-line,rgba(247,249,250,.14));border-radius:14px;max-width:640px;width:100%;max-height:88vh;overflow:auto;padding:20px 22px;color:var(--bw-white)}
-    /* v2b: no telemóvel, o avatar flutuante da Mia fica por cima do lado direito; reservar espaço e pôr o painel de ajuda por cima */
-    @media(max-width:860px){.v2-sub{padding-right:64px}.v2-help{z-index:120}.v2-pulse .bw-row-right{margin-left:auto}}
-    @media(max-width:860px) and (max-height:900px){.v2-help-box{max-height:calc(100vh - 170px)}}
-    .v2-help-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:20px}
-    .v2-help-note{color:var(--bw-muted);font-size:15px}
-    .v2-contacts{list-style:none;padding:0;margin:6px 0 16px;font-size:16px;line-height:1.7}
-    .v2-contacts a{color:var(--angel)}
-    @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+    footer{padding:36px 0 54px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
   </style>
 </head>
 <body>
-  <header class="v3-nav">
-    <div class="v3-nav-inner">
-      <a class="v3-brand" href="index.html">
-        <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
-        <span>MIA FUTURE</span>
-      </a>
-      <button type="button" class="v2-help-fab" id="v2HelpBtn" aria-label="Precisas de ajuda? / Need help?" title="Precisas de ajuda? / Need help?"><span class="v2-help-ico" aria-hidden="true">?</span><span class="v2-help-txt"><span class="pt">Precisas de ajuda?</span><span class="en">Need help?</span></span></button>
-      <nav class="v3-links" data-mia2035="1" aria-label="Primary Navigation">
-        <a class="active" href="index.html" data-nav-id="home" data-i18n-bw="navHome">Home</a>
-        <a href="scam-shield.html" data-nav-id="protect" data-i18n-bw="navProtect">Protect</a>
-        <a href="academy.html" data-nav-id="learn" data-i18n-bw="navLearn">Learn</a>
-        <a href="apps.html" data-nav-id="tools" data-i18n-bw="navTools">Tools</a>
-        <a href="miacut.html" target="_blank" rel="noopener" data-nav-id="miacut" style="color:#e8c97e;font-weight:700;">MIACUT</a>
-        <a href="kits.html" data-nav-id="vault" data-i18n-bw="navVault">Vault</a>
-        <a href="community.html" data-nav-id="community" data-i18n-bw="navComm">Community</a>
-        <a href="games.html" data-nav-id="games">Games</a>
-      </nav>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="/">
+      <img src="assets/mia-avatar.jpg" alt="MIA FUTURE" />
+      <span>MIA FUTURE</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="/en/cases/">Dark Tech Files</a>
+      <a href="/en/cases/scam-test.html">Deepfake Quiz</a>
+      <a href="/gaming-hub.html">Gaming &amp; GTA 6</a>
+      <a href="/prompts.html">Prompt Vault</a>
+      <a href="/scam-shield.html">Scam Shield</a>
+      <a href="/en/guides/">AI Guides</a>
+      <a href="/about.html">About</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Independent Editorial &amp; Interactive Tech Hub</span>
+      <h1>Real AI Crime Cases, <em>Forensic Defense</em> &amp; High-Signal Guides.</h1>
+      <p class="lead">No filler, no hype. MIA FUTURE investigates real police &amp; AI cases in <strong>Dark Tech Files</strong>, tests your instincts against modern deepfake scams, tracks verified <strong>GTA 6</strong> mechanics &amp; weekly €0 free games, and publishes copy-paste cinema prompts.</p>
+      <div class="cta-row">
+        <a class="btn" href="/en/cases/">Read Dark Tech Files &rarr;</a>
+        <a class="btn red" href="/en/cases/scam-test.html">Take 60s Deepfake Test &rarr;</a>
+        <a class="btn ghost" href="/gaming-hub.html">GTA 6 &amp; Free Games</a>
+      </div>
     </div>
-  </header>
 
-  <!-- 1. COMPACT 55/45 HERO + MIA ACCESS PASS -->
-  <section class="bw-hero" aria-labelledby="bw-h1">
-    <div class="bw-wrap">
-      <div class="bw-hero-grid">
+    <aside class="hero-card" aria-label="Quick Start">
+      <span class="eyebrow red" style="margin-bottom:10px">Start Here · 4 Pillars</span>
+      <h2>Choose What You Need Right Now</h2>
+      <p>Every tool and dossier runs free in your browser with zero login and zero upload.</p>
+      <div class="quick-list">
+        <a class="q-item" href="/en/cases/hong-kong-25m-deepfake-zoom-heist.html"><span>🕵️‍♀️ Case #01: The $25M Fake Zoom Call</span><span>&rarr;</span></a>
+        <a class="q-item" href="/en/cases/scam-test.html"><span>🚨 60s Deepfake &amp; Voice-Clone Survival Quiz</span><span>&rarr;</span></a>
+        <a class="q-item" href="/gaming-hub.html"><span>🎮 GTA 6: Keep Cars &amp; Weapons + Free Games</span><span>&rarr;</span></a>
+        <a class="q-item" href="/prompts.html"><span>🎬 Bad vs Pro Cinema Prompt Vault (Copy)</span><span>&rarr;</span></a>
+        <a class="q-item" href="/scam-shield.html"><span>🛡️ Scam Shield: Check Suspicious SMS / Links</span><span>&rarr;</span></a>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- PILLAR 1: DARK TECH FILES -->
+  <section class="sec" aria-label="Dark Tech Files">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow red">Pillar 1 · True Tech Crime &amp; Digital Forensics</span>
+        <h2>Dark Tech Files: Real Cases Where AI &amp; Tech Changed Everything</h2>
+        <p>Source-verified breakdowns of documented police investigations, deepfake financial heists, wearable forensics, and how to defend yourself.</p>
+      </div>
+      <a class="btn ghost" href="/en/cases/">All Investigations &rarr;</a>
+    </div>
+    <div class="grid">
+      <article class="card">
         <div>
-          <h1 class="bw-h1" id="bw-h1">
-            <span class="bw-serif-top" data-i18n-bw="h1a">Your new</span>
-            <span class="bw-sans-mid" data-i18n-bw="h1b">AI Safety &amp; Tools Hub</span>
-            <span class="bw-serif-bot" data-i18n-bw="h1c">with Mia Future</span>
-          </h1>
-          <p class="bw-hero-sub" data-i18n-bw="heroSub">
-            Spot suspicious SMS &amp; links locally in 5 seconds, read 45+ plain-language guides, and launch 15 zero-watermark browser studios — €0, zero login.
-          </p>
-          <div class="bw-duo-legend">
-            <span><span class="bw-dot is-angel"></span><span data-i18n-bw="legA">ANGEL · SOLUTIONS</span></span>
-            <span><span class="bw-dot is-devil"></span><span data-i18n-bw="legD">DEVIL · SCAM RADAR</span></span>
-          </div>
+          <span class="eyebrow red">Case #01 · 8 Min Read</span>
+          <h3><a href="/en/cases/hong-kong-25m-deepfake-zoom-heist.html">The $25M Deepfake Video Call Heist: Full Forensic Breakdown</a></h3>
+          <p>How criminals cloned an entire executive team in a live Hong Kong video conference — and the 5 verification rules that stop it cold.</p>
         </div>
+        <div class="meta">Deepfake Forensics · Enterprise &amp; Personal Defense</div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="eyebrow">Case #02 · 7 Min Read</span>
+          <h3><a href="/en/cases/smartwatch-heartbeat-forensics-alibi.html">How Smartwatch Heartbeat Telemetry Exposes False Alibis</a></h3>
+          <p>Inside real criminal investigations where heart-rate spikes, step logs, and Bluetooth handoffs dismantled fabricated timelines.</p>
+        </div>
+        <div class="meta">Wearable Forensics · Digital Timelines</div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="eyebrow">Case #03 · 7 Min Read</span>
+          <h3><a href="/en/cases/google-maps-satellite-cold-case.html">How Google Maps &amp; Satellite Imagery Cracked Real Cold Cases</a></h3>
+          <p>From a 22-year Florida missing-person mystery to a Street View fugitive arrest in Spain — how public imagery powers modern OSINT.</p>
+        </div>
+        <div class="meta">OSINT · Satellite &amp; Geolocation</div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="eyebrow red">Case #04 · 8 Min Read</span>
+          <h3><a href="/en/cases/ai-voice-cloning-3-second-scam-forensics.html">The 3-Second AI Voice Clone Extortion Hoax &amp; Defense Protocol</a></h3>
+          <p>Why human ears fail over mobile compression and the 3-step offline family safe-word rule that breaks voice-cloning scams immediately.</p>
+        </div>
+        <div class="meta">Voice Forensics · Family Security</div>
+      </article>
+      <article class="card">
+        <div>
+          <span class="eyebrow">Case #05 · 8 Min Read</span>
+          <h3><a href="/en/cases/genetic-genealogy-ai-golden-state-killer.html">How Genetic Genealogy &amp; Forensic AI Solved a 40-Year Cold Case</a></h3>
+          <p>How investigators combined crime-scene SNP profiles with computational family-tree analysis to close one of history's coldest cases.</p>
+        </div>
+        <div class="meta">Computational Forensics · DNA Privacy</div>
+      </article>
+      <article class="card" style="border-color:rgba(224,72,86,.45)">
+        <div>
+          <span class="eyebrow red">Interactive Challenge</span>
+          <h3><a href="/en/cases/scam-test.html">Would You Spot a 2026 AI Deepfake or Voice Scam?</a></h3>
+          <p>Put your instincts to the test across 6 real-world scenarios modeled on documented police cases and get your forensic defender score.</p>
+        </div>
+        <div><a class="btn red" href="/en/cases/scam-test.html">Start 60-Second Test &rarr;</a></div>
+      </article>
+    </div>
+  </section>
 
-        <aside class="bw-pass" aria-label="Mia Access Pass">
-          <div class="bw-pass-top">
-            <span class="bw-pass-id">
-              <img src="assets/mia-avatar.jpg" alt="Mia" />
-              <span data-i18n-bw="passLabel">MIA ACCESS PASS</span>
-            </span>
-            <span style="font-family:var(--font-mono);font-size:10.5px;letter-spacing:0.12em;color:var(--angel);" id="bw-omni-status">LOCAL · 0MS</span>
-          </div>
-
-          <div class="bw-pass-route">
-            <span>ORIGIN <strong data-i18n-bw="orig">SCAMS &amp; SUBS</strong></span>
-            <span aria-hidden="true">&rarr;</span>
-            <span>DEST <strong>MIA.FUTURE</strong></span>
-          </div>
-
-          <h2 class="bw-pass-title" data-i18n-bw="passTitle">Runs locally in seconds.</h2>
-
-          <form class="bw-omni" id="bw-omni-form" action="scam-shield.html" method="get" autocomplete="off">
-            <input type="text" id="bw-omni-input" name="text" placeholder="Paste suspicious SMS/link, or type: invoice, QR, emotes..." aria-label="Paste suspicious message or type a tool" />
-            <button type="submit" class="bw-btn-box">Go &rarr;</button>
-          </form>
-
-          <div class="bw-triage" id="bw-triage" aria-live="polite"></div>
-
-          <div class="bw-pills">
-            <a class="bw-pill is-devil" href="scam-shield.html">
-              <span><span class="bw-dot is-devil"></span><span data-i18n-bw="pill1">Check any SMS or link (Scam Shield)</span></span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-            <a class="bw-pill is-angel" href="miacut.html" target="_blank" rel="noopener">
-              <span><span class="bw-dot is-angel"></span><span>Launch MIACUT — Free Pro Video Editor</span></span>
-              <span>&rarr;</span>
-            </a>
-            <a class="bw-pill is-angel" href="apps.html">
-              <span><span class="bw-dot is-angel"></span><span data-i18n-bw="pill2">Launch 20 Free Browser Studios</span></span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-
-          <div class="bw-pass-foot">
-            <span>ZERO UPLOAD · EN &amp; PT-PT</span>
-            <svg width="76" height="12" viewBox="0 0 76 12" fill="currentColor" aria-hidden="true">
-              <rect x="0" y="0" width="2" height="12"/><rect x="4" y="0" width="1" height="12"/>
-              <rect x="7" y="0" width="3" height="12"/><rect x="13" y="0" width="1" height="12"/>
-              <rect x="16" y="0" width="2" height="12"/><rect x="21" y="0" width="3" height="12"/>
-              <rect x="27" y="0" width="1" height="12"/><rect x="30" y="0" width="2" height="12"/>
-              <rect x="35" y="0" width="3" height="12"/><rect x="41" y="0" width="1" height="12"/>
-              <rect x="45" y="0" width="2" height="12"/><rect x="50" y="0" width="3" height="12"/>
-              <rect x="56" y="0" width="1" height="12"/><rect x="60" y="0" width="2" height="12"/>
-              <rect x="65" y="0" width="3" height="12"/><rect x="71" y="0" width="2" height="12"/>
-            </svg>
-          </div>
-        </aside>
+  <!-- PILLAR 2: GAMING & GTA 6 HUB -->
+  <section class="sec" aria-label="Gaming & GTA 6 Hub">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow cyan">Pillar 2 · Verified Gaming Guides &amp; €0 Drops</span>
+        <h2>GTA 6 Survival Guide &amp; Weekly Free Games Radar</h2>
+        <p>Direct answers to the most-searched GTA 6 mechanics in Leonida — plus our weekly Thursday checklist to claim real €0 games and official Twitch Drops.</p>
+      </div>
+      <a class="btn ghost" href="/gaming-hub.html">Open Full Gaming Hub &rarr;</a>
+    </div>
+    <div class="split">
+      <div class="card">
+        <div>
+          <span class="eyebrow cyan">GTA 6 · Top Searches</span>
+          <h3>How to Keep Cars &amp; Store Weapons Permanently</h3>
+          <p>Random street cars have trackers and can despawn. Unlock permanent car registration at <strong>Moses' Car Shop (Ch. 2)</strong> &amp; <strong>Pay 'N' Spray (Ch. 3)</strong>, park in your Safehouse Garage, and stow extra guns in your registered personal car trunk (<code>Triangle/Y</code> &rarr; <code>L1/LB</code> &rarr; <code>Square/X</code>) or Ammu-Nation lockers.</p>
+        </div>
+        <a href="/gaming-hub.html">Read all 6 verified GTA 6 Q&amp;As &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <span class="eyebrow">Every Thursday · €0</span>
+          <h3>Official Free Games &amp; Twitch Drops Tracker</h3>
+          <p>Stop paying full price or clicking fake redeem-code spam. Use our direct weekly radar for <strong>Epic Games Store Thursday freebies</strong>, <strong>Steam 100%-off keep-forever drops</strong>, <strong>Twitch Drops</strong> (Fortnite, Marvel Rivals, COD, Valorant), and Prime Gaming keys.</p>
+        </div>
+        <a href="/gaming-hub.html">Open Weekly Freebies Radar &rarr;</a>
       </div>
     </div>
   </section>
 
-  <main class="bw-wrap">
-
-    <!-- Dark Tech Files: Flagship Long-Form Editorial Investigations (AdSense High-Value Hub) -->
-    <section class="bw-board-sec" aria-label="Dark Tech Files Investigations">
-      <p class="bw-sec-label"><span class="pt">DARK TECH FILES · INVESTIGAÇÕES VERÍDICAS</span><span class="en">DARK TECH FILES · REAL AI &amp; POLICE INVESTIGATIONS</span></p>
-      <div class="bw-board">
-        <a class="bw-board-row tone-devil" href="en/cases/hong-kong-25m-deepfake-zoom-heist.html">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title">CASE #01 · THE $25M DEEPFAKE ZOOM HEIST</span></span>
-          <span class="v2-sub">Full forensic breakdown of the 2024 Hong Kong multi-person AI video call heist &amp; 5 defense protocols</span>
-          <span class="bw-row-right"><span class="bw-row-tag">8 MIN READ</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-angel" href="en/cases/smartwatch-heartbeat-forensics-alibi.html">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title">CASE #02 · THE SMARTWATCH THAT BROKE AN ALIBI</span></span>
-          <span class="v2-sub">How wearable heart-rate spikes, step logs &amp; GPS telemetry are used in real criminal investigations</span>
-          <span class="bw-row-right"><span class="bw-row-tag">7 MIN READ</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-angel" href="en/cases/google-maps-satellite-cold-case.html">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title">CASE #03 · GOOGLE MAPS &amp; THE 22-YEAR COLD CASE</span></span>
-          <span class="v2-sub">How open-source satellite imagery and Street View OSINT helped solve real-world cold cases</span>
-          <span class="bw-row-right"><span class="bw-row-tag">7 MIN READ</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-devil" href="en/cases/ai-voice-cloning-3-second-scam-forensics.html">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title">CASE #04 · THE 3-SECOND VOICE CLONE EXTORTION HOAX</span></span>
-          <span class="v2-sub">Forensic analysis of real AI voice-cloning scams and the 3-step family safe-word defense protocol</span>
-          <span class="bw-row-right"><span class="bw-row-tag">8 MIN READ</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-angel" href="en/cases/genetic-genealogy-ai-golden-state-killer.html">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title">CASE #05 · DNA AI &amp; THE 40-YEAR COLD CASE</span></span>
-          <span class="v2-sub">How investigative genetic genealogy &amp; computational forensics cracked the Golden State Killer case</span>
-          <span class="bw-row-right"><span class="bw-row-tag">8 MIN READ</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row" href="en/cases/">
-          <span class="bw-row-left"><span class="bw-dot"></span><span class="v2-title">VIEW ALL DARK TECH FILES INVESTIGATIONS</span></span>
-          <span class="v2-sub">Editorial hub of verified AI crime, digital forensics &amp; cybersecurity case studies</span>
-          <span class="bw-row-right"><span class="bw-row-tag">ALL CASES</span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
+  <!-- PILLAR 3: PROMPT VAULT -->
+  <section class="sec" aria-label="Prompt Vault">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Pillar 3 · Copy-Paste AI Cinema</span>
+        <h2>Bad Prompt vs Pro Prompt Vault</h2>
+        <p>Stop getting flat, plastic AI renders. Copy the exact lens, lighting, and camera-motion formulas used across Veo, Midjourney, ChatGPT, and Flux.</p>
       </div>
-    </section>
-
-    <!-- v2: 3 entradas simples, no mesmo estilo da lista -->
-    <section class="bw-board-sec v2-start" aria-label="Start here">
-      <p class="bw-sec-label"><span class="pt">COMEÇAR AQUI</span><span class="en">START HERE</span></p>
-      <div class="bw-board">
-        <a class="bw-board-row tone-devil" href="scam-shield.html">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title"><span class="pt">RECEBI UMA MENSAGEM ESTRANHA</span><span class="en">GOT A STRANGE MESSAGE?</span></span></span>
-          <span class="v2-sub"><span class="pt">Cola a mensagem e vê se é burla</span><span class="en">Paste the message and see if it is a scam</span></span>
-          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">A · VERIFICAR</span><span class="en">A · CHECK</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-devil" href="#v2-ajuda" data-help="1">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="v2-title"><span class="pt">JÁ FUI BURLADO, O QUE FAÇO?</span><span class="en">I'VE BEEN SCAMMED, WHAT NOW?</span></span></span>
-          <span class="v2-sub"><span class="pt">Passos calmos e contactos oficiais</span><span class="en">Calm steps and official contacts</span></span>
-          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">B · AJUDA</span><span class="en">B · HELP</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-        <a class="bw-board-row tone-angel" href="academy.html">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title"><span class="pt">APRENDER A USAR IA</span><span class="en">LEARN TO USE AI</span></span></span>
-          <span class="v2-sub"><span class="pt">Guias simples, passo a passo, grátis</span><span class="en">Simple step-by-step guides, free</span></span>
-          <span class="bw-row-right"><span class="bw-row-tag"><span class="pt">C · ACADEMIA</span><span class="en">C · ACADEMY</span></span><span class="bw-row-arrow" aria-hidden="true">&rarr;</span></span>
-        </a>
-      </div>
-    </section>
-
-    <!-- 2. COMPACT SILKY-SMOOTH SCRAMBLE TERMINAL BOARD -->
-    <section class="bw-board-sec" aria-label="Direct Terminal Index">
-      <div class="bw-board" id="bw-board">
-        <a class="bw-board-row tone-devil" href="scam-shield.html" data-en="SCAM SHIELD" data-pt="ESCUDO ANTI-BURLAS">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="bw-scramble-text">SCAM SHIELD</span></span>
-          <span class="v2-sub"><span class="pt">Verifica se uma mensagem ou link é burla</span><span class="en">Checks whether a message or link is a scam</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t1">01 · LOCAL PRIVACY</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-devil" href="lens.html" data-en="OPTICAL X-RAY LENS" data-pt="LENTE OTICA RAIO-X">
-          <span class="bw-row-left"><span class="bw-dot is-devil"></span><span class="bw-scramble-text">OPTICAL X-RAY LENS</span></span>
-          <span class="v2-sub"><span class="pt">Examina fotos e links suspeitos ao pormenor</span><span class="en">Inspects suspicious photos and links closely</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t2">02 · 60FPS INSPECTOR</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-angel" href="prompts.html#free-alternatives" data-en="28 FREE AI SWAPS" data-pt="28 TROCAS GRATIS">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">28 FREE AI SWAPS</span></span>
-          <span class="v2-sub"><span class="pt">Alternativas grátis a aplicações pagas</span><span class="en">Free alternatives to paid apps</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t3">03 · SAVE €3500/YR</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-angel" href="apps.html" data-en="15 FREE STUDIO APPS" data-pt="15 APPS GRATIS">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">15 FREE STUDIO APPS</span></span>
-          <span class="v2-sub"><span class="pt">Ferramentas grátis que funcionam no browser</span><span class="en">Free tools that work in your browser</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t4">04 · ZERO WATERMARK</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-angel" href="emotes.html" data-en="CREATOR EMOTES VAULT" data-pt="COFRE DE EMOTES">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">CREATOR EMOTES VAULT</span></span>
-          <span class="v2-sub"><span class="pt">Emotes grátis para criadores</span><span class="en">Free emotes for creators</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t5">05 · 20 FREE PNG ZIP</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-angel" href="pulse.html" data-en="DAILY AI PULSE" data-pt="RADAR DIARIO IA">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="bw-scramble-text">DAILY AI PULSE</span></span>
-          <span class="v2-sub"><span class="pt">As notícias de IA de hoje, com a fonte</span><span class="en">Today’s AI news, with the source</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag" data-i18n-bw="t6">06 · LIVE BRIEFINGS</span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-        <a class="bw-board-row tone-angel" href="games.html">
-          <span class="bw-row-left"><span class="bw-dot is-angel"></span><span class="v2-title"><span class="pt">JOGOS</span><span class="en">GAMES</span></span></span>
-          <span class="v2-sub"><span class="pt">Um pet de IA, defesa contra burlas e um desafio por dia. Grátis.</span><span class="en">An AI pet, a scam-defence arcade and a daily challenge. Free.</span></span>
-          <span class="bw-row-right">
-            <span class="bw-row-tag"><span class="pt">07 · JOGAR</span><span class="en">07 · PLAY</span></span>
-            <span class="bw-row-arrow" aria-hidden="true">&rarr;</span>
-          </span>
-        </a>
-      </div>
-    </section>
-
-
-    <!-- v2: Notícias de IA de hoje (dados reais de data/pulse-feed.json) -->
-    <section class="bw-board-sec v2-pulse" id="v2-noticias" aria-label="Today's AI news">
-      <p class="bw-sec-label"><span class="pt">NOTÍCIAS DE IA DE HOJE</span><span class="en">TODAY'S AI NEWS</span> &nbsp;//&nbsp; <span class="pt">RADAR DIÁRIO IA</span><span class="en">DAILY AI PULSE</span></p>
-      <div class="bw-board" id="v2-pulse-list"></div>
-      <p style="margin-top:14px"><a class="bw-btn-box" href="pulse.html"><span class="pt">Ver todas as notícias</span><span class="en">See all news</span> &rarr;</a></p>
-    </section>
-
-    <!-- 3. COMPACT EDITORIAL STATEMENT + ANGEL VS DEVIL DUO SWITCH -->
-    <section class="bw-statement" id="team-mia" aria-labelledby="bw-stmt-h2">
-      <h2 class="bw-statement-h2" id="bw-stmt-h2">
-        <span data-i18n-bw="stA">There’s a problem</span>
-        <span data-i18n-bw="stB">with</span> <span class="bw-dotted" data-i18n-bw="stC">tech</span> <span data-i18n-bw="stD">today.</span>
-      </h2>
-
-      <div class="bw-dual-box" id="bw-dual-box">
-        <div class="bw-dual-bar">
-          <div class="bw-tabs">
-            <button type="button" class="bw-tab active" data-sc="0" data-i18n-bw="sc0">01 · FAKE SMS</button>
-            <button type="button" class="bw-tab" data-sc="1" data-i18n-bw="sc1">02 · PAID SUBS</button>
-            <button type="button" class="bw-tab" data-sc="2" data-i18n-bw="sc2">03 · AI PROMPTS</button>
-          </div>
-          <div class="bw-tabs">
-            <button type="button" class="bw-tab active" data-lens="angel" data-i18n-bw="lensAngel">ANGEL FIX</button>
-            <button type="button" class="bw-tab" data-lens="devil" data-i18n-bw="lensDevil">DEVIL TRAP</button>
-          </div>
-        </div>
-
-        <div class="bw-dual-stage">
-          <div class="bw-dual-avatar">
-            <img id="bw-dual-img" src="assets/v3/echo_angel_3d.png" alt="Angel Mia" />
-          </div>
-          <div>
-            <div class="bw-dual-kicker" id="bw-dual-kicker">ANGEL MIA · 10-SECOND FIX</div>
-            <p class="bw-dual-quote" id="bw-dual-quote">
-              Real couriers never text sketchy .xyz links asking for $1.99. Paste the text into Scam Shield or open the official courier app directly.
-            </p>
-            <div style="display:flex;flex-wrap:wrap;gap:10px;">
-              <a class="bw-btn-box" id="bw-dual-cta" href="scam-shield.html">Verify Any SMS &rarr;</a>
-              <button type="button" class="bw-tab" id="bw-dual-speak" data-i18n-bw="listen">LISTEN</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- AdSense Slot Ready -->
-    <section class="v3-ad-slot" id="adsense-slot-home" aria-label="Sponsored"></section>
-
-    <!-- 4. COMPACT VERIFIED STACK (4 ACTIVE AFFILIATE PARTNERS) -->
-    <section class="bw-stack-sec" id="tools-mia-uses">
-      <p class="bw-sec-label" data-i18n-bw="stackLbl">VERIFIED_STACK &nbsp;//&nbsp; 4 TOOLS WE ACTUALLY USE</p>
-      <div class="bw-stack-list">
-        <div class="bw-stack-row">
-          <a class="bw-stack-link" href="https://try.elevenlabs.io/u1p0xesps2eb" target="_blank" rel="noopener sponsored nofollow">ElevenLabs · AI Voice &rarr;</a>
-          <p class="bw-stack-desc" data-i18n-bw="p1">Studio-grade AI voiceovers, dubbing, and stream sound effects used in our weekly production.</p>
-        </div>
-        <div class="bw-stack-row">
-          <a class="bw-stack-link" href="https://higgsfield.ai/?fpr=pedro-9f5ec1" target="_blank" rel="noopener sponsored nofollow">Higgsfield AI · Video &rarr;</a>
-          <p class="bw-stack-desc" data-i18n-bw="p2">Cinematic AI video generation with direct camera movement control.</p>
-        </div>
-        <div class="bw-stack-row">
-          <a class="bw-stack-link" href="https://comfy.org/?via=mia-ai" target="_blank" rel="noopener sponsored nofollow">ComfyUI Cloud · GPU &rarr;</a>
-          <p class="bw-stack-desc" data-i18n-bw="p3">Node-based pro AI workflows directly in the browser — zero local GPU needed.</p>
-        </div>
-        <div class="bw-stack-row">
-          <a class="bw-stack-link" href="https://www.amazon.com/s?k=travel+tech+gadgets&amp;tag=miaaivirtual-20" target="_blank" rel="noopener sponsored nofollow">Amazon · Creator Gear &rarr;</a>
-          <p class="bw-stack-desc" data-i18n-bw="p4">Compact mics, GaN travel chargers, and desk essentials we actually use.</p>
-        </div>
-      </div>
-      <p style="margin-top:14px;font-family:var(--font-mono);font-size:10.5px;color:var(--bw-dim);" data-i18n-bw="pDisc">
-        PARTNER DISCLOSURE · As an Amazon Associate &amp; software partner, MIA FUTURE earns a small commission from qualifying links at no extra cost to you.
-      </p>
-    </section>
-
-    <footer class="bw-foot-links">
-      <a href="scam-shield.html">Scam Shield</a>
-      <a href="lens.html">Optical Lens</a>
-      <a href="scams/index.html">Scam Alerts</a>
-      <a href="academy.html">Academy</a>
-      <a href="prompts.html">Prompts &amp; Swaps</a>
-      <a href="miacut.html" target="_blank" rel="noopener">MIACUT Studio</a>
-      <a href="apps.html">Free Apps</a>
-      <a href="calculators.html">Calculators</a>
-      <a href="pulse.html">AI Pulse</a>
-      <a href="emotes.html">Emotes</a>
-      <a href="overlays.html">Overlays</a>
-      <a href="kits.html">Vault</a>
-      <a href="community.html">Community</a>
-      <a href="about.html">About</a>
-      <a href="contact.html">Contact</a>
-      <a href="sponsor.html">Sponsor</a>
-      <a href="privacy.html">Privacy</a>
-      <a href="terms.html">Terms</a>
-    </footer>
-  </main>
-
-  <!-- 5. ZERO-LAG PINNED COORDINATE HUD -->
-  <div class="bw-hud" aria-hidden="true">
-    <span>+ &nbsp; <strong>MIA FUTURE</strong> &nbsp;&middot;&nbsp; @MiaFuture &nbsp;&middot;&nbsp; 100% Free</span>
-    <span><span id="bw-hud-coords">38.7223° N, -9.1393° W</span> &nbsp; <span class="bw-hud-heart">♥</span></span>
-  </div>
-
-  <script>
-    (function () {
-      'use strict';
-
-      const GLYPHS = '_#@>]$3&:;={[/0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      const INDEX = [
-        { en: 'Instant Invoice PDF Studio', pt: 'Estúdio de Faturas PDF Grátis', kw: 'invoice fatura recibo pdf', url: 'invoice-studio.html' },
-        { en: 'Modern CV & Resume Builder', pt: 'Criador de Currículo (CV)', kw: 'cv resume curriculo emprego', url: 'cv-studio.html' },
-        { en: 'Branded QR Code Studio', pt: 'Criador de QR Code com Logo', kw: 'qr code wifi menu svg', url: 'qr-studio.html' },
-        { en: '28 Free Open-Source Swaps', pt: '28 Alternativas Grátis Open-Source', kw: 'swaps free photoshop office notion zapier pagar gratis', url: 'prompts.html#free-alternatives' },
-        { en: '32 Copy-Paste AI Prompts', pt: '32 Prompts de IA Prontos a Copiar', kw: 'prompt chatgpt claude gemini', url: 'prompts.html' },
-        { en: '20 Free Streamer Emotes', pt: '20 Emotes Grátis (Twitch/WhatsApp)', kw: 'emotes emoji stickers twitch discord whatsapp', url: 'emotes.html' },
-        { en: '6 AI & Creator Calculators', pt: '6 Calculadoras IA & Criadores', kw: 'calculator rpm youtube adsense token', url: 'calculators.html' },
-        { en: '45+ Step-by-Step Guides', pt: '45+ Guias Passo a Passo', kw: 'guides guias academy wifi phone pc', url: 'academy.html' }
-      ];
-
-      const I18N = {
-        en: {
-          navHome: 'Home', navProtect: 'Protect', navLearn: 'Learn', navTools: 'Tools', navVault: 'Vault', navComm: 'Community',
-          h1a: 'Your new', h1b: 'AI Safety & Tools Hub', h1c: 'with Mia Future',
-          heroSub: 'Spot suspicious SMS & links locally in 5 seconds, read 45+ plain-language guides, and launch 15 zero-watermark browser studios — €0, zero login.',
-          legA: 'ANGEL · SOLUTIONS', legD: 'DEVIL · SCAM RADAR',
-          passLabel: 'MIA ACCESS PASS', orig: 'SCAMS & SUBS', passTitle: 'Runs locally in seconds.',
-          pill1: 'Check any SMS or link (Scam Shield)', pill2: 'Launch 15 Free Browser Studios',
-          ph: 'Paste suspicious SMS/link, or type: invoice, QR, emotes...',
-          t1: '01 · LOCAL PRIVACY', t2: '02 · 60FPS INSPECTOR', t3: '03 · SAVE €3500/YR',
-          t4: '04 · ZERO WATERMARK', t5: '05 · 20 FREE PNG ZIP', t6: '06 · LIVE BRIEFINGS',
-          stA: 'There’s a problem', stB: 'with', stC: 'tech', stD: 'today.',
-          sc0: '01 · FAKE SMS', sc1: '02 · PAID SUBS', sc2: '03 · AI PROMPTS',
-          lensAngel: 'ANGEL FIX', lensDevil: 'DEVIL TRAP', listen: 'LISTEN',
-          stackLbl: 'VERIFIED_STACK // 4 TOOLS WE ACTUALLY USE',
-          p1: 'Studio-grade AI voiceovers, dubbing, and stream sound effects used in our weekly production.',
-          p2: 'Cinematic AI video generation with direct camera movement control.',
-          p3: 'Node-based pro AI workflows directly in the browser — zero local GPU needed.',
-          p4: 'Compact mics, GaN travel chargers, and desk essentials we actually use.',
-          pDisc: 'PARTNER DISCLOSURE · As an Amazon Associate & software partner, MIA FUTURE earns a small commission from qualifying links at no extra cost to you.'
-        },
-        pt: {
-          navHome: 'Início', navProtect: 'Proteger', navLearn: 'Aprender', navTools: 'Apps', navVault: 'Cofre', navComm: 'Comunidade',
-          h1a: 'O teu novo', h1b: 'Hub de Segurança & IA', h1c: 'com a Mia Future',
-          heroSub: 'Verifica SMS e links suspeitos localmente em 5 segundos, lê 45+ guias sem jargão e abre 15 estúdios grátis no browser — 0€, sem registo.',
-          legA: 'ANJO · SOLUÇÕES', legD: 'DIABO · RADAR BURLAS',
-          passLabel: 'PASSE DE ACESSO MIA', orig: 'BURLAS & SUBS', passTitle: 'Corre localmente em segundos.',
-          pill1: 'Verificar SMS ou link (Escudo Anti-Burlas)', pill2: 'Abrir 15 Estúdios Grátis no Browser',
-          ph: 'Cola um SMS/link estranho, ou escreve: fatura, QR, emotes...',
-          t1: '01 · 100% PRIVADO', t2: '02 · RAIO-X 60FPS', t3: '03 · POUPA 3500€/ANO',
-          t4: '04 · ZERO MARCAS', t5: '05 · 20 EMOTES ZIP', t6: '06 · RADAR DIÁRIO',
-          stA: 'Há um problema', stB: 'com a', stC: 'tecnologia', stD: 'hoje.',
-          sc0: '01 · SMS FALSO', sc1: '02 · SUBS PAGAS', sc2: '03 · PROMPTS IA',
-          lensAngel: 'SOLUÇÃO ANJO', lensDevil: 'ARMADILHA DIABO', listen: 'OUVIR',
-          stackLbl: 'STACK_VERIFICADA // 4 FERRAMENTAS QUE USAMOS',
-          p1: 'Locuções de estúdio ultra-naturais, dobragem e efeitos sonoros usados na nossa produção semanal.',
-          p2: 'Geração de vídeo cinematográfico IA com controlo direto de câmara.',
-          p3: 'Workflows profissionais de IA diretamente no browser — sem precisar de placa RTX.',
-          p4: 'Microfones compactos, carregadores GaN e essenciais de secretária que usamos realmente.',
-          pDisc: 'TRANSPARÊNCIA · Como afiliada Amazon e parceira de software, a MIA FUTURE pode receber uma pequena comissão sem custo extra para ti.'
-        }
-      };
-
-      const SCENARIOS = {
-        en: [
-          { ak: 'ANGEL MIA · 10-SECOND FIX', aq: 'Real couriers never text sketchy .xyz links asking for $1.99. Paste the text into Scam Shield or open the official courier app directly.', ac: 'Verify Any SMS →', au: 'scam-shield.html', dk: 'DEVIL MIA · THE TRAP', dq: '"It is only $1.99 and my parcel returns today!" You enter your card on a clone site and lose €800 within 4 minutes.', dc: 'See Optical X-Ray →', du: 'lens.html' },
-          { ak: 'ANGEL MIA · 10-SECOND FIX', aq: 'Swap casual €40/mo cloud subscriptions for audited free open-source tools like Penpot, NocoDB, LocalSend, and LibreOffice.', ac: 'Browse 28 Free Swaps →', au: 'prompts.html#free-alternatives', dk: 'DEVIL MIA · THE TRAP', dq: '"7-day free trial, cancel anytime!" Twelve months later you have paid €480 for apps you opened twice.', dc: 'Stop Paying Subs →', du: 'prompts.html#free-alternatives' },
-          { ak: 'ANGEL MIA · 10-SECOND FIX', aq: 'Give AI Role + Context + Format. Copy one of our 32 structured prompts and get a sharp answer on the first try.', ac: 'Copy 32 Prompts →', au: 'prompts.html', dk: 'DEVIL MIA · THE TRAP', dq: 'Type "write a good email" with zero context, get robotic AI slop back, and waste 35 minutes rewriting it.', dc: 'Fix Your Prompts →', du: 'prompts.html' }
-        ],
-        pt: [
-          { ak: 'ANJO MIA · SOLUÇÃO 10S', aq: 'Transportadoras reais nunca pedem 1,99€ por SMS com links .xyz. Cola o texto no Escudo Anti-Burlas ou abre a app oficial.', ac: 'Verificar SMS →', au: 'scam-shield.html', dk: 'DIABO MIA · A ARMADILHA', dq: '"São só 1,99€ e a encomenda volta hoje!" Metes o cartão numa página clone e desaparecem centenas de euros em 4 minutos.', dc: 'Ver Lente Raio-X →', du: 'lens.html' },
-          { ak: 'ANJO MIA · SOLUÇÃO 10S', aq: 'Troca subscrições caras de 40€/mês por ferramentas open-source gratuitas como Penpot, NocoDB, LocalSend e LibreOffice.', ac: 'Ver 28 Trocas Grátis →', au: 'prompts.html#free-alternatives', dk: 'DIABO MIA · A ARMADILHA', dq: '"Teste grátis de 7 dias!" Um ano depois já pagaste 480€ por apps que abriste duas vezes.', dc: 'Cortar Subscrições →', du: 'prompts.html#free-alternatives' },
-          { ak: 'ANJO MIA · SOLUÇÃO 10S', aq: 'Dá Papel + Contexto + Formato à IA. Copia um dos 32 prompts estruturados e acerta logo à primeira.', ac: 'Copiar 32 Prompts →', au: 'prompts.html', dk: 'DIABO MIA · A ARMADILHA', dq: 'Escreves só "faz um email fixe", recebes texto robótico genérico e perdes 35 minutos a refazer tudo.', dc: 'Melhorar Prompts →', du: 'prompts.html' }
-        ]
-      };
-
-      function getLang() {
-        try {
-          const s = (localStorage.getItem('mia_lang') || '').toLowerCase();
-          if (s === 'pt' || s === 'en') return s;
-        } catch (e) {}
-        return (navigator.language || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en';
-      }
-
-      /* ZERO-LAG textContent-only rAF Scramble Engine */
-      function scrambleRow(row) {
-        const span = row.querySelector('.bw-scramble-text');
-        if (!span) return;
-        const lang = getLang();
-        const target = (lang === 'pt' ? row.dataset.pt : row.dataset.en) || span.textContent;
-        if (row._raf) cancelAnimationFrame(row._raf);
-
-        let iter = 0;
-        let last = 0;
-        const len = target.length;
-        span.classList.add('is-scrambling');
-
-        function step(ts) {
-          if (ts - last >= 42) {
-            last = ts;
-            let out = '';
-            for (let i = 0; i < len; i++) {
-              const ch = target[i];
-              if (ch === ' ') out += ' ';
-              else if (i < iter) out += ch;
-              else out += GLYPHS[(Math.random() * GLYPHS.length) | 0];
-            }
-            span.textContent = out;
-            iter += 1.25;
-            if (iter >= len + 1) {
-              span.textContent = target;
-              span.classList.remove('is-scrambling');
-              row._raf = 0;
-              return;
-            }
-          }
-          row._raf = requestAnimationFrame(step);
-        }
-        row._raf = requestAnimationFrame(step);
-      }
-
-      const rows = Array.from(document.querySelectorAll('.bw-board-row'));
-      rows.forEach(r => r.addEventListener('mouseenter', () => scrambleRow(r)));
-      if ('IntersectionObserver' in window) {
-        const io = new IntersectionObserver(entries => {
-          entries.forEach(e => {
-            if (e.isIntersecting) {
-              scrambleRow(e.target);
-              io.unobserve(e.target);
-            }
-          });
-        }, { threshold: 0.2 });
-        rows.forEach(r => io.observe(r));
-      }
-
-      /* rAF-throttled Scroll-Reactive GPS Coordinates */
-      const coordsEl = document.getElementById('bw-hud-coords');
-      let hudTicking = false;
-      window.addEventListener('scroll', () => {
-        if (!coordsEl || hudTicking) return;
-        hudTicking = true;
-        requestAnimationFrame(() => {
-          const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-          const pct = Math.min(1, Math.max(0, window.scrollY / max));
-          coordsEl.textContent = (38.7223 + pct * 0.1420).toFixed(4) + '° N, ' + (-9.1393 - pct * 0.0840).toFixed(4) + '° W';
-          hudTicking = false;
-        });
-      }, { passive: true });
-
-      /* Omnibar Intent Triage */
-      const form = document.getElementById('bw-omni-form');
-      const input = document.getElementById('bw-omni-input');
-      const statusEl = document.getElementById('bw-omni-status');
-      const outEl = document.getElementById('bw-triage');
-      function looksScam(q) {
-        return q.length > 38 || /https?:\/\/|\.(xyz|top|click|info)\b|\b(ctt|mb\s*way|scam|burla|parcel|ol[áa]\s*m[ãa]e|hi\s*mom)\b/i.test(q);
-      }
-      input.addEventListener('input', () => {
-        const lang = getLang();
-        const q = (input.value || '').trim();
-        if (!q) {
-          statusEl.textContent = 'LOCAL · 0MS';
-          statusEl.style.color = 'var(--angel)';
-          outEl.classList.remove('is-open');
-          outEl.innerHTML = '';
-          return;
-        }
-        if (looksScam(q)) {
-          statusEl.textContent = lang === 'pt' ? 'ALERTA BURLA' : 'SCAM X-RAY';
-          statusEl.style.color = 'var(--devil)';
-          const enc = encodeURIComponent(q);
-          outEl.innerHTML =
-            '<a href="scam-shield.html?text=' + enc + '"><span>' +
-            (lang === 'pt' ? 'Abrir Veredito no Escudo Anti-Burlas' : 'Open Full Scam Shield Verdict') + '</span><span>&rarr;</span></a>' +
-            '<a href="lens.html"><span>' +
-            (lang === 'pt' ? 'Inspecionar na Lente Ótica 60fps' : 'Inspect in 60fps Optical Lens') + '</span><span>&rarr;</span></a>';
-          outEl.classList.add('is-open');
-          return;
-        }
-        statusEl.textContent = lang === 'pt' ? 'DIRETO' : 'MATCH';
-        statusEl.style.color = 'var(--angel)';
-        const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
-        const hits = INDEX.filter(it => terms.some(t => (it.en + ' ' + it.pt + ' ' + it.kw).toLowerCase().includes(t))).slice(0, 4);
-        const list = hits.length ? hits : INDEX.slice(0, 3);
-        outEl.innerHTML = list.map(h =>
-          '<a href="' + h.url + '"><span>' + (lang === 'pt' ? h.pt : h.en) + '</span><span>&rarr;</span></a>'
-        ).join('');
-        outEl.classList.add('is-open');
-      });
-      form.addEventListener('submit', e => {
-        e.preventDefault();
-        const q = (input.value || '').trim();
-        if (!q || looksScam(q)) {
-          location.href = q ? 'scam-shield.html?text=' + encodeURIComponent(q) : 'scam-shield.html';
-        } else {
-          const first = outEl.querySelector('a');
-          location.href = first ? first.getAttribute('href') : 'academy.html';
-        }
-      });
-
-      /* Angel vs Devil Switch */
-      let curSc = 0, curLens = 'angel';
-      const dBox = document.getElementById('bw-dual-box');
-      const dImg = document.getElementById('bw-dual-img');
-      const dKicker = document.getElementById('bw-dual-kicker');
-      const dQuote = document.getElementById('bw-dual-quote');
-      const dCta = document.getElementById('bw-dual-cta');
-      const dSpeak = document.getElementById('bw-dual-speak');
-      function renderDual() {
-        const lang = getLang();
-        const sc = (SCENARIOS[lang] || SCENARIOS.en)[curSc];
-        const dev = curLens === 'devil';
-        dBox.classList.toggle('is-devil', dev);
-        dImg.src = dev ? 'assets/v3/echo_devil_3d.png' : 'assets/v3/echo_angel_3d.png';
-        dKicker.textContent = dev ? sc.dk : sc.ak;
-        dQuote.textContent = dev ? sc.dq : sc.aq;
-        dCta.textContent = dev ? sc.dc : sc.ac;
-        dCta.href = dev ? sc.du : sc.au;
-        document.querySelectorAll('[data-sc]').forEach(b => b.classList.toggle('active', Number(b.dataset.sc) === curSc));
-        document.querySelectorAll('[data-lens]').forEach(b => b.classList.toggle('active', b.dataset.lens === curLens));
-      }
-      document.querySelectorAll('[data-sc]').forEach(b => b.addEventListener('click', () => { curSc = Number(b.dataset.sc); renderDual(); }));
-      document.querySelectorAll('[data-lens]').forEach(b => b.addEventListener('click', () => { curLens = b.dataset.lens; renderDual(); }));
-      dSpeak.addEventListener('click', () => {
-        if (!window.speechSynthesis) return;
-        if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
-        const u = new SpeechSynthesisUtterance(dQuote.textContent || '');
-        u.lang = getLang() === 'pt' ? 'pt-PT' : 'en-US';
-        window.speechSynthesis.speak(u);
-      });
-
-      function syncLang() {
-        const lang = getLang();
-        const L = I18N[lang];
-        document.querySelectorAll('[data-i18n-bw]').forEach(el => {
-          const k = el.getAttribute('data-i18n-bw');
-          if (L[k]) el.textContent = L[k];
-        });
-        input.placeholder = L.ph;
-        rows.forEach(r => {
-          const sp = r.querySelector('.bw-scramble-text');
-          if (sp) sp.textContent = lang === 'pt' ? r.dataset.pt : r.dataset.en;
-        });
-        renderDual();
-      }
-      window.addEventListener('click', e => {
-        if (e.target && e.target.closest && e.target.closest('.v3-lang-btn')) window.setTimeout(syncLang, 30);
-      });
-      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', syncLang);
-      else syncLang();
-    })();
-  </script>
-  <script src="v3-i18n.js?v=20261212a"></script>
-  <script src="mia-future-fx.js?v=20261212a" defer></script>
-  <script src="mia-follow.js?v=20261211a" defer></script>
-
-    <div class="v2-help" id="v2-ajuda" hidden>
-    <div class="v2-help-box" role="dialog" aria-modal="true">
-      <div class="v2-help-top"><strong><span class="pt">Precisas de ajuda?</span><span class="en">Need help?</span></strong><button type="button" class="bw-btn-box" id="v2HelpClose"><span class="pt">Fechar</span><span class="en">Close</span></button></div>
-      <p class="v2-help-note"><span class="pt">Se estás em perigo agora, liga primeiro para o número de emergência. Só contactos oficiais, com a fonte.</span><span class="en">If you are in danger right now, call the emergency number first. Official contacts only, with the source.</span></p>
-      <p class="bw-sec-label">PORTUGAL</p>
-      <ul class="v2-contacts">
-        <li><a href="tel:112">112</a> — <span class="pt">perigo imediato.</span><span class="en">immediate danger.</span> <small><a href="https://queixaselectronicas.mai.gov.pt/" target="_blank" rel="noopener">MAI</a></small></li>
-        <li><a href="https://queixaselectronicas.mai.gov.pt/" target="_blank" rel="noopener">Queixa Eletrónica (GNR / PSP)</a> — <span class="pt">apresentar queixa de burla online.</span><span class="en">file an online fraud complaint.</span></li>
-        <li><a href="tel:116006">116 006</a> — <span class="pt">APAV, Linha de Apoio à Vítima, gratuita.</span><span class="en">APAV victim support line, free.</span> <small><a href="https://apav.pt/linha-de-apoio-a-vitima-116-006" target="_blank" rel="noopener">APAV</a></small></li>
-        <li><a href="tel:800219090">800 21 90 90</a> — <span class="pt">Linha Internet Segura (APAV), gratuita.</span><span class="en">Safe Internet Line (APAV), free.</span> <small><a href="https://cibercrime.apav.pt/linha-internet-segura" target="_blank" rel="noopener">APAV</a></small></li>
-      </ul>
-      <p class="bw-sec-label"><span class="pt">REINO UNIDO</span><span class="en">UNITED KINGDOM</span></p>
-      <ul class="v2-contacts">
-        <li><a href="tel:03001232040">0300 123 2040</a> — Report Fraud. <small><a href="https://www.reportfraud.police.uk/contact-us/" target="_blank" rel="noopener">reportfraud.police.uk</a></small></li>
-        <li><a href="tel:159">159</a> — <span class="pt">falar com o teu banco.</span><span class="en">speak to your bank.</span> <small><a href="https://stopscamsuk.org.uk/campaign/get-help-now/" target="_blank" rel="noopener">Stop Scams UK</a></small></li>
-      </ul>
-      <p class="bw-sec-label"><span class="pt">EUA</span><span class="en">UNITED STATES</span></p>
-      <ul class="v2-contacts">
-        <li><a href="https://reportfraud.ftc.gov/" target="_blank" rel="noopener">ReportFraud.ftc.gov</a> — FTC. &nbsp; <a href="https://www.identitytheft.gov/" target="_blank" rel="noopener">IdentityTheft.gov</a> &nbsp; <a href="https://complaint.ic3.gov/" target="_blank" rel="noopener">ic3.gov</a></li>
-      </ul>
-      <p class="bw-sec-label"><span class="pt">EUROPA (GERAL)</span><span class="en">EUROPE (GENERAL)</span></p>
-      <ul class="v2-contacts">
-        <li><a href="tel:112">112</a> — <span class="pt">número europeu de emergência.</span><span class="en">European emergency number.</span> &nbsp; <a href="https://www.europol.europa.eu/report-a-crime/report-cybercrime-online" target="_blank" rel="noopener"><span class="pt">Europol: denunciar por país</span><span class="en">Europol: report by country</span></a></li>
-      </ul>
+      <a class="btn ghost" href="/prompts.html">Open All 6 Pro Prompts &rarr;</a>
     </div>
-  </div>
+    <div class="split">
+      <div class="prompt-mini">
+        <h3>Superbike Coastal Sunset Cinema</h3>
+        <div class="code-bad">❌ "A woman on a motorcycle by the ocean at sunset."</div>
+        <div class="code-pro">✅ "Photorealistic 35mm cinema still, golden-hour coastal highway overlooking crashing ocean waves, matte-black superbike leaning into curve, low tracking angle, warm amber backlight, shallow depth of field, film grain, no text."</div>
+        <a href="/prompts.html">Copy this + 5 more tested prompts &rarr;</a>
+      </div>
+      <div class="prompt-mini">
+        <h3>Noir True-Crime Documentary Desk</h3>
+        <div class="code-bad">❌ "A woman in a dark room talking about a crime case."</div>
+        <div class="code-pro">✅ "Editorial Netflix-documentary still, moody obsidian investigation lounge at night, warm tungsten desk lamp key light, subtle cyan forensic displays in deep bokeh, 50mm f/1.8 lens, crisp eyes, quiet-luxury blazer, zero text."</div>
+        <a href="/prompts.html">Explore the full Prompt Vault &rarr;</a>
+      </div>
+    </div>
+  </section>
 
-  <script src="mia-home-v2-data.js"></script>
-  <script src="v2.js"></script>
+  <!-- PILLAR 4: SCAM SHIELD & AI GUIDES -->
+  <section class="sec" style="border-bottom:none" aria-label="Scam Shield and AI Guides">
+    <div class="sec-head">
+      <div>
+        <span class="eyebrow">Pillar 4 · Local Privacy &amp; Plain-Language Guides</span>
+        <h2>Scam Shield &amp; 50+ Independent AI Safety Guides</h2>
+        <p>Check suspicious SMS messages and links locally in your browser with zero upload, or read our full bilingual library of step-by-step AI and cybersecurity guides.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>🛡️ Local Scam Shield (Zero Upload)</h3>
+          <p>Paste any suspicious bank SMS, delivery link, or urgent request to inspect red flags directly in your browser without sending your text to any external server.</p>
+        </div>
+        <a href="/scam-shield.html">Launch Scam Shield &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>📚 50+ English AI &amp; Digital Safety Guides</h3>
+          <p>Clear, jargon-free tutorials covering Claude, ChatGPT, Gemini, deepfake detection, password hygiene, and practical AI workflows for everyday work.</p>
+        </div>
+        <a href="/en/guides/">Browse English Guides &rarr;</a>
+      </div>
+      <div class="card">
+        <div>
+          <h3>🇵🇹 50+ Guias de IA e Segurança Digital (PT-PT)</h3>
+          <p>Biblioteca completa em português europeu com guias passo a passo para proteger a tua privacidade, detetar burlas e tirar partido da IA no dia a dia.</p>
+        </div>
+        <a href="/pt/guias/">Explorar Guias em Português &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="wrap">
+  <footer>
+    <div>© 2026 MIA FUTURE · Independent Digital Forensics, AI Safety, Gaming &amp; Cinema Prompt Editorial Hub.</div>
+    <div>
+      <a href="/about.html">About</a> &nbsp;·&nbsp;
+      <a href="/privacy.html">Privacy Policy</a> &nbsp;·&nbsp;
+      <a href="/terms.html">Terms</a> &nbsp;·&nbsp;
+      <a href="/contact.html">Contact</a>
+    </div>
+  </footer>
+</div>
+
 </body>
 </html>

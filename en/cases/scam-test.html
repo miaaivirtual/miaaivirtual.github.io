@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="index,follow" />
+  <title>60-Second Deepfake &amp; AI Scam Survival Test · MIA FUTURE</title>
+  <meta name="description" content="Test whether you would spot real-world AI deepfake video calls, 3-second voice-cloning scams, and modern social engineering traps in 6 interactive forensic scenarios." />
+  <link rel="canonical" href="https://miafuture.com/en/cases/scam-test.html" />
+  <style>
+:root{--bg:#09090b;--card:#111115;--card2:#16161c;--text:#f4f4f6;--muted:#a1a1aa;--line:rgba(255,255,255,.11);--gold:#e8c97e;--red:#e04856;--cyan:#38e1ff;--green:#34d399}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.68}
+a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 72px}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:32px;font-size:14px}
+.brand{font-weight:800;letter-spacing:.1em;color:#fff;font-size:15px}
+.nav-links{display:flex;flex-wrap:wrap;gap:16px}
+.nav-links a{color:#d4d4d8;font-weight:500}.nav-links a:hover,.nav-links a.active{color:var(--gold);text-decoration:none}
+.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#09090b;background:var(--gold);padding:4px 11px;border-radius:999px;margin-bottom:12px}
+.badge.red{background:var(--red);color:#fff}
+.badge.cyan{background:var(--cyan);color:#09090b}
+h1{font-size:clamp(30px,4.5vw,48px);line-height:1.12;margin:0 0 14px;letter-spacing:-.025em}
+h2{font-size:24px;margin:34px 0 14px;color:#fff;letter-spacing:-.015em}
+h3{font-size:18px;margin:0 0 8px;color:#fff}
+p{margin:0 0 14px;color:#d4d4d8}
+.lead{font-size:18px;color:#e4e4e7;max-width:760px;margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card.accent{border-color:rgba(232,201,126,.35)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#09090b;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;border:none;cursor:pointer}
+.btn:hover{opacity:.92;text-decoration:none}
+.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.sm{padding:8px 13px;font-size:13px;border-radius:8px}
+.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:0 6px 6px 0}
+.muted{color:var(--muted);font-size:14px}
+footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+
+    .quiz-box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;margin:20px 0 36px}
+    .opt{display:block;width:100%;text-align:left;background:var(--card2);color:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px;margin:10px 0;font-size:15px;cursor:pointer;transition:.15s}
+    .opt:hover{border-color:var(--gold)}
+    .opt.ok{border-color:var(--green);background:rgba(52,211,153,.14)}
+    .opt.bad{border-color:var(--red);background:rgba(224,72,86,.16)}
+    .exp{margin-top:16px;padding:16px 18px;border-radius:12px;background:rgba(232,201,126,.09);border:1px solid rgba(232,201,126,.3);display:none}
+    .prog{height:6px;background:#222;border-radius:99px;overflow:hidden;margin-bottom:20px}
+    .prog > div{height:100%;background:var(--gold);width:0;transition:.25s}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav"><a class="brand" href="/">MIA FUTURE</a><div class="nav-links"><a href="/" class="">Home</a><a href="/en/cases/" class="">Dark Tech Files</a><a href="/en/cases/scam-test.html" class="active">Deepfake Quiz</a><a href="/gaming-hub.html" class="">Gaming & GTA 6</a><a href="/prompts.html" class="">Prompt Vault</a><a href="/scam-shield.html" class="">Scam Shield</a><a href="/about.html" class="">About</a></div></nav>
+  <span class="badge red">Interactive Forensic Challenge · 60 Seconds</span>
+  <h1>Would You Fall for a Modern AI Deepfake or Voice-Clone Scam?</h1>
+  <p class="lead">Every scenario below is modeled on real documented police cases from 2023–2026 — including the $25M Hong Kong deepfake Zoom heist and 3-second voice-clone extortion calls. Choose your move and see the forensic breakdown instantly.</p>
+
+  <div class="quiz-box" id="quiz">
+    <div class="prog"><div id="bar"></div></div>
+    <div class="muted" id="step-lbl">Scenario 1 of 6</div>
+    <h2 id="q-title" style="margin-top:8px"></h2>
+    <p id="q-body" style="font-size:16px;color:#e4e4e7"></p>
+    <div id="opts"></div>
+    <div class="exp" id="exp"></div>
+    <div style="margin-top:18px;display:flex;gap:12px;align-items:center">
+      <button class="btn" id="next-btn" style="display:none">Next Scenario &rarr;</button>
+      <span class="muted" id="score-live"></span>
+    </div>
+  </div>
+
+  <h2>Why Visual &amp; Vocal Instincts Fail Against 2026 AI</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>1. Social Proof Overrides Skepticism</h3>
+      <p>In the documented 2024 Hong Kong $25.6M heist, a finance worker initially suspected phishing — until he joined a live video call with his CFO and four recognizable colleagues. Every participant except him was a real-time deepfake.</p>
+      <a href="/en/cases/hong-kong-25m-deepfake-zoom-heist.html">Read full Case #01 forensic dossier &rarr;</a>
+    </div>
+    <div class="card">
+      <h3>2. Cellular Codecs Mask Cloned Voices</h3>
+      <p>Mobile voice networks compress audio aggressively, stripping out subtle high-frequency artifacts that audio forensic analysts spot in lab recordings. Over a noisy phone call, human ears cannot reliably separate a 3-second neural clone from a real voice.</p>
+      <a href="/en/cases/ai-voice-cloning-3-second-scam-forensics.html">Read full Case #04 voice-clone dossier &rarr;</a>
+    </div>
+    <div class="card">
+      <h3>3. Out-of-Band Verification Beats Every Model</h3>
+      <p>No matter how realistic video or voice synthesis becomes, an attacker cannot intercept an independent callback to a pre-saved number or guess a private offline family safe word that has never appeared online.</p>
+      <a href="/scam-shield.html">Test a suspicious SMS or link locally &rarr;</a>
+    </div>
+  </div>
+
+  <footer>
+  <div>© 2026 MIA FUTURE · True Tech Crime Investigations, AI Safety, Gaming Guides &amp; Tested Prompts.</div>
+  <div><a href="/about.html">About</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a></div>
+</footer>
+</div>
+<script>
+const SCENARIOS = [
+  {
+    title: "The Live Executive Video Call",
+    body: "You receive a confidential email from your CFO asking for an urgent vendor wire. You ask for a video call — and join a live meeting with your CFO and 3 recognizable colleagues who nod and confirm the transfer. What is the ONLY safe move?",
+    opts: [
+      "Execute the transfer since you saw four colleagues live on camera",
+      "Hang up and verify via an independent callback to the CFO's saved internal number + dual-approval portal",
+      "Reply to the original email thread asking for written confirmation"
+    ],
+    ans: 1,
+    exp: "Correct protocol: Out-of-band callback + dual approval. In the real 2024 Hong Kong case, every single colleague on the video call was a real-time AI deepfake cloned from public webinars. Replying to the same email thread only messages the attacker."
+  },
+  {
+    title: "The Panicked 3-Second Voice Call",
+    body: "An unknown number calls and you hear your sibling crying in panic: 'I had an accident, send $1,500 right now before they arrest me!' Caller ID even shows their local area code. What do you do first?",
+    opts: [
+      "Stay on the line and ask for their bank account to help immediately",
+      "Ask for your pre-agreed offline family safe word — or hang up and call their saved number directly",
+      "Ask them their birthday to confirm it is really them"
+    ],
+    ans: 1,
+    exp: "Correct protocol: Birthdays, pet names, and hometowns are easily scraped from social media. Only an offline family safe word or hanging up and calling their saved number directly breaks a 3-second AI voice-clone scam."
+  },
+  {
+    title: "The Suspicious Video Call Liveness Check",
+    body: "You're on a video call with someone claiming to be an IT admin requesting a password reset code. Their face looks slightly smooth around the jawline. Which live check exposes real-time face-swapping fastest?",
+    opts: [
+      "Ask them to smile and nod at the camera",
+      "Ask them to turn fully 90° sideways to profile and wave an open hand slowly across their face",
+      "Ask them to speak louder so you can check lip sync"
+    ],
+    ans: 1,
+    exp: "Correct protocol: Smiling straight ahead is easy for face-swap models. Sudden 90-degree profile turns and open fingers passing across the eyes and nose frequently trigger edge-warping, blur, or tracking glitches — though independent verification is still mandatory."
+  },
+  {
+    title: "The Bank Fraud Alert Caller ID",
+    body: "Your phone rings showing your real bank's official name and phone number. The agent warns of a $4,200 fraudulent charge and asks you to read back the 6-digit SMS code they just sent to 'cancel it'. Your move?",
+    opts: [
+      "Read the code quickly so the $4,200 charge is blocked",
+      "Hang up immediately — caller ID is trivially spoofed and real banks NEVER ask for 6-digit SMS codes",
+      "Ask the caller to confirm the last 4 digits of your card first"
+    ],
+    ans: 1,
+    exp: "Correct protocol: Hang up and call the number printed on the back of your physical card. Scammers already have leaked card digits and trigger a real login reset so you hand them your 2FA code."
+  },
+  {
+    title: "The QR Code Parking Sticker",
+    body: "You park at a busy public lot and scan a QR sticker on the meter. The payment page loads fast, asks for your card number, CVV, and email — and the URL is 'pay-park-verify-now.xyz'. What is happening?",
+    opts: [
+      "Standard third-party parking checkout",
+      "Quishing (QR phishing) — a fake sticker pasted over the real meter to harvest card credentials",
+      "Safe as long as the page shows a padlock HTTPS icon"
+    ],
+    ans: 1,
+    exp: "Correct protocol: HTTPS padlocks only mean encrypted transit — phishing sites have free HTTPS too! Never pay on an unfamiliar domain from a street QR sticker; use the official city parking app directly."
+  },
+  {
+    title: "The Voicemail Voice-Harvest Trap",
+    body: "Which simple 30-second phone habit reduces the risk of strangers cloning your voice to target your family?",
+    opts: [
+      "Speaking faster when answering unknown calls",
+      "Replacing your personalized voicemail greeting ('Hi, you reached Alex...') with the carrier's default automated greeting",
+      "Turning off Bluetooth in public places"
+    ],
+    ans: 1,
+    exp: "Correct protocol: Attackers routinely dial targets from blocked numbers just to record a clean 8–12 second personalized voicemail greeting as training audio for neural voice cloners. Switching to the default carrier greeting removes that free sample."
+  }
+];
+let idx = 0, score = 0, answered = false;
+const $ = id => document.getElementById(id);
+function render() {
+  answered = false;
+  const s = SCENARIOS[idx];
+  $('bar').style.width = ((idx / SCENARIOS.length) * 100) + '%';
+  $('step-lbl').textContent = `Scenario ${idx+1} of ${SCENARIOS.length}`;
+  $('q-title').textContent = s.title;
+  $('q-body').textContent = s.body;
+  $('exp').style.display = 'none';
+  $('next-btn').style.display = 'none';
+  $('score-live').textContent = `Score: ${score}/${idx}`;
+  $('opts').innerHTML = '';
+  s.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.textContent = o;
+    b.onclick = () => pick(i, b);
+    $('opts').appendChild(b);
+  });
+}
+function pick(i, btn) {
+  if (answered) return;
+  answered = true;
+  const s = SCENARIOS[idx];
+  const all = $('opts').querySelectorAll('.opt');
+  if (i === s.ans) { score++; btn.classList.add('ok'); }
+  else { btn.classList.add('bad'); all[s.ans].classList.add('ok'); }
+  $('exp').innerHTML = `<strong>Forensic Verdict:</strong> ${s.exp}`;
+  $('exp').style.display = 'block';
+  $('score-live').textContent = `Score: ${score}/${idx+1}`;
+  $('next-btn').textContent = idx === SCENARIOS.length - 1 ? 'See Final Forensic Score' : 'Next Scenario →';
+  $('next-btn').style.display = 'inline-flex';
+}
+$('next-btn').onclick = () => {
+  idx++;
+  if (idx < SCENARIOS.length) return render();
+  $('bar').style.width = '100%';
+  const rank = score >= 5 ? 'Forensic-Grade Defender 🛡️' : (score >= 3 ? 'Alert — Almost Bulletproof ⚠️' : 'High Risk — Review the Cases 🚨');
+  $('quiz').innerHTML = `
+    <span class="badge">Final Result</span>
+    <h2 style="margin-top:6px">You scored ${score} / ${SCENARIOS.length} — ${rank}</h2>
+    <p>Share this 60-second test with family members or coworkers so they know how to beat deepfake calls and 3-second voice clones before it happens.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:18px">
+      <button class="btn" onclick="location.reload()">Retake Challenge</button>
+      <a class="btn ghost" href="/en/cases/">Explore Dark Tech Files &rarr;</a>
+    </div>`;
+};
+render();
+</script>
+</body>
+</html>
