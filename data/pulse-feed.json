@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-19T22:11:16Z",
+  "updated_utc": "2026-12-20T22:14:55Z",
   "overall_sentiment": {
-    "score": 70,
+    "score": 68,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 82,
-      "trend": "+6%",
+      "score": 78,
+      "trend": "+2%",
       "stance": "bullish"
     },
     {
@@ -20,8 +20,8 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 80,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
@@ -39,70 +39,70 @@
   ],
   "events": [
     {
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "FAA Whistleblower Says AI Rollout Is Leaving Air Traffic Controllers ‘Confused and Frustrated’",
-      "summary": "An air traffic controller with the Federal Aviation Administration said the “hasty integration” of an AI tool called the SMART system has left his colleagues “confused…",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/19/faa-whistleblower-says-ai-rollout-is-leaving-air-traffic-controllers-confused-and-frustrated/",
+      "title": "Welcome to the ‘Vulnpocalypse’, Where Everything Online – Which Is Everything – Can Be Maliciously Remote-controlled | Anna Spargo-Ryan",
+      "summary": "Imagine how much it’s worth to hold an entire country’s food supply hostage. Can you see where this is going? They’re calling it the “Vulnpocalypse”. Driven by AI…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/commentisfree/2026/dec/21/welcome-to-the-vulnpocalypse-ai-australia-cyber-attacks",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-19",
+      "date": "2026-12-20",
       "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Why IOS Is Hiding an Invisible Watermark in Your AI-edited Photos",
+      "summary": "Apple's AI photo tools may be leaving an invisible mark on your pictures, even after small edits. Here's what it means and how you can find it.",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2345278/why-ios-27-hides-invisible-watermark-ai-photos/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-20",
+      "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Is Anthropic Restricting AI Research for Safety — or to ‘Kneecap’ Its Competitors?",
-      "summary": "Anthropic said, \"We expect this approach to be unpopular.\"",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/19/is-anthropic-restricting-ai-research-for-safety-or-to-kneecap-its-competitors/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "title": "Senate Approves AI Chip Export Control Bills Amid Nvidia Scandal, Sends to House",
+      "summary": "The bill includes language from the closely watched AI Overwatch Act, Chip Security Act and MATCH Act",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-20",
+      "sector": "Creator Economy & Monetization",
+      "stance": "watch",
+      "impact": "Medium",
+      "title": "GTA 6 Has \"Given a Spark to the Whole Industry,\" Says BioShock and Judas Creator Ken Levine",
+      "summary": "Legendary game designer Ken Levine (BioShock, BioShock Infinite, System Shock 2) works for Take-Two Interactive, parent company of Rockstar Games. And so when I caught…",
+      "source": "IGN",
+      "url": "https://www.ign.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-says-bioshock-and-judas-creator-ken-levine",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
+    },
+    {
+      "date": "2026-12-20",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Slide Two Hands Across the Face: How Experts Create AI-related Signs for BSL",
+      "summary": "A team of 46 deaf scientists, educators and linguists share their process for adding 100 new terms, which included AI slop, chatbot and deepfake Inventing new signs for…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/society/2026/dec/20/slide-two-hands-across-the-face-how-experts-create-ai-related-signs-for-bsl",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
       "date": "2026-12-19",
       "sector": "Creator Economy & Monetization",
       "stance": "bullish",
-      "impact": "High",
+      "impact": "Medium",
       "title": "Naruto Creator Reveals Story Details for New Manga, Promises 2027 Release",
       "summary": "Masashi Kishimoto has revealed first story details about the new Naruto manga while promising a 2027 launch plan.",
       "source": "IGN",
       "url": "https://www.ign.com/articles/naruto-creator-reveals-story-details-for-new-manga-promises-2027-release",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-18",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "a16z Star Martin Casado on Why We Shouldn’t Fear an AI Security Apocalypse",
-      "summary": "Andreessen Horowitz's star AI investor Martin Casado says of all the things that bother him about AI (and he has his list), cybersecurity doesn't scare him.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/18/a16z-star-martin-casado-on-why-we-shouldnt-fear-an-ai-security-apocalypse/",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
-    },
-    {
-      "date": "2026-12-18",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Commerce Blacklists Megaspeed Indonesia, Dozens More Entities After Lutnick Senate Hearing",
-      "summary": "The Commerce Department has faced criticism over diversion of advanced Nvidia chips to China.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/18/commerce-megaspeed-indonesia-lutnick-nvidia.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-18",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Chocolate, Beer and Auto Parts Once Fueled This Corner of the Rust Belt. Now Comes Micron’s $100 Billion AI Chip Bet",
-      "summary": "After decades in decline, New York's Rust Belt finds itself at the center of the AI buildout. But can Micron spark a revival?",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/18/microns-100-billion-ai-chip-bet-comes-for-new-yorks-rust-belt.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
 }
