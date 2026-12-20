@@ -110,12 +110,21 @@
 
       <div class="mp-actions">
         <button class="mp-search-btn" id="mp-open-search" type="button" aria-label="Search site">
-          <span>🔍 Search</span><span class="mp-kbd">Ctrl K</span>
+          <span>🔍</span><span class="mp-search-lbl">Search</span><span class="mp-kbd">Ctrl K</span>
         </button>
-        <a class="mp-shield-btn" href="/scam-shield.html">🛡️ Scam Shield</a>
+        <a class="mp-shield-btn" href="/scam-shield.html" aria-label="Scam Shield"><span>🛡️</span><span class="mp-shield-lbl">Scam Shield</span></a>
         <button class="mp-burger" id="mp-burger" type="button" aria-label="Open menu">☰</button>
       </div>
     </div>
+
+    <nav class="mp-mob-tabs" aria-label="Quick Mobile Sections">
+      <a href="/" class="${activeDept==='home'?'active':''}">Home</a>
+      <a href="/gaming/" class="${activeDept==='gaming'?'active':''}">🎮 Gaming</a>
+      <a href="/prompts/" class="${activeDept==='prompts'?'active':''}">✨ Prompts (44)</a>
+      <a href="/ai/" class="${activeDept==='ai'?'active':''}">⚡ AI &amp; Apps</a>
+      <a href="/en/cases/" class="${activeDept==='cases'?'active':''}">🕵️‍♀️ True Cases</a>
+      <a href="/scam-shield.html" class="${path==='/scam-shield.html'?'active':''}">🛡️ Scam Shield</a>
+    </nav>
 
     <div class="mp-drawer" id="mp-drawer">
       <div class="mp-drawer-group">
