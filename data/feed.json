@@ -1,6 +1,15 @@
 {
-  "atualizado": "2026-12-20 09:03",
+  "atualizado": "2026-12-20 15:19",
   "dispatches": [
+    {
+      "badge": "AI Dispatch",
+      "data": "2026-12-20",
+      "titulo": "Minecraft Survival Q&A: 3 Answers Everyone Googles",
+      "resumo": "Minecraft Survival Q&A: 3 Answers Everyone Googles Lost your diamond gear to lava again? Fix it for good. 💎",
+      "fb_copy": "🎮 TOP QUESTIONS EVERY PLAYER IS SEARCHING RIGHT NOW:\n\nMinecraft Survival Q&A: 3 Answers Everyone Googles\n\nLost your diamond gear to lava again? Fix it for good. 💎\n\n1. HOW TO KEEP YOUR ITEMS WHEN YOU DIE? Open a world with cheats on and type /gamerule keepInventory true. Your stuff stays with you after death.\n2. WHERE ARE DIAMONDS? Dig down to around Y -59 (they generate from Y 16 to -64, rarest near the top). Branch-",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI Dispatch",
       "data": "2026-12-20",
@@ -43,15 +52,6 @@
       "titulo": "GPT-3 had 175 billion parameters.",
       "resumo": "GPT-3 had 175 billion parameters. That is more than 100 times as many as GPT-2, which had 1.5 billion.",
       "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nGPT-3 had 175 billion parameters.\nThat is more than 100 times as many as GPT-2, which had 1.5 billion.\nParameters are the numbers a model adjusts while it learns.\nIs bigger always better?\n\n😇 ANGEL (opinion): I like to learn one small thing today and use it tomorrow.\n😈 DEVIL (opinion): My opinion? A bold headline is just a pitch with better lighting.\n\nAngel, Devil or somewhere in",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI History",
-      "data": "2026-12-17",
-      "titulo": "Three «godfathers of deep learning» won the Turing Award.",
-      "resumo": "Three «godfathers of deep learning» won the Turing Award. In 2018 Yoshua Bengio, Geoffrey Hinton and Yann LeCun received computing's top prize.",
-      "fb_copy": "💡 EXPLAINER FROM THE MIA FUTURE DESK:\n\nThree «godfathers of deep learning» won the Turing Award.\nIn 2018 Yoshua Bengio, Geoffrey Hinton and Yann LeCun received computing's top prize.\nIt honoured their work on deep neural networks.\nWho inspired you to learn about AI?\n\n😇 ANGEL (opinion): I'd start small, test it for a week, and keep what truly helps.\n😈 DEVIL (opinion): Everyone loves savings until they check the renewa",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
