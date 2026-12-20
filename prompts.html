@@ -4,233 +4,66 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <title>AI Prompt Studio: Image, Video &amp; App Prompts (Bad vs Pro) · MIA FUTURE</title>
-  <meta name="description" content="Dedicated copy-paste Prompt Studio for AI Images (Midjourney, Flux, ChatGPT), AI Video (Veo, Flow, Runway), and Productivity Apps (Claude, ChatGPT). Updated weekly." />
-  <link rel="canonical" href="https://miafuture.com/prompts.html" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
-  <style>
-:root{
-  --bg:#08080b;--card:#111116;--card2:#181820;--text:#f5f5f7;--muted:#a1a1aa;
-  --line:rgba(255,255,255,.11);--gold:#e8c97e;--red:#e04856;--cyan:#38e1ff;--green:#34d399;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.68;overflow-x:hidden}
-a{color:var(--gold);text-decoration:none;transition:.18s}a:hover{text-decoration:underline}
-.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
-header{position:sticky;top:0;z-index:30;background:rgba(8,8,11,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.1em;color:#fff;font-size:15px}
-.brand img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
-.nav-links{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px}
-.nav-links a{color:#d4d4d8;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid transparent}
-.nav-links a:hover,.nav-links a.active{color:#09090b;background:var(--gold);text-decoration:none}
-
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#09090b;background:var(--gold);padding:4px 11px;border-radius:999px;margin-bottom:12px}
-.badge.red{background:var(--red);color:#fff}
-.badge.cyan{background:var(--cyan);color:#09090b}
-.badge.green{background:var(--green);color:#09090b}
-
-h1{font-size:clamp(30px,4.5vw,52px);line-height:1.09;margin:0 0 14px;letter-spacing:-.03em}
-h1 em{font-family:Lora,Georgia,serif;color:var(--gold);font-style:italic;font-weight:500}
-h2{font-size:clamp(22px,3vw,30px);margin:0 0 10px;letter-spacing:-.02em;color:#fff}
-h3{font-size:18px;margin:0 0 8px;color:#fff;line-height:1.3}
-p{margin:0 0 14px;color:#d4d4d8}
-.lead{font-size:17.5px;color:#e4e4e7;max-width:720px;margin:0 0 24px}
-
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#09090b;font-weight:700;font-size:14px;padding:11px 19px;border-radius:10px;border:none;cursor:pointer;transition:.18s}
-.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,201,126,.22);text-decoration:none}
-.btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:none}
-.btn.red{background:var(--red);color:#fff}
-.btn.sm{padding:8px 13px;font-size:13px;border-radius:8px}
-
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
-.tab{background:var(--card);color:#d4d4d8;border:1px solid var(--line);padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s}
-.tab:hover{border-color:var(--gold);color:#fff}
-.tab.active{background:var(--gold);color:#09090b;border-color:var(--gold)}
-
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.22s}
-.card:hover{transform:translateY(-3px);border-color:rgba(232,201,126,.45);box-shadow:0 16px 40px rgba(0,0,0,.45)}
-.card-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:1px solid var(--line);transition:.35s}
-.card:hover .card-img{transform:scale(1.03)}
-.card-img-wrap{overflow:hidden;background:#000}
-.card-body{padding:20px;display:flex;flex-direction:column;flex:1;justify-content:space-between}
-.meta{font-size:12.5px;color:var(--muted);font-weight:600}
-
-.hero-banner{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin:24px 0 32px;min-height:280px;display:flex;align-items:flex-end}
-.hero-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.48)}
-.hero-banner .hb-inner{position:relative;z-index:2;padding:34px 28px;max-width:780px;background:linear-gradient(0deg,rgba(8,8,11,.92),rgba(8,8,11,.15))}
-
-.search{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#fff;font-size:15px;margin:0 0 18px}
-.search:focus{outline:none;border-color:var(--gold)}
-
-section.sec{padding:48px 0;border-bottom:1px solid var(--line)}
-.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:24px}
-.sec-head p{margin:6px 0 0;color:var(--muted);max-width:650px}
-
-footer{padding:36px 0 54px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
-</style>
+  <title>AI Prompt Studio: 44 Tested Copy-Paste Prompts (Images, Video, Apps &amp; Work) · MIA FUTURE</title>
+  <meta name="description" content="Four dedicated copy-paste prompt libraries: 12 AI Image prompts, 12 AI Video camera prompts, 10 Coding/App prompts, and 10 Daily Work prompts." />
+  <link rel="canonical" href="https://miafuture.com/prompts/" />
+  <meta name="impact-site-verification" value="81e5504c-ab81-4435-9424-a127d9c20462" />
+  <meta property="og:title" content="AI Prompt Studio: 44 Tested Copy-Paste Prompts (Images, Video, Apps &amp; Work) · MIA FUTURE" />
+  <meta property="og:description" content="Four dedicated copy-paste prompt libraries: 12 AI Image prompts, 12 AI Video camera prompts, 10 Coding/App prompts, and 10 Daily Work prompts." />
+  <meta property="og:image" content="https://miafuture.com/assets/visuals/prompt_videos.jpg" />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/jpeg" href="/assets/mia-avatar.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/mia-portal.css?v=20261220v4" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
 </head>
 <body>
-<header><div class="wrap nav">
-      <a class="brand" href="/"><img src="/assets/mia-avatar.jpg" alt="MIA FUTURE" /><span>MIA FUTURE</span></a>
-      <nav class="nav-links" aria-label="Main navigation"><a href="/" class="">Home</a><a href="/gaming-hub.html" class="">Gaming & GTA 6</a><a href="/prompts.html" class="active">Prompt Studio</a><a href="/ai-tools.html" class="">AI Apps & Tricks</a><a href="/en/cases/" class="">Dark Tech Files</a><a href="/en/cases/scam-test.html" class="">Deepfake Quiz</a><a href="/scam-shield.html" class="">Scam Shield</a></nav>
-    </div></header>
-<main class="wrap">
-  <div class="hero-banner">
-    <img src="/assets/hub_prompts.jpg" alt="AI Prompt Studio Cinema" />
-    <div class="hb-inner">
-      <span class="badge">Dedicated Prompt Studio · 1-Click Copy</span>
-      <h1>Image, Video &amp; App Prompts: <em>Bad vs Pro</em></h1>
-      <p class="lead" style="margin:0">Filter by Images, AI Video, or Everyday Apps &amp; Workflows. Every prompt is tested side-by-side so you see exactly which 4–6 words turn generic AI output into pro-level work.</p>
-    </div>
-  </div>
-
-  <input class="search" id="p-search" type="search" placeholder="Search prompts (e.g., superbike, Veo, Midjourney, contract, noir, portrait)..." />
-  <div class="tabs" role="tablist">
-    <button class="tab active" data-filter="all">All Prompts</button>
-    <button class="tab" data-filter="image">🖼️ Image Prompts</button>
-    <button class="tab" data-filter="video">🎬 Video Prompts (Veo/Flow)</button>
-    <button class="tab" data-filter="apps">⚡ Apps &amp; ChatGPT/Claude</button>
-  </div>
-
-  <div class="grid">
-    <div class="card pr-item" data-cat="video">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_prompts.jpg" alt="Superbike Coastal Sunset Tracking Shot" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">🎬 Video · Veo / Flow / Runway</span>
-          <h3>Superbike Coastal Sunset Tracking Shot</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">A woman on a motorcycle by the ocean at sunset.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-0" style="font-family:monospace;color:#f4f4f6">Cinematic 35mm tracking shot along a golden-hour coastal highway overlooking crashing ocean waves, rider in matte-black leather jacket leaning smoothly into a curve on a matte-black superbike, low camera moving at road speed, warm amber backlight with subtle anamorphic lens flare, natural hair and fabric motion, shallow depth of field, zero text or logos.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Camera speed + lens (35mm) + motivated backlight prevent AI video wobble and flat lighting.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-0', this)">Copy Exact Prompt</button>
-      </div>
-    </div>
-    <div class="card pr-item" data-cat="image">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_gta6.jpg" alt="Vice City Neon Boulevard Night" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">🖼️ Image · Midjourney / ChatGPT / Flux</span>
-          <h3>Vice City Neon Boulevard Night</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Miami street at night with palm trees and neon.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-1" style="font-family:monospace;color:#f4f4f6">35mm widescreen editorial photograph of a rain-wet oceanfront palm boulevard at twilight, matte-black sports car parked beside pastel Art Deco facades, glowing magenta-and-amber sunset sky reflecting in dark asphalt puddles, subtle atmospheric ocean haze, natural film grain, zero readable text or logos.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Wet pavement reflections + twilight cobalt-to-amber gradient create authentic cinema depth.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-1', this)">Copy Exact Prompt</button>
-      </div>
-    </div>
-    <div class="card pr-item" data-cat="video">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_darktech.jpg" alt="Noir True-Crime Investigation Lounge" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">🎬 Video · Documentary &amp; Shorts</span>
-          <h3>Noir True-Crime Investigation Lounge</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Dark detective room with computers at night.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-2" style="font-family:monospace;color:#f4f4f6">Moody Netflix-documentary slow dolly-in across a dark obsidian forensics desk at night, warm amber brass lamp illuminating glass surface, blurred dual monitors displaying abstract glowing cyan network timelines, rain-streaked floor-to-ceiling window overlooking distant city bokeh, 50mm f/1.8 lens, zero readable text.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Warm amber key light vs cool cyan background bokeh creates instant thriller atmosphere.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-2', this)">Copy Exact Prompt</button>
-      </div>
-    </div>
-    <div class="card pr-item" data-cat="image">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_aitools.jpg" alt="Minimalist Obsidian Creator Desk" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">🖼️ Image · Luxury Studio &amp; Tech</span>
-          <h3>Minimalist Obsidian Creator Desk</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Modern computer desk setup aesthetic.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-3" style="font-family:monospace;color:#f4f4f6">50mm editorial interior photograph of a quiet-luxury obsidian tech creator desk, glowing curved ultrawide monitor casting subtle cyan-gold ambient light, matte-black mechanical keyboard on dark wool felt mat, warm tungsten desk lamp, shallow depth of field, authentic wood and aluminum textures, zero brand logos.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Specifying real materials (wool felt, brushed aluminum, tungsten light) removes plastic CGI shine.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-3', this)">Copy Exact Prompt</button>
-      </div>
-    </div>
-    <div class="card pr-item" data-cat="apps">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/guide-workflow.jpg" alt="Turn Any Messy Document Into an Executive Action Brief" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">⚡ App Prompt · Claude / ChatGPT</span>
-          <h3>Turn Any Messy Document Into an Executive Action Brief</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Summarize this document for me.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-4" style="font-family:monospace;color:#f4f4f6">Act as a senior strategy analyst. Read the text below and return ONLY: (1) a 3-bullet executive verdict in plain language, (2) a table of every concrete risk, deadline, or hidden cost mentioned, and (3) the 3 smartest follow-up questions I should ask before agreeing. Flag anything missing or ambiguous instead of guessing.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Replacing &#x27;summarize&#x27; with a strict 3-part output contract cuts hallucination and gives immediate decision clarity.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-4', this)">Copy Exact Prompt</button>
-      </div>
-    </div>
-    <div class="card pr-item" data-cat="apps">
-      <div class="card-img-wrap"><img class="card-img" src="/assets/guide-desk.jpg" alt="Spot Hidden Traps in Contracts, Subscriptions &amp; Fine Print" loading="lazy" /></div>
-      <div class="card-body">
-        <div>
-          <span class="badge" style="margin-bottom:8px">⚡ App Prompt · Claude / ChatGPT / Gemini</span>
-          <h3>Spot Hidden Traps in Contracts, Subscriptions &amp; Fine Print</h3>
-          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Check if this contract is good.</span>
-          </div>
-          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
-            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
-            <span id="p-5" style="font-family:monospace;color:#f4f4f6">You are a consumer-protection analyst (not giving legal advice). Scan the terms below and highlight ONLY: (1) auto-renewal windows &amp; cancellation traps, (2) hidden fees or price-increase clauses, (3) unusual data-sharing or liability waivers, and (4) plain-English rewrite of the 3 riskiest sentences so I know what to negotiate.</span>
-          </div>
-          <p class="meta" style="margin-bottom:14px">Forces the model to hunt concrete traps instead of writing a generic polite summary.</p>
-        </div>
-        <button class="btn sm" onclick="copyP('p-5', this)">Copy Exact Prompt</button>
-      </div>
+  <div id="mp-header-slot"></div>
+  
+<div class="mp-subbar"><div class="mp-subbar-inner">
+      <div class="mp-crumbs"><a href="/">Home</a><span>›</span><a href="/prompts/">Prompt Studio</a></div>
+      <nav class="mp-subpills"><a href="/prompts/" class="active">Studio Overview</a><a href="/prompts/image-prompts.html" class="">🖼️ Image Prompts (12)</a><a href="/prompts/video-prompts.html" class="">🎬 Video Prompts (12)</a><a href="/prompts/apps-coding-prompts.html" class="">💻 Apps & Coding (10)</a><a href="/prompts/everyday-tricks-prompts.html" class="">🧠 Daily Work & Tricks (10)</a></nav>
     </div></div>
+<main class="mp-wrap">
+  <div class="mp-article-hero">
+    <img src="/assets/visuals/prompt_videos.jpg" alt="MIA FUTURE Prompt Studio" />
+    <div class="mp-article-hero-inner">
+      <span class="mp-badge">✨ Dedicated Prompt Studio · 44 Copy-Paste Formulas · 4 Libraries</span>
+      <h1 class="mp-h1">44 Tested AI Prompts: <em>Images, Video, Coding &amp; Work</em></h1>
+      <p class="mp-lead" style="margin-bottom:16px">Clearly separated into four dedicated libraries so nothing is mixed up. Every single card shows the weak beginner prompt side-by-side with the exact copy-paste Pro formula.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="mp-btn" href="/prompts/image-prompts.html">🖼️ Image Prompts (12)</a>
+        <a class="mp-btn ghost" href="/prompts/video-prompts.html">🎬 Video Prompts (12)</a>
+        <a class="mp-btn ghost" href="/prompts/apps-coding-prompts.html">💻 Coding &amp; Apps (10)</a>
+        <a class="mp-btn ghost" href="/prompts/everyday-tricks-prompts.html">🧠 Daily Work (10)</a>
+      </div>
+    </div>
+  </div>
+
+  <section class="mp-sec" style="border-bottom:none;padding-top:10px">
+    <div class="mp-grid-2">
+      <article class="mp-card">
+        <a class="mp-thumb" href="/prompts/image-prompts.html"><img src="/assets/visuals/prompt_images.jpg" alt="AI Image Prompts" /><span class="mp-thumb-tag">12 Image Formulas</span></a>
+        <div class="mp-card-body"><div><h3><a href="/prompts/image-prompts.html">🖼️ AI Image Prompts: Portraits, Supercars, Worlds &amp; Design</a></h3><p>Exact 35mm/85mm focal lengths, directional lighting, film stocks, and anti-plastic-skin textures for Midjourney, Flux &amp; ChatGPT.</p></div><div class="mp-card-foot"><span>4 Filterable Categories</span><a href="/prompts/image-prompts.html">Open 12 Image Prompts &rarr;</a></div></div>
+      </article>
+      <article class="mp-card">
+        <a class="mp-thumb" href="/prompts/video-prompts.html"><img src="/assets/visuals/prompt_videos.jpg" alt="AI Video Prompts" /><span class="mp-thumb-tag">12 Video Formulas</span></a>
+        <div class="mp-card-body"><div><h3><a href="/prompts/video-prompts.html">🎬 AI Video Prompts: Tracking Shots, FPV, Rack Focus &amp; B-Roll</a></h3><p>Continuous gimbal tracking, 3D parallax orbits, real-time water physics &amp; noir documentary shots for Google Veo, Flow, Runway &amp; Kling.</p></div><div class="mp-card-foot"><span>Zero Frozen Backgrounds</span><a href="/prompts/video-prompts.html">Open 12 Video Prompts &rarr;</a></div></div>
+      </article>
+      <article class="mp-card">
+        <a class="mp-thumb" href="/prompts/apps-coding-prompts.html"><img src="/assets/visuals/prompt_coding.jpg" alt="Coding and App Prompts" /><span class="mp-thumb-tag">10 Dev &amp; App Formulas</span></a>
+        <div class="mp-card-body"><div><h3><a href="/prompts/apps-coding-prompts.html">💻 Coding &amp; App Builder Prompts: Ship Web Tools &amp; Fix Bugs</a></h3><p>Build complete single-file browser tools, debug stack traces in 1 shot without blind guessing, audit OWASP security &amp; automate CSVs.</p></div><div class="mp-card-foot"><span>Claude · Cursor · ChatGPT</span><a href="/prompts/apps-coding-prompts.html">Open 10 App Prompts &rarr;</a></div></div>
+      </article>
+      <article class="mp-card">
+        <a class="mp-thumb" href="/prompts/everyday-tricks-prompts.html"><img src="/assets/visuals/prompt_daily.jpg" alt="Everyday Work Prompts" /><span class="mp-thumb-tag">10 Daily Leverage Formulas</span></a>
+        <div class="mp-card-body"><div><h3><a href="/prompts/everyday-tricks-prompts.html">🧠 Everyday Work &amp; Life Prompts: Contracts, Negotiation &amp; Study</a></h3><p>X-ray fine print for auto-renewal traps, negotiate bills politely, de-robotize emails, stress-test business ideas &amp; plan tourist-trap-free trips.</p></div><div class="mp-card-foot"><span>High Daily Utility</span><a href="/prompts/everyday-tricks-prompts.html">Open 10 Daily Prompts &rarr;</a></div></div>
+      </article>
+    </div>
+  </section>
 </main>
-<div class="wrap"><footer>
-  <div>© 2026 MIA FUTURE · Updated Weekly · Gaming Guides, Prompt Studio, AI Apps &amp; Digital Forensics.</div>
-  <div><a href="/about.html">About</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a></div>
-</footer></div>
-<script>
-let curCat = 'all';
-const applyP = () => {
-  const q = document.getElementById('p-search').value.toLowerCase().trim();
-  document.querySelectorAll('.pr-item').forEach(el => {
-    const okC = curCat === 'all' || el.dataset.cat === curCat;
-    const okQ = !q || el.textContent.toLowerCase().includes(q);
-    el.style.display = (okC && okQ) ? 'flex' : 'none';
-  });
-};
-document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
-  b.classList.add('active'); curCat = b.dataset.filter; applyP();
-});
-document.getElementById('p-search').addEventListener('input', applyP);
-function copyP(id, btn) {
-  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
-    const old = btn.textContent; btn.textContent = 'Copied! ✓';
-    setTimeout(() => btn.textContent = old, 1800);
-  });
-}
-</script>
+  <div id="mp-footer-slot"></div>
+  <script src="/assets/mia-portal.js?v=20261220v4"></script>
 </body>
 </html>
