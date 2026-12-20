@@ -4,173 +4,230 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <title>AI Prompt Vault: Bad vs Pro Copy-Paste Cinema Prompts · MIA FUTURE</title>
-  <meta name="description" content="Tested Before-vs-After AI video and image prompts for Veo, Midjourney, ChatGPT, and Flux. Copy exact lighting, lens, and camera formulas in one click." />
+  <title>AI Prompt Studio: Image, Video &amp; App Prompts (Bad vs Pro) · MIA FUTURE</title>
+  <meta name="description" content="Dedicated copy-paste Prompt Studio for AI Images (Midjourney, Flux, ChatGPT), AI Video (Veo, Flow, Runway), and Productivity Apps (Claude, ChatGPT). Updated weekly." />
   <link rel="canonical" href="https://miafuture.com/prompts.html" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
   <style>
-:root{--bg:#09090b;--card:#111115;--card2:#16161c;--text:#f4f4f6;--muted:#a1a1aa;--line:rgba(255,255,255,.11);--gold:#e8c97e;--red:#e04856;--cyan:#38e1ff;--green:#34d399}
+:root{
+  --bg:#08080b;--card:#111116;--card2:#181820;--text:#f5f5f7;--muted:#a1a1aa;
+  --line:rgba(255,255,255,.11);--gold:#e8c97e;--red:#e04856;--cyan:#38e1ff;--green:#34d399;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.68}
-a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
-.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 72px}
-.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:32px;font-size:14px}
-.brand{font-weight:800;letter-spacing:.1em;color:#fff;font-size:15px}
-.nav-links{display:flex;flex-wrap:wrap;gap:16px}
-.nav-links a{color:#d4d4d8;font-weight:500}.nav-links a:hover,.nav-links a.active{color:var(--gold);text-decoration:none}
-.badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#09090b;background:var(--gold);padding:4px 11px;border-radius:999px;margin-bottom:12px}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,sans-serif;line-height:1.68;overflow-x:hidden}
+a{color:var(--gold);text-decoration:none;transition:.18s}a:hover{text-decoration:underline}
+.wrap{max-width:1140px;margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:30;background:rgba(8,8,11,.88);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.1em;color:#fff;font-size:15px}
+.brand img{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1.5px solid var(--gold)}
+.nav-links{display:flex;flex-wrap:wrap;gap:8px;font-size:13.5px}
+.nav-links a{color:#d4d4d8;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid transparent}
+.nav-links a:hover,.nav-links a.active{color:#09090b;background:var(--gold);text-decoration:none}
+
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#09090b;background:var(--gold);padding:4px 11px;border-radius:999px;margin-bottom:12px}
 .badge.red{background:var(--red);color:#fff}
 .badge.cyan{background:var(--cyan);color:#09090b}
-h1{font-size:clamp(30px,4.5vw,48px);line-height:1.12;margin:0 0 14px;letter-spacing:-.025em}
-h2{font-size:24px;margin:34px 0 14px;color:#fff;letter-spacing:-.015em}
-h3{font-size:18px;margin:0 0 8px;color:#fff}
+.badge.green{background:var(--green);color:#09090b}
+
+h1{font-size:clamp(30px,4.5vw,52px);line-height:1.09;margin:0 0 14px;letter-spacing:-.03em}
+h1 em{font-family:Lora,Georgia,serif;color:var(--gold);font-style:italic;font-weight:500}
+h2{font-size:clamp(22px,3vw,30px);margin:0 0 10px;letter-spacing:-.02em;color:#fff}
+h3{font-size:18px;margin:0 0 8px;color:#fff;line-height:1.3}
 p{margin:0 0 14px;color:#d4d4d8}
-.lead{font-size:18px;color:#e4e4e7;max-width:760px;margin:0 0 26px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:18px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
-.card.accent{border-color:rgba(232,201,126,.35)}
-.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#09090b;font-weight:700;font-size:14px;padding:11px 18px;border-radius:10px;border:none;cursor:pointer}
-.btn:hover{opacity:.92;text-decoration:none}
+.lead{font-size:17.5px;color:#e4e4e7;max-width:720px;margin:0 0 24px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:#09090b;font-weight:700;font-size:14px;padding:11px 19px;border-radius:10px;border:none;cursor:pointer;transition:.18s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(232,201,126,.22);text-decoration:none}
 .btn.ghost{background:transparent;color:#fff;border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn.ghost:hover{border-color:var(--gold);color:var(--gold);box-shadow:none}
+.btn.red{background:var(--red);color:#fff}
 .btn.sm{padding:8px 13px;font-size:13px;border-radius:8px}
-.pill{display:inline-block;font-size:12px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);margin:0 6px 6px 0}
-.muted{color:var(--muted);font-size:14px}
-footer{margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+.tab{background:var(--card);color:#d4d4d8;border:1px solid var(--line);padding:9px 15px;border-radius:999px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s}
+.tab:hover{border-color:var(--gold);color:#fff}
+.tab.active{background:var(--gold);color:#09090b;border-color:var(--gold)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:.22s}
+.card:hover{transform:translateY(-3px);border-color:rgba(232,201,126,.45);box-shadow:0 16px 40px rgba(0,0,0,.45)}
+.card-img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;border-bottom:1px solid var(--line);transition:.35s}
+.card:hover .card-img{transform:scale(1.03)}
+.card-img-wrap{overflow:hidden;background:#000}
+.card-body{padding:20px;display:flex;flex-direction:column;flex:1;justify-content:space-between}
+.meta{font-size:12.5px;color:var(--muted);font-weight:600}
+
+.hero-banner{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--line);margin:24px 0 32px;min-height:280px;display:flex;align-items:flex-end}
+.hero-banner img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.48)}
+.hero-banner .hb-inner{position:relative;z-index:2;padding:34px 28px;max-width:780px;background:linear-gradient(0deg,rgba(8,8,11,.92),rgba(8,8,11,.15))}
+
+.search{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:#fff;font-size:15px;margin:0 0 18px}
+.search:focus{outline:none;border-color:var(--gold)}
+
+section.sec{padding:48px 0;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:24px}
+.sec-head p{margin:6px 0 0;color:var(--muted);max-width:650px}
+
+footer{padding:36px 0 54px;font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <nav class="nav"><a class="brand" href="/">MIA FUTURE</a><div class="nav-links"><a href="/" class="">Home</a><a href="/en/cases/" class="">Dark Tech Files</a><a href="/en/cases/scam-test.html" class="">Deepfake Quiz</a><a href="/gaming-hub.html" class="">Gaming & GTA 6</a><a href="/prompts.html" class="active">Prompt Vault</a><a href="/scam-shield.html" class="">Scam Shield</a><a href="/about.html" class="">About</a></div></nav>
-  <span class="badge">Tested Prompt Library · 1-Click Copy</span>
-  <h1>The 4-Word Cinema Upgrade: Bad vs Pro AI Prompts</h1>
-  <p class="lead">Most AI images and videos look flat and plastic because beginners describe <em>vibes</em> instead of <strong>camera physics</strong>. Every formula below shows what people normally type versus the exact lighting, lens, and motion prompt that turns it into cinema.</p>
-
-  <div class="card accent" style="margin-bottom:28px">
-    <h3>The 4-Part Formula Behind Every Pro Prompt</h3>
-    <p style="margin:0"><strong>1. Lens &amp; Framing</strong> (35mm tracking shot, 85mm f/2.0 portrait) &nbsp;+&nbsp; <strong>2. Motivated Light Source</strong> (golden-hour backlight, warm tungsten lamp) &nbsp;+&nbsp; <strong>3. Real Material Texture</strong> (natural skin freckles, rain-slicked asphalt, film grain) &nbsp;+&nbsp; <strong>4. Clean Exclusions</strong> (zero text, zero airbrushing, zero watermarks).</p>
+<header><div class="wrap nav">
+      <a class="brand" href="/"><img src="/assets/mia-avatar.jpg" alt="MIA FUTURE" /><span>MIA FUTURE</span></a>
+      <nav class="nav-links" aria-label="Main navigation"><a href="/" class="">Home</a><a href="/gaming-hub.html" class="">Gaming & GTA 6</a><a href="/prompts.html" class="active">Prompt Studio</a><a href="/ai-tools.html" class="">AI Apps & Tricks</a><a href="/en/cases/" class="">Dark Tech Files</a><a href="/en/cases/scam-test.html" class="">Deepfake Quiz</a><a href="/scam-shield.html" class="">Scam Shield</a></nav>
+    </div></header>
+<main class="wrap">
+  <div class="hero-banner">
+    <img src="/assets/hub_prompts.jpg" alt="AI Prompt Studio Cinema" />
+    <div class="hb-inner">
+      <span class="badge">Dedicated Prompt Studio · 1-Click Copy</span>
+      <h1>Image, Video &amp; App Prompts: <em>Bad vs Pro</em></h1>
+      <p class="lead" style="margin:0">Filter by Images, AI Video, or Everyday Apps &amp; Workflows. Every prompt is tested side-by-side so you see exactly which 4–6 words turn generic AI output into pro-level work.</p>
+    </div>
   </div>
 
-  
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">Superbike Coastal Sunset Cinema</h3>
-        <span class="pill" style="margin:0">Video / Image · Veo · Flow · Midjourney</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">A woman on a motorcycle by the ocean at sunset.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-0" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Photorealistic 35mm cinema still, golden-hour coastal highway overlooking crashing ocean waves, confident young woman in fitted black leather moto jacket leaning smoothly into a curve on a matte-black superbike, low tracking camera angle, warm amber backlight with subtle anamorphic lens flare, wind moving hair naturally, shallow depth of field, natural skin texture, film grain, no text or watermarks.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-0', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Adds lens (35mm), camera path (low tracking), light source (golden-hour amber backlight), and real motion cues instead of generic adjectives.</p>
-    </div>
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">Noir True-Crime Documentary Desk</h3>
-        <span class="pill" style="margin:0">Video / Image · Documentary &amp; YouTube Thumbnails</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">A woman in a dark room talking about a crime case.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-1" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Editorial Netflix-documentary still, moody obsidian investigation lounge at night, warm tungsten desk lamp casting soft key light on face, blurred glass skyline and subtle cyan forensic timeline displays in deep background bokeh, 50mm portrait lens f/1.8, crisp eyes, quiet-luxury dark blazer, dramatic cinematic contrast, zero text, zero watermarks.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-1', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Defines key light (warm tungsten) vs ambient rim (cyan bokeh), focal length (50mm f/1.8), and editorial mood so AI stops generating flat gray rooms.</p>
-    </div>
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">2036 Futuristic Humanoid Metropolis</h3>
-        <span class="pill" style="margin:0">Video / Image · Sci-Fi Realism</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">Future city with robots in 2036.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-2" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Photorealistic architectural photograph of a sunlit 2036 glass sky-terrace overlooking a clean green-tech metropolis, sleek matte-white humanoid helper robot serving espresso in soft background focus, natural morning sunlight streaming through floor-to-ceiling windows, 24mm wide cinema lens, ultra-detailed reflections, realistic materials, zero sci-fi neon clutter.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-2', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Grounds sci-fi in believable daytime architectural photography (&#x27;clean green-tech&#x27;, &#x27;natural morning sunlight&#x27;) instead of cliché purple cyberpunk.</p>
-    </div>
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">Tokyo Rain Matte-Black Supercar</h3>
-        <span class="pill" style="margin:0">Video / Image · Luxury Automotive</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">A cool black sports car in Tokyo at night.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-3" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Low-angle 28mm cinema shot of a matte-black supercar idling on rain-slicked Tokyo asphalt at midnight, crisp wet reflections of warm amber and cyan street signs across carbon-fiber bodywork, subtle mist rising from warm exhaust, realistic rain droplets on lens edge, shallow depth of field, 8K editorial color grade, no logos.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-3', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Wet asphalt reflections + specific camera height (low-angle 28mm) + atmospheric mist instantly elevate automotive shots from CGI to cinema.</p>
-    </div>
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">Quiet-Luxury Editorial Portrait</h3>
-        <span class="pill" style="margin:0">Image · Midjourney · ChatGPT · Flux</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">Beautiful woman portrait luxury aesthetic.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-4" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Candid editorial portrait shot on 85mm prime lens f/2.0, natural window light from camera-left illuminating subtle freckles and warm skin tones, chic minimalist ivory blazer against a softly blurred travertine interior, authentic eye catchlights, subtle Kodak Portra 400 color grade, zero airbrushing, zero plastic skin.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-4', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Removing &#x27;beautiful&#x27; and specifying 85mm prime + directional window light + &#x27;zero airbrushing&#x27; eliminates the glossy plastic AI look.</p>
-    </div>
-    <div class="card" style="margin-bottom:20px">
-      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
-        <h3 style="margin:0">Vice City Neon Boulevard Night</h3>
-        <span class="pill" style="margin:0">Video / Image · Gaming &amp; Synthwave Realism</span>
-      </div>
-      <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px">
-        <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--red);letter-spacing:.08em;margin-bottom:6px">❌ WHAT MOST PEOPLE TYPE (FLAT RESULT)</div>
-          <p style="margin:0;font-family:monospace;font-size:13px;color:#e4e4e7">Miami street at night with palm trees and neon.</p>
-        </div>
-        <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:12px;padding:14px">
-          <div style="font-size:11px;font-weight:700;color:var(--green);letter-spacing:.08em;margin-bottom:6px">✅ PRO CINEMA PROMPT (COPY &amp; PASTE)</div>
-          <p id="pr-5" style="margin:0 0 10px;font-family:monospace;font-size:13px;color:#f4f4f6">Cinematic wide 35mm twilight shot of an oceanfront palm boulevard inspired by Vice City nightlife, warm magenta-and-amber sunset fading into deep cobalt sky, vintage convertible reflections on damp pavement, subtle atmospheric ocean haze, realistic film halation around neon hotel signs, zero readable text or logos.</p>
-          <button class="btn sm" onclick="copyPrompt('pr-5', this)">Copy Exact Prompt</button>
-        </div>
-      </div>
-      <p class="muted" style="margin:12px 0 0">Why it works: Pairs twilight cobalt sky with warm street reflections and film halation for authentic nostalgic atmosphere without garbled AI text.</p>
-    </div>
+  <input class="search" id="p-search" type="search" placeholder="Search prompts (e.g., superbike, Veo, Midjourney, contract, noir, portrait)..." />
+  <div class="tabs" role="tablist">
+    <button class="tab active" data-filter="all">All Prompts</button>
+    <button class="tab" data-filter="image">🖼️ Image Prompts</button>
+    <button class="tab" data-filter="video">🎬 Video Prompts (Veo/Flow)</button>
+    <button class="tab" data-filter="apps">⚡ Apps &amp; ChatGPT/Claude</button>
+  </div>
 
-  <footer>
-  <div>© 2026 MIA FUTURE · True Tech Crime Investigations, AI Safety, Gaming Guides &amp; Tested Prompts.</div>
+  <div class="grid">
+    <div class="card pr-item" data-cat="video">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_prompts.jpg" alt="Superbike Coastal Sunset Tracking Shot" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">🎬 Video · Veo / Flow / Runway</span>
+          <h3>Superbike Coastal Sunset Tracking Shot</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">A woman on a motorcycle by the ocean at sunset.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-0" style="font-family:monospace;color:#f4f4f6">Cinematic 35mm tracking shot along a golden-hour coastal highway overlooking crashing ocean waves, rider in matte-black leather jacket leaning smoothly into a curve on a matte-black superbike, low camera moving at road speed, warm amber backlight with subtle anamorphic lens flare, natural hair and fabric motion, shallow depth of field, zero text or logos.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Camera speed + lens (35mm) + motivated backlight prevent AI video wobble and flat lighting.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-0', this)">Copy Exact Prompt</button>
+      </div>
+    </div>
+    <div class="card pr-item" data-cat="image">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_gta6.jpg" alt="Vice City Neon Boulevard Night" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">🖼️ Image · Midjourney / ChatGPT / Flux</span>
+          <h3>Vice City Neon Boulevard Night</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Miami street at night with palm trees and neon.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-1" style="font-family:monospace;color:#f4f4f6">35mm widescreen editorial photograph of a rain-wet oceanfront palm boulevard at twilight, matte-black sports car parked beside pastel Art Deco facades, glowing magenta-and-amber sunset sky reflecting in dark asphalt puddles, subtle atmospheric ocean haze, natural film grain, zero readable text or logos.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Wet pavement reflections + twilight cobalt-to-amber gradient create authentic cinema depth.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-1', this)">Copy Exact Prompt</button>
+      </div>
+    </div>
+    <div class="card pr-item" data-cat="video">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_darktech.jpg" alt="Noir True-Crime Investigation Lounge" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">🎬 Video · Documentary &amp; Shorts</span>
+          <h3>Noir True-Crime Investigation Lounge</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Dark detective room with computers at night.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-2" style="font-family:monospace;color:#f4f4f6">Moody Netflix-documentary slow dolly-in across a dark obsidian forensics desk at night, warm amber brass lamp illuminating glass surface, blurred dual monitors displaying abstract glowing cyan network timelines, rain-streaked floor-to-ceiling window overlooking distant city bokeh, 50mm f/1.8 lens, zero readable text.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Warm amber key light vs cool cyan background bokeh creates instant thriller atmosphere.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-2', this)">Copy Exact Prompt</button>
+      </div>
+    </div>
+    <div class="card pr-item" data-cat="image">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/hub_aitools.jpg" alt="Minimalist Obsidian Creator Desk" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">🖼️ Image · Luxury Studio &amp; Tech</span>
+          <h3>Minimalist Obsidian Creator Desk</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Modern computer desk setup aesthetic.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-3" style="font-family:monospace;color:#f4f4f6">50mm editorial interior photograph of a quiet-luxury obsidian tech creator desk, glowing curved ultrawide monitor casting subtle cyan-gold ambient light, matte-black mechanical keyboard on dark wool felt mat, warm tungsten desk lamp, shallow depth of field, authentic wood and aluminum textures, zero brand logos.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Specifying real materials (wool felt, brushed aluminum, tungsten light) removes plastic CGI shine.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-3', this)">Copy Exact Prompt</button>
+      </div>
+    </div>
+    <div class="card pr-item" data-cat="apps">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/guide-workflow.jpg" alt="Turn Any Messy Document Into an Executive Action Brief" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">⚡ App Prompt · Claude / ChatGPT</span>
+          <h3>Turn Any Messy Document Into an Executive Action Brief</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Summarize this document for me.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-4" style="font-family:monospace;color:#f4f4f6">Act as a senior strategy analyst. Read the text below and return ONLY: (1) a 3-bullet executive verdict in plain language, (2) a table of every concrete risk, deadline, or hidden cost mentioned, and (3) the 3 smartest follow-up questions I should ask before agreeing. Flag anything missing or ambiguous instead of guessing.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Replacing &#x27;summarize&#x27; with a strict 3-part output contract cuts hallucination and gives immediate decision clarity.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-4', this)">Copy Exact Prompt</button>
+      </div>
+    </div>
+    <div class="card pr-item" data-cat="apps">
+      <div class="card-img-wrap"><img class="card-img" src="/assets/guide-desk.jpg" alt="Spot Hidden Traps in Contracts, Subscriptions &amp; Fine Print" loading="lazy" /></div>
+      <div class="card-body">
+        <div>
+          <span class="badge" style="margin-bottom:8px">⚡ App Prompt · Claude / ChatGPT / Gemini</span>
+          <h3>Spot Hidden Traps in Contracts, Subscriptions &amp; Fine Print</h3>
+          <div style="background:rgba(224,72,86,.08);border:1px solid rgba(224,72,86,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--red)">❌ Beginner:</strong> <span style="font-family:monospace">Check if this contract is good.</span>
+          </div>
+          <div style="background:rgba(52,211,153,.07);border:1px solid rgba(52,211,153,.3);border-radius:10px;padding:10px 12px;margin:10px 0;font-size:12.5px">
+            <strong style="color:var(--green)">✅ Pro Copy-Paste:</strong><br/>
+            <span id="p-5" style="font-family:monospace;color:#f4f4f6">You are a consumer-protection analyst (not giving legal advice). Scan the terms below and highlight ONLY: (1) auto-renewal windows &amp; cancellation traps, (2) hidden fees or price-increase clauses, (3) unusual data-sharing or liability waivers, and (4) plain-English rewrite of the 3 riskiest sentences so I know what to negotiate.</span>
+          </div>
+          <p class="meta" style="margin-bottom:14px">Forces the model to hunt concrete traps instead of writing a generic polite summary.</p>
+        </div>
+        <button class="btn sm" onclick="copyP('p-5', this)">Copy Exact Prompt</button>
+      </div>
+    </div></div>
+</main>
+<div class="wrap"><footer>
+  <div>© 2026 MIA FUTURE · Updated Weekly · Gaming Guides, Prompt Studio, AI Apps &amp; Digital Forensics.</div>
   <div><a href="/about.html">About</a> · <a href="/privacy.html">Privacy Policy</a> · <a href="/terms.html">Terms</a> · <a href="/contact.html">Contact</a></div>
-</footer>
-</div>
+</footer></div>
 <script>
-function copyPrompt(id, btn) {
-  const txt = document.getElementById(id).textContent;
-  navigator.clipboard.writeText(txt).then(() => {
-    const old = btn.textContent;
-    btn.textContent = 'Copied! ✓';
+let curCat = 'all';
+const applyP = () => {
+  const q = document.getElementById('p-search').value.toLowerCase().trim();
+  document.querySelectorAll('.pr-item').forEach(el => {
+    const okC = curCat === 'all' || el.dataset.cat === curCat;
+    const okQ = !q || el.textContent.toLowerCase().includes(q);
+    el.style.display = (okC && okQ) ? 'flex' : 'none';
+  });
+};
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+  b.classList.add('active'); curCat = b.dataset.filter; applyP();
+});
+document.getElementById('p-search').addEventListener('input', applyP);
+function copyP(id, btn) {
+  navigator.clipboard.writeText(document.getElementById(id).textContent).then(() => {
+    const old = btn.textContent; btn.textContent = 'Copied! ✓';
     setTimeout(() => btn.textContent = old, 1800);
   });
 }

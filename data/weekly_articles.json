@@ -1,0 +1,35 @@
+{
+  "updated": "2026-12-20",
+  "articles": [
+    {
+      "slug": "gta-6-keep-cars-weapons",
+      "title": "GTA 6 Survival Guide: Keep Cars & Weapons Permanently",
+      "description": "Verified Chapter 1–3 car registration, trunk armory controls, Ammu-Nation lockers, and K-9 police evasion.",
+      "category": "gaming",
+      "badge": "🎮 Gaming Guide",
+      "image": "/assets/hub_gta6.jpg",
+      "date": "2026-12-20",
+      "url": "/gaming-hub.html"
+    },
+    {
+      "slug": "claude-vs-chatgpt-vs-gemini-2026",
+      "title": "Claude vs ChatGPT vs Gemini (2026): Honest Workflow Comparison",
+      "description": "Exactly when to switch models for writing, coding, research, and €0 open-source creator alternatives.",
+      "category": "ai_tools",
+      "badge": "⚡ AI Apps & Tricks",
+      "image": "/assets/hub_aitools.jpg",
+      "date": "2026-12-20",
+      "url": "/ai-tools.html"
+    },
+    {
+      "slug": "bad-vs-pro-cinema-prompts",
+      "title": "The 4-Word Cinema Upgrade: Bad vs Pro AI Prompts",
+      "description": "Copy-paste formulas for Veo, Midjourney, ChatGPT & Claude that replace flat AI renders with real cinema.",
+      "category": "prompts",
+      "badge": "🎬 Prompt Studio",
+      "image": "/assets/hub_prompts.jpg",
+      "date": "2026-12-20",
+      "url": "/prompts.html"
+    }
+  ]
+}
