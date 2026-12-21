@@ -1,27 +1,27 @@
 {
-  "updated_utc": "2026-12-20T22:14:55Z",
+  "updated_utc": "2026-12-21T22:15:33Z",
   "overall_sentiment": {
-    "score": 68,
+    "score": 69,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 78,
-      "trend": "+2%",
+      "score": 82,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
       "name": "Creator Economy & Monetization",
-      "score": 60,
-      "trend": "+6%",
+      "score": 56,
+      "trend": "+2%",
       "stance": "watch"
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 80,
-      "trend": "+6%",
+      "score": 84,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
@@ -39,70 +39,70 @@
   ],
   "events": [
     {
-      "date": "2026-12-20",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Welcome to the ‘Vulnpocalypse’, Where Everything Online – Which Is Everything – Can Be Maliciously Remote-controlled | Anna Spargo-Ryan",
-      "summary": "Imagine how much it’s worth to hold an entire country’s food supply hostage. Can you see where this is going? They’re calling it the “Vulnpocalypse”. Driven by AI…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/commentisfree/2026/dec/21/welcome-to-the-vulnpocalypse-ai-australia-cyber-attacks",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-20",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Why IOS Is Hiding an Invisible Watermark in Your AI-edited Photos",
-      "summary": "Apple's AI photo tools may be leaving an invisible mark on your pictures, even after small edits. Here's what it means and how you can find it.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2345278/why-ios-27-hides-invisible-watermark-ai-photos/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Senate Approves AI Chip Export Control Bills Amid Nvidia Scandal, Sends to House",
-      "summary": "The bill includes language from the closely watched AI Overwatch Act, Chip Security Act and MATCH Act",
+      "title": "House Passes AI Export Control Bills, Sending Them to Trump Amid Nvidia Scandal Fallout",
+      "summary": "Amid Nvidia CEO Jensen Huang's scandal, lawmakers renewed a push to crack down on China's access to advanced AI chips.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/20/senate-passed-chip-export-control-bills-nvidia-scandal-china.html",
+      "url": "https://www.cnbc.com/2026/12/21/house-ai-chip-export-control-nvidia.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-20",
+      "date": "2026-12-21",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "US House Unanimously Passes Export-control Bill in Emphatic Rebuke to Trump",
+      "summary": "Law aimed at blocking China’s access to advanced US technology after backlash from Nvidia scandal The US Congress has issued its second emphatic rebuke of Donald Trump…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/us-news/2026/dec/21/congress-china-exports-ai-chips",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-21",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Microsoft CEO Blasts AI Labs for Creating a Cybersecurity Crises —Then Cashing in on It",
+      "summary": "In an essay on his personal blog on Sunday, Satya Nadella admonished the AI labs, not just for creating this situation, but for cashing in on the crises of their own…",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-21",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "OpenAI Is Loosening Restrictions on Its Models for Cybersecurity Pros",
+      "summary": "Facing enterprise complaints, OpenAI released a new cybersecurity model designed to help defenders patch their systems more quickly.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-21",
       "sector": "Creator Economy & Monetization",
       "stance": "watch",
       "impact": "Medium",
-      "title": "GTA 6 Has \"Given a Spark to the Whole Industry,\" Says BioShock and Judas Creator Ken Levine",
-      "summary": "Legendary game designer Ken Levine (BioShock, BioShock Infinite, System Shock 2) works for Take-Two Interactive, parent company of Rockstar Games. And so when I caught…",
-      "source": "IGN",
-      "url": "https://www.ign.com/articles/gta-6-has-given-a-spark-to-the-whole-industry-says-bioshock-and-judas-creator-ken-levine",
+      "title": "Microsoft Getting Rid of Dishonored Studio Didn’t Surprise BioShock Creator",
+      "summary": "One of the biggest stories in gaming this year was the Xbox \"reset,\" which included mass layoffs, game cancellations, and studio divestitures. One studio that Microsoft…",
+      "source": "GameSpot",
+      "url": "https://www.gamespot.com/articles/microsoft-getting-rid-of-dishonored-studio-didnt-surprise-bioshock-creator/",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-20",
+      "date": "2026-12-21",
       "sector": "Cybersecurity & Scam Defense",
       "stance": "bullish",
       "impact": "Medium",
-      "title": "Slide Two Hands Across the Face: How Experts Create AI-related Signs for BSL",
-      "summary": "A team of 46 deaf scientists, educators and linguists share their process for adding 100 new terms, which included AI slop, chatbot and deepfake Inventing new signs for…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/society/2026/dec/20/slide-two-hands-across-the-face-how-experts-create-ai-related-signs-for-bsl",
+      "title": "Proton Takes on Google Translate with a Privacy-focused Translation Service",
+      "summary": "The AI-powered service translates text, images, and documents across 75 languages without retaining users' content or using it to train AI models.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service/",
       "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
-    },
-    {
-      "date": "2026-12-19",
-      "sector": "Creator Economy & Monetization",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Naruto Creator Reveals Story Details for New Manga, Promises 2027 Release",
-      "summary": "Masashi Kishimoto has revealed first story details about the new Naruto manga while promising a 2027 launch plan.",
-      "source": "IGN",
-      "url": "https://www.ign.com/articles/naruto-creator-reveals-story-details-for-new-manga-promises-2027-release",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     }
   ]
 }
