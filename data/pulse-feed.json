@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-22T22:20:28Z",
+  "updated_utc": "2026-12-23T22:20:54Z",
   "overall_sentiment": {
     "score": 66,
     "label": "Constructive · High Disruption",
@@ -8,101 +8,101 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 82,
-      "trend": "+6%",
+      "score": 78,
+      "trend": "+2%",
       "stance": "bullish"
     },
     {
       "name": "Creator Economy & Monetization",
-      "score": 50,
-      "trend": "-6%",
+      "score": 56,
+      "trend": "+2%",
       "stance": "watch"
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 74,
-      "trend": "-2%",
+      "score": 84,
+      "trend": "+10%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 44,
-      "trend": "+2%",
+      "score": 38,
+      "trend": "-6%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 78,
-      "trend": "+6%",
+      "score": 74,
+      "trend": "+2%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "sector": "AI Models & Agents",
       "stance": "watch",
       "impact": "High",
-      "title": "Crusader Kings 3 Fans in Open Revolt as Studio Embraces AI",
-      "summary": "Crusader Kings 3 developer Paradox Interactive is getting slammed by players for openly embracing generative AI.",
-      "source": "Polygon",
-      "url": "https://www.polygon.com/crusader-kings-3-ai-use-dlc-fan-outcry/",
+      "title": "Sam Altman Proposes a New Federal Agency, Says AI Safety ‘Requires the Attention of the Federal Government’",
+      "summary": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Chip Stocks Fall After House Passes Bill Tightening AI Export Controls",
-      "summary": "ASML warned U.S. legislation could limit its ability to service chipmaking tools in China, worsen chip shortages and spur Chinese alternatives.",
+      "title": "U.S., China Extend Trade Truce by Six Months as Trump Weighs AI Chip Export Bill",
+      "summary": "The U.S. and China agreed to extend their trade truce through July 10, as President Donald Trump weighs legislation tightening AI chip export controls.",
       "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/22/asml-us-export-chip-rules-match-act-china.html",
+      "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-22",
-      "sector": "AI Models & Agents",
+      "date": "2026-12-23",
+      "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Friend’s AI Pendant Now Does Errands — for a Whopping $999 a Month",
-      "summary": "The AI companion is adding web browsing and shopping capabilities, as the startup shifts to a premium subscription model.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/22/friends-ai-pendant-now-does-errands-for-a-whopping-999-a-month/",
+      "title": "Altimeter’s Gerstner Got Back into Buying Nvidia and CoreWeave After Stocks Got ‘Too Cheap to Ignore’",
+      "summary": "After pulling down his firm's exposure to the AI buildout in May, Brad Gerstner said the steep selloff in Nvidia and CoreWeave made the stocks cheap.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-23",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "Medium",
+      "title": "For the Next WoW Raid, Team Liquid Raid Leader Describes How He's Using AI to Prepare for the Race to World First",
+      "summary": "Even though Blizzard has delayed World of Warcraft Midnight's final season, the best guilds in the world are actively preparing for the Race to World First. Ahead of the…",
+      "source": "IGN",
+      "url": "https://www.ign.com/articles/five-time-race-to-world-first-champion-details-how-hes-using-ai-for-wow-raiding",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-22",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "risk",
-      "impact": "Medium",
-      "title": "Chip Export Bills Could Reorder Trade and Risk Retaliation",
-      "summary": "Congressional approval of A.I. chip controls sent global semiconductor stocks sliding and drew criticism from China and some allies.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/22/business/economy/chip-export-trade-markets-retaliation.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-22",
+      "date": "2026-12-23",
       "sector": "Creator Economy & Monetization",
-      "stance": "risk",
+      "stance": "watch",
       "impact": "Medium",
-      "title": "Indian Nonprofit Asks Competition Regulator to Block Muse on WhatsApp Unless Rival AI Assistants Are Allowed",
-      "summary": "Meta’s Muse faces an antitrust challenge in India just days after its debut.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/22/indian-nonprofit-asks-competition-regulator-to-block-muse-on-whatsapp-unless-rival-ai-assistants-are-allowed/",
+      "title": "Peanuts Creator Charles Schulz Wanted a Classical Score for a Charlie Brown Christmas. the Producer Talked Him into Jazz",
+      "summary": "A Charlie Brown Christmas' score is the best-selling jazz album ever, but Lee Mendelson's sons reveal it almost had no jazz at all. Here's how it got made.",
+      "source": "IGN",
+      "url": "https://www.ign.com/articles/a-charlie-brown-christmas-jazz-soundtrack-origin-story",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-22",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
+      "date": "2026-12-23",
+      "sector": "Copyright & AI Regulation",
+      "stance": "risk",
       "impact": "Medium",
-      "title": "US Hospitals Are Pushing AI. Nurses Say It Makes Everything Worse",
-      "summary": "Software that promised to streamline has delivered confusion, pressure and privacy concerns When a hospital in Fort Walton, Florida, introduced a new AI tool to set…",
+      "title": "China Reportedly Considering Rare Earth Export Ban After US Curbs on AI Chips",
+      "summary": "Beijing has shown it is willing to weaponise its dominance of critical minerals in face of Washington’s ⁠tech restrictions China is reportedly considering new rare earth…",
       "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/22/hospitals-ai-nurses-concerns",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
+      "url": "https://www.theguardian.com/world/2026/dec/23/china-rare-earth-exports-us-curbs-ai-chips",
+      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
     }
   ]
 }
