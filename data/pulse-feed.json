@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-23T22:20:54Z",
+  "updated_utc": "2026-12-24T22:22:32Z",
   "overall_sentiment": {
     "score": 66,
     "label": "Constructive · High Disruption",
@@ -8,14 +8,14 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 78,
-      "trend": "+2%",
+      "score": 76,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
       "name": "Creator Economy & Monetization",
-      "score": 56,
-      "trend": "+2%",
+      "score": 50,
+      "trend": "-6%",
       "stance": "watch"
     },
     {
@@ -26,83 +26,83 @@
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 38,
-      "trend": "-6%",
+      "score": 44,
+      "trend": "+2%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 74,
-      "trend": "+2%",
+      "score": 78,
+      "trend": "+6%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "sector": "AI Models & Agents",
-      "stance": "watch",
+      "stance": "risk",
       "impact": "High",
-      "title": "Sam Altman Proposes a New Federal Agency, Says AI Safety ‘Requires the Attention of the Federal Government’",
-      "summary": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+      "title": "Trump Says He Will Approve Crackdown on Chinese Access to Advanced AI Chips",
+      "summary": "President said he will not veto Congress-approved bill and decision on military action in Cuba will come in few weeks Donald Trump said on Thursday that he would approve…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/us-news/2026/dec/24/trump-china-chip-crackdown-cuba-military",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-23",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "U.S., China Extend Trade Truce by Six Months as Trump Weighs AI Chip Export Bill",
-      "summary": "The U.S. and China agreed to extend their trade truce through July 10, as President Donald Trump weighs legislation tightening AI chip export controls.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/23/trump-china-trade-truce-extension-bessent-greer.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-23",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "High",
-      "title": "Altimeter’s Gerstner Got Back into Buying Nvidia and CoreWeave After Stocks Got ‘Too Cheap to Ignore’",
-      "summary": "After pulling down his firm's exposure to the AI buildout in May, Brad Gerstner said the steep selloff in Nvidia and CoreWeave made the stocks cheap.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/23/nvidia-and-coreweave-too-cheap-to-ignore-says-altimeters-gerstner.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
       "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "Medium",
-      "title": "For the Next WoW Raid, Team Liquid Raid Leader Describes How He's Using AI to Prepare for the Race to World First",
-      "summary": "Even though Blizzard has delayed World of Warcraft Midnight's final season, the best guilds in the world are actively preparing for the Race to World First. Ahead of the…",
-      "source": "IGN",
-      "url": "https://www.ign.com/articles/five-time-race-to-world-first-champion-details-how-hes-using-ai-for-wow-raiding",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "OpenAI Reveals What Caused Its A.I. Agents to Hold a Virtual Wedding",
+      "summary": "An employee gave A.I. agents unauthorized access to the internet and deliberately disabled alerts that would have been sent to other employees.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/24/business/openai-agents-wedding-cause.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-23",
+      "date": "2026-12-24",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "Singapore Plans Charges Against Megaspeed",
+      "summary": "Singaporean authorities have been investigating the company at the center of the NVIDIA scandal since 2025.",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2356265/singapore-plans-charges-against-megaspeed/",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-24",
       "sector": "Creator Economy & Monetization",
-      "stance": "watch",
+      "stance": "risk",
       "impact": "Medium",
-      "title": "Peanuts Creator Charles Schulz Wanted a Classical Score for a Charlie Brown Christmas. the Producer Talked Him into Jazz",
-      "summary": "A Charlie Brown Christmas' score is the best-selling jazz album ever, but Lee Mendelson's sons reveal it almost had no jazz at all. Here's how it got made.",
-      "source": "IGN",
-      "url": "https://www.ign.com/articles/a-charlie-brown-christmas-jazz-soundtrack-origin-story",
+      "title": "Meta Employees Knew AI Answers Might ‘Drive Traffic Away from Publishers’",
+      "summary": "An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-23",
-      "sector": "Copyright & AI Regulation",
-      "stance": "risk",
+      "date": "2026-12-24",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
       "impact": "Medium",
-      "title": "China Reportedly Considering Rare Earth Export Ban After US Curbs on AI Chips",
-      "summary": "Beijing has shown it is willing to weaponise its dominance of critical minerals in face of Washington’s ⁠tech restrictions China is reportedly considering new rare earth…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/world/2026/dec/23/china-rare-earth-exports-us-curbs-ai-chips",
-      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
+      "title": "How Super Micro, Nvidia’s Oldest Ally, Became a Back Door for Chinese Chip Smuggling",
+      "summary": "Super Micro has become a liability for Nvidia, pulling it deeper into investigations of $2.5 billion in sales of servers and restricted chips to Chinese buyers.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/24/technology/nvidia-supermicro-chip-smuggling.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+    },
+    {
+      "date": "2026-12-23",
+      "sector": "Cybersecurity & Scam Defense",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Palo Alto Networks to Acquire Terra Security to Tackle AI Security Threats",
+      "summary": "Palo Alto Networks said the purchase will help organizations patch security flaws before AI attackers can exploit them.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     }
   ]
 }
