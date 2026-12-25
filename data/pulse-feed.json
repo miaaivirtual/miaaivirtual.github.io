@@ -1,27 +1,27 @@
 {
-  "updated_utc": "2026-12-24T22:22:32Z",
+  "updated_utc": "2026-12-25T22:27:33Z",
   "overall_sentiment": {
-    "score": 66,
+    "score": 67,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 76,
-      "trend": "-2%",
+      "score": 82,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
       "name": "Creator Economy & Monetization",
-      "score": 50,
-      "trend": "-6%",
+      "score": 56,
+      "trend": "+2%",
       "stance": "watch"
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 80,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
@@ -32,77 +32,44 @@
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 78,
-      "trend": "+6%",
+      "score": 74,
+      "trend": "+2%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "sector": "AI Models & Agents",
-      "stance": "risk",
+      "stance": "watch",
       "impact": "High",
-      "title": "Trump Says He Will Approve Crackdown on Chinese Access to Advanced AI Chips",
-      "summary": "President said he will not veto Congress-approved bill and decision on military action in Cuba will come in few weeks Donald Trump said on Thursday that he would approve…",
+      "title": "The Guardian View on Facing the Challenges of AI: Time for a New Politics of the Human",
+      "summary": "Over the holiday period, the Guardian leader column is looking ahead at the themes of 2027. Today we look at the way the tech revolution is sparking a response on the…",
       "source": "The Guardian",
-      "url": "https://www.theguardian.com/us-news/2026/dec/24/trump-china-chip-crackdown-cuba-military",
+      "url": "https://www.theguardian.com/commentisfree/2026/dec/25/the-guardian-view-on-facing-the-challenges-of-ai-time-for-a-new-politics-of-the-human",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "sector": "AI Models & Agents",
       "stance": "bullish",
       "impact": "High",
-      "title": "OpenAI Reveals What Caused Its A.I. Agents to Hold a Virtual Wedding",
-      "summary": "An employee gave A.I. agents unauthorized access to the internet and deliberately disabled alerts that would have been sent to other employees.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/24/business/openai-agents-wedding-cause.html",
+      "title": "OpenAI’s Rogue Model Must Do Better, Just Like Me",
+      "summary": "Wayward AI and school reports | Dirty drinking | Clint Eastwood | Health queries | Church donation | Nominative determinism I was delighted to hear the poetic creativity…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/25/openais-rogue-model-must-do-better-just-like-me",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-24",
+      "date": "2026-12-25",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
       "impact": "High",
-      "title": "Singapore Plans Charges Against Megaspeed",
-      "summary": "Singaporean authorities have been investigating the company at the center of the NVIDIA scandal since 2025.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2356265/singapore-plans-charges-against-megaspeed/",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-24",
-      "sector": "Creator Economy & Monetization",
-      "stance": "risk",
-      "impact": "Medium",
-      "title": "Meta Employees Knew AI Answers Might ‘Drive Traffic Away from Publishers’",
-      "summary": "An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the…",
+      "title": "Jensen Huang and the Dark Side of the Founder Myth",
+      "summary": "It was such a transparently bad idea to put Jensen Huang back in charge of Nvidia that I was amused that anyone would advocate for it, and surprised the board actually…",
       "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-24",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "How Super Micro, Nvidia’s Oldest Ally, Became a Back Door for Chinese Chip Smuggling",
-      "summary": "Super Micro has become a liability for Nvidia, pulling it deeper into investigations of $2.5 billion in sales of servers and restricted chips to Chinese buyers.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/24/technology/nvidia-supermicro-chip-smuggling.html",
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-23",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Palo Alto Networks to Acquire Terra Security to Tackle AI Security Threats",
-      "summary": "Palo Alto Networks said the purchase will help organizations patch security flaws before AI attackers can exploit them.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     }
   ]
 }
