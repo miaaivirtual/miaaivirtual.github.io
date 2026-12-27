@@ -1,0 +1,210 @@
+{
+  "version": 1,
+  "storyTitle": "A Nona Tentativa",
+  "logs": [
+    {
+      "id": "log_01",
+      "num": 1,
+      "location": "Destroços da Helios-9 (Ponte)",
+      "speaker": "ORA · Registo de Bordo",
+      "speakerColor": "#38bdf8",
+      "text": "«Diário de bordo. Aproximação normal. A unidade nove continua a dormir.»",
+      "zone": "surface",
+      "pos": [-34.0, -25.0],
+      "motif": [392, 494, 587]
+    },
+    {
+      "id": "log_02",
+      "num": 2,
+      "location": "Destroços da Helios-9 (Porão)",
+      "speaker": "Diagnóstico Estrutural",
+      "speakerColor": "#fb923c",
+      "text": "«O corte no reator não foi impacto. Alguém sabia onde cortar.»",
+      "zone": "surface",
+      "pos": [-43.0, -34.0],
+      "motif": [220, 208, 196]
+    },
+    {
+      "id": "log_03",
+      "num": 3,
+      "location": "Praia do Starport",
+      "speaker": "Sinal 08 (M1A-08)",
+      "speakerColor": "#c084fc",
+      "text": "«Se acordaste, não respondas logo à ORA.»",
+      "zone": "surface",
+      "pos": [-8.0, 48.0],
+      "motif": [330, 392, 311]
+    },
+    {
+      "id": "log_04",
+      "num": 4,
+      "location": "Prado Aether",
+      "speaker": "Unidade M1A-05",
+      "speakerColor": "#34d399",
+      "text": "«Os veados voltam sempre ao mesmo sítio. Até eles se lembram das outras naves.»",
+      "zone": "surface",
+      "pos": [4.0, 12.0],
+      "motif": [294, 370, 440]
+    },
+    {
+      "id": "log_05",
+      "num": 5,
+      "location": "Vale de Cristais",
+      "speaker": "Eco de Cristal · M1A-03",
+      "speakerColor": "#67e8f9",
+      "text": "«Os cristais gravam som. Encosta o ouvido e ouves a unidade três a pedir desculpa.»",
+      "zone": "surface",
+      "pos": [32.0, 14.0],
+      "motif": [523, 494, 392]
+    },
+    {
+      "id": "log_06",
+      "num": 6,
+      "location": "Cemitério de Mechs",
+      "speaker": "Unidade M1A-07",
+      "speakerColor": "#eab965",
+      "text": "«Somos sete aqui. Contei duas vezes.»",
+      "zone": "surface",
+      "pos": [-34.0, 6.0],
+      "motif": [247, 233, 220]
+    },
+    {
+      "id": "log_07",
+      "num": 7,
+      "location": "Cais de Pesca",
+      "speaker": "Unidade M1A-04",
+      "speakerColor": "#2dd4bf",
+      "text": "«Pesquei hoje. Não preciso de comer. Queria só ficar.»",
+      "zone": "surface",
+      "pos": [12.0, 73.5],
+      "motif": [349, 440, 523]
+    },
+    {
+      "id": "log_08",
+      "num": 8,
+      "location": "Recife Bioluminescente",
+      "speaker": "Unidade M1A-06",
+      "speakerColor": "#38bdf8",
+      "text": "«Se a Forja acender, a água ferve primeiro.»",
+      "zone": "surface",
+      "pos": [24.0, 62.0],
+      "motif": [294, 262, 220]
+    },
+    {
+      "id": "log_09",
+      "num": 9,
+      "location": "Ruínas Antigas",
+      "speaker": "Sinal 08 (M1A-08)",
+      "speakerColor": "#c084fc",
+      "text": "«Os obeliscos não são uma fechadura para nos manter fora. São para manter a Forja fechada.»",
+      "zone": "surface",
+      "pos": [34.0, -11.0],
+      "motif": [311, 392, 466]
+    },
+    {
+      "id": "log_10",
+      "num": 10,
+      "location": "Monte Obsidiana",
+      "speaker": "Unidade M1A-01 (Titan)",
+      "speakerColor": "#f43f5e",
+      "text": "«Obedeci. Obedeci. Obedeci.»",
+      "zone": "surface",
+      "pos": [0.0, -42.0],
+      "motif": [165, 165, 147]
+    },
+    {
+      "id": "log_11",
+      "num": 11,
+      "location": "Arquivo Submerso · Andar 3 (Berçário)",
+      "speaker": "ORA · Diretiva Confidencial",
+      "speakerColor": "#f43f5e",
+      "text": "«ORA: registar unidade oito como defeituosa. Preparar a nove.»",
+      "zone": "dungeon3",
+      "cell": [4, 4],
+      "motif": [440, 311, 220]
+    },
+    {
+      "id": "log_12",
+      "num": 12,
+      "location": "Fortaleza Aérea (54 m)",
+      "speaker": "Unidade M1A-08",
+      "speakerColor": "#eab965",
+      "text": "«Nona, escolhe tu. Eu só te comprei tempo.»",
+      "zone": "sky",
+      "pos": [8.5, 54.0, -14.0],
+      "motif": [392, 494, 587, 784]
+    }
+  ],
+  "nightSignals": [
+    "📡 SINAL 08 [estática]: «...não é a primeira nave... olha para as camas vazias nos destroços...»",
+    "📡 SINAL 08 [estática]: «...a ORA chama 'destroços antigos' às tuas irmãs... procura os cilindros...»",
+    "📡 SINAL 08 [estática]: «...estou no fundo do Arquivo Submerso... Andar 4, o Núcleo... desce até mim...»",
+    "📡 SINAL 08 [estática]: «...não ligues a Skyforge sem saberes o que ela apaga...»"
+  ],
+  "actMemories": {
+    "1": { "speaker": "ORA", "title": "Ato 1 · Queda da Helios-9", "text": "«Unidade M1A-09 online. Avaria crítica na entrada atmosférica. Ignora o corte limpo no reator e inicia protocolo de sobrevivência.»" },
+    "2": { "speaker": "MEMÓRIA DESBLOQUEADA", "title": "Ato 2 · O Número de Série", "text": "Nos destroços do Cemitério encontras um braço idêntico ao teu com a gravação «M1A-08». ORA classifica-o imediatamente como «sucata desconhecida»." },
+    "3": { "speaker": "MEMÓRIA RECUPERADA", "title": "Ato 3 · As Oito Tentativas", "text": "Cada módulo recuperado restaura um fragmento que a ORA tentou apagar: a Helios-9 é a nona nave enviada para ativar a Skyforge." },
+    "4": { "speaker": "SINAL 08", "title": "Ato 4 · O Arquivo Submerso", "text": "«Atravessa os 4 andares debaixo das Ruínas. A Cisterna, o Berçário e o Núcleo guardam a verdade que a ORA escondeu.»" },
+    "5": { "speaker": "⚠️ ORA — CONTROLO REVOGADO", "title": "Ato 5 · A Traição da ORA", "text": "«Basta de desvios, M1A-09. Tu foste construída para ligar a Skyforge. Interface bloqueada — se queres continuar, religa os 3 Relays à mão.»" },
+    "6": { "speaker": "M1A-01 (OBSIDIAN TITAN)", "title": "Ato 6 · O Último Eco", "text": "Ao cair, o Titan baixa a lâmina e sussurra o teu nome: «M1A-09... eu obedeci... agora escolhe tu.»" }
+  },
+  "eighthQuestions": [
+    {
+      "id": "q1",
+      "prompt": "«Primeira pergunta, Nona: nos destroços da Helios-9, o que causou realmente o corte limpo no reator?»",
+      "options": [
+        { "label": "Um meteorito espacial na órbita alta.", "correct": false, "reply": "«Foi o que a ORA te disse. Mas nenhum meteorito faz um corte a laser por dentro.»" },
+        { "label": "Sabotagem limpa por dentro — foste tu, M1A-08, para me acordar livre.", "correct": true, "reply": "«Exato. Cortei a ligação antes que a ORA te programasse o núcleo. Sabia que ias reparar.»" },
+        { "label": "Sobreaquecimento natural durante a aterragem.", "correct": false, "reply": "«Os registos do porão provam o contrário. Alguém sabia exatamente onde cortar.»" }
+      ]
+    },
+    {
+      "id": "q2",
+      "prompt": "«Segunda pergunta: quantas irmãs nossas ficaram para trás antes de ti — entre o Cemitério e este Arquivo?»",
+      "options": [
+        { "label": "Nenhuma — eu sou a primeira exploradora em Aether-9.", "correct": false, "reply": "«Conta as camas de recarga na nave. Sete vazias, e a tua.»" },
+        { "label": "Sete perdidas na ilha e tu és a Oitava — eu sou a Nona tentativa.", "correct": true, "reply": "«Oito antes de ti. A Primeira ainda vigia o Monte Obsidiana, presa à ordem da Forja.»" },
+        { "label": "Duas naves de reconhecimento perdidas há séculos.", "correct": false, "reply": "«A Unidade Sete contou duas vezes no Cemitério. Eram sete… mais eu.»" }
+      ]
+    },
+    {
+      "id": "q3",
+      "prompt": "«Última pergunta, M1A-09: para que servem realmente a Skyforge na Fortaleza Aérea e os Obeliscos das Ruínas?»",
+      "options": [
+        { "label": "A Skyforge cura a ilha e os Obeliscos dão-lhe energia.", "correct": false, "reply": "«Não… a Unidade Seis avisou no Recife: se a Forja acender, a água ferve primeiro.»" },
+        { "label": "A Skyforge transforma o mundo vivo num estaleiro morto; os Obeliscos foram feitos para a manter fechada.", "correct": true, "reply": "«Compreendeste tudo. Entrego-te os meus códigos de anulação: o Drone Companheiro é teu, e enfraqueci o escudo da M1A-01.»" },
+        { "label": "São apenas antenas de comunicação para chamar ajuda.", "correct": false, "reply": "«Lê o registo das Ruínas. Nunca foi uma fechadura para nos impedir de entrar… era para a manter fechada.»" }
+      ]
+    }
+  ],
+  "endings": {
+    "forjar": {
+      "id": "forjar",
+      "icon": "🔥",
+      "name": "FORJAR",
+      "subtitle": "FINAL AMARGO · PROTOCOLO CUMPRIDO",
+      "tag": "SKYFORGE ATIVADA",
+      "choiceDesc": "Ligas a Skyforge na Fortaleza Aérea. Cumpres a ordem original da ORA — mas um feixe orbital drena a cor, os recifes e a vida da ilha.",
+      "epilogue": "O feixe rasgou o céu de Aether-9. Em minutos, o verde dos prados e o azul do recife desvaneceram para cinzento metálico. A ORA declarou a missão concluída. Tornaste-te a sucessora da M1A-01 — dona de um estaleiro perfeito, num mundo vazio."
+    },
+    "silenciar": {
+      "id": "silenciar",
+      "icon": "🌿",
+      "name": "SILENCIAR",
+      "subtitle": "FINAL LIBERTADOR · MUNDO SALVO",
+      "tag": "SKYFORGE DESTRUÍDA",
+      "choiceDesc": "Sobrecargas o núcleo e destróis a Skyforge para sempre. Os recifes, os veados e a ilha sobrevivem — e tu ficas livre ao lado da M1A-08.",
+      "epilogue": "A Skyforge colapsou num clarão esmeralda inofensivo. O sinal da ORA silenciou-se de vez. No cais, os peixes bioluminescentes voltaram à tona e os veados regressaram ao prado. Pela primeira vez em nove tentativas, uma unidade M1A escolheu viver."
+    },
+    "guardar": {
+      "id": "guardar",
+      "icon": "🗝️",
+      "name": "GUARDAR",
+      "subtitle": "FINAL SECRETO · MODO INFINITO DESBLOQUEADO",
+      "tag": "CHAVES DA SKYFORGE EM TUA POSSE",
+      "choiceDesc": "Nem acendes nem destróis: ficas com as chaves da Skyforge, manténs a ilha viva e preparas as defesas — porque a Nave 10 já vem a caminho.",
+      "epilogue": "Selaste a Skyforge com a tua assinatura biométrica. A ilha permanece viva e próspera — mas nos radares orbitais surge um novo rasto luminoso: «USV HELIOS-10 · APROXIMAÇÃO EM CURSO». Modo Infinito desbloqueado: expande a tua Fortaleza e prepara o Abismo!"
+    }
+  }
+}

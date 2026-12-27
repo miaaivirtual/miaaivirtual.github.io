@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v11" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v12" />
   <script type="importmap">
     {
       "imports": {
@@ -104,6 +104,7 @@
         <span class="fps" id="hud-fps">60 FPS</span>
       </div>
       <div id="flight-hud">✈️ AETHER-WING FLIGHT · ALT <strong id="flight-alt">0m</strong> · SPD <strong id="flight-spd">0</strong> · RINGS <strong id="flight-rings">0/6</strong> · [L-CLICK] CANNONS · [F] LAND</div>
+      <div id="lore-comm-bar" aria-live="polite"><span id="lore-comm-speaker">SINAL 08</span><span id="lore-comm-text"></span></div>
       <div id="boss-bar-wrap">
         <div class="boss-title">
           <span id="boss-name">OBSIDIAN TITAN WARDEN · PHASE I</span>
@@ -116,6 +117,7 @@
     <div class="hud-right-col">
       <div class="hud-top-btns">
         <button type="button" class="hud-btn gold" id="btn-signals" title="Quadro de Sinais, Missões & Insígnias [J]">📡 SINAIS [J]</button>
+        <button type="button" class="hud-btn" id="btn-journal" title="Diário de Bordo · 12 Registos & A Nona Tentativa [L]">📖 DIÁRIO [L]</button>
         <button type="button" class="hud-btn" id="btn-cam" title="Toggle 3rd-Person / 1st-Person Camera [V]">3RD [V]</button>
         <button type="button" class="hud-btn" id="btn-trailer" title="Toggle Cinematic Trailer Orbit [C]">TRAILER [C]</button>
         <button type="button" class="hud-btn" id="btn-audio" title="Toggle Studio Audio [M]">AUDIO [M]</button>
@@ -212,6 +214,7 @@
         <span><kbd>SPACE</kbd> Jetpack</span>
         <span><kbd>4</kbd> Build (<kbd>T</kbd> Peça · <kbd>R</kbd> Rodar · <kbd>G</kbd> Mat · <kbd>X</kbd> Desmontar)</span>
         <span><kbd>E</kbd> Interact</span>
+        <span><kbd>L</kbd> Diário</span>
         <span><kbd>B</kbd> Marca Chão</span>
         <span><kbd>F</kbd> Ship</span>
       </div>
@@ -271,6 +274,56 @@
       </div>
       <div class="sb-pane" id="sb-pane-badges">
         <div class="badge-grid" id="sb-badges-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 PHASE 4: DIÁRIO DE BORDO — 12 REGISTOS & A NONA TENTATIVA [L] -->
+  <div id="journal-modal" class="hidden" role="dialog" aria-label="Diário de Bordo Aether-9">
+    <div class="sb-shell journal-shell">
+      <div class="sb-header">
+        <div>
+          <span class="sb-tag">ARQUIVO DE MEMÓRIA · A NONA TENTATIVA</span>
+          <h2>📖 Diário de Bordo &amp; Registos (<span id="jr-count">0/12</span>)</h2>
+        </div>
+        <div class="sb-stats-pill">
+          <span id="jr-ora-status">ORA: Ativa</span>
+          <span>·</span>
+          <span id="jr-m08-status">M1A-08: Desconhecida</span>
+          <button type="button" class="hud-btn" id="btn-close-journal">✕ FECHAR [ESC]</button>
+        </div>
+      </div>
+      <div class="jr-story-strip" id="jr-story-strip"></div>
+      <div class="jr-grid" id="jr-logs-grid"></div>
+    </div>
+  </div>
+
+  <!-- V5 PHASE 4: ENCONTRO COM A OITAVA (UNIDADE M1A-08 · 3 PERGUNTAS!) -->
+  <div id="eighth-modal" class="hidden" role="dialog" aria-label="Diálogo com Unidade M1A-08">
+    <div class="eighth-card">
+      <div class="eighth-tag">💜 UNIDADE M1A-08 · SANTUÁRIO DO NÚCLEO (ANDAR 4)</div>
+      <h2 id="eighth-title">A Oitava Tentativa</h2>
+      <p class="eighth-prompt" id="eighth-prompt"></p>
+      <div class="eighth-opts" id="eighth-opts"></div>
+      <div class="eighth-reply hidden" id="eighth-reply"></div>
+      <div class="eighth-actions">
+        <button type="button" class="play-cta hidden" id="btn-eighth-next"><span>▶ CONTINUAR</span><small id="eighth-step-lbl">Próxima Pergunta</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- V5 PHASE 4: A ESCOLHA FINAL DA NONA (3 FINAIS: FORJAR / SILENCIAR / GUARDAR!) -->
+  <div id="ending-choice-modal" class="hidden" role="dialog" aria-label="Escolha Final da Skyforge">
+    <div class="ending-shell">
+      <div class="vic-tag">⚡ OBSIDIAN TITAN (M1A-01) DERROTADO · «M1A-09… ESCOLHE TU.»</div>
+      <h2>O Destino da Skyforge</h2>
+      <p class="ending-lead" id="ending-lead">A verdade sobre as nove naves está diante de ti. Decide o futuro de Aether-9:</p>
+      <div class="ending-grid" id="ending-grid"></div>
+      <div class="ending-epilogue hidden" id="ending-epilogue">
+        <div class="vic-tag" id="end-ep-tag"></div>
+        <h3 id="end-ep-title"></h3>
+        <p id="end-ep-text"></p>
+        <button type="button" class="play-cta" id="btn-end-continue"><span>🚀 CONTINUAR EM AETHER-9</span><small id="end-ep-sub">Regressar à Ilha</small></button>
       </div>
     </div>
   </div>
@@ -357,6 +410,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v11"></script>
+  <script type="module" src="/play/main.js?v=20261227v12"></script>
 </body>
 </html>

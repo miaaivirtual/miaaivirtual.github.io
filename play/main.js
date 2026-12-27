@@ -27,6 +27,7 @@ import { SnapBuildingSystem } from './building.js';
 import { stepHeroPhysics, querySolidSurfaceY } from './physics.js';
 import { QuestBoardSystem } from './quests.js';
 import { DungeonArchiveSystem } from './dungeon.js';
+import { LoreStorySystem } from './lore.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -92,7 +93,7 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
 let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false;
@@ -177,7 +178,51 @@ const ui = {
   tcDesc: document.getElementById('tc-desc'),
   tcConds: document.getElementById('tc-conds'),
   tcProg: document.getElementById('tc-prog'),
+  btnJournal: document.getElementById('btn-journal'),
+  btnCloseJournal: document.getElementById('btn-close-journal'),
+  journalModal: document.getElementById('journal-modal'),
+  jrCount: document.getElementById('jr-count'),
+  jrOraStatus: document.getElementById('jr-ora-status'),
+  jrM08Status: document.getElementById('jr-m08-status'),
+  jrStoryStrip: document.getElementById('jr-story-strip'),
+  jrLogsGrid: document.getElementById('jr-logs-grid'),
+  loreCommBar: document.getElementById('lore-comm-bar'),
+  loreCommSpeaker: document.getElementById('lore-comm-speaker'),
+  loreCommText: document.getElementById('lore-comm-text'),
+  eighthModal: document.getElementById('eighth-modal'),
+  eighthTitle: document.getElementById('eighth-title'),
+  eighthPrompt: document.getElementById('eighth-prompt'),
+  eighthOpts: document.getElementById('eighth-opts'),
+  eighthReply: document.getElementById('eighth-reply'),
+  btnEighthNext: document.getElementById('btn-eighth-next'),
+  eighthStepLbl: document.getElementById('eighth-step-lbl'),
+  endingModal: document.getElementById('ending-choice-modal'),
+  endingLead: document.getElementById('ending-lead'),
+  endingGrid: document.getElementById('ending-grid'),
+  endingEpilogue: document.getElementById('ending-epilogue'),
+  endEpTag: document.getElementById('end-ep-tag'),
+  endEpTitle: document.getElementById('end-ep-title'),
+  endEpText: document.getElementById('end-ep-text'),
+  endEpSub: document.getElementById('end-ep-sub'),
+  btnEndCont: document.getElementById('btn-end-continue'),
 };
+
+let commTimer = null;
+function showLoreComm(kind, speaker, text, durationMs = 7200) {
+  if (!ui.loreCommBar) return;
+  ui.loreCommSpeaker.textContent = speaker;
+  ui.loreCommText.textContent = text;
+  ui.loreCommBar.classList.add('show');
+  const isGlitch = kind === 'ora_glitch';
+  ui.loreCommBar.classList.toggle('ora-glitch', isGlitch);
+  if (isGlitch) {
+    document.body.classList.add('ora-hud-glitch');
+    state.shake = Math.max(state.shake, 0.35);
+    setTimeout(() => document.body.classList.remove('ora-hud-glitch'), 1500);
+  }
+  if (commTimer) clearTimeout(commTimer);
+  commTimer = setTimeout(() => ui.loreCommBar.classList.remove('show'), durationMs);
+}
 
 let bannerTimer = null;
 function showCinematicBanner(sub, title, reward) {
@@ -381,6 +426,7 @@ function serializeSave() {
     puzzleSteps: puzzles.map((p) => p.step),
     snapPieces: snapBuild ? snapBuild.serialize() : [],
     quests: questBoard ? questBoard.serialize() : null,
+    lore: loreSystem ? loreSystem.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -431,6 +477,10 @@ function hydrateSave(data) {
   if (questBoard) {
     questBoard.hydrate(data.quests || null, state.level, getUnlockedReqs());
     applyQuestUnlocks();
+  }
+  if (loreSystem && data.lore) {
+    loreSystem.hydrate(data.lore);
+    updateJournalButtonBadge();
   }
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
   checkVaultUnlock(true); updateRailUnlockUI(); updateShipDamageVisual();
@@ -674,6 +724,177 @@ function renderSignalBoardUI() {
   }
 }
 
+/* -------------------- V5 PHASE 4: DIÁRIO [L], M1A-08 (3 PERGUNTAS) & 3 FINAIS -------------------- */
+function updateJournalButtonBadge() {
+  if (!ui.btnJournal || !loreSystem?.spec) return;
+  const n = loreSystem.collected.size, tot = loreSystem.spec.logs.length;
+  ui.btnJournal.textContent = `📖 DIÁRIO (${n}/${tot}) [L]`;
+}
+
+function openJournal(show) {
+  if (!ui.journalModal || !loreSystem?.spec) return;
+  ui.journalModal.classList.toggle('hidden', !show);
+  if (show) {
+    state.paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    renderJournalUI();
+  } else if (state.started && ui.menu.classList.contains('hidden')) {
+    state.paused = false;
+    requestLockSafe();
+  }
+}
+
+function renderJournalUI() {
+  if (!loreSystem?.spec) return;
+  const logs = loreSystem.spec.logs;
+  const n = loreSystem.collected.size;
+  if (ui.jrCount) ui.jrCount.textContent = `${n}/${logs.length}`;
+  if (ui.jrOraStatus) ui.jrOraStatus.textContent = loreSystem.oraBetrayed ? 'ORA: ⚠️ TRAIÇÃO (Controlo Revogado)' : 'ORA: Ativa';
+  if (ui.jrM08Status) {
+    ui.jrM08Status.textContent = loreSystem.eighthMet
+      ? `M1A-08: 💜 Encontrada (${loreSystem.eighthScore}/3 · ${loreSystem.eighthAid.toUpperCase()})`
+      : 'M1A-08: Sinal 08 (Andar 4)';
+  }
+  if (ui.jrStoryStrip) {
+    const endDef = loreSystem.endingChosen ? loreSystem.spec.endings[loreSystem.endingChosen] : null;
+    const actMem = loreSystem.spec.actMemories[String(Math.min(6, state.storyChapter))];
+    ui.jrStoryStrip.innerHTML = endDef
+      ? `<strong>${endDef.icon} FINAL ESCOLHIDO — ${endDef.name} (${endDef.subtitle}):</strong> ${endDef.epilogue}`
+      : `<strong>${actMem?.title || 'A Nona Tentativa'}:</strong> ${actMem?.text || ''} ${loreSystem.infiniteMode ? ' · <em>⚠️ MODO INFINITO ATIVO (Helios-10 a aproximar-se)</em>' : ''}`;
+  }
+  if (ui.jrLogsGrid) {
+    ui.jrLogsGrid.innerHTML = '';
+    logs.forEach((lg) => {
+      const found = loreSystem.collected.has(lg.id);
+      const card = document.createElement('div');
+      card.className = 'jr-card ' + (found ? 'found' : 'locked');
+      card.innerHTML = found
+        ? `<div class="jr-head"><span>REGISTO #${lg.num} · ${lg.speaker}</span><button type="button" class="sb-btn sub" data-play="${lg.id}">▶ Ouvir</button></div>
+           <div class="jr-loc">📍 ${lg.location}</div>
+           <div class="jr-txt">${lg.text}</div>`
+        : `<div class="jr-head"><span>🔒 REGISTO #${lg.num}</span><span>POR DESCOBRIR</span></div>
+           <div class="jr-loc">📍 Pista: ${lg.location}</div>
+           <div class="jr-txt">Sinal encriptado — procura o cilindro luminoso neste local.</div>`;
+      card.querySelector('[data-play]')?.addEventListener('click', () => {
+        loreSystem.playMotif(lg.motif);
+        showLoreComm('log', lg.speaker, lg.text, 5000);
+      });
+      ui.jrLogsGrid.appendChild(card);
+    });
+  }
+}
+
+let eighthState = { idx: 0, score: 0, answered: false };
+function openEighthDialogue() {
+  if (!ui.eighthModal || !loreSystem?.spec) return;
+  eighthState = { idx: 0, score: 0, answered: false };
+  state.paused = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  ui.eighthModal.classList.remove('hidden');
+  renderEighthStep();
+}
+
+function renderEighthStep() {
+  const qs = loreSystem.spec.eighthQuestions;
+  const q = qs[eighthState.idx];
+  if (!q) {
+    const res = loreSystem.completeEighthDialogue(eighthState.score);
+    dungeonArchive?.markEighthMet();
+    if (res.unlockDrone && questBoard) {
+      questBoard.unlocks.companion_drone = true;
+      applyQuestUnlocks();
+    }
+    if (questBoard) questBoard.onEvent('find_eighth');
+    // Weakens Obsidian Titan by 25% if player answered 3/3!
+    const titan = enemies.find((e) => e.type === 'titan');
+    if (res.titanWeakened && titan) {
+      titan.hp = Math.min(titan.hp, Math.round(titan.maxHp * 0.75));
+    }
+    loreSystem.triggerOraBetrayal();
+    grantXP(160);
+    audio.questDone();
+    ui.eighthModal.classList.add('hidden');
+    state.paused = false;
+    requestLockSafe();
+    const aidTxt = res.score >= 3
+      ? 'ALIANÇA TOTAL (3/3): Drone Companheiro + Escudo do Titan reduzido em 25%!'
+      : (res.score >= 1 ? `APOIO TÁTICO (${res.score}/3): Drone Companheiro desbloqueado!` : 'AVISO SOLITÁRIO (0/3): A verdade foi revelada · +160 XP!');
+    showCinematicBanner('UNIDADE M1A-08 ENCONTRADA!', 'A VERDADE SOBRE A NONA TENTATIVA', aidTxt);
+    updateJournalButtonBadge();
+    triggerSave(true);
+    return;
+  }
+  eighthState.answered = false;
+  ui.eighthTitle.textContent = `A Oitava · Pergunta ${eighthState.idx + 1} de ${qs.length}`;
+  ui.eighthPrompt.textContent = q.prompt;
+  ui.eighthReply.classList.add('hidden');
+  ui.btnEighthNext.classList.add('hidden');
+  ui.eighthOpts.innerHTML = '';
+  q.options.forEach((opt) => {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'eighth-opt'; btn.textContent = opt.label;
+    btn.addEventListener('click', () => {
+      if (eighthState.answered) return;
+      eighthState.answered = true;
+      if (opt.correct) { eighthState.score++; btn.classList.add('ok'); audio.questDone(); }
+      else { btn.classList.add('bad'); audio.blocked(); }
+      ui.eighthOpts.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+      ui.eighthReply.textContent = `M1A-08: ${opt.reply}`;
+      ui.eighthReply.classList.remove('hidden');
+      ui.eighthStepLbl.textContent = eighthState.idx + 1 >= qs.length ? 'Concluir Aliança' : 'Próxima Pergunta';
+      ui.btnEighthNext.classList.remove('hidden');
+    });
+    ui.eighthOpts.appendChild(btn);
+  });
+}
+
+function openEndingChoiceModal() {
+  if (!ui.endingModal || !loreSystem?.spec) return;
+  state.paused = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  ui.endingModal.classList.remove('hidden');
+  ui.endingGrid.classList.remove('hidden');
+  ui.endingEpilogue.classList.add('hidden');
+  const aidNote = loreSystem.eighthMet
+    ? `A Unidade M1A-08 (${loreSystem.eighthScore}/3 respostas) está na frequência contigo.`
+    : 'Descobre os 12 Registos e a M1A-08 no Andar 4 do Arquivo Submerso para conhecer toda a verdade.';
+  ui.endingLead.textContent = `O Obsidian Titan (M1A-01) caiu sussurrando o teu nome. ${aidNote} Escolhe o destino da Skyforge:`;
+  ui.endingGrid.innerHTML = '';
+  ['forjar', 'silenciar', 'guardar'].forEach((eid) => {
+    const ed = loreSystem.spec.endings[eid];
+    const card = document.createElement('button');
+    card.type = 'button'; card.className = 'ending-card'; card.dataset.ending = eid;
+    card.innerHTML = `
+      <div>
+        <div class="ec-sub">${ed.subtitle}</div>
+        <h3>${ed.icon} ${ed.name}</h3>
+      </div>
+      <p>${ed.choiceDesc}</p>
+      <div class="sb-reward">▶ ESCOLHER ${ed.name}</div>
+    `;
+    card.addEventListener('click', () => chooseEnding(eid));
+    ui.endingGrid.appendChild(card);
+  });
+}
+
+function chooseEnding(endingId) {
+  const ed = loreSystem?.applyEnding(endingId);
+  if (!ed) return null;
+  audio.questDone();
+  state.storyChapter = 7;
+  ui.endingGrid.classList.add('hidden');
+  ui.endingEpilogue.classList.remove('hidden');
+  ui.endEpTag.textContent = `${ed.icon} ${ed.tag} · ${ed.subtitle}`;
+  ui.endEpTitle.textContent = `FINAL: ${ed.name}`;
+  ui.endEpText.textContent = ed.epilogue;
+  ui.endEpSub.textContent = endingId === 'guardar' ? '⚠️ Modo Infinito · Helios-10 em Aproximação!' : 'Continuar Exploração & Construção';
+  if (endingId === 'guardar') {
+    showLoreComm('ora_glitch', '⚠️ ALERTA ORBITAL', 'USV HELIOS-10 DETETADA EM APROXIMAÇÃO — MODO INFINITO DESBLOQUEADO!', 9000);
+  }
+  triggerSave(true);
+  return ed;
+}
+
 function startTimedBuild(type, x, y, z, yaw) {
   const cfg = BUILD_COSTS[type];
   state.inv.wood -= (cfg.wood || 0); state.inv.stone -= (cfg.stone || 0);
@@ -828,10 +1049,11 @@ function spawnEnemy(type, x, z, customY = null, dungeonFloorId = 0) {
     barEl.innerHTML = `<div class="wl">${lblMap[type]}</div><div class="wt"><div class="wf" style="width:100%"></div></div>`;
     ui.worldHud.appendChild(barEl);
   }
-  const dgFloor = dungeonFloorId || (baseY < -60 ? (baseY < -140 ? 2 : 1) : 0);
+  const dgFloor = dungeonFloorId || (baseY < -60 ? Math.max(1, Math.min(4, Math.round((-baseY - 120) / 45) + 1)) : 0);
+  const titanHp = (type === 'titan' && loreSystem?.eighthAid === 'alliance') ? Math.round(hpMap.titan * 0.75) : hpMap[type];
   enemies.push({
     type, label: lblMap[type], mesh, barEl, anim: mesh.userData.anim,
-    pos: new THREE.Vector3(x, baseY, z), hp: hpMap[type], maxHp: hpMap[type], phase: 1,
+    pos: new THREE.Vector3(x, baseY, z), hp: titanHp, maxHp: hpMap[type], phase: 1,
     speed: spdMap[type], fireCd: 1.2 + Math.random() * 1.4, home: new THREE.Vector3(x, baseY, z),
     orbitA: Math.random() * Math.PI * 2, isDungeon: dgFloor > 0, dungeonFloorId: dgFloor,
   });
@@ -905,7 +1127,11 @@ function updateQuests() {
     const titan = enemies.find((e) => e.type === 'titan');
     pct = state.bossDefeated ? 100 : (titan ? ((titan.maxHp - titan.hp) / titan.maxHp) * 100 : 15);
     stat = state.bossDefeated ? 'EXOPLANET LIBERATED!' : (titan ? `Boss HP: ${Math.ceil(titan.hp)}/${titan.maxHp}` : 'Align North Relays [E]');
-    if (state.bossDefeated) { state.storyChapter = 7; grantXP(350); triggerVictorySequence(); }
+    if (state.bossDefeated) {
+      state.storyChapter = 7; grantXP(350);
+      if (loreSystem && !loreSystem.endingChosen) openEndingChoiceModal();
+      else triggerVictorySequence();
+    }
   } else {
     title = 'Skyforge Master · Free Sandbox';
     desc = 'Expand your Floating Sky-Fortress, hunt beasts, fish & explore freely!';
@@ -1008,6 +1234,7 @@ ui.btnNewGame.addEventListener('click', () => {
   world.dataCores.forEach((d) => { d.collected = false; d.mesh.visible = true; });
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
   if (dungeonArchive) dungeonArchive.exitArchive();
+  if (loreSystem) { loreSystem.hydrate({ collected: [], seenActs: [], nightSignalIdx: 0, oraBetrayed: false, eighthMet: false, eighthScore: 0, eighthAid: 'none', endingChosen: null, infiniteMode: false }); updateJournalButtonBadge(); }
   updateRailUnlockUI(); updateShipDamageVisual(); selectTool('rifle');
   ui.menu.classList.add('hidden');
   ui.storyIntro.classList.remove('hidden');
@@ -1031,6 +1258,7 @@ document.querySelectorAll('.slot').forEach((s) => s.addEventListener('click', ()
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
+    if (ui.journalModal && !ui.journalModal.classList.contains('hidden')) { openJournal(false); return; }
     if (ui.sbModal && !ui.sbModal.classList.contains('hidden')) { openSignalBoard(false); return; }
     if (!ui.storyIntro.classList.contains('hidden')) { ui.btnStoryGo.click(); return; }
     if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('rifle');
@@ -1039,6 +1267,10 @@ window.addEventListener('keydown', (e) => {
   }
   if (e.code === 'KeyJ' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
     openSignalBoard(ui.sbModal.classList.contains('hidden'));
+    return;
+  }
+  if (e.code === 'KeyL' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
+    openJournal(ui.journalModal.classList.contains('hidden'));
     return;
   }
   if (!state.started || state.paused || state.dead) return;
@@ -1220,13 +1452,26 @@ function snapCameraNow() {
   updateCrosshairRaycaster();
 }
 
-/* -------------------- INTERACT [E]: DUNGEON, PUZZLES, FISHING, COOKING, SHIP REPAIR, MODULES! -------------------- */
+/* -------------------- INTERACT [E]: LORE, DUNGEON, PUZZLES, FISHING, COOKING, SHIP REPAIR, MODULES! -------------------- */
 function handleInteract(shiftHeld = false) {
   const dg = world.dungeon;
 
-  // 1) Inside Giant 2-Floor Submerged Archive Labyrinth!
+  // 0) Collectible Glowing Lore Cylinders (Surface, Sky-Fortress & Dungeon Floor 3!)
+  if (loreSystem) {
+    const lRes = loreSystem.tryInteract(state.pos, state.inDungeon, dungeonArchive?.activeFloorId || 0);
+    if (lRes) {
+      if (lRes.isNew) grantXP(35);
+      updateJournalButtonBadge();
+      showLoreComm('log', `REGISTO #${lRes.log.num} · ${lRes.log.speaker}`, lRes.log.text, 7500);
+      showCinematicBanner(`REGISTO #${lRes.log.num} (${lRes.totalFound}/${lRes.totalLogs})`, lRes.log.location.toUpperCase(), `${lRes.log.text} · Abre o Diário [L]!`);
+      triggerSave(true);
+      return;
+    }
+  }
+
+  // 1) Inside Giant 4-Floor Submerged Archive Labyrinth!
   if (state.inDungeon && dungeonArchive) {
-    const res = dungeonArchive.handleInteract(state.pos);
+    const res = dungeonArchive.handleInteract(state.pos, !!questBoard?.hasUnlock('companion_drone'));
     if (!res) return;
     if (res.action === 'exit_to_surface') {
       state.inDungeon = false;
@@ -1242,7 +1487,15 @@ function handleInteract(shiftHeld = false) {
       snapCameraNow();
       audio.shipLaunch();
       const fDef = dungeonArchive.activeFloor.def;
-      showCinematicBanner('ELEVADOR DO ARQUIVO SUBMERSO', fDef.shortName, fDef.id === 2 ? 'CISTERNA INUNDADA · ATENÇÃO AO OXIGÉNIO E ENGUIAS! RESOLVE COMPORTAS (4) E CANTO DOS CRISTAIS!' : 'REGRESSASTE À ANTECÂMARA');
+      const floorDesc = {
+        1: 'REGRESSASTE À ANTECÂMARA',
+        2: 'CISTERNA INUNDADA · ATENÇÃO AO OXIGÉNIO E ENGUIAS! RESOLVE COMPORTAS (4) E CANTO DOS CRISTAIS!',
+        3: 'O BERÇÁRIO · CÁPSULAS M1A & STALKERS NAS SOMBRAS! RESOLVE PESOS (3 PLACAS) E SOMBRA (M1A)!',
+        4: 'O NÚCLEO · GRAVIDADE INSTÁVEL! INVERTE A SALA, APAGA A GRELHA 3×3 E ENCONTRA A M1A-08!',
+      };
+      showCinematicBanner('ELEVADOR DO ARQUIVO SUBMERSO', fDef.shortName, floorDesc[fDef.id] || fDef.name);
+    } else if (res.action === 'meet_eighth') {
+      openEighthDialogue();
     } else if (res.action === 'checkpoint') {
       triggerSave(false);
       audio.orbPickup();
@@ -1505,7 +1758,9 @@ function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
     if (e.type === 'titan') {
       state.bossDefeated = true; state.shake = 0.8;
       spawnLootCrate(e.pos, { alloy: 30, crystal: 25, rations: 3 }, 0xeab965);
+      showLoreComm('sinal08', 'M1A-01 (OBSIDIAN TITAN)', '«M1A-09… obedeci… obedeci… agora escolhe tu.»', 8000);
       triggerSave(true);
+      setTimeout(() => openEndingChoiceModal(), 900);
     } else if (e.type === 'beast') {
       spawnLootCrate(e.pos, { raw: 3, alloy: 5, crystal: 3 }, 0xa855f7);
       grantXP(45); toast('💥 CHITIN RAVAGER SLAIN! Grab glowing Purple Loot Crate (+3 Raw Meat + Alloy)!', 'gold');
@@ -1636,6 +1891,7 @@ function drawRadar() {
     plot(RUINS_POS.x, RUINS_POS.z, '#c084fc', 5);               // Ancient Ruins + Dungeon!
     plot(PIER_POS.x, PIER_POS.z, '#2dd4bf', 4.5);               // Coral Fishing Pier!
     world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 4.2); });
+    if (loreSystem) loreSystem.getUncollectedSurfacePositions().forEach((lp) => plot(lp.x, lp.z, '#c084fc', 3.0));
     lootCrates.forEach((lc) => plot(lc.pos.x, lc.pos.z, '#f472b6', 3.4));
     structures.forEach((s) => plot(s.pos.x, s.pos.z, '#34d399', 3.4));
     if (snapBuild) snapBuild.pieces.forEach((sp) => plot(sp.x, sp.z, '#34d399', 2.4));
@@ -2269,6 +2525,9 @@ function updateWorldEntities(dt, t) {
   } else {
     fauna.update(dt, t, state.pos);
   }
+  if (loreSystem) {
+    loreSystem.update(dt, t, isNightNow, state.day, state.inDungeon, state.pos);
+  }
 }
 
 function updateHUD() {
@@ -2295,10 +2554,13 @@ function updateHUD() {
 
   let prompt = '';
   const dg = world.dungeon;
-  if (state.inDungeon && dungeonArchive) {
-    prompt = dungeonArchive.getPrompt(state.pos);
-  } else if (!state.inShip) {
-    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTRAR NO ARQUIVO SUBMERSO (Labirinto Gigante · 2 Andares · 4 Puzzles!)';
+  if (loreSystem) {
+    prompt = loreSystem.getPrompt(state.pos, state.inDungeon, dungeonArchive?.activeFloorId || 0);
+  }
+  if (!prompt && state.inDungeon && dungeonArchive) {
+    prompt = dungeonArchive.getPrompt(state.pos, !!questBoard?.hasUnlock('companion_drone'));
+  } else if (!prompt && !state.inShip) {
+    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTRAR NO ARQUIVO SUBMERSO (Labirinto Gigante · 4 Andares · 8 Puzzles!)';
     else if (starship && shipPos.distanceTo(state.pos) < 10.0) {
       prompt = state.shipRepair < 3
         ? `🔧 [E] REPAIR STARSHIP (${state.shipRepair}/3 · Need 1 Module or 15M+8C)`
@@ -2366,10 +2628,19 @@ async function boot() {
   });
 
   world = buildExoplanetWorld(scene, assets);
-  dungeonArchive = new DungeonArchiveSystem(scene, world.textures);
+  dungeonArchive = new DungeonArchiveSystem(scene, world.textures, assets);
   await dungeonArchive.init();
   dungeonArchive.onAudioTone = (freq, dur) => audio.playTone(freq, dur);
   dungeonArchive.onSpawnPenaltyDrone = (x, z, oy) => spawnEnemy('drone', x + 1.5, z + 1.5, oy, dungeonArchive.activeFloorId);
+  loreSystem = new LoreStorySystem(scene, heightAt, dungeonArchive);
+  await loreSystem.init();
+  loreSystem.onTone = (freq, dur) => audio.playTone(freq, dur);
+  loreSystem.onTransmission = (kind, speaker, text) => showLoreComm(kind, speaker, text, 7800);
+  if (ui.btnJournal) ui.btnJournal.addEventListener('click', () => openJournal(true));
+  if (ui.btnCloseJournal) ui.btnCloseJournal.addEventListener('click', () => openJournal(false));
+  if (ui.btnEighthNext) ui.btnEighthNext.addEventListener('click', () => { eighthState.idx++; renderEighthStep(); });
+  if (ui.btnEndCont) ui.btnEndCont.addEventListener('click', () => { ui.endingModal.classList.add('hidden'); state.paused = false; requestLockSafe(); });
+  updateJournalButtonBadge();
   snapBuild = new SnapBuildingSystem(scene);
   await snapBuild.init();
   questBoard = new QuestBoardSystem();
@@ -2442,8 +2713,8 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, keys,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding,
     stepPhysicsSim(frames = 60, heldKeys = {}) {
       for (const [k, v] of Object.entries(heldKeys)) keys[k] = v;
       for (let i = 0; i < frames; i++) updatePlayer(1 / 60, clock.elapsedTime + i / 60);

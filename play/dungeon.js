@@ -109,9 +109,10 @@ function generateMazeFloor(floorDef, gridN, loopRatio) {
 }
 
 export class DungeonArchiveSystem {
-  constructor(scene, textures) {
+  constructor(scene, textures, assets = null) {
     this.scene = scene;
     this.textures = textures; // { tRock, nRock, tPadA, tPadN }
+    this.assets = assets;
     this.spec = null;
     this.activeFloorId = 1;
     this.floors = {};         // { 1: floorState, 2: floorState }
@@ -132,7 +133,7 @@ export class DungeonArchiveSystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/dungeon.json?v=5.3');
+    const res = await fetch('/play/data/dungeon.json?v=5.4');
     this.spec = await res.json();
     for (const fDef of this.spec.floors) {
       this.floors[fDef.id] = this.buildFloor(fDef);
@@ -430,9 +431,366 @@ export class DungeonArchiveSystem {
         const [ex, ez] = cPos(ed.cell[0], ed.cell[1]);
         this.spawnElectricEel(floorState, ex, ez);
       }
+      // Descent Lift to Floor 3 (O Berçário) right beside Floor 2 Vault (unlocks with Vault!)
+      floorState.liftPos = new THREE.Vector3(vx, originY, vz + 4.8);
+      const liftMat2 = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.45, side: THREE.DoubleSide, toneMapped: false });
+      floorState.liftGateMat = liftMat2;
+      const lr2 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.12, 10, 28), liftMat2);
+      lr2.rotation.x = Math.PI / 2; lr2.position.set(vx, originY + 0.14, vz + 4.8);
+      const lb2 = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, wh, 14, 1, true), liftMat2);
+      lb2.position.set(vx, originY + wh / 2, vz + 4.8);
+      group.add(lr2, lb2);
+    } else if (fDef.id === 3) {
+      this.buildFloor3Puzzles(floorState, cPos, wallMat, floorMat, goldMat);
+      // Descent Lift to Floor 4 (O Núcleo) at liftCell (4, 0)
+      const [lx, lz] = cPos(fDef.liftCell[0], fDef.liftCell[1]);
+      floorState.liftPos = new THREE.Vector3(lx, originY, lz);
+      const liftMat3 = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.48, side: THREE.DoubleSide, toneMapped: false });
+      floorState.liftGateMat = liftMat3;
+      const lr3 = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.14, 10, 32), liftMat3);
+      lr3.rotation.x = Math.PI / 2; lr3.position.set(lx, originY + 0.12, lz);
+      const lb3 = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, wh, 16, 1, true), liftMat3);
+      lb3.position.set(lx, originY + wh / 2, lz);
+      group.add(lr3, lb3);
+    } else if (fDef.id === 4) {
+      this.buildFloor4Puzzles(floorState, cPos, wallMat, floorMat, goldMat);
     }
 
     return floorState;
+  }
+
+  /* -------------------- FLOOR 3 PUZZLES (BERÇÁRIO): STASIS PODS, PESOS (3 PLATES) & SOMBRA (M1A) -------------------- */
+  buildFloor3Puzzles(f, cPos, wallMat, floorMat, goldMat) {
+    const pDef = f.def.puzzles;
+    const oy = f.originY;
+
+    // 8 M1A Stasis Pods lining the Berçário center hall (cells [4,4] & [4,3])
+    const [px, pz] = cPos(4, 3.5);
+    const podGlass = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x581c87, emissiveIntensity: 0.45, transparent: true, opacity: 0.34, roughness: 0.12 });
+    const podDark  = new THREE.MeshStandardMaterial({ color: 0x1e1b2e, metalness: 0.72, roughness: 0.38 });
+    for (let i = 0; i < 8; i++) {
+      const side = i < 4 ? -2.9 : 2.9;
+      const rowZ = ((i % 4) - 1.5) * 3.2;
+      const pg = new THREE.Group();
+      pg.position.set(px + side, oy, pz + rowZ);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.80, 0.42, 10), podDark);
+      base.position.y = 0.21;
+      const cap = base.clone(); cap.position.y = 3.25;
+      const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 2.75, 12, 1, true), podGlass);
+      tube.position.y = 1.73;
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 20), new THREE.MeshBasicMaterial({ color: i === 7 ? 0x38bdf8 : 0x6b21a8, toneMapped: false }));
+      ring.rotation.x = Math.PI / 2; ring.position.y = 0.45;
+      pg.add(base, cap, tube, ring);
+      f.group.add(pg);
+    }
+
+    // PUZZLE 5: PESOS (3 Pressure Plates + 2 Floor Crates + 1 Hidden Ceiling Crate reachable via Jetpack OR Companion Drone!)
+    const [wx, wz] = cPos(pDef.weights.centerCell[0], pDef.weights.centerCell[1]);
+    const wGroup = new THREE.Group();
+    wGroup.position.set(wx, oy, wz);
+    f.group.add(wGroup);
+
+    const plates = [];
+    const plateOffsets = [[-4.4, -0.5], [0.0, -0.5], [4.4, -0.5]];
+    plateOffsets.forEach(([lx, lz], idx) => {
+      const mat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.35, 0.22, 12), floorMat);
+      pad.position.set(lx, 0.11, lz);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.08, 8, 24), mat);
+      ring.rotation.x = Math.PI / 2; ring.position.set(lx, 0.26, lz);
+      wGroup.add(pad, ring);
+      plates.push({
+        idx, pos: new THREE.Vector3(wx + lx, oy, wz + lz),
+        mat, crateId: null, droneAnchored: false, bodyPressed: false,
+      });
+    });
+
+    // High Ceiling Alcove Ledge holding the hidden 3rd Crate (visible & reachable with Jetpack!)
+    const ledge = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.35, 2.4), floorMat);
+    ledge.position.set(0.0, 3.25, -4.6);
+    const ledgeTrim = new THREE.Mesh(new THREE.BoxGeometry(3.5, 0.09, 2.5), new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false }));
+    ledgeTrim.position.set(0.0, 3.44, -4.6);
+    wGroup.add(ledge, ledgeTrim);
+    f.colliders.push({
+      id: 'f3_ceiling_ledge', kind: 'obb', active: true,
+      cx: wx, cy: oy + 3.25, cz: wz - 4.6, hx: 1.7, hy: 0.2, hz: 1.2, yaw: 0, walkableTop: true,
+    });
+
+    const crateDefs = [
+      { id: 'c1', label: 'Caixote Magnético #1', lx: -4.4, ly: 0.55, lz: 4.2, hidden: false },
+      { id: 'c2', label: 'Caixote Magnético #2', lx:  4.4, ly: 0.55, lz: 4.2, hidden: false },
+      { id: 'c3', label: 'Caixote Escondido (Teto!)', lx: 0.0, ly: 3.98, lz: -4.6, hidden: true },
+    ];
+    const crates = [];
+    for (const cd of crateDefs) {
+      const cg = new THREE.Group();
+      cg.position.set(wx + cd.lx, oy + cd.ly, wz + cd.lz);
+      const box = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.05, 1.05), new THREE.MeshStandardMaterial({ color: cd.hidden ? 0x4c1d95 : 0x334155, metalness: 0.82, roughness: 0.26 }));
+      const edge = new THREE.Mesh(new THREE.BoxGeometry(1.12, 0.14, 1.12), new THREE.MeshBasicMaterial({ color: cd.hidden ? 0xeab965 : 0x38bdf8, toneMapped: false }));
+      cg.add(box, edge);
+      f.group.add(cg);
+      crates.push({ ...cd, mesh: cg, pos: cg.position, carried: false, plateIdx: -1 });
+    }
+
+    // Visual Door Indicator Bar for Weights room (lights up while all 3 plates are depressed!)
+    const doorLedMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
+    const doorLed = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.24, 0.24), doorLedMat);
+    doorLed.position.set(0, 4.4, -5.8);
+    wGroup.add(doorLed);
+
+    f.puzzles.weights = {
+      plates, crates, carryingId: null, doorLedMat, tempOpen: false, solved: false,
+      refresh() {
+        let permCount = 0;
+        let totalLit = 0;
+        for (const p of plates) {
+          const perm = p.crateId !== null || p.droneAnchored;
+          const active = perm || p.bodyPressed;
+          if (perm) permCount++;
+          if (active) totalLit++;
+          p.mat.color.setHex(perm ? 0x34d399 : (p.bodyPressed ? 0xeab965 : 0xf43f5e));
+        }
+        this.tempOpen = totalLit === 3;
+        if (permCount === 3 && !this.solved) {
+          this.solved = true;
+          doorLedMat.color.setHex(0x34d399);
+          return true;
+        }
+        doorLedMat.color.setHex(this.solved ? 0x34d399 : (this.tempOpen ? 0xeab965 : 0xf43f5e));
+        return false;
+      },
+    };
+    f.puzzles.weights.refresh();
+
+    // PUZZLE 6: SOMBRA (Rotate 3 Statues until Projected Shadows form the "M 1 A" Glyph!)
+    const [sx, sz] = cPos(pDef.shadow.centerCell[0], pDef.shadow.centerCell[1]);
+    const sGroup = new THREE.Group();
+    sGroup.position.set(sx, oy, sz);
+    f.group.add(sGroup);
+
+    // Volumetric spotlight cone from south emitter onto north projection wall
+    const emitter = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.72, 1.5, 10), goldMat);
+    emitter.position.set(0, 0.75, 5.2);
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(5.8, 10.6, 18, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xeab965, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+    );
+    cone.rotation.x = Math.PI / 2; cone.position.set(0, 2.35, -0.2);
+    const screenWall = new THREE.Mesh(new THREE.BoxGeometry(11.6, 4.2, 0.25), new THREE.MeshStandardMaterial({ color: 0x161224, roughness: 0.85 }));
+    screenWall.position.set(0, 2.3, -5.6);
+    sGroup.add(emitter, cone, screenWall);
+
+    // Helper: crisp 3D glyph mesh for M, 1, A (used on both statue sculpture & wall shadow projection!)
+    const buildGlyph = (ch, mat, scale = 1.0) => {
+      const g = new THREE.Group();
+      const b = (w, h, d, x, y, rz = 0) => {
+        const m = new THREE.Mesh(new THREE.BoxGeometry(w * scale, h * scale, d * scale), mat);
+        m.position.set(x * scale, y * scale, 0); m.rotation.z = rz; g.add(m);
+      };
+      if (ch === 'M') {
+        b(0.24, 1.6, 0.24, -0.62, 0); b(0.24, 1.6, 0.24, 0.62, 0);
+        b(0.22, 0.95, 0.22, -0.28, 0.28, 0.55); b(0.22, 0.95, 0.22, 0.28, 0.28, -0.55);
+      } else if (ch === '1') {
+        b(0.28, 1.65, 0.24, 0, 0); b(0.55, 0.22, 0.22, -0.20, 0.60, 0.52); b(0.95, 0.22, 0.22, 0, -0.72);
+      } else {
+        b(0.24, 1.68, 0.24, -0.36, 0, -0.26); b(0.24, 1.68, 0.24, 0.36, 0, 0.26); b(0.76, 0.22, 0.22, 0, -0.15);
+      }
+      return g;
+    };
+
+    const statueDefs = [
+      { idx: 0, glyph: 'M', lx: -4.0, startStep: 1, label: 'Estátua da Sombra I (M)' },
+      { idx: 1, glyph: '1', lx:  0.0, startStep: 2, label: 'Estátua da Sombra II (1)' },
+      { idx: 2, glyph: 'A', lx:  4.0, startStep: 3, label: 'Estátua da Sombra III (A)' },
+    ];
+    const statues = [];
+    for (const sd of statueDefs) {
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.85, 1.2, 8), floorMat);
+      ped.position.set(sd.lx, 0.6, -0.4);
+      const statMat = new THREE.MeshStandardMaterial({ color: 0xc084fc, metalness: 0.78, roughness: 0.22 });
+      const head = buildGlyph(sd.glyph, statMat, 0.85);
+      head.position.set(sd.lx, 2.25, -0.4);
+
+      const shadowMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.72, toneMapped: false });
+      const wallShadow = buildGlyph(sd.glyph, shadowMat, 1.18);
+      wallShadow.position.set(sd.lx * 0.82, 2.4, -5.36);
+
+      sGroup.add(ped, head, wallShadow);
+      f.colliders.push({ id: `f3_statue_${sd.idx}`, kind: 'cyl', cx: sx + sd.lx, cz: sz - 0.4, r: 0.85, yMin: oy, yMax: oy + 3.2 });
+      statues.push({
+        ...sd, step: sd.startStep, head, wallShadow, shadowMat,
+        pos: new THREE.Vector3(sx + sd.lx, oy, sz - 0.4),
+        aligned() { return (this.step % 4) === 0; },
+      });
+    }
+
+    f.puzzles.shadow = {
+      statues, solved: false,
+      refresh() {
+        let ok = 0;
+        for (const st of statues) {
+          st.head.rotation.y = (st.step % 4) * (Math.PI / 2);
+          const al = st.aligned();
+          if (al) ok++;
+          // Misaligned statue casts a flattened distorted shadow; aligned snaps razor-sharp M 1 A!
+          st.wallShadow.scale.set(al ? 1.0 : 0.36, 1.0, 1.0);
+          st.wallShadow.rotation.z = al ? 0 : (st.step % 4) * 0.28;
+          st.shadowMat.color.setHex(al ? 0x34d399 : 0xf43f5e);
+        }
+        if (ok === statues.length && !this.solved) {
+          this.solved = true;
+          return true;
+        }
+        return false;
+      },
+    };
+    f.puzzles.shadow.refresh();
+  }
+
+  /* -------------------- FLOOR 4 PUZZLES (NÚCLEO): GRAVIDADE + GRELHA 3x3 & A OITAVA (M1A-08!) -------------------- */
+  buildFloor4Puzzles(f, cPos, wallMat, floorMat, goldMat) {
+    const pDef = f.def.puzzles;
+    const oy = f.originY;
+
+    // PUZZLE 7: GRAVIDADE + GRELHA 3x3 (Lights-Out! Invert room gravity, then turn all 9 lights OFF!)
+    const [gx, gz] = cPos(pDef.gravity.centerCell[0], pDef.gravity.centerCell[1]);
+    const gGroup = new THREE.Group();
+    gGroup.position.set(gx, oy, gz);
+    f.group.add(gGroup);
+
+    // Gravity Inverter Switch Pedestal
+    const swPed = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.82, 1.4, 8), goldMat);
+    swPed.position.set(-5.2, 0.7, 3.6);
+    const swOrbMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
+    const swOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.48, 0), swOrbMat);
+    swOrb.position.set(-5.2, 2.0, 3.6);
+    gGroup.add(swPed, swOrb);
+
+    // Floating Gravity Energy Rings (drift smoothly upward to ceiling when inverted!)
+    const gravRings = [];
+    for (let i = 0; i < 4; i++) {
+      const rm = new THREE.Mesh(
+        new THREE.TorusGeometry(4.4 - i * 0.4, 0.06, 8, 32),
+        new THREE.MeshBasicMaterial({ color: 0xeab965, transparent: true, opacity: 0.45, toneMapped: false })
+      );
+      rm.rotation.x = Math.PI / 2;
+      rm.position.set(0, 0.8 + i * 0.9, -0.5);
+      gGroup.add(rm);
+      gravRings.push(rm);
+    }
+
+    // 3x3 Lights-Out Grid (2.7m spacing -> zero neighbor click stealing!)
+    const tiles = [];
+    const lights = new Array(9).fill(false);
+    const toggleAt = (idx) => {
+      const r = Math.floor(idx / 3), c = idx % 3;
+      const coords = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+      for (const [nr, nc] of coords) {
+        if (nr >= 0 && nr < 3 && nc >= 0 && nc < 3) lights[nr * 3 + nc] = !lights[nr * 3 + nc];
+      }
+    };
+    // Build guaranteed-solvable initial board by applying solutionClicks from all-OFF!
+    for (const sc of pDef.gravity.solutionClicks || [4, 0, 8]) toggleAt(sc);
+
+    for (let i = 0; i < 9; i++) {
+      const r = Math.floor(i / 3), c = i % 3;
+      const lx = (c - 1) * 2.7;
+      const lz = (r - 1) * 2.7 - 0.5;
+      const mat = new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false });
+      const tile = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.24, 2.05), mat);
+      tile.position.set(lx, 0.14, lz);
+      const ceilMirror = new THREE.Mesh(new THREE.BoxGeometry(2.05, 0.20, 2.05), mat);
+      ceilMirror.position.set(lx, 5.15, lz);
+      gGroup.add(tile, ceilMirror);
+      tiles.push({ idx: i, r, c, tile, ceilMirror, mat, pos: new THREE.Vector3(gx + lx, oy, gz + lz) });
+    }
+
+    f.puzzles.gravity = {
+      switchPos: new THREE.Vector3(gx - 5.2, oy, gz + 3.6),
+      swOrb, swOrbMat, gravRings, tiles, lights, inverted: false, solved: false,
+      toggleTile(idx) {
+        toggleAt(idx);
+        this.syncVisual();
+        if (this.lights.every((v) => !v) && !this.solved) {
+          this.solved = true;
+          this.inverted = false;
+          this.syncVisual();
+          return true;
+        }
+        return false;
+      },
+      syncVisual() {
+        swOrbMat.color.setHex(this.solved ? 0x34d399 : (this.inverted ? 0xc084fc : 0x38bdf8));
+        for (let i = 0; i < 9; i++) {
+          const lit = this.lights[i];
+          tiles[i].mat.color.setHex(this.solved ? 0x1e293b : (lit ? 0xfacc15 : 0x1e293b));
+          tiles[i].tile.position.y = this.inverted ? 0.35 : 0.14;
+        }
+      },
+    };
+    f.puzzles.gravity.syncVisual();
+
+    // PUZZLE 8: A OITAVA (Sanctuary of Unit M1A-08 at [4.5, 0.5] — NOT a combat encounter!)
+    const [ex, ez] = cPos(pDef.eighth.centerCell[0], pDef.eighth.centerCell[1]);
+    const eGroup = new THREE.Group();
+    eGroup.position.set(ex, oy, ez);
+    f.group.add(eGroup);
+
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 3.8, 0.55, 16), floorMat);
+    dais.position.y = 0.28;
+    // Holographic Shield Barrier (dissolves when Gravity 3x3 Puzzle is solved!)
+    const shieldMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, wireframe: true, transparent: true, opacity: 0.55, toneMapped: false });
+    const shield = new THREE.Mesh(new THREE.IcosahedronGeometry(3.5, 1), shieldMat);
+    shield.position.y = 2.6;
+
+    // Real Sister Unit M1A-08 Chassis (cloned from hero_robot.glb with idle breathing animation + violet holo tint!)
+    const m08 = new THREE.Group();
+    m08.position.set(0, 0.56, 0);
+    const visorMat = new THREE.MeshBasicMaterial({ color: 0xc084fc, toneMapped: false });
+    let m08Mixer = null;
+    if (this.assets) {
+      const sister = this.assets.clone('hero_robot', 1.05);
+      sister.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.material = o.material.clone();
+          o.material.color = new THREE.Color(0xc4b5fd);
+          if ('emissive' in o.material) { o.material.emissive = new THREE.Color(0x581c87); o.material.emissiveIntensity = 0.42; }
+        }
+      });
+      const clips = this.assets.getClips ? this.assets.getClips('hero_robot') : [];
+      const idleClip = clips.find((c) => /idle|stand|breath/i.test(c.name || '')) || clips[0];
+      if (idleClip) {
+        m08Mixer = new THREE.AnimationMixer(sister);
+        m08Mixer.clipAction(idleClip).play();
+        m08Mixer.update(0.1);
+      }
+      m08.add(sister);
+    } else {
+      const armorMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.65, roughness: 0.25 });
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.34, 1.15, 10), armorMat); torso.position.y = 1.0;
+      const head  = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 14), armorMat); head.position.y = 1.88;
+      m08.add(torso, head);
+    }
+    const halo1 = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.05, 8, 28), visorMat);
+    halo1.position.y = 1.15;
+    const halo2 = new THREE.Mesh(new THREE.TorusGeometry(1.95, 0.04, 8, 28), new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false }));
+    halo2.position.y = 1.15; halo2.rotation.x = Math.PI / 3;
+    m08.add(halo1, halo2);
+    eGroup.add(dais, shield, m08);
+
+    // Direct Surface Warp Return Pad beside M1A-08 (unlocks after meeting her!)
+    const warpMat = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.55, side: THREE.DoubleSide, toneMapped: false });
+    const warpRing = new THREE.Mesh(new THREE.TorusGeometry(1.6, 0.10, 8, 24), warpMat);
+    warpRing.rotation.x = Math.PI / 2; warpRing.position.set(4.5, 0.14, 2.2);
+    warpRing.visible = false;
+    eGroup.add(warpRing);
+
+    f.puzzles.eighth = {
+      pos: new THREE.Vector3(ex, oy, ez),
+      warpPos: new THREE.Vector3(ex + 4.5, oy, ez + 2.2),
+      m08, m08Mixer, halo1, halo2, visorMat, shield, warpRing,
+      unlocked: false, met: false,
+    };
   }
 
   makePortalGate(colorHex, stoneMat) {
@@ -817,11 +1175,12 @@ export class DungeonArchiveSystem {
   }
 
   /* -------------------- INTERACT [E] ROUTER INSIDE THE SUBMERGED ARCHIVE -------------------- */
-  getPrompt(playerPos) {
+  getPrompt(playerPos, hasCompanionDrone = false) {
     const f = this.activeFloor;
     if (!f) return '';
     if (playerPos.distanceTo(f.exitPos) < 4.2) {
-      return f.id === 1 ? '🌅 [E] SAIR DO ARQUIVO SUBMERSO P/ A SUPERFÍCIE' : '⬆️ [E] SUBIR ELEVADOR P/ ANDAR 1 (ANTECÂMARA)';
+      if (f.id === 1) return '🌅 [E] SAIR DO ARQUIVO SUBMERSO P/ A SUPERFÍCIE';
+      return `⬆️ [E] SUBIR ELEVADOR P/ ANDAR ${f.id - 1}`;
     }
     if (playerPos.distanceTo(f.checkpointPos) < 3.8) {
       return `💾 [E] PONTO DE GRAVAÇÃO (${f.def.shortName})`;
@@ -861,22 +1220,74 @@ export class DungeonArchiveSystem {
         if (dCond < 3.8 && dCond <= dCr) return `🎵 [E] OUVIR MELODIA DOS CRISTAIS (Ronda ${cs.roundIdx + 1}/3 · ${cs.rounds[cs.roundIdx].length} notas)`;
         if (nearCr) return `💎 [E] TOCAR CRISTAL ${nearCr.label}`;
       }
-      if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.8) {
+      if (f.liftPos && playerPos.distanceTo(f.liftPos) < 3.8) {
+        return f.vaultUnlocked
+          ? '⬇️ [E] DESCER PARA ANDAR 3: O BERÇÁRIO (CÁPSULAS M1A)!'
+          : '🔒 ELEVADOR P/ ANDAR 3 SELADO — Resolve Comportas (4) + Canto dos Cristais!';
+      }
+      if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.2) {
         if (!f.vaultUnlocked) return '🔒 COFRE SELADO — Resolve as Comportas (4) e o Canto dos Cristais!';
         if (!f.vaultLooted) return '🏆 [E] RECLAMAR HYPER-NAV MATRIX + TESOURO DO ARQUIVO SUBMERSO!';
+      }
+    } else if (f.id === 3) {
+      if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
+        return f.liftUnlocked
+          ? '⬇️ [E] DESCER PARA ANDAR 4: O NÚCLEO (UNIDADE M1A-08)!'
+          : '🔒 ELEVADOR P/ O NÚCLEO SELADO — Resolve Pesos (3 Placas) & Sombra (M1A)!';
+      }
+      const wp = f.puzzles.weights;
+      if (!wp.solved) {
+        if (wp.carryingId) {
+          const pl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.4);
+          if (pl) return `📦 [E] COLOCAR CAIXOTE NA PLACA #${pl.idx + 1}`;
+          return '📦 [E] POUSAR CAIXOTE NO CHÃO';
+        }
+        const availCrates = wp.crates.filter((c) => !c.carried && c.plateIdx < 0);
+        const cr = this.pickNearest(playerPos, availCrates, 3.6);
+        if (cr) return `📦 [E] PEGAR ${cr.label.toUpperCase()}`;
+        if (hasCompanionDrone) {
+          const emptyPl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.2);
+          if (emptyPl) return `🤖 [E] CHAMAR DRONE COMPANHEIRO PARA FIXAR PLACA #${emptyPl.idx + 1}!`;
+        }
+      }
+      const sp = f.puzzles.shadow;
+      if (!sp.solved) {
+        const st = this.pickNearest(playerPos, sp.statues, 3.4);
+        if (st) return `🗿 [E] RODAR ${st.label.toUpperCase()} (Alinha sombra M1A)`;
+      }
+    } else if (f.id === 4) {
+      const gp = f.puzzles.gravity;
+      if (!gp.solved) {
+        if (playerPos.distanceTo(gp.switchPos) < 3.8) {
+          return gp.inverted ? '🔄 [E] RESTAURAR GRAVIDADE NORMAL' : '🔄 [E] INVERTER GRAVIDADE DA SALA (ATIVA GRELHA 3×3)!';
+        }
+        const tl = this.pickNearest(playerPos, gp.tiles, 2.2);
+        if (tl) {
+          return gp.inverted
+            ? `💡 [E] ALTERNAR LUZ (${tl.r + 1},${tl.c + 1}) · Apaga todas as 9 luzes!`
+            : '⚠️ INVERTE A GRAVIDADE NO INTERRUPTOR PRIMEIRO!';
+        }
+      }
+      const ep = f.puzzles.eighth;
+      if (ep.met && playerPos.distanceTo(ep.warpPos) < 3.6) {
+        return '🌅 [E] TELETRANSPORTE DIRETO P/ A SUPERFÍCIE!';
+      }
+      if (playerPos.distanceTo(ep.pos) < 5.0) {
+        if (!ep.unlocked) return '🔒 SANTUÁRIO DA M1A-08 SELADO — Resolve a Grelha 3×3 da Gravidade!';
+        return ep.met ? '💜 [E] CONVERSAR DE NOVO COM A UNIDADE M1A-08' : '💜 [E] ENCONTRAR A OITAVA (UNIDADE M1A-08)!';
       }
     }
     return '';
   }
 
-  handleInteract(playerPos) {
+  handleInteract(playerPos, hasCompanionDrone = false) {
     const f = this.activeFloor;
     if (!f) return null;
 
     // 1) Exit / Ascend Lift
     if (playerPos.distanceTo(f.exitPos) < 4.2) {
       if (f.id === 1) return { action: 'exit_to_surface' };
-      return { action: 'switch_floor', targetFloor: 1 };
+      return { action: 'switch_floor', targetFloor: f.id - 1 };
     }
     // 2) Checkpoint Save
     if (playerPos.distanceTo(f.checkpointPos) < 3.8) {
@@ -988,7 +1399,7 @@ export class DungeonArchiveSystem {
               if (cs.roundIdx >= cs.rounds.length) {
                 cs.solved = true;
                 this.checkFloor2Vault();
-                return { action: 'puzzle_solved', puzzle: 'crystalsong', title: 'CANTO DOS CRISTAIS COMPLETO!', msg: 'As 3 melodias ressoaram — Cofre do Arquivo Submerso DESBLOQUEADO!' };
+                return { action: 'puzzle_solved', puzzle: 'crystalsong', title: 'CANTO DOS CRISTAIS COMPLETO!', msg: 'As 3 melodias ressoaram — Cofre & Elevador p/ Andar 3 (Berçário) DESBLOQUEADOS!' };
               }
               return { action: 'step_ok', msg: `✨ Ronda ${cs.roundIdx}/3 completa! Toca o pedestal [E] para ouvir a ronda seguinte!` };
             }
@@ -1000,14 +1411,112 @@ export class DungeonArchiveSystem {
           }
         }
       }
-      // Claim Final Archive Core Vault!
-      if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.8) {
+      // Descent Lift to Floor 3 (Berçário)!
+      if (f.liftPos && playerPos.distanceTo(f.liftPos) < 3.8) {
+        if (f.vaultUnlocked) return { action: 'switch_floor', targetFloor: 3 };
+        return { action: 'blocked', msg: '🔒 Elevador selado! Resolve Comportas (4/8) e Canto dos Cristais primeiro!' };
+      }
+      // Claim Archive Core Vault!
+      if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.2) {
         if (!f.vaultUnlocked) return { action: 'blocked', msg: '🔒 Resolve as Comportas (4/8) e o Canto dos Cristais para abrir o Cofre!' };
         if (!f.vaultLooted) {
           f.vaultLooted = true;
           if (f.vaultChest) f.vaultChest.visible = false;
           return { action: 'vault_looted' };
         }
+      }
+    } else if (f.id === 3) {
+      // Lift down to Floor 4 (O Núcleo)
+      if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
+        if (f.liftUnlocked) return { action: 'switch_floor', targetFloor: 4 };
+        return { action: 'blocked', msg: '🔒 Elevador p/ O Núcleo selado! Resolve Pesos (3 placas) e Sombra (M1A)!' };
+      }
+      // Puzzle 5: Weights (3 plates + 2 floor crates + 1 ceiling crate via Jetpack OR Companion Drone!)
+      const wp = f.puzzles.weights;
+      if (!wp.solved) {
+        if (wp.carryingId) {
+          const cr = wp.crates.find((c) => c.id === wp.carryingId);
+          const pl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.4);
+          if (cr && pl) {
+            cr.carried = false; cr.plateIdx = pl.idx; pl.crateId = cr.id;
+            cr.mesh.position.set(pl.pos.x, f.originY + 0.72, pl.pos.z);
+            wp.carryingId = null;
+            const done = wp.refresh();
+            if (done) {
+              this.checkFloor3Lift();
+              return { action: 'puzzle_solved', puzzle: 'weights', title: 'PLACAS DE PRESSÃO FIXADAS (3/3)!', msg: 'Os 3 pesos trancaram o mecanismo do Berçário! (+100 XP · +15 Metal)' };
+            }
+            return { action: 'step_ok', msg: `📦 Caixote colocado na Placa #${pl.idx + 1}! (Dica: procura o 3.º caixote no teto com o Jetpack!)` };
+          } else if (cr) {
+            cr.carried = false; wp.carryingId = null;
+            cr.mesh.position.set(playerPos.x, f.originY + 0.55, playerPos.z);
+            return { action: 'step_ok', msg: '📦 Caixote pousado no chão.' };
+          }
+        } else {
+          const cr = this.pickNearest(playerPos, wp.crates.filter((c) => !c.carried && c.plateIdx < 0), 3.6);
+          if (cr) {
+            cr.carried = true; wp.carryingId = cr.id;
+            return { action: 'step_ok', msg: `📦 A carregar ${cr.label}! Leva-o até uma Placa de Pressão [E]!` };
+          }
+          if (hasCompanionDrone) {
+            const pl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.2);
+            if (pl) {
+              pl.droneAnchored = true;
+              const done = wp.refresh();
+              if (done) {
+                this.checkFloor3Lift();
+                return { action: 'puzzle_solved', puzzle: 'weights', title: 'DRONE ANCORADO · 3/3 PLACAS!', msg: 'O teu Drone Companheiro manteve a 3.ª placa carregada!' };
+              }
+              return { action: 'step_ok', msg: `🤖 Drone Companheiro ancorado na Placa #${pl.idx + 1}!` };
+            }
+          }
+        }
+      }
+      // Puzzle 6: Shadow (M 1 A)!
+      const sp = f.puzzles.shadow;
+      if (!sp.solved) {
+        const st = this.pickNearest(playerPos, sp.statues, 3.4);
+        if (st) {
+          st.step = (st.step + 1) % 4;
+          const done = sp.refresh();
+          if (done) {
+            this.checkFloor3Lift();
+            return { action: 'puzzle_solved', puzzle: 'shadow', title: 'SÍMBOLO «M1A» PROJETADO!', msg: 'As 3 estátuas alinharam a sombra M1A na parede! (+100 XP · +12 Cristal)' };
+          }
+          return { action: 'step_ok', msg: `🗿 Rodada ${st.label} (${st.aligned() ? 'SOMBRA ALINHADA ✓' : 'continua a rodar'})` };
+        }
+      }
+    } else if (f.id === 4) {
+      // Puzzle 7: Gravity Inversion + 3x3 Lights-Out Grid!
+      const gp = f.puzzles.gravity;
+      if (!gp.solved) {
+        if (playerPos.distanceTo(gp.switchPos) < 3.8) {
+          gp.inverted = !gp.inverted;
+          gp.syncVisual();
+          return { action: 'step_ok', msg: gp.inverted ? '🔄 GRAVIDADE INVERTIDA! O teto ativou a Grelha 3×3 — apaga todas as 9 luzes!' : '🔄 Gravidade restaurada ao normal.' };
+        }
+        const tl = this.pickNearest(playerPos, gp.tiles, 2.2);
+        if (tl) {
+          if (!gp.inverted) {
+            return { action: 'blocked', msg: '⚠️ Ativa primeiro o Interruptor de Gravidade (pedestal azul) para inverter a sala!' };
+          }
+          const done = gp.toggleTile(tl.idx);
+          const litN = gp.lights.filter(Boolean).length;
+          if (done) {
+            this.checkFloor4Sanctuary();
+            return { action: 'puzzle_solved', puzzle: 'gravity', title: 'GRELHA 3×3 APAGADA · NÚCLEO ABERTO!', msg: 'A barreira do Santuário dissolveu-se — a Unidade M1A-08 espera por ti a Norte!' };
+          }
+          return { action: 'step_ok', msg: `💡 Luz (${tl.r + 1},${tl.c + 1}) alternada · Restam ${litN} luzes acesas!` };
+        }
+      }
+      // Puzzle 8: A Oitava (Unit M1A-08 Sanctuary!) + Direct Surface Warp!
+      const ep = f.puzzles.eighth;
+      if (ep.met && playerPos.distanceTo(ep.warpPos) < 3.6) {
+        return { action: 'exit_to_surface' };
+      }
+      if (playerPos.distanceTo(ep.pos) < 5.0) {
+        if (!ep.unlocked) return { action: 'blocked', msg: '🔒 Resolve a Grelha 3×3 da Gravidade para abrir o Santuário da M1A-08!' };
+        return { action: 'meet_eighth' };
       }
     }
     return null;
@@ -1054,21 +1563,53 @@ export class DungeonArchiveSystem {
     if (!f) return;
     if (f.puzzles.floodgates.solved && f.puzzles.crystalsong.solved) {
       f.vaultUnlocked = true;
+      f.liftUnlocked = true;
       if (f.vaultShield) f.vaultShield.visible = false;
+      if (f.liftGateMat) f.liftGateMat.color.setHex(0xc084fc);
     }
   }
 
-  /* -------------------- PER-FRAME UPDATE (LIGHT FOLLOW, OXYGEN, EELS, ANIMATIONS) -------------------- */
+  checkFloor3Lift() {
+    const f = this.floors[3];
+    if (!f) return;
+    if (f.puzzles.weights.solved && f.puzzles.shadow.solved) {
+      f.liftUnlocked = true;
+      if (f.liftGateMat) f.liftGateMat.color.setHex(0x34d399);
+    }
+  }
+
+  checkFloor4Sanctuary() {
+    const f = this.floors[4];
+    if (!f) return;
+    if (f.puzzles.gravity.solved) {
+      f.puzzles.eighth.unlocked = true;
+      if (f.puzzles.eighth.shield) f.puzzles.eighth.shield.visible = false;
+    }
+  }
+
+  markEighthMet() {
+    const f = this.floors[4];
+    if (!f?.puzzles.eighth) return;
+    f.puzzles.eighth.met = true;
+    f.puzzles.eighth.unlocked = true;
+    if (f.puzzles.eighth.shield) f.puzzles.eighth.shield.visible = false;
+    if (f.puzzles.eighth.warpRing) f.puzzles.eighth.warpRing.visible = true;
+    if (f.puzzles.eighth.visorMat) f.puzzles.eighth.visorMat.color.setHex(0x34d399);
+  }
+
+  /* -------------------- PER-FRAME UPDATE (LIGHT FOLLOW, OXYGEN, EELS, FLOORS 3-4 ANIMATIONS) -------------------- */
   update(dt, t, playerPos, hasOxygenModule = false, onPlayerShock = null) {
     if (!this.inArchive || !this.activeFloor) return;
     const f = this.activeFloor;
     this.revealAround(playerPos.x, playerPos.z);
 
     // Move the 2 baked static PointLights gently near the explorer so every corridor is richly lit at 0 shader cost!
+    const mainCols = { 1: 0xffe0a3, 2: 0x7dd3fc, 3: 0xd8b4fe, 4: 0xfde68a };
+    const fillCols = { 1: 0x34d399, 2: 0x38bdf8, 3: 0xeab965, 4: 0x38bdf8 };
     this.lightMain.position.set(playerPos.x, f.originY + 4.4, playerPos.z);
-    this.lightMain.color.setHex(f.id === 1 ? 0xffe0a3 : 0x7dd3fc);
+    this.lightMain.color.setHex(mainCols[f.id] || 0xffe0a3);
     this.lightFill.position.set(playerPos.x + 6, f.originY + 3.8, playerPos.z - 6);
-    this.lightFill.color.setHex(f.id === 1 ? 0x34d399 : 0x38bdf8);
+    this.lightFill.color.setHex(fillCols[f.id] || 0x38bdf8);
 
     if (f.cpOrb) f.cpOrb.rotation.y = t * 2.2;
 
@@ -1129,6 +1670,37 @@ export class DungeonArchiveSystem {
         eel.mesh.position.copy(eel.pos);
         eel.segs.forEach((s, idx) => { s.position.x = Math.sin(t * 7.0 - idx * 0.7) * 0.14; });
       }
+    } else if (f.id === 3) {
+      // Floor 3 Weights: carried crate hovers cleanly beside hero + body-on-plate live check!
+      const wp = f.puzzles.weights;
+      if (wp.carryingId) {
+        const cr = wp.crates.find((c) => c.id === wp.carryingId);
+        if (cr) cr.mesh.position.set(playerPos.x, playerPos.y + 1.45, playerPos.z - 0.9);
+      }
+      if (!wp.solved) {
+        let changed = false;
+        for (const p of wp.plates) {
+          const onIt = Math.hypot(playerPos.x - p.pos.x, playerPos.z - p.pos.z) < 1.55 && Math.abs(playerPos.y - f.originY) < 1.0;
+          if (onIt !== p.bodyPressed) { p.bodyPressed = onIt; changed = true; }
+        }
+        if (changed) wp.refresh();
+      }
+    } else if (f.id === 4) {
+      const gp = f.puzzles.gravity;
+      if (gp.swOrb) gp.swOrb.rotation.y = t * (gp.inverted ? -3.8 : 1.6);
+      gp.gravRings.forEach((rm, idx) => {
+        const targetY = gp.inverted ? (4.6 - idx * 0.55) : (0.85 + idx * 0.75);
+        rm.position.y += (targetY + Math.sin(t * 2.5 + idx) * 0.14 - rm.position.y) * Math.min(1, dt * 4.5);
+        rm.rotation.z = t * (gp.inverted ? -1.4 : 0.7);
+      });
+      const ep = f.puzzles.eighth;
+      if (ep.m08Mixer) ep.m08Mixer.update(dt);
+      if (ep.m08) {
+        ep.m08.position.y = 0.56 + Math.sin(t * 1.9) * 0.08;
+        ep.halo1.rotation.z = t * 1.2; ep.halo1.rotation.x = Math.sin(t * 0.8) * 0.4;
+        ep.halo2.rotation.y = -t * 0.9;
+      }
+      if (ep.shield?.visible) ep.shield.rotation.y = -t * 0.65;
     }
   }
 
@@ -1141,7 +1713,9 @@ export class DungeonArchiveSystem {
     const cellPx = (W - pad * 2) / N;
 
     ctx.clearRect(0, 0, W, W);
-    ctx.fillStyle = f.id === 1 ? 'rgba(6,18,14,0.92)' : 'rgba(4,14,28,0.94)';
+    const bgCols = { 1: 'rgba(6,18,14,0.92)', 2: 'rgba(4,14,28,0.94)', 3: 'rgba(18,8,28,0.94)', 4: 'rgba(16,14,24,0.94)' };
+    const lnCols = { 1: '#34d399', 2: '#38bdf8', 3: '#c084fc', 4: '#eab965' };
+    ctx.fillStyle = bgCols[f.id] || 'rgba(6,14,24,0.94)';
     ctx.fillRect(0, 0, W, W);
 
     for (let z = 0; z < N; z++) {
@@ -1153,7 +1727,7 @@ export class DungeonArchiveSystem {
         ctx.fillStyle = cell.roomId ? 'rgba(56,189,248,0.22)' : 'rgba(148,163,184,0.16)';
         ctx.fillRect(px, py, cellPx, cellPx);
 
-        ctx.strokeStyle = f.id === 1 ? '#34d399' : '#38bdf8';
+        ctx.strokeStyle = lnCols[f.id] || '#38bdf8';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         if (cell.N) { ctx.moveTo(px, py); ctx.lineTo(px + cellPx, py); }
@@ -1170,7 +1744,6 @@ export class DungeonArchiveSystem {
       return [pad + ((wx + half) / (N * cs)) * (W - pad * 2), pad + ((wz + half) / (N * cs)) * (W - pad * 2)];
     };
 
-    // Plot Exit, Lift/Vault & Player Breadcrumb Floor Markers!
     const dot = (wx, wz, col, r = 3) => {
       const [mx, my] = toMap(wx, wz);
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(mx, my, r, 0, Math.PI * 2); ctx.fill();
@@ -1178,6 +1751,7 @@ export class DungeonArchiveSystem {
     dot(f.exitPos.x, f.exitPos.z, '#34d399', 3.5);
     if (f.liftPos) dot(f.liftPos.x, f.liftPos.z, f.liftUnlocked ? '#34d399' : '#f43f5e', 4.0);
     if (f.vaultPos) dot(f.vaultPos.x, f.vaultPos.z, f.vaultUnlocked ? '#facc15' : '#f43f5e', 4.0);
+    if (f.puzzles.eighth) dot(f.puzzles.eighth.pos.x, f.puzzles.eighth.pos.z, f.puzzles.eighth.unlocked ? '#c084fc' : '#f43f5e', 4.4);
     for (const mk of f.markers) dot(mk.x, mk.z, '#eab965', 2.6);
 
     // Player live marker
@@ -1200,6 +1774,10 @@ export class DungeonArchiveSystem {
         mirrorsSolved: f.puzzles.mirrors?.solved || false,
         floodgatesSolved: f.puzzles.floodgates?.solved || false,
         crystalsongSolved: f.puzzles.crystalsong?.solved || false,
+        weightsSolved: f.puzzles.weights?.solved || false,
+        shadowSolved: f.puzzles.shadow?.solved || false,
+        gravitySolved: f.puzzles.gravity?.solved || false,
+        eighthMet: f.puzzles.eighth?.met || false,
       };
     }
     return out;
@@ -1241,6 +1819,29 @@ export class DungeonArchiveSystem {
           f.vaultLooted = true;
           if (f.vaultChest) f.vaultChest.visible = false;
         }
+      } else if (f.id === 3) {
+        if (sd.weightsSolved) {
+          f.puzzles.weights.solved = true;
+          f.puzzles.weights.plates.forEach((p, idx) => {
+            const cr = f.puzzles.weights.crates[idx];
+            if (cr) { cr.plateIdx = idx; p.crateId = cr.id; cr.mesh.position.set(p.pos.x, f.originY + 0.72, p.pos.z); }
+          });
+          f.puzzles.weights.refresh();
+        }
+        if (sd.shadowSolved) {
+          f.puzzles.shadow.solved = true;
+          f.puzzles.shadow.statues.forEach((st) => { st.step = 0; });
+          f.puzzles.shadow.refresh();
+        }
+        this.checkFloor3Lift();
+      } else if (f.id === 4) {
+        if (sd.gravitySolved) {
+          f.puzzles.gravity.solved = true;
+          f.puzzles.gravity.lights.fill(false);
+          f.puzzles.gravity.syncVisual();
+          this.checkFloor4Sanctuary();
+        }
+        if (sd.eighthMet) this.markEighthMet();
       }
     }
     this.activeFloorId = data.activeFloorId || 1;
