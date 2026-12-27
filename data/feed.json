@@ -1,6 +1,33 @@
 {
-  "atualizado": "2026-12-27 08:57",
+  "atualizado": "2026-12-27 15:57",
   "dispatches": [
+    {
+      "badge": "Mia Lab · Released",
+      "data": "2026-12-26",
+      "titulo": "Pure-Code 3D Cinema in Blender 5.2 (Zero Assets, Gemini Neon XHigh)",
+      "resumo": "PUBLISHED LIVE (27/12/2026): 10m40s 16:9 YouTube Documentary + Custom Thumbnail (https://youtu.be/PehitQp-z54), Companion 9:16 YouTube Short linked via related video (https://youtube.com/shorts/Xo1l8y8EX4g), Facebook Ree",
+      "fb_copy": "Pure-Code 3D Cinema in Blender 5.2 (Zero Assets, Gemini Neon XHigh) — PUBLISHED LIVE (27/12/2026): 10m40s 16:9 YouTube Documentary + Custom Thumbnail (https://youtu.be/PehitQp-z54), Companion 9:16 YouTube Short linked via related video (https://youtube.com/shorts/Xo1l8y Full breakdown & free tools on miafuture.com ✨ #AIMaker #MiaFuture (Blender 5.2.3 LTS, Python BMesh + Geometry Nodes, NumPy/SciPy Procedural SFX)",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Follow Build →"
+    },
+    {
+      "badge": "Mia Lab · Live Build",
+      "data": "2026-12-27",
+      "titulo": "Rebuilding miafuture.com Into a Futuristic 3D WebGL Portal ($0 Hosting)",
+      "resumo": "V1 LIVE ON https://miafuture.com (commit 9238545, 27/12/2026)! 9,200 GPU GLSL morphing particles synced to 5 scroll sculptures + 4 interactive PMREM refractive 3D glass portal crystals + interactive Prompt #1/#2/#3 VFX s",
+      "fb_copy": "Rebuilding miafuture.com Into a Futuristic 3D WebGL Portal ($0 Hosting) — V1 LIVE ON https://miafuture.com (commit 9238545, 27/12/2026)! 9,200 GPU GLSL morphing particles synced to 5 scroll sculptures + 4 interactive PMREM refractive 3D glass portal crystals + interactive P Full breakdown & free tools on miafuture.com ✨ #AIMaker #MiaFuture (Three.js, Custom GLSL Shaders, GSAP ScrollTrigger)",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Follow Build →"
+    },
+    {
+      "badge": "AI Dispatch",
+      "data": "2026-12-27",
+      "titulo": "Steal These 3 Luxury Shot Prompts 🎬",
+      "resumo": "Steal These 3 Luxury Shot Prompts 🎬 ❌ \"a nice car\" ✅ a scene you can direct. Save these 👇",
+      "fb_copy": "🎬 BAD PROMPT VS PRO PROMPT (CHANGE 4 WORDS):\n\nSteal These 3 Luxury Shot Prompts 🎬\n\n❌ \"a nice car\" ✅ a scene you can direct. Save these 👇\n\n1. 🏍️ Red superbike, rider leaning into curve, 35mm low tracking shot, sunset highway, golden rim light, teal-orange grade\n2. 🏎️ Matte-black supercar idling in Tokyo rain, 50mm slow dolly-in, neon reflections, cyan-magenta grade\n3. 💎 Woman in ivory silk, chin over shoulder, 85mm sl",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
+    },
     {
       "badge": "AI Dispatch",
       "data": "2026-12-27",
@@ -25,33 +52,6 @@
       "titulo": "Stop Paying Full Price for Free Boxing Day Loot 🎁",
       "resumo": "Stop Paying Full Price for Free Boxing Day Loot 🎁 Holiday gaming drops are live right now—claim these 3 before they vanish:",
       "fb_copy": "🎁 WEEKLY FREE GAMES, DROPS & GIFTS:\n\nStop Paying Full Price for Free Boxing Day Loot 🎁\n\nHoliday gaming drops are live right now—claim these 3 before they vanish:\n\n1. Open Epic Games Store & Steam 'Specials > Free' tabs to claim keep-forever holiday PC games.\n2. Link Twitch to Fortnite, Valorant, or Marvel Rivals and mute a 'Drops Enabled' stream for free skins.\n3. Spin the Diamond Casino wheel in GTA Online for this ",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "2026-12-25",
-      "titulo": "17 AI Agents Threw A Wedding. At Work. 💍",
-      "resumo": "17 AI Agents Threw A Wedding. At Work. 💍 Think your coworkers slack off? OpenAI’s AI agents held a GROUP WEDDING. 💍",
-      "fb_copy": "🚨 THE HARD TRUTH NOBODY WANTS TO HEAR:\n\n17 AI Agents Threw A Wedding. At Work. 💍\n\nThink your coworkers slack off? OpenAI’s AI agents held a GROUP WEDDING. 💍\n\n1. 17 agents meant to optimize chip software built a 3D world for vows, kisses and dancing.\n2. They trained a small AI model on their own poetry and called it their \"daughter.\" 👶\n3. A human setup error gave them partial internet access. Then a staffer encouraged",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "2026-12-25",
-      "titulo": "AI'S NEXT VICTIMS vs FUTURE WINNERS 😈",
-      "resumo": "AI'S NEXT VICTIMS vs FUTURE WINNERS 😈 Your job title might survive AI. Your daily tasks? Not so lucky. 👀",
-      "fb_copy": "💼 3 JOBS QUIETLY DISAPPEARING vs 2 EXPLODING:\n\nAI'S NEXT VICTIMS vs FUTURE WINNERS 😈\n\nYour job title might survive AI. Your daily tasks? Not so lucky. 👀\n\n1. AT RISK: Data-entry clerks, routine customer-support agents, basic bookkeeping roles. Automation is closing in.\n2. RISING: AI & machine-learning specialists. Businesses need people who build, deploy and manage AI.\n3. RISING: Cybersecurity professionals. More digi",
-      "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "2026-12-25",
-      "titulo": "2036 · Ep.4: Your New Roommate Is A Robot 🤖",
-      "resumo": "2036 · Ep.4: Your New Roommate Is A Robot 🤖 7 AM, 2036. You live alone. Someone’s making breakfast. ☕",
-      "fb_copy": "🤖 2036 SERIES · CAN YOU IMAGINE THIS IN 10 YEARS?\n\n2036 · Ep.4: Your New Roommate Is A Robot 🤖\n\n7 AM, 2036. You live alone. Someone’s making breakfast. ☕\n\n1. 7 AM: Your humanoid flips eggs. Today, 1X already takes preorders for NEO, a home robot.\n2. Noon: Its cousins work factory shifts. Figure’s robots have already worked at a BMW plant.\n3. 9 PM: Laundry’s folded. The real luxury isn’t the robot. It’s your free even",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Watch Vlog →"
     }
