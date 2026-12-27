@@ -1,28 +1,25 @@
 /* ==========================================================================
- * AETHER-9 V3 · RIGGED ANIMATED TRIPO H3.5 ENTITIES, FLYABLE NO MAN'S SKY
- * STARSHIP, SENTINEL DRONES, STALKER MECHS, TITAN BOSS & LIVING FAUNA!
- * - Real THREE.AnimationMixer skeletal playback (idle / walk / run / shoot / slash)
- * - Automatic procedural stride fallback if any mesh lacks bone tracks!
+ * AETHER-9 V4 · SKYFORGE PROTOCOL — ENTITIES, ARK BASE STRUCTURES,
+ * CHITIN RAVAGER BEASTS, SKY-INTERCEPTORS, HUNTABLE STAGS & MARINE LIFE!
+ * - ZERO dynamic PointLights inside enemies/structures -> 0.00ms kill/build FPS!
+ * - Compact shoulder-mounted Plasma Carbine cleanly aligned to Hero's Spine2!
  * ========================================================================== */
 import * as THREE from 'three';
 import { heightAt, WATER_LEVEL } from './world.js';
 
 export const BUILD_COSTS = {
-  beacon: { name: 'Solar Beacon',  alloy: 12, crystal: 6,  bio: 0, radius: 2.0, buildTime: 3.5, glb: 'solar_beacon',  color: 0xeab965 },
-  turret: { name: 'Plasma Turret', alloy: 18, crystal: 12, bio: 0, radius: 1.9, buildTime: 4.5, glb: 'plasma_turret', color: 0x38bdf8 },
-  wall:   { name: 'Energy Wall',   alloy: 10, crystal: 5,  bio: 0, radius: 2.5, buildTime: 2.5, glb: null,            color: 0x34d399 },
-  garage: { name: 'Hover Garage',  alloy: 30, crystal: 18, bio: 8, radius: 4.2, buildTime: 6.0, glb: 'hover_garage',  color: 0xa78bfa },
+  foundation: { name: 'Base Deck',      wood: 6,  stone: 6, alloy: 0,  crystal: 0,  radius: 2.6, buildTime: 2.2, glb: 'base_foundation', color: 0x94a3b8 },
+  wall:       { name: 'Armored Wall',   wood: 4,  stone: 6, alloy: 4,  crystal: 0,  radius: 2.3, buildTime: 2.5, glb: 'base_wall',       color: 0x34d399 },
+  forge:      { name: 'Plasma Forge',   wood: 0,  stone: 6, alloy: 8,  crystal: 4,  radius: 1.8, buildTime: 3.2, glb: 'nano_forge',      color: 0xfb923c },
+  turret:     { name: 'Rail-Turret',    wood: 0,  stone: 0, alloy: 14, crystal: 10, radius: 1.9, buildTime: 4.0, glb: 'plasma_turret',   color: 0x38bdf8 },
+  beacon:     { name: 'Solar Beacon',   wood: 0,  stone: 4, alloy: 10, crystal: 6,  radius: 1.9, buildTime: 3.2, glb: 'solar_beacon',    color: 0xeab965 },
+  garage:     { name: 'Hover Garage',   wood: 8,  stone: 6, alloy: 20, crystal: 12, radius: 4.0, buildTime: 5.5, glb: 'hover_garage',    color: 0xa78bfa },
 };
 
-/* Universal Skeletal Animation Controller (handles Tripo Auto-Rig clips + smooth crossfades!) */
+/* Universal Skeletal Animation Controller */
 export function createAnimController(modelRoot, clips) {
   if (!clips || !clips.length) {
-    return {
-      hasRig: false,
-      current: 'none',
-      play() {},
-      update() {},
-    };
+    return { hasRig: false, current: 'none', play() {}, update() {} };
   }
   const mixer = new THREE.AnimationMixer(modelRoot);
   const map = {};
@@ -36,7 +33,6 @@ export function createAnimController(modelRoot, clips) {
     if (n.includes('shoot') || n.includes('aim') || n.includes('fire')) map.shoot = act;
     if (n.includes('slash') || n.includes('attack') || n.includes('punch')) map.attack = act;
   });
-  // Ensure every state resolves to at least the first valid clip
   const fallback = mixer.clipAction(clips[0]);
   if (!map.idle)   map.idle   = map.walk || fallback;
   if (!map.walk)   map.walk   = map.run  || fallback;
@@ -56,17 +52,15 @@ export function createAnimController(modelRoot, clips) {
       if (next) next.setEffectiveTimeScale(speedScale);
       if (next === currentAct) return;
       next.reset().setEffectiveWeight(1.0).play();
-      if (currentAct) currentAct.crossFadeTo(next, 0.18, true);
+      if (currentAct) currentAct.crossFadeTo(next, 0.16, true);
       currentAct = next;
       currentName = stateName;
     },
-    update(dt) {
-      mixer.update(dt);
-    },
+    update(dt) { mixer.update(dt); },
   };
 }
 
-/* -------------------- 1) HERO EXPLORER ROBOT M1A-09 (TRIPO H3.5 RIGGED + RIFLE + JETPACK!) -------------------- */
+/* -------------------- 1) HERO EXPLORER M1A-09 (CLEAN SHOULDER-LOCKED PLASMA CARBINE + JETPACK!) -------------------- */
 export function createHeroRobot(assets) {
   const root = new THREE.Group();
   const model = assets.clone('hero_robot', 1.0);
@@ -74,104 +68,114 @@ export function createHeroRobot(assets) {
 
   const anim = createAnimController(model, assets.getClips('hero_robot'));
 
-  // Locate Hero's RightHand & Spine2 bones so Plasma Carbine physically tracks the robot's body 100% (NEVER left behind!)
-  let rightHandBone = null;
   let spineBone = null;
+  let rightShoulderBone = null;
   model.traverse((o) => {
     if (o.isBone) {
       const bn = (o.name || '').toLowerCase();
-      if (bn.includes('righthand') && !bn.includes('index') && !bn.includes('thumb') && !bn.includes('middle') && !bn.includes('ring') && !bn.includes('pinky')) rightHandBone = o;
       if (bn.includes('spine2')) spineBone = o;
+      if (bn.includes('rightshoulder')) rightShoulderBone = o;
     }
   });
 
-  // Sleek sculpted Sci-Fi Plasma Pulse Carbine (zero blocky grey box!)
+  // Ergonomic, compact Shoulder-Mounted Tactical Plasma Carbine (tracks Spine2 torso smoothly — NEVER pokes sideways through wrist!)
   const weaponPivot = new THREE.Group();
-  weaponPivot.position.set(-0.36, 1.18, 0.24);
+  weaponPivot.position.set(-0.32, 1.46, 0.22);
   const rifle = new THREE.Group();
-  const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e2636, metalness: 0.86, roughness: 0.28 });
-  const gunTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.90, roughness: 0.22 });
+  const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e2636, metalness: 0.88, roughness: 0.26 });
+  const gunTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.20 });
   const gunGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
 
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.62), gunDark);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.52, 10), gunTrim);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, 0.44);
-  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.025, 0.48), gunGlow);
-  railL.position.set(-0.06, 0.02, 0.20);
-  const railR = railL.clone(); railR.position.x = 0.06;
-  const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.20, 8), gunDark);
-  scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.10, 0.04);
-  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.24), gunDark);
-  stock.position.set(0, -0.02, -0.34);
-  rifle.add(body, barrel, railL, railR, scope, stock);
+  // Compact shoulder-pod housing + twin plasma rails + holo sight + muzzle shroud
+  const mountArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.10), gunTrim);
+  mountArm.position.set(0.08, -0.04, -0.10);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.44), gunDark);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.42, 10), gunTrim);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.015, 0.34);
+  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.022, 0.36), gunGlow);
+  railL.position.set(-0.055, 0.015, 0.14);
+  const railR = railL.clone(); railR.position.x = 0.055;
+  const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 8), gunDark);
+  scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.085, 0.02);
+  rifle.add(mountArm, body, barrel, railL, railR, scope);
   weaponPivot.add(rifle);
 
   const muzzlePoint = new THREE.Object3D();
-  muzzlePoint.position.set(0, 0.02, 0.74);
+  muzzlePoint.position.set(0, 0.015, 0.58);
   weaponPivot.add(muzzlePoint);
 
   const muzzleFlash = new THREE.Mesh(
-    new THREE.SphereGeometry(0.18, 10, 8),
+    new THREE.SphereGeometry(0.16, 10, 8),
     new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.0, toneMapped: false })
   );
   muzzleFlash.position.copy(muzzlePoint.position);
   weaponPivot.add(muzzleFlash);
 
+  // Single static PointLight on Hero muzzle (never added/removed from scene -> 0 shader recompiles!)
   const muzzleLight = new THREE.PointLight(0x38bdf8, 0, 14);
   muzzleLight.position.copy(muzzlePoint.position);
   weaponPivot.add(muzzleLight);
   root.add(weaponPivot);
 
-  // Twin animated Mach-cyan jetpack flames
+  // Twin animated Mach-cyan jetpack thruster flames locked to Spine2 backpack!
   const flameMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.0,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
   const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.05, 10), flameMat);
-  flameL.rotation.x = Math.PI; flameL.position.set(-0.18, 0.65, -0.34);
-  const flameR = flameL.clone(); flameR.position.x = 0.18;
+  flameL.rotation.x = Math.PI; flameL.position.set(-0.16, 0.85, -0.34);
+  const flameR = flameL.clone(); flameR.position.x = 0.16;
   root.add(flameL, flameR);
 
   return {
-    root, model, anim, rightHandBone, spineBone, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
+    root, model, anim, spineBone, rightShoulderBone, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
     flameMat, flameL, flameR, recoil: 0, flashT: 0,
   };
 }
 
-/* -------------------- 2) FLYABLE NO MAN'S SKY STARSHIP (AETHER-WING FIGHTER!) -------------------- */
+/* -------------------- 2) AETHER-WING STARSHIP (STARTS DAMAGED -> 3-STAGE REPAIR -> FLYABLE!) -------------------- */
 export function createStarship(assets) {
   const root = new THREE.Group();
   const model = assets.clone('starship', 1.05);
   root.add(model);
 
-  // Twin glowing cyan-gold afterburner plumes aligned behind the rear thrusters (-Z)
   const plumeMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.0,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
-  const plumeGeo = new THREE.ConeGeometry(0.38, 4.2, 12);
+  const plumeCoreMat = new THREE.MeshBasicMaterial({
+    color: 0xfef3c7, transparent: true, opacity: 0.0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+  // Point cone apex strictly backward (-Z) with wide hot base flush inside dual nozzles!
+  const plumeGeo = new THREE.ConeGeometry(0.30, 3.6, 14);
   plumeGeo.rotateX(-Math.PI / 2);
-  plumeGeo.translate(0, 0, -2.1);
+  plumeGeo.translate(0, 0, -1.8);
+  const coreGeo = new THREE.ConeGeometry(0.15, 2.2, 12);
+  coreGeo.rotateX(-Math.PI / 2);
+  coreGeo.translate(0, 0, -1.1);
 
-  const plumeL = new THREE.Mesh(plumeGeo, plumeMat);
-  plumeL.position.set(-0.62, 1.38, -4.55);
+  const plumeL = new THREE.Group();
+  plumeL.add(new THREE.Mesh(plumeGeo, plumeMat), new THREE.Mesh(coreGeo, plumeCoreMat));
+  plumeL.position.set(-0.66, 1.48, -3.75);
   const plumeR = plumeL.clone();
-  plumeR.position.x = 0.62;
+  plumeR.position.x = 0.66;
 
-  // Wingtip navigation strobes (Red port / Green starboard) — zero extra PointLight shader recompiles!
+  // Damage smoke/spark beacon visible while ship repairStage < 3!
+  const dmgMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.85, toneMapped: false });
+  const dmgCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), dmgMat);
+  dmgCore.position.set(0, 1.65, -2.8);
+
   const navL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false }));
   navL.position.set(-5.05, 1.15, -0.35);
   const navR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false }));
   navR.position.set(5.05, 1.15, -0.35);
 
-  root.add(plumeL, plumeR, navL, navR);
-  return { root, model, plumeMat, plumeL, plumeR, engineLight: { intensity: 0 } };
+  root.add(plumeL, plumeR, dmgCore, navL, navR);
+  return { root, model, plumeMat, plumeCoreMat, plumeL, plumeR, dmgCore, dmgMat };
 }
 
-/* -------------------- 3) ENEMIES (SENTINEL DRONE, RIGGED STALKER MECH, RIGGED TITAN BOSS) -------------------- */
-/* NOTE: ZERO dynamic PointLights inside enemy meshes! Removing/adding PointLights forces Three.js
- * to recompile every PBR shader in the scene (causing multi-second freezes on kill!). Instead,
- * use emissive Bloom cores for 0.00ms GPU cost and rock-solid 60 FPS on every kill! */
+/* -------------------- 3) ENEMIES (DRONE, STALKER, CHITIN RAVAGER BEAST, SKY-INTERCEPTOR, TITAN BOSS!) -------------------- */
 export function createEnemyMesh(assets, type) {
   const g = new THREE.Group();
   let anim = createAnimController(g, []);
@@ -180,7 +184,7 @@ export function createEnemyMesh(assets, type) {
     g.add(m);
     const eyeGlow = new THREE.Mesh(
       new THREE.SphereGeometry(0.22, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.75, toneMapped: false })
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, toneMapped: false })
     );
     eyeGlow.position.set(0, 0.72, 0.58);
     g.add(eyeGlow);
@@ -189,6 +193,22 @@ export function createEnemyMesh(assets, type) {
     const m = assets.clone('stalker_enemy', 1.0);
     g.add(m);
     anim = createAnimController(m, assets.getClips('stalker_enemy'));
+    g.userData.body = m;
+  } else if (type === 'beast') {
+    const m = assets.clone('alien_beast', 1.15);
+    g.add(m);
+    anim = createAnimController(m, assets.getClips('alien_beast'));
+    g.userData.body = m;
+  } else if (type === 'interceptor') {
+    const m = assets.clone('sky_interceptor', 1.55);
+    g.add(m);
+    const plume = new THREE.Mesh(
+      new THREE.ConeGeometry(0.26, 2.2, 10),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })
+    );
+    plume.rotation.x = -Math.PI / 2;
+    plume.position.set(0, 0.85, -3.1);
+    g.add(plume);
     g.userData.body = m;
   } else {
     const m = assets.clone('titan_boss', 1.0);
@@ -208,10 +228,10 @@ export function createEnemyMesh(assets, type) {
   return g;
 }
 
-/* -------------------- 4) BUILDABLE STRUCTURES (ZERO dynamic PointLights -> ZERO build stutter!) -------------------- */
+/* -------------------- 4) ARK-STYLE BUILDABLE STRUCTURES -------------------- */
 export function createStructureMesh(assets, type, isGhost = false) {
   const cfg = BUILD_COSTS[type];
-  if (cfg.glb) {
+  if (cfg && cfg.glb) {
     const m = isGhost ? assets.cloneGhost(cfg.glb, cfg.color, 1.0) : assets.clone(cfg.glb, 1.0);
     if (!isGhost && type === 'beacon') {
       const orb = new THREE.Mesh(
@@ -222,21 +242,7 @@ export function createStructureMesh(assets, type, isGhost = false) {
     }
     return m;
   }
-  const g = new THREE.Group();
-  const mat = isGhost
-    ? new THREE.MeshBasicMaterial({ color: cfg.color, wireframe: true, transparent: true, opacity: 0.72 })
-    : new THREE.MeshStandardMaterial({ color: 0x4b5c7a, metalness: 0.82, roughness: 0.24 });
-  const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 2.9, 14), mat);
-  postL.position.set(-2.1, 1.45, 0); postL.castShadow = !isGhost;
-  const postR = postL.clone(); postR.position.x = 2.1;
-  const shield = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.0, 2.5),
-    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: isGhost ? 0.35 : 0.48, side: THREE.DoubleSide, toneMapped: false })
-  );
-  shield.position.set(0, 1.45, 0);
-  g.add(postL, postR, shield);
-  if (isGhost) g.userData.ghostMat = mat;
-  return g;
+  return new THREE.Group();
 }
 
 export function createHoverCar(assets) {
@@ -251,7 +257,7 @@ export function createHoverCar(assets) {
   return g;
 }
 
-/* -------------------- 5) LIVING ANIMATED ALIEN FAUNA (RIGGED STAGS, SKY-MANTAS, REEF FISH!) -------------------- */
+/* -------------------- 5) LIVING FAUNA (HUNTABLE/SCANNABLE ALIEN STAGS, SKY-MANTAS & RICH REEF MARINE LIFE!) -------------------- */
 export function createFaunaSystem(scene, assets) {
   const mantas = [];
   const critters = [];
@@ -259,8 +265,8 @@ export function createFaunaSystem(scene, assets) {
 
   for (let i = 0; i < 6; i++) {
     const m = assets.clone('sky_manta', 1.4 + (i % 3) * 0.28);
-    const orbitR = 34 + i * 11;
-    const alt = 19 + (i % 3) * 6.5;
+    const orbitR = 36 + i * 11;
+    const alt = 22 + (i % 3) * 7.5;
     const ang = (i / 6) * Math.PI * 2;
     m.position.set(Math.cos(ang) * orbitR, alt, Math.sin(ang) * orbitR);
     scene.add(m);
@@ -268,7 +274,7 @@ export function createFaunaSystem(scene, assets) {
   }
 
   const critterSpots = [
-    [-16, 22], [19, 24], [-22, 10], [24, 6], [10, -8], [-15, -12], [28, 18],
+    [-16, 22], [19, 24], [-22, 10], [24, 6], [10, -8], [-15, -12], [28, 18], [5, 16],
   ];
   const stagClips = assets.getClips('lumina_critter');
   critterSpots.forEach(([x, z], idx) => {
@@ -281,23 +287,29 @@ export function createFaunaSystem(scene, assets) {
       id: idx, name: 'Lumina Stag', mesh: m, anim,
       pos: new THREE.Vector3(x, y, z),
       home: new THREE.Vector3(x, y, z),
+      hp: 45, maxHp: 45, alive: true, respawnAt: 0,
       yaw: idx * 1.1, wanderAng: idx * 1.7, scanned: false, fleeT: 0,
     });
   });
 
+  // Rich Subnautica-style Bioluminescent Reef Fish & Marine Rays around the Coastal Pier & Shallows!
   const fishGeo = new THREE.SphereGeometry(0.24, 10, 8);
-  fishGeo.scale(0.55, 0.65, 1.9);
-  const fishMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
-  for (let i = 0; i < 20; i++) {
-    const fm = new THREE.Mesh(fishGeo, fishMat);
-    const ang = (i / 20) * Math.PI * 2;
-    const rad = 74 + (i % 4) * 4.5;
-    fm.position.set(Math.cos(ang) * rad, WATER_LEVEL - 0.35, Math.sin(ang) * rad);
+  fishGeo.scale(0.50, 0.68, 2.05);
+  const fishCols = [0x38bdf8, 0x34d399, 0xfbbf24, 0xf472b6];
+  for (let i = 0; i < 36; i++) {
+    const fm = new THREE.Mesh(fishGeo, new THREE.MeshBasicMaterial({ color: fishCols[i % fishCols.length], toneMapped: false }));
+    const nearPier = i < 18;
+    const ang = (i / (nearPier ? 18 : 18)) * Math.PI * 2;
+    const rad = nearPier ? (3.8 + (i % 4) * 2.5) : (76 + (i % 4) * 5.0);
+    const cx = nearPier ? 12.0 : 0.0;
+    const cz = nearPier ? 85.0 : 0.0;
+    fm.position.set(cx + Math.cos(ang) * rad, WATER_LEVEL - 0.16, cz + Math.sin(ang) * rad);
     scene.add(fm);
-    fish.push({ mesh: fm, ang, rad, spd: 0.14 + (i % 3) * 0.035, phase: i });
+    fish.push({ mesh: fm, cx, cz, ang, rad, spd: (nearPier ? 0.56 : 0.16) + (i % 3) * 0.05, phase: i });
   }
 
   function update(dt, t, playerPos) {
+    const now = performance.now();
     for (const m of mantas) {
       m.ang += m.spd * dt;
       m.mesh.position.set(Math.cos(m.ang) * m.orbitR, m.alt + Math.sin(t * 1.3 + m.phase) * 2.2, Math.sin(m.ang) * m.orbitR);
@@ -307,6 +319,12 @@ export function createFaunaSystem(scene, assets) {
     }
 
     for (const c of critters) {
+      if (!c.alive) {
+        if (now >= c.respawnAt) {
+          c.alive = true; c.hp = c.maxHp; c.pos.copy(c.home); c.mesh.visible = true;
+        }
+        continue;
+      }
       const toP = c.pos.clone().sub(playerPos);
       toP.y = 0;
       const d = toP.length();
@@ -315,10 +333,8 @@ export function createFaunaSystem(scene, assets) {
         c.fleeT = 2.6;
         c.wanderAng = Math.atan2(toP.x, toP.z);
       }
-      if (c.fleeT > 0) {
-        c.fleeT -= dt;
-        spd = 6.4;
-      } else {
+      if (c.fleeT > 0) { c.fleeT -= dt; spd = 6.2; }
+      else {
         c.wanderAng += Math.sin(t * 0.45 + c.id * 2.3) * 0.65 * dt;
         const toHome = c.home.clone().sub(c.pos);
         if (toHome.length() > 16) c.wanderAng = Math.atan2(toHome.x, toHome.z);
@@ -336,14 +352,13 @@ export function createFaunaSystem(scene, assets) {
         c.anim.update(dt);
         c.mesh.position.copy(c.pos);
       } else {
-        c.mesh.position.set(c.pos.x, c.pos.y + Math.abs(Math.sin(t * (spd > 3 ? 11 : 4.5) + c.id)) * (spd > 3 ? 0.28 : 0.07), c.pos.z);
-        c.mesh.rotation.x = Math.sin(t * (spd > 3 ? 11 : 4.5) + c.id) * 0.08;
+        c.mesh.position.set(c.pos.x, c.pos.y + Math.abs(Math.sin(t * (spd > 3 ? 11 : 4.5) + c.id)) * 0.08, c.pos.z);
       }
     }
 
     for (const f of fish) {
       f.ang += f.spd * dt;
-      f.mesh.position.set(Math.cos(f.ang) * f.rad, WATER_LEVEL - 0.34 + Math.sin(t * 3 + f.phase) * 0.14, Math.sin(f.ang) * f.rad);
+      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, WATER_LEVEL - 0.16 + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
       f.mesh.rotation.y = Math.atan2(-Math.sin(f.ang), Math.cos(f.ang));
     }
   }
@@ -351,7 +366,7 @@ export function createFaunaSystem(scene, assets) {
   return { mantas, critters, fish, update };
 }
 
-/* -------------------- 6) 3 DUAL-LAYER PLASMA LASER-MIRROR PUZZLES -------------------- */
+/* -------------------- 6) 3 ARMORED PBR PLASMA LASER-RELAY MONOLITHS -------------------- */
 export function createLaserPuzzles(scene, vaultPos, colliders) {
   const coords = [
     { x: -24, z: -26, startStep: 2 },
@@ -359,31 +374,50 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
     { x:  24, z: -26, startStep: 6 },
   ];
   const puzzles = [];
+  const tl = new THREE.TextureLoader();
+  const padMap = tl.load('/play/textures/pad_albedo.jpg?v=3.0');
+  padMap.wrapS = padMap.wrapT = THREE.RepeatWrapping; padMap.colorSpace = THREE.SRGBColorSpace;
+  const padNorm = tl.load('/play/textures/pad_normal.jpg?v=3.0');
+  padNorm.wrapS = padNorm.wrapT = THREE.RepeatWrapping;
+
+  const pedMat = new THREE.MeshStandardMaterial({ map: padMap, normalMap: padNorm, color: 0x566884, metalness: 0.84, roughness: 0.30 });
+  const darkTrim = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.90, roughness: 0.24 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xeab965, metalness: 0.92, roughness: 0.18 });
 
   coords.forEach((cfg, idx) => {
     const y = heightAt(cfg.x, cfg.z);
     const g = new THREE.Group();
     g.position.set(cfg.x, y, cfg.z);
 
-    const pedMat = new THREE.MeshStandardMaterial({ color: 0x526482, metalness: 0.84, roughness: 0.22 });
-    const goldMat = new THREE.MeshStandardMaterial({ color: 0xf2c572, metalness: 0.90, roughness: 0.16 });
-    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 1.24, 2.35, 16), pedMat);
-    ped.position.y = 1.18; ped.castShadow = true;
-    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.10, 10, 24), goldMat);
-    collar.rotation.x = Math.PI / 2; collar.position.y = 2.15;
+    // Armored Hexagonal Base Plinth + 3 Buttress Fins + Rotating Rail-Emitter Turret!
+    const plinth = new THREE.Mesh(new THREE.CylinderGeometry(1.18, 1.48, 0.55, 6), darkTrim);
+    plinth.position.y = 0.27; plinth.castShadow = true;
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.98, 2.05, 6), pedMat);
+    ped.position.y = 1.45; ped.castShadow = true;
+    for (let f = 0; f < 3; f++) {
+      const fa = (f / 3) * Math.PI * 2;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.65, 0.65), darkTrim);
+      fin.position.set(Math.cos(fa) * 0.85, 1.0, Math.sin(fa) * 0.85);
+      fin.rotation.y = -fa;
+      g.add(fin);
+    }
+    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.88, 0.22, 6), goldMat);
+    collar.position.y = 2.48;
 
     const head = new THREE.Group();
-    head.position.y = 2.85;
+    head.position.y = 2.95;
     head.rotation.order = 'YXZ';
-    const mirror = new THREE.Mesh(new THREE.OctahedronGeometry(0.72, 1), goldMat);
+    const housing = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 1.15), pedMat);
+    const ringEm = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.07, 8, 18), goldMat);
+    ringEm.position.z = 0.60;
 
     const horizLen = Math.hypot(vaultPos.x - cfg.x, vaultPos.z - cfg.z);
-    const dy = (vaultPos.y + 6.0) - (y + 2.85);
+    const dy = (vaultPos.y + 6.0) - (y + 2.95);
     const beamLen = Math.hypot(horizLen, dy);
 
-    const coreGeo = new THREE.CylinderGeometry(0.13, 0.13, beamLen, 10);
+    const coreGeo = new THREE.CylinderGeometry(0.11, 0.11, beamLen, 10);
     coreGeo.rotateX(Math.PI / 2); coreGeo.translate(0, 0, beamLen / 2);
-    const haloGeo = new THREE.CylinderGeometry(0.38, 0.38, beamLen, 12);
+    const haloGeo = new THREE.CylinderGeometry(0.32, 0.32, beamLen, 12);
     haloGeo.rotateX(Math.PI / 2); haloGeo.translate(0, 0, beamLen / 2);
 
     const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
@@ -391,11 +425,9 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
       color: 0xf43f5e, transparent: true, opacity: 0.65,
       blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
     });
-    head.add(mirror, new THREE.Mesh(coreGeo, coreMat), new THREE.Mesh(haloGeo, beamMat));
+    head.add(housing, ringEm, new THREE.Mesh(coreGeo, coreMat), new THREE.Mesh(haloGeo, beamMat));
 
-    const light = new THREE.PointLight(0xf43f5e, 10, 22);
-    light.position.y = 3.1;
-    g.add(ped, collar, head, light);
+    g.add(plinth, ped, collar, head);
     scene.add(g);
     colliders.push({ id: `relay_${idx}`, x: cfg.x, z: cfg.z, r: 1.45, kind: 'landmark' });
 
@@ -403,15 +435,13 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
     const targetPitch = -Math.atan2(dy, horizLen);
     const p = {
       idx, pos: new THREE.Vector3(cfg.x, y, cfg.z),
-      head, beamMat, light, targetYaw,
+      head, beamMat, targetYaw,
       step: cfg.startStep % 8, locked: false,
       applyAngle() {
         this.head.rotation.y = this.targetYaw + this.step * (Math.PI / 4);
         this.head.rotation.x = targetPitch;
         this.locked = (this.step % 8 === 0);
-        const col = this.locked ? 0x38bdf8 : 0xf43f5e;
-        this.beamMat.color.setHex(col);
-        this.light.color.setHex(col);
+        this.beamMat.color.setHex(this.locked ? 0x38bdf8 : 0xf43f5e);
       },
     };
     p.applyAngle();
