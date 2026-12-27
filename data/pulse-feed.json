@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-26T22:32:46Z",
+  "updated_utc": "2026-12-27T22:37:30Z",
   "overall_sentiment": {
     "score": 66,
     "label": "Constructive · High Disruption",
@@ -8,8 +8,8 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 78,
-      "trend": "+2%",
+      "score": 76,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
@@ -20,8 +20,8 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 80,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
@@ -32,65 +32,43 @@
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 68,
-      "trend": "-6%",
-      "stance": "watch"
+      "score": 74,
+      "trend": "+2%",
+      "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-26",
-      "sector": "Cybersecurity & Scam Defense",
+      "date": "2026-12-27",
+      "sector": "AI Models & Agents",
       "stance": "risk",
       "impact": "High",
-      "title": "North Korean Crypto Hacks Are Reportedly Powered by AI and Social Engineering",
-      "summary": "vEen before a $6.3 billion hack prompted Binance to pause withdrawals for several days this fall, North Korean hackers had reportedly compromised the computers of at…",
+      "title": "Google Says It’s Adding Guardrails to Prevent Gemini from Weakening Cryptography",
+      "summary": "It can be a fraught decision for tech companies to restrict AI model capabilities in the name of safety.",
       "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
-    },
-    {
-      "date": "2026-12-26",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "The 5 Coolest New IOS 27 Features That Came Out in 2026",
-      "summary": "iOS 27 was a big leap for the OS, with improvements and new features that stretch far beyond the headline-grabbing Siri AI. Here are some of the best.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2352725/ios-27-coolest-new-features-released-in-2026/",
+      "url": "https://techcrunch.com/2026/12/27/google-says-its-adding-guardrails-to-prevent-gemini-from-weakening-cryptography/",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "sector": "AI Models & Agents",
-      "stance": "watch",
+      "stance": "bullish",
       "impact": "High",
-      "title": "5 Safari Alternatives for Those Looking to Ditch Apple's Web Browser",
-      "summary": "Safari is a solid browser, but alternatives offer better extension support, more AI features and other advantages.",
+      "title": "The Important ChatGPT Security Settings You Should Be Using",
+      "summary": "Turn off ChatGPT's memory, personalized ads, location tracking and app connections in minutes. A step-by-step guide to the privacy settings that matter.",
       "source": "Engadget",
-      "url": "https://www.engadget.com/2354313/safari-alternatives-ditch-apple-browser/",
+      "url": "https://www.engadget.com/2354318/important-chatgpt-security-settings-should-be-using/",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-26",
+      "date": "2026-12-27",
       "sector": "GPU & AI Infrastructure",
       "stance": "bullish",
-      "impact": "Medium",
-      "title": "How Super Micro, Nvidia’s Oldest Ally, Became a Back Door for Chinese Chip Smuggling",
-      "summary": "Super Micro has become a liability for Nvidia, pulling it deeper into investigations of $2.5 billion in sales of servers and restricted chips to Chinese buyers.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/24/technology/nvidia-supermicro-chip-smuggling.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-26",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Jensen Huang and the Dark Side of the Founder Myth",
-      "summary": "It was such a transparently bad idea to put Jensen Huang back in charge of Nvidia that I was amused that anyone would advocate for it, and surprised the board actually…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1057707/jensen-huang-founder-myth",
+      "impact": "High",
+      "title": "Santa Claus Rally Hopes Collide with Chip Export Concerns. How We're Positioning Our Portfolio",
+      "summary": "Wall Street hopes Santa delivers a year-end rally as we continue to look for opportunities outside of tech.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/investingclub/2026/12/27/santa-claus-rally-hopes-collide-with-chip-export-concerns-how-were-positioning-our-portfolio.html",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
