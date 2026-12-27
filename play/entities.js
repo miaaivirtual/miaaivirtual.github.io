@@ -129,19 +129,35 @@ export function createHeroRobot(assets) {
   weaponPivot.add(muzzleLight);
   root.add(weaponPivot);
 
-  // Twin animated Mach-cyan jetpack thruster flames locked to Spine2 backpack!
+  // Dual-Layer Volumetric Jetpack Thrusters (pivot strictly at nozzle top so flames shoot cleanly DOWN/BACK, never clipping torso!)
   const flameMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.0,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
-  const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.05, 10), flameMat);
-  flameL.rotation.x = Math.PI; flameL.position.set(-0.16, 0.85, -0.34);
-  const flameR = flameL.clone(); flameR.position.x = 0.16;
+  const flameCoreMat = new THREE.MeshBasicMaterial({
+    color: 0xfef3c7, transparent: true, opacity: 0.0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+  const outerJetGeo = new THREE.ConeGeometry(0.085, 0.92, 12);
+  outerJetGeo.rotateX(Math.PI); outerJetGeo.translate(0, -0.46, 0);
+  const innerJetGeo = new THREE.ConeGeometry(0.045, 0.56, 10);
+  innerJetGeo.rotateX(Math.PI); innerJetGeo.translate(0, -0.28, 0);
+  const nozRingGeo = new THREE.TorusGeometry(0.075, 0.018, 8, 16);
+  nozRingGeo.rotateX(Math.PI / 2);
+
+  const makeNozzleJet = (xOff) => {
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(outerJetGeo, flameMat), new THREE.Mesh(innerJetGeo, flameCoreMat), new THREE.Mesh(nozRingGeo, flameCoreMat));
+    g.position.set(xOff, 1.18, -0.32);
+    return g;
+  };
+  const flameL = makeNozzleJet(-0.155);
+  const flameR = makeNozzleJet( 0.155);
   root.add(flameL, flameR);
 
   return {
     root, model, anim, spineBone, rightShoulderBone, bones, restQuats, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
-    flameMat, flameL, flameR, recoil: 0, flashT: 0,
+    flameMat, flameCoreMat, flameL, flameR, recoil: 0, flashT: 0,
     flightBlend: 0, flightPitch: 0, flightBank: 0, wasAirborne: false,
   };
 }

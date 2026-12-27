@@ -167,6 +167,7 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
   const sdt        = dt / subSteps;
 
   let anyGrounded = false;
+  const wasGroundedStart = !!opts.wasGrounded;
   const allCols = [];
   for (let i = 0; i < worldColliders.length; i++) allCols.push(worldColliders[i]);
   for (let i = 0; i < snapColliders.length; i++) allCols.push(snapColliders[i]);
@@ -215,13 +216,17 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
       }
     }
 
-    // Terrain / Dungeon Floor clamp
+    // Terrain / Dungeon Floor clamp + smooth downhill slope-stick (prevents micro-hopping & dust spam!)
     const baseFloor = inDungeon
       ? dungeonFloorY
       : Math.max(waterLevel - 1.05, terrainHeightFn(pos.x, pos.z));
     if (pos.y <= baseFloor) {
       pos.y = baseFloor;
       if (vel.y < 0) vel.y = 0;
+      st.grounded = true;
+    } else if (!st.grounded && wasGroundedStart && jetThrust <= 0 && vel.y <= 0.25 && (pos.y - baseFloor) <= 0.42) {
+      pos.y = baseFloor;
+      vel.y = 0;
       st.grounded = true;
     }
 

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v9" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v10" />
   <script type="importmap">
     {
       "imports": {
@@ -115,6 +115,7 @@
 
     <div class="hud-right-col">
       <div class="hud-top-btns">
+        <button type="button" class="hud-btn gold" id="btn-signals" title="Quadro de Sinais, Missões & Insígnias [J]">📡 SINAIS [J]</button>
         <button type="button" class="hud-btn" id="btn-cam" title="Toggle 3rd-Person / 1st-Person Camera [V]">3RD [V]</button>
         <button type="button" class="hud-btn" id="btn-trailer" title="Toggle Cinematic Trailer Orbit [C]">TRAILER [C]</button>
         <button type="button" class="hud-btn" id="btn-audio" title="Toggle Studio Audio [M]">AUDIO [M]</button>
@@ -223,12 +224,51 @@
         <div class="mq-stat" id="mq-stat">0/6 Wood · 0/6 Stone</div>
       </div>
 
+      <h4 class="side-h4">CONTRATO ATIVO <button type="button" class="mini-link" id="btn-open-board-mini">[J] ABRIR</button></h4>
+      <div id="tracked-contract-card" class="tracked-card">
+        <div class="tc-title" id="tc-title">A sincronizar Quadro de Sinais...</div>
+        <div class="tc-desc" id="tc-desc">Abre [J] ou constrói um Solar Beacon [8]</div>
+        <div class="tc-meta"><span id="tc-conds"></span><strong id="tc-prog">0/1</strong></div>
+      </div>
+
       <h4 class="side-h4">SIDE EXPEDITIONS</h4>
       <div class="mission-item" id="sq-modules"><span>Ship Modules (Wreck/Pier/Ruins)</span><em id="sq-modules-c">0/3</em></div>
       <div class="mission-item" id="sq-fish"><span>Fish &amp; Cook Hyper-Rations [E]</span><em id="sq-fish-c">0/3</em></div>
       <div class="mission-item" id="sq-rings"><span>Aerial Sky-Rings &amp; Interceptors</span><em id="sq-rings-c">0/6</em></div>
     </aside>
   </footer>
+
+  <!-- V5 PHASE 2: QUADRO DE SINAIS, 12 MISSÕES & PÁGINA DE INSÍGNIAS [J] -->
+  <div id="signal-board-modal" class="hidden" role="dialog" aria-label="Quadro de Sinais e Insígnias">
+    <div class="sb-shell">
+      <div class="sb-header">
+        <div>
+          <span class="sb-tag">REDE ORBITAL AETHER-9 · QUADRO DE SINAIS</span>
+          <h2>📡 Quadro de Sinais, Missões &amp; Insígnias</h2>
+        </div>
+        <div class="sb-stats-pill">
+          <span>Contratos: <strong id="sb-done-count">0</strong></span>
+          <span>·</span>
+          <span>Próx. Elite: <strong id="sb-next-elite">5</strong></span>
+          <button type="button" class="hud-btn" id="btn-close-board">✕ FECHAR [ESC]</button>
+        </div>
+      </div>
+      <div class="sb-tabs">
+        <button type="button" class="sb-tab active" data-sbtab="contracts">📡 Quadro de Sinais (3)</button>
+        <button type="button" class="sb-tab" data-sbtab="fixed">📋 12 Missões da Ilha</button>
+        <button type="button" class="sb-tab" data-sbtab="badges">🏅 Insígnias</button>
+      </div>
+      <div class="sb-pane active" id="sb-pane-contracts">
+        <div class="sb-grid" id="sb-contracts-grid"></div>
+      </div>
+      <div class="sb-pane" id="sb-pane-fixed">
+        <div class="sb-fixed-list" id="sb-fixed-list"></div>
+      </div>
+      <div class="sb-pane" id="sb-pane-badges">
+        <div class="badge-grid" id="sb-badges-grid"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- AAA MAIN MENU / PAUSE OVERLAY -->
   <div id="main-menu">
@@ -312,6 +352,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v9"></script>
+  <script type="module" src="/play/main.js?v=20261227v10"></script>
 </body>
 </html>

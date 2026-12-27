@@ -25,6 +25,7 @@ import {
 import { GameAudio, CloudSaveManager } from './audio-save.js';
 import { SnapBuildingSystem } from './building.js';
 import { stepHeroPhysics, querySolidSurfaceY } from './physics.js';
+import { QuestBoardSystem } from './quests.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -79,7 +80,7 @@ const state = {
   pos: new THREE.Vector3(0, heightAt(0, 42) + 0.05, 42),
   vel: new THREE.Vector3(),
   yaw: Math.PI, camYaw: 0.0, camPitch: 0.16,
-  camMode: 'third', onGround: true,
+  camMode: 'third', onGround: true, airTime: 0, peakFallSpd: 0,
   inCar: false, inShip: false,
   shipRepair: 0, // 0..3 stages to unlock flight!
   shipAnim: 'none', // 'none' | 'takeoff' | 'landing'
@@ -90,10 +91,10 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
-let prevOnGround = true, lookedDismantlePiece = null;
+let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false;
 
 const structures = [], buildSites = [], enemies = [], bolts = [], beams = [], sparks = [], lootOrbs = [], lootCrates = [];
 let hoverCar = null, hoverCarPos = new THREE.Vector3(0, 0, 0), hoverCarYaw = Math.PI;
@@ -160,6 +161,20 @@ const ui = {
   snapMatLbl: document.getElementById('snap-mat-lbl'),
   btnSnapRot: document.getElementById('btn-snap-rot'),
   snapRotLbl: document.getElementById('snap-rot-lbl'),
+  btnSignals: document.getElementById('btn-signals'),
+  btnOpenBoardMini: document.getElementById('btn-open-board-mini'),
+  btnCloseBoard: document.getElementById('btn-close-board'),
+  sbModal: document.getElementById('signal-board-modal'),
+  sbContractsGrid: document.getElementById('sb-contracts-grid'),
+  sbFixedList: document.getElementById('sb-fixed-list'),
+  sbBadgesGrid: document.getElementById('sb-badges-grid'),
+  sbDoneCount: document.getElementById('sb-done-count'),
+  sbNextElite: document.getElementById('sb-next-elite'),
+  tcCard: document.getElementById('tracked-contract-card'),
+  tcTitle: document.getElementById('tc-title'),
+  tcDesc: document.getElementById('tc-desc'),
+  tcConds: document.getElementById('tc-conds'),
+  tcProg: document.getElementById('tc-prog'),
 };
 
 let bannerTimer = null;
@@ -170,11 +185,27 @@ function showCinematicBanner(sub, title, reward) {
   bannerTimer = setTimeout(() => ui.banner.classList.remove('show'), 3800);
 }
 
-function toast(msg, cls = '') {
+function toast(msg, cls = '', tag = null) {
+  // Prevent screen-filling toast spam (max 3 visible + merge repeated tags like cooking!)
+  if (tag) {
+    const prev = ui.toasts.querySelector(`.toast[data-tag="${tag}"]`);
+    if (prev) {
+      prev.textContent = msg;
+      prev.className = 'toast ' + cls;
+      clearTimeout(prev._tid);
+      prev._tid = setTimeout(() => prev.remove(), 2600);
+      return;
+    }
+  }
+  while (ui.toasts.children.length >= 3) {
+    const first = ui.toasts.firstElementChild;
+    if (first) { clearTimeout(first._tid); first.remove(); }
+  }
   const el = document.createElement('div');
   el.className = 'toast ' + cls; el.textContent = msg;
+  if (tag) el.dataset.tag = tag;
   ui.toasts.appendChild(el);
-  setTimeout(() => el.remove(), 3400);
+  el._tid = setTimeout(() => el.remove(), 2800);
 }
 
 function showHitMarker() {
@@ -241,10 +272,20 @@ function triggerDeathSequence() {
       state.dead = false; state.inDungeon = false;
       state.hp = state.maxHp; state.shield = state.maxShield; state.food = Math.max(60, state.food); state.energy = state.maxEnergy;
       state.inCar = false; state.inShip = false; hero.root.visible = true;
-      state.pos.set(0, heightAt(0, 42) + 0.1, 42);
+      // Home Respawn unlock ("Lar" Fixed Mission): reconstruct right at your built base!
+      const homeBase = questBoard?.hasUnlock('home_respawn')
+        ? (snapBuild?.pieces.find((p) => p.tipo === 'fundacao') || structures.find((s) => s.type === 'forge'))
+        : null;
+      if (homeBase) {
+        const hx = homeBase.x ?? homeBase.pos.x, hy = (homeBase.y ?? homeBase.pos.y) + 0.85, hz = homeBase.z ?? homeBase.pos.z;
+        state.pos.set(hx, hy, hz);
+        toast('🏠 Unit M1A-09 Reconstructed at your Home Base (Lar)!', 'green');
+      } else {
+        state.pos.set(0, heightAt(0, 42) + 0.1, 42);
+        toast('⚡ Unit M1A-09 Reconstructed at Starport Beach!', 'green');
+      }
       ui.deathOv.classList.add('hidden');
       audio.questDone();
-      toast('⚡ Unit M1A-09 Reconstructed at Starport Beach!', 'green');
     }
   }, 100);
 }
@@ -337,6 +378,7 @@ function serializeSave() {
     clearedRings: world ? world.skyRings.map((r) => r.cleared) : [],
     puzzleSteps: puzzles.map((p) => p.step),
     snapPieces: snapBuild ? snapBuild.serialize() : [],
+    quests: questBoard ? questBoard.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -386,6 +428,10 @@ function hydrateSave(data) {
     : (data.structures || []);
   remainingAppliances.forEach((sd) => finishStructure(sd.type, sd.x, sd.y ?? heightAt(sd.x, sd.z), sd.z, sd.yaw || 0, true));
   state.skyBaseCount = structures.filter((s) => s.pos.y > 46).length + (snapBuild ? snapBuild.pieces.filter((p) => p.y > 46).length : 0);
+  if (questBoard) {
+    questBoard.hydrate(data.quests || null, state.level, getUnlockedReqs());
+    applyQuestUnlocks();
+  }
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
   checkVaultUnlock(true); updateRailUnlockUI(); updateShipDamageVisual();
   return true;
@@ -442,11 +488,190 @@ function finishStructure(type, x, y, z, yaw = 0, fromSave = false) {
   if (!fromSave) {
     emitSparks(st.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), cfg.color, 18);
     audio.buildComplete(); grantXP(35);
+    syncBuildQuests();
     if (y > 46 && state.skyBaseCount === 1) {
       showCinematicBanner('SKY-FORTRESS ESTABLISHED!', 'AERIAL CITADEL MODULE ONLINE', 'EXPAND YOUR FLOATING BASE 54m ABOVE THE CLOUDS!');
     }
   }
   return st;
+}
+
+/* -------------------- V5 PHASE 2: SIGNAL BOARD, UNLOCKS & UI RENDERER -------------------- */
+function getUnlockedReqs() {
+  const reqs = new Set(['carbine', 'harvester', 'snap_build']);
+  if (state.shipRepair >= 3) reqs.add('starship');
+  if (structures.some((s) => s.type === 'forge')) reqs.add('forge');
+  if (structures.some((s) => s.type === 'beacon')) reqs.add('beacon');
+  return reqs;
+}
+
+function applyQuestUnlocks() {
+  if (!questBoard) return;
+  state.maxEnergy = questBoard.hasUnlock('jetpack_1') ? 135 : 100;
+  if (questBoard.hasUnlock('companion_drone') && !companionMesh) {
+    const cg = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false }));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 8, 20), new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false }));
+    cg.add(core, ring);
+    scene.add(cg);
+    companionMesh = cg;
+  }
+}
+
+function syncBuildQuests() {
+  if (!questBoard) return;
+  const pcs = snapBuild ? snapBuild.pieces : [];
+  const wallN  = pcs.filter((p) => ['parede', 'porta', 'janela'].includes(p.tipo)).length;
+  const roofN  = pcs.filter((p) => p.tipo === 'telhado').length;
+  const foundN = pcs.filter((p) => p.tipo === 'fundacao').length;
+  const hasForge  = structures.some((s) => s.type === 'forge');
+  const hasBeacon = structures.some((s) => s.type === 'beacon');
+  const homeScore = (foundN >= 1 ? 1 : 0) + (wallN >= 4 ? 1 : 0) + (roofN >= 1 ? 1 : 0) + (hasForge ? 1 : 0);
+  questBoard.onEvent('build', { snapCount: pcs.length, hasBeacon, homeScore });
+}
+
+function formatRewardText(rew) {
+  const map = { wood: 'W', stone: 'S', alloy: 'Metal', crystal: 'Cristal', rations: 'Rações', xp: 'XP' };
+  return Object.entries(rew || {}).map(([k, v]) => `+${v} ${map[k] || k}`).join(' · ');
+}
+
+function openSignalBoard(show, tab = null) {
+  if (!ui.sbModal) return;
+  ui.sbModal.classList.toggle('hidden', !show);
+  if (show) {
+    state.paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    if (tab) {
+      document.querySelectorAll('.sb-tab').forEach((b) => b.classList.toggle('active', b.dataset.sbtab === tab));
+      document.querySelectorAll('.sb-pane').forEach((p) => p.classList.toggle('active', p.id === `sb-pane-${tab}`));
+    }
+    renderSignalBoardUI();
+  } else if (state.started && ui.menu.classList.contains('hidden')) {
+    state.paused = false;
+    requestLockSafe();
+  }
+}
+
+function renderSignalBoardUI() {
+  if (!questBoard || !questBoard.spec) return;
+  // 1) Compact HUD Tracked Contract Card
+  const tc = questBoard.getTrackedContract();
+  if (tc && ui.tcCard) {
+    ui.tcTitle.textContent = tc.title;
+    ui.tcDesc.textContent = tc.desc;
+    ui.tcConds.textContent = tc.conditions.map((c) => `${c.icon} ${c.label}`).join(' · ') || `📍 ${tc.zoneName}`;
+    ui.tcProg.textContent = tc.completed ? '✓ RECLAMAR [J]' : `${tc.progress}/${tc.qty}`;
+    ui.tcCard.classList.toggle('elite', !!tc.isElite);
+    ui.tcCard.classList.toggle('ready', !!tc.completed);
+  }
+
+  const anyReady = questBoard.board.some((c) => c.completed)
+    || questBoard.spec.fixedMissions.some((m) => (questBoard.fixedProgress[m.id] || 0) >= m.goal && !questBoard.fixedClaimed[m.id]);
+  if (ui.btnSignals) {
+    ui.btnSignals.classList.toggle('pulse-ready', anyReady);
+    ui.btnSignals.textContent = anyReady ? '📡 SINAIS [J] ●' : '📡 SINAIS [J]';
+  }
+
+  if (ui.sbDoneCount) ui.sbDoneCount.textContent = questBoard.completedInfinite;
+  if (ui.sbNextElite) {
+    const rem = 5 - (questBoard.completedInfinite % 5);
+    ui.sbNextElite.textContent = `em ${rem}`;
+  }
+
+  // Only rebuild heavy modal DOM if modal is currently open!
+  if (!ui.sbModal || ui.sbModal.classList.contains('hidden')) return;
+
+  // Tab 1: 3 Infinite Contracts
+  if (ui.sbContractsGrid) {
+    ui.sbContractsGrid.innerHTML = '';
+    questBoard.board.forEach((c) => {
+      const card = document.createElement('div');
+      card.className = 'sb-card' + (c.isElite ? ' elite' : '') + (c.uid === questBoard.trackedId ? ' tracked' : '') + (c.completed ? ' ready' : '');
+      const pct = Math.min(100, Math.round((c.progress / Math.max(1, c.qty)) * 100));
+      const condHtml = c.conditions.length
+        ? `<div class="sb-conds">${c.conditions.map((cd) => `<span class="sb-cond">${cd.icon} ${cd.label}</span>`).join('')}</div>`
+        : '';
+      card.innerHTML = `
+        <div>
+          <h3>${c.isElite ? '⚡ ' : ''}${c.title}</h3>
+          <p>${c.desc}</p>
+          ${condHtml}
+          <div class="sb-reward">🎁 ${formatRewardText(c.reward)}</div>
+          <div class="sb-pbar"><div class="sb-pfill" style="width:${pct}%"></div></div>
+        </div>
+        <div class="sb-actions">
+          ${c.completed
+            ? `<button type="button" class="sb-btn claim" data-act="claim">✓ RECLAMAR RECOMPENSA</button>`
+            : `<button type="button" class="sb-btn" data-act="track">${c.uid === questBoard.trackedId ? '🎯 A SEGUIR' : '▶ ACEITAR / SEGUIR'} (${c.progress}/${c.qty})</button>`}
+          <button type="button" class="sb-btn sub" data-act="reroll" title="Gerar novo contrato">↻</button>
+        </div>
+      `;
+      card.querySelector('[data-act="claim"]')?.addEventListener('click', () => {
+        const claimed = questBoard.claimContract(c.uid, state.inv, grantXP, state.level, getUnlockedReqs());
+        if (claimed) { audio.questDone(); triggerSave(true); renderSignalBoardUI(); }
+      });
+      card.querySelector('[data-act="track"]')?.addEventListener('click', () => {
+        questBoard.acceptContract(c.uid);
+        audio.mineTick();
+        toast(`📡 Contrato ativo: ${c.title}`, c.isElite ? 'gold' : 'green');
+        renderSignalBoardUI();
+      });
+      card.querySelector('[data-act="reroll"]')?.addEventListener('click', () => {
+        questBoard.rerollContract(c.uid, state.level, getUnlockedReqs());
+        audio.mineTick();
+        renderSignalBoardUI();
+      });
+      ui.sbContractsGrid.appendChild(card);
+    });
+  }
+
+  // Tab 2: 12 Fixed Island Missions
+  if (ui.sbFixedList) {
+    ui.sbFixedList.innerHTML = '';
+    questBoard.spec.fixedMissions.forEach((m) => {
+      const prog = questBoard.fixedProgress[m.id] || 0;
+      const claimed = !!questBoard.fixedClaimed[m.id];
+      const ready = prog >= m.goal && !claimed;
+      const item = document.createElement('div');
+      item.className = 'sb-fixed-item' + (claimed || ready ? ' done' : '');
+      item.innerHTML = `
+        <div class="sb-fixed-top">
+          <strong>${claimed ? '✅ ' : (ready ? '⭐ ' : '')}${m.title}</strong>
+          <span>${Math.min(prog, m.goal)}/${m.goal}</span>
+        </div>
+        <div style="font-size:11.5px;color:#cbd5e1">${m.desc}</div>
+        <div class="sb-reward">🎁 ${m.rewardLabel}</div>
+        ${ready ? `<button type="button" class="sb-btn claim" data-claim-fixed="${m.id}">✓ RECLAMAR MELHORIA</button>` : ''}
+      `;
+      item.querySelector('[data-claim-fixed]')?.addEventListener('click', () => {
+        const res = questBoard.claimFixedMission(m.id, state.inv, grantXP);
+        if (res) { applyQuestUnlocks(); audio.questDone(); triggerSave(true); renderSignalBoardUI(); }
+      });
+      ui.sbFixedList.appendChild(item);
+    });
+  }
+
+  // Tab 3: Badges (Insígnias + Rever Cena!)
+  if (ui.sbBadgesGrid) {
+    ui.sbBadgesGrid.innerHTML = '';
+    questBoard.spec.badges.forEach((b) => {
+      const earned = !!questBoard.badges[b.id];
+      const card = document.createElement('div');
+      card.className = 'badge-card ' + (earned ? 'earned' : 'locked');
+      card.innerHTML = `
+        <div class="badge-ico">${earned ? b.icon : '🔒'}</div>
+        <h4>${earned ? b.name : '???'}</h4>
+        <p>${b.desc}</p>
+        ${earned ? `<button type="button" class="sb-btn" data-replay="${b.id}">▶ Rever Cena</button>` : ''}
+      `;
+      card.querySelector('[data-replay]')?.addEventListener('click', () => {
+        openSignalBoard(false);
+        showCinematicBanner('MEMÓRIA DE INSÍGNIA', b.sceneTitle, b.sceneText);
+        audio.questDone();
+      });
+      ui.sbBadgesGrid.appendChild(card);
+    });
+  }
 }
 
 function startTimedBuild(type, x, y, z, yaw) {
@@ -764,6 +989,14 @@ ui.btnNewGame.addEventListener('click', () => {
   starship.root.position.copy(shipPos); starship.root.rotation.set(0, shipYaw, 0);
   while (structures.length) { const s = structures.pop(); scene.remove(s.mesh); }
   if (snapBuild) snapBuild.clearAll();
+  if (questBoard) {
+    questBoard.board = []; questBoard.trackedId = null; questBoard.fixedProgress = {};
+    questBoard.fixedClaimed = {}; questBoard.unlocks = {}; questBoard.badges = { b_survivor: true };
+    questBoard.completedInfinite = 0; questBoard.eliteCompleted = 0;
+    questBoard.fillBoard(1, getUnlockedReqs());
+    applyQuestUnlocks();
+    renderSignalBoardUI();
+  }
   if (hoverCar) { scene.remove(hoverCar); hoverCar = null; }
   world.dataCores.forEach((d) => { d.collected = false; d.mesh.visible = true; });
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
@@ -792,9 +1025,14 @@ document.querySelectorAll('.slot').forEach((s) => s.addEventListener('click', ()
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
+    if (ui.sbModal && !ui.sbModal.classList.contains('hidden')) { openSignalBoard(false); return; }
     if (!ui.storyIntro.classList.contains('hidden')) { ui.btnStoryGo.click(); return; }
     if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('rifle');
     else openMenu(!state.paused);
+    return;
+  }
+  if (e.code === 'KeyJ' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
+    openSignalBoard(ui.sbModal.classList.contains('hidden'));
     return;
   }
   if (!state.started || state.paused || state.dead) return;
@@ -825,7 +1063,9 @@ window.addEventListener('keydown', (e) => {
       toast('🎯 Aponta para uma peça construída (≤ 14m) e prime [X] para desmontar!', 'red');
       audio.blocked();
     }
-  } else if (e.code === 'KeyE') handleInteract();
+  } else if (e.code === 'KeyE') {
+    if (!e.repeat) handleInteract(e.shiftKey);
+  }
   else if (e.code === 'KeyF') toggleVehicle();
   else if (e.code === 'KeyV') toggleCameraMode();
   else if (e.code === 'KeyC') toggleTrailerCam();
@@ -961,7 +1201,7 @@ function snapCameraNow() {
 }
 
 /* -------------------- INTERACT [E]: DUNGEON, PUZZLES, FISHING, COOKING, SHIP REPAIR, MODULES! -------------------- */
-function handleInteract() {
+function handleInteract(shiftHeld = false) {
   const dg = world.dungeon;
 
   // 1) Inside Underground Ancient Precursor Dungeon!
@@ -995,6 +1235,7 @@ function handleInteract() {
       dg.looted = true; dg.chest.visible = false;
       state.inv.modules++; state.inv.alloy += 20; state.inv.crystal += 15;
       grantXP(200); audio.questDone();
+      if (questBoard) questBoard.onEvent('dungeon_clear');
       showCinematicBanner('DUNGEON CONQUERED!', 'HYPER-NAV MATRIX RECOVERED', '+1 SHIP MODULE · +20 METAL · +15 CRYSTAL · +200 XP');
       triggerSave(true);
       return;
@@ -1024,6 +1265,7 @@ function handleInteract() {
       state.inv.modules--; state.shipRepair++;
       updateShipDamageVisual(); emitSparks(shipPos.clone().add(new THREE.Vector3(0, 1.5, 0)), 0x38bdf8, 26);
       audio.buildComplete(); grantXP(60);
+      if (state.shipRepair >= 3 && questBoard) questBoard.onEvent('ship_ready');
       showCinematicBanner('STARSHIP REPAIRED', stageNames[state.shipRepair - 1], state.shipRepair >= 3 ? 'PRESS [F] NOW FOR VERTICAL TAKEOFF!' : `${3 - state.shipRepair} MORE MODULE(S) NEEDED!`);
       triggerSave(true);
       return;
@@ -1040,17 +1282,25 @@ function handleInteract() {
     }
   }
 
-  // 4) Cook Raw Meat / Reef Fish at a Plasma Nano-Forge!
+  // 4) Cook Raw Meat / Reef Fish at a Plasma Nano-Forge! OR Open Quadro de Sinais at Solar Beacon!
   for (const s of structures) {
+    if (s.type === 'beacon' && s.pos.distanceTo(state.pos) < 6.5) {
+      openSignalBoard(true, 'contracts');
+      return;
+    }
     if (s.type === 'forge' && s.pos.distanceTo(state.pos) < 6.5) {
       if (state.inv.raw >= 1) {
-        state.inv.raw--; state.inv.rations++; state.totalFarmed.cooked++;
+        const batch = shiftHeld ? state.inv.raw : 1;
+        const yieldPer = questBoard?.hasUnlock('nano_forge_2') ? 2 : 1;
+        const totalOut = batch * yieldPer;
+        state.inv.raw -= batch; state.inv.rations += totalOut; state.totalFarmed.cooked += batch;
+        if (questBoard) questBoard.onEvent('cook', { amt: batch });
         emitSparks(s.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfb923c, 16);
-        audio.orbPickup(); grantXP(25);
-        spawnFloatingText(s.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), '+1 HYPER-RATION!', 'loot');
-        toast(`🔥 Cooked 1 Hyper-Ration! Press [R] anytime to eat (${state.inv.rations} in bag).`, 'gold');
+        audio.orbPickup(); grantXP(25 * Math.min(batch, 5));
+        spawnFloatingText(s.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), `+${totalOut} HYPER-RATION!`, 'loot');
+        toast(`🔥 Cooked +${totalOut} Hyper-Ration(s) · ${state.inv.rations} in bag ([R]/[H] eat · [Shift+E] cook all)`, 'gold', 'cook');
       } else {
-        toast('🎣 Need Raw Meat/Fish! Fish at South Pier [E] or Hunt Alien Stags & Beasts!', 'red');
+        toast('🎣 Need Raw Meat/Fish! Fish at South Pier [E] or Hunt Alien Stags & Beasts!', 'red', 'cook');
         audio.blocked();
       }
       return;
@@ -1063,11 +1313,13 @@ function handleInteract() {
     audio.mineTick();
     toast('🎣 Casting Plasma Fishing Net into the Coral Reef...', 'gold');
     setTimeout(() => {
-      state.inv.raw += 2; state.totalFarmed.raw += 2; state.totalFarmed.fish += 2;
+      const catchN = questBoard?.hasUnlock('reef_lantern') ? 3 : 2;
+      state.inv.raw += catchN; state.totalFarmed.raw += catchN; state.totalFarmed.fish += catchN;
+      if (questBoard) questBoard.onEvent('fish', { amt: catchN, x: PIER_POS.x, z: PIER_POS.z });
       audio.scanFauna(); grantXP(25);
       emitSparks(state.pos.clone().add(new THREE.Vector3(0, 0.5, 4.0)), 0x38bdf8, 18);
-      spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), '+2 LUMINA REEF FISH!', 'loot');
-      toast('🐟 Caught 2 Lumina Reef Fish! Cook them at your Plasma Forge [6]!', 'green');
+      spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), `+${catchN} LUMINA REEF FISH!`, 'loot');
+      toast(`🐟 Caught ${catchN} Lumina Reef Fish! Cook them at your Plasma Forge [6]!`, 'green');
     }, 1100);
     return;
   }
@@ -1098,6 +1350,7 @@ function handleInteract() {
   for (const c of fauna.critters) {
     if (c.alive && !c.scanned && c.pos.distanceTo(state.pos) < 11.5) {
       c.scanned = true; state.inv.bio += 3; grantXP(35); audio.scanFauna();
+      if (questBoard) questBoard.onEvent('scan_stag');
       emitSparks(c.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 0x34d399, 14);
       toast(`🧬 Bio-Scanned ${c.name} (+3 Bio-Gel · Shoot to Hunt for Meat!)`, 'green');
       return;
@@ -1159,6 +1412,8 @@ function handleSnapBuildClick() {
   emitSparks(new THREE.Vector3(res.piece.x, res.piece.y + 0.8, res.piece.z), 0x38bdf8, 16);
   audio.buildComplete();
   grantXP(18);
+  syncBuildQuests();
+  if (questBoard) questBoard.onEvent('build_piece', { amt: 1, x: res.piece.x, z: res.piece.z, y: res.piece.y });
   toast(`✓ ${res.def.name} (${snapBuild.currentMaterialDef.label}) encaixada!`, 'green');
   triggerSave(true);
 }
@@ -1199,7 +1454,7 @@ function fireStarshipCannons() {
   }
 }
 
-function damageEnemy(e, dmg, hitPos, isCrit = false) {
+function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
   e.hp -= dmg; showHitMarker();
   emitSparks(hitPos, isCrit ? 0xeab965 : 0xfb923c, isCrit ? 18 : 10);
   spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? 'crit' : 'hit');
@@ -1210,6 +1465,8 @@ function damageEnemy(e, dmg, hitPos, isCrit = false) {
     const idx = enemies.indexOf(e); if (idx >= 0) enemies.splice(idx, 1);
     emitSparks(e.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xf43f5e, 28);
     audio.explosion(); state.kills++;
+    const nearBeacon = structures.some((s) => s.type === 'beacon' && s.pos.distanceTo(e.pos) < 28);
+    if (questBoard) questBoard.onEvent('kill', { enemyType: e.type, byTurret, nearBeacon, x: e.pos.x, z: e.pos.z, y: e.pos.y });
     if (e.type === 'titan') {
       state.bossDefeated = true; state.shake = 0.8;
       spawnLootCrate(e.pos, { alloy: 30, crystal: 25, rations: 3 }, 0xeab965);
@@ -1269,7 +1526,8 @@ function handleWeaponFire(forcedMode = null) {
     if (aimState.enemy) {
       const e = aimState.enemy;
       const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
-      damageEnemy(e, isCrit ? 195 : 115, hitPos, isCrit);
+      const rMult = questBoard?.hasUnlock('railgun_2') ? 1.40 : 1.0;
+      damageEnemy(e, Math.round((isCrit ? 195 : 115) * rMult), hitPos, isCrit);
     }
   }
 }
@@ -1369,6 +1627,7 @@ function updateDayNight(dt, t) {
   sunLight.position.copy(sunDir).multiplyScalar(110);
 
   const night = Math.max(0, Math.min(1, (-sunY + 0.08) * 2.5));
+  isNightNow = night > 0.52;
   sunLight.intensity = state.inDungeon ? 0.18 : Math.max(0.45, 2.35 * (1.0 - night * 0.76));
   hemiLight.intensity = state.inDungeon ? 0.42 : (0.92 - night * 0.36);
   scene.fog.color.setHex(state.inDungeon ? 0x090e1c : (night > 0.55 ? 0x0b1024 : 0x242038));
@@ -1499,17 +1758,18 @@ function updatePlayer(dt, t) {
 
     let boosting = false;
     let jetThrust = 0;
+    const jetDrain = questBoard?.hasUnlock('jetpack_1') ? 20.0 : 26.0;
     if (keys.Space) {
       if (state.onGround) {
         state.vel.y = 9.8; state.onGround = false; audio.jetpack();
       } else if (state.energy > 3) {
         jetThrust = 34.0;
-        state.energy = Math.max(0, state.energy - 26 * dt);
+        state.energy = Math.max(0, state.energy - jetDrain * dt);
         boosting = true;
       }
     }
 
-    // Unified Sub-Stepped Solid Capsule Physics (Boxes/OBBs + Ramps + Ruins + Platforms + Snap Houses!)
+    // Unified Sub-Stepped Solid Capsule Physics + Downhill Slope-Stick!
     const applianceCols = [];
     for (const s of structures) {
       if (s.type === 'foundation' || s.type === 'garage') continue;
@@ -1522,7 +1782,11 @@ function updatePlayer(dt, t) {
     const snapCols = snapBuild ? snapBuild.getAllColliders() : [];
     const moveVelXZ = { x: move.x * speed, z: move.z * speed };
     prevOnGround = state.onGround;
+    const prevAirTime = state.airTime || 0;
+    if (!state.onGround && state.vel.y < 0) state.peakFallSpd = Math.max(state.peakFallSpd || 0, -state.vel.y);
+
     state.onGround = stepHeroPhysics(state.pos, state.vel, moveVelXZ, dt, {
+      wasGrounded: prevOnGround,
       inDungeon: state.inDungeon,
       dungeonHalf: DUNGEON_HALF,
       dungeonFloorY: DUNGEON_ORIGIN.y,
@@ -1536,9 +1800,16 @@ function updatePlayer(dt, t) {
       jetThrust,
       maxAscend: 8.4,
     });
-    // Landing dust puff when touching down from jetpack flight!
-    if (!prevOnGround && state.onGround) {
-      emitSparks(state.pos.clone().add(new THREE.Vector3(0, 0.15, 0)), 0xcbd5e1, 7);
+
+    if (state.onGround) {
+      // ONLY emit subtle sandy dust puff on real jump/flight touchdown (NEVER while walking downhill!)
+      if (!prevOnGround && prevAirTime > 0.35 && (state.peakFallSpd || 0) > 4.2) {
+        emitSparks(state.pos.clone().add(new THREE.Vector3(0, 0.12, 0)), 0xd4b996, 4);
+      }
+      state.airTime = 0;
+      state.peakFallSpd = 0;
+    } else {
+      state.airTime = prevAirTime + dt;
     }
 
     // Subtle dynamic FOV widen during jetpack thrust!
@@ -1551,7 +1822,8 @@ function updatePlayer(dt, t) {
     const targetYaw = (mouseLeftDown || state.camMode === 'first' || !moving) ? Math.atan2(fwd.x, fwd.z) : Math.atan2(move.x, move.z);
     state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 13);
 
-    const airborne = !state.onGround;
+    // Require real airtime (> 0.16s) or active jetpack boost so downhill terrain never flickers flight pose!
+    const airborne = !state.onGround && (boosting || state.airTime > 0.16);
     if (hero.anim.hasRig) {
       if (airborne) {
         // Dedicated Jetpack Flight State: ZERO running legs in mid-air!
@@ -1578,22 +1850,29 @@ function updatePlayer(dt, t) {
     hero.root.rotation.y = state.yaw;
     hero.recoil = Math.max(0, hero.recoil - dt * 1.6);
 
-    // Shoulder-Locked Tactical Plasma Carbine & Spine2 Backpack Jetpack (tracks tilted flight torso cleanly!)
+    // Shoulder-Locked Tactical Plasma Carbine & Volumetric Jetpack Nozzles (angled cleanly DOWN/BACK out of backpack!)
     if (hero.spineBone) {
       hero.root.updateMatrixWorld(true);
       const sw = new THREE.Vector3(); hero.spineBone.getWorldPosition(sw);
       const sl = hero.root.worldToLocal(sw);
       hero.weaponPivot.position.set(sl.x - 0.32, sl.y + 0.16, sl.z + 0.22 - hero.recoil * 0.30);
-      hero.flameL.position.set(sl.x - 0.16, sl.y - 0.42, sl.z - 0.34);
-      hero.flameR.position.set(sl.x + 0.16, sl.y - 0.42, sl.z - 0.34);
+      hero.flameL.position.set(sl.x - 0.155, sl.y - 0.14, sl.z - 0.32);
+      hero.flameR.position.set(sl.x + 0.155, sl.y - 0.14, sl.z - 0.32);
+      const jetTilt = hero.flightPitch * 0.85 + 0.16;
+      hero.flameL.rotation.x = jetTilt;
+      hero.flameR.rotation.x = jetTilt;
     }
     hero.weaponPivot.rotation.x = -hero.recoil * 0.35;
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
-    hero.flameMat.opacity = boosting ? 0.94 : (airborne && state.vel.y > 0.5 ? 0.45 : 0.0);
-    hero.flameL.scale.y = boosting ? 0.95 + Math.random() * 0.55 : 0.35;
-    hero.flameR.scale.y = hero.flameL.scale.y;
+    const jetOn = boosting || (airborne && state.vel.y > 0.6);
+    hero.flameMat.opacity = boosting ? 0.90 : (jetOn ? 0.48 : 0.0);
+    if (hero.flameCoreMat) hero.flameCoreMat.opacity = boosting ? 0.96 : (jetOn ? 0.55 : 0.0);
+    const jScale = boosting ? (0.95 + Math.random() * 0.45) : 0.45;
+    hero.flameL.scale.set(1, jScale, 1);
+    hero.flameR.scale.set(1, jScale, 1);
+    if (questBoard) questBoard.tick(dt, state.pos, isNightNow, boosting);
 
     fireCooldown = Math.max(0, fireCooldown - dt);
     if (mouseLeftDown && !snapBuild?.active && !BUILD_COSTS[state.tool] && (state.tool === 'rifle' || aimState.enemy || aimState.critter)) {
@@ -1714,15 +1993,17 @@ function updateWorldEntities(dt, t) {
     if (p >= 1) { scene.remove(b.holo); scene.remove(b.ring); b.barEl.remove(); buildSites.splice(i, 1); finishStructure(b.type, b.pos.x, b.pos.y, b.pos.z, b.yaw, false); triggerSave(true); }
   }
 
-  // Physical Enemy Loot Crates pickup!
+  // Physical Enemy Loot Crates pickup (Magnet Hook expands pickup radius +80%!)
+  const lootR = questBoard?.hasUnlock('magnet_hook') ? 6.2 : 3.4;
   for (let i = lootCrates.length - 1; i >= 0; i--) {
     const lc = lootCrates[i]; lc.age += dt;
     lc.mesh.rotation.y = t * 1.4;
-    if (lc.pos.distanceTo(state.pos) < 3.4) {
+    if (lc.pos.distanceTo(state.pos) < lootR) {
       const got = [];
       for (const [k, v] of Object.entries(lc.drops)) {
         state.inv[k] = (state.inv[k] || 0) + v;
         if (k in state.totalFarmed) state.totalFarmed[k] += v;
+        if (questBoard) questBoard.onEvent('farm', { kind: k, amt: v, x: lc.pos.x, z: lc.pos.z });
         got.push(`+${v} ${k.toUpperCase()}`);
       }
       audio.orbPickup();
@@ -1739,9 +2020,10 @@ function updateWorldEntities(dt, t) {
       const fy = heightAt(o.pos.x, o.pos.z) + 0.35; if (o.pos.y < fy) { o.pos.y = fy; o.vel.y *= -0.3; }
     } else {
       const target = state.pos.clone().add(new THREE.Vector3(0, 1.35, 0)), dir = target.sub(o.pos), d = dir.length();
-      if (d < 1.8) {
+      if (d < (questBoard?.hasUnlock('magnet_hook') ? 3.2 : 1.8)) {
         state.inv[o.kind] = (state.inv[o.kind] || 0) + 1;
         if (o.kind in state.totalFarmed) state.totalFarmed[o.kind]++;
+        if (questBoard) questBoard.onEvent('farm', { kind: o.kind, amt: 1, x: o.pos.x, z: o.pos.z });
         audio.orbPickup();
         spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), `+1 ${o.kind.toUpperCase()}`, 'loot');
         scene.remove(o.mesh); lootOrbs.splice(i, 1); continue;
@@ -1751,17 +2033,44 @@ function updateWorldEntities(dt, t) {
     o.mesh.position.copy(o.pos); o.mesh.rotation.y = t * 4.0;
   }
 
+  // Tamed Stag passive resource gift & Companion Drone support combat!
+  if (questBoard?.hasUnlock('tamed_stag')) {
+    stagGiftAcc += dt;
+    if (stagGiftAcc > 24) {
+      stagGiftAcc = 0; state.inv.wood += 2; state.inv.crystal += 1;
+      toast('🦌 Veado Domesticado trouxe +2 Madeira · +1 Cristal!', 'green');
+    }
+  }
+  if (companionMesh && !state.inShip) {
+    companionMesh.position.set(state.pos.x + Math.cos(t * 2.2) * 1.4, state.pos.y + 2.35 + Math.sin(t * 3.4) * 0.18, state.pos.z + Math.sin(t * 2.2) * 1.4);
+    companionMesh.rotation.y = t * 2.4;
+    companionFireCd = Math.max(0, companionFireCd - dt);
+    if (companionFireCd <= 0) {
+      const target = enemies.find((e) => (state.inDungeon === !!e.isDungeon) && e.pos.distanceTo(state.pos) < 26);
+      if (target) {
+        companionFireCd = 1.4;
+        const tp = target.pos.clone().add(new THREE.Vector3(0, 1.2, 0));
+        fireInstantBeam(companionMesh.position, tp, 0x38bdf8, 0.06);
+        damageEnemy(target, 16, tp, false, true);
+      }
+    }
+  }
+
   for (const s of structures) {
     if (s.type === 'turret') {
       s.cooldown = Math.max(0, s.cooldown - dt);
-      let target = null, bestD = 48;
+      const tRange = questBoard?.hasUnlock('aa_cannon') ? 65 : 48;
+      const tDmg   = questBoard?.hasUnlock('aa_cannon') ? 34 : 24;
+      const tCd    = questBoard?.hasUnlock('turret_2')  ? 0.42 : 0.65;
+      let target = null, bestD = tRange;
       for (const e of enemies) { if (e.isDungeon) continue; const d = e.pos.distanceTo(s.pos); if (d < bestD) { bestD = d; target = e; } }
       if (target) {
         s.mesh.lookAt(target.pos.x, s.pos.y, target.pos.z);
         if (s.cooldown <= 0) {
-          s.cooldown = 0.65;
+          s.cooldown = tCd;
           const mPos = s.pos.clone().add(new THREE.Vector3(0, 1.65, 0));
-          fireBolt(mPos, target.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(mPos), true, 0x38bdf8, 24);
+          const b = fireBolt(mPos, target.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(mPos), true, 0x38bdf8, tDmg);
+          if (bolts.length) bolts[bolts.length - 1].byTurret = true;
           audio.plasmaShot();
         }
       }
@@ -1872,7 +2181,7 @@ function updateWorldEntities(dt, t) {
         const center = e.pos.clone().add(new THREE.Vector3(0, hitY, 0));
         const tProj = Math.max(0, Math.min(1, center.clone().sub(b.prevPos).dot(seg) / segLenSq));
         const closest = b.prevPos.clone().addScaledVector(seg, tProj);
-        if (closest.distanceTo(center) < hitR) { dead = true; damageEnemy(e, b.dmg, closest, false); break; }
+        if (closest.distanceTo(center) < hitR) { dead = true; damageEnemy(e, b.dmg, closest, false, !!b.byTurret); break; }
       }
     } else if (!dead && !b.isPlayer && !state.dead) {
       if (b.pos.distanceTo(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0))) < (state.inShip ? 2.8 : 1.35)) {
@@ -1932,6 +2241,10 @@ function updateHUD() {
         : '✈️ [F] LAUNCH AETHER-WING STARSHIP (Vertical Takeoff!)';
     } else {
       for (const s of structures) {
+        if (s.type === 'beacon' && s.pos.distanceTo(state.pos) < 6.5) {
+          prompt = '📡 [E] ABRIR QUADRO DE SINAIS (Contratos Infinitos & Missões!)';
+          break;
+        }
         if (s.type === 'forge' && s.pos.distanceTo(state.pos) < 6.5) {
           prompt = state.inv.raw > 0 ? `🔥 [E] COOK HYPER-RATION at Plasma Forge (${state.inv.raw} Raw Meat/Fish)` : '🔥 PLASMA FORGE · Bring Raw Meat or Reef Fish to Cook!';
           break;
@@ -1978,6 +2291,33 @@ async function boot() {
   world = buildExoplanetWorld(scene, assets);
   snapBuild = new SnapBuildingSystem(scene);
   await snapBuild.init();
+  questBoard = new QuestBoardSystem();
+  await questBoard.init();
+  questBoard.onChange = () => renderSignalBoardUI();
+  questBoard.onNotify = (kind, payload) => {
+    if (kind === 'badge') {
+      audio.questDone();
+      showCinematicBanner('🏅 NOVA INSÍGNIA DESBLOQUEADA!', `${payload.icon} ${payload.name.toUpperCase()}`, payload.desc);
+    } else if (kind === 'contract_ready') {
+      audio.questDone();
+      toast(`📡 Contrato concluído: ${payload.title}! Prime [J] para reclamar recompensa!`, 'gold');
+    } else if (kind === 'fixed_ready') {
+      audio.questDone();
+      toast(`⭐ Missão pronta: ${payload.title}! Abre [J] → Missões para reclamar ${payload.rewardLabel}!`, 'gold');
+    } else if (kind === 'contract_claimed') {
+      toast(`🎁 Contrato reclamado: ${formatRewardText(payload.reward)}`, 'green');
+    } else if (kind === 'fixed_claimed') {
+      showCinematicBanner('MISSÃO CONCLUÍDA!', payload.title.toUpperCase(), `DESBLOQUEADO: ${payload.rewardLabel}`);
+    }
+  };
+  if (ui.btnSignals) ui.btnSignals.addEventListener('click', () => openSignalBoard(true, 'contracts'));
+  if (ui.btnOpenBoardMini) ui.btnOpenBoardMini.addEventListener('click', () => openSignalBoard(true, 'contracts'));
+  if (ui.btnCloseBoard) ui.btnCloseBoard.addEventListener('click', () => openSignalBoard(false));
+  document.querySelectorAll('.sb-tab').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.sb-tab').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.sb-pane').forEach((p) => p.classList.toggle('active', p.id === `sb-pane-${btn.dataset.sbtab}`));
+    renderSignalBoardUI();
+  }));
   if (ui.snapPiecesRow && snapBuild.spec) {
     ui.snapPiecesRow.innerHTML = '';
     snapBuild.spec.pieces.forEach((p, idx) => {
@@ -2013,14 +2353,16 @@ async function boot() {
 
   const saved = cloudSave.loadLocal();
   if (saved && (saved.v === 4 || saved.v === 5)) { hydrateSave(saved); refreshContinueButton(saved); }
+  else { questBoard.fillBoard(state.level, getUnlockedReqs()); }
+  renderSignalBoardUI();
   updateShipDamageVisual();
 
   state.ready = true; ui.btnNewGame.disabled = false;
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, keys,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests,
     stepPhysicsSim(frames = 60, heldKeys = {}) {
       for (const [k, v] of Object.entries(heldKeys)) keys[k] = v;
       for (let i = 0; i < frames; i++) updatePlayer(1 / 60, clock.elapsedTime + i / 60);
