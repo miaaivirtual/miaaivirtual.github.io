@@ -4,17 +4,17 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="robots" content="index,follow" />
-  <title>AETHER-9: Robot Frontier V2 — Playable 3D Sci-Fi Survival Sandbox · MIA FUTURE</title>
-  <meta name="description" content="Play AETHER-9: Robot Frontier free in your browser — 3D Sci-Fi Survival Sandbox with sculpted Draco 3D models, planar reflective water, HDR Bloom, weapons, mining beam, timed base building, living alien fauna, Titan Boss & free Google Cloud Save." />
+  <title>AETHER-9: Robot Frontier V3 — Playable 3D Sci-Fi Survival Sandbox · MIA FUTURE</title>
+  <meta name="description" content="Play AETHER-9: Robot Frontier V3 free in your browser — No Man's Sky-inspired 3D Sci-Fi Survival Sandbox with AI-sculpted rigged PBR 3D models, flyable Starship, 2K PBR terrain, crystal ocean, mastered studio audio, weapons, base building, Titan Boss & free Google Cloud Save." />
   <link rel="canonical" href="https://miafuture.com/play/" />
-  <meta property="og:title" content="AETHER-9: Robot Frontier V2 — Playable 3D Sci-Fi Survival Sandbox" />
-  <meta property="og:description" content="Explore 4 alien biomes with real planar reflective water, wind grass, living fauna, 3 sci-fi weapons, timed holographic base building, driveable Hover-Car, 3 laser puzzles, 3-phase Titan Boss & $0 Google Cloud Save." />
+  <meta property="og:title" content="AETHER-9: Robot Frontier V3 — Playable 3D Sci-Fi Survival Sandbox" />
+  <meta property="og:description" content="Fly your Aether-Wing Starship, battle rigged mechs & Sentinel drones with true crosshair aiming, mine & build fortified outposts, and conquer the Obsidian Titan Boss directly in your browser." />
   <meta property="og:image" content="https://miafuture.com/assets/visuals/lab_aether9_hero.jpg" />
   <link rel="icon" type="image/jpeg" href="/assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v3" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v4" />
   <script type="importmap">
     {
       "imports": {
@@ -26,28 +26,67 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
 </head>
 <body>
-  <canvas id="game-canvas" aria-label="AETHER-9 3D Sci-Fi Survival Game Canvas"></canvas>
+  <canvas id="game-canvas" aria-label="AETHER-9 V3 3D Sci-Fi Survival Game Canvas"></canvas>
 
   <!-- World-Space Floating Bars, Damage Numbers & Loot Popups -->
   <div id="world-hud" aria-hidden="true"></div>
 
-  <!-- Dynamic Crosshair + Hit-Marker -->
+  <!-- Dynamic Center Crosshair + Target Lock Indicator + Hit-Marker -->
   <div id="reticle" aria-hidden="true">
+    <span class="ret-ring"></span>
     <span class="hit-x" id="hit-marker"></span>
   </div>
+  <div id="target-lock-hud" aria-hidden="true"></div>
   <div id="build-status-pill" aria-live="polite"></div>
+  <div id="lock-hint" aria-live="polite">🖱️ Click anywhere to Lock Mouse Camera · [ESC] Menu</div>
   <div id="toast-box" aria-live="polite"></div>
+
+  <!-- CINEMATIC QUEST COMPLETE / LEVEL-UP BANNER ANIMATION -->
+  <div id="cinematic-banner" aria-live="polite">
+    <div class="cb-sub" id="cb-sub">PROTOCOL COMPLETE</div>
+    <div class="cb-title" id="cb-title">MISSION OBJECTIVE CLEARED</div>
+    <div class="cb-reward" id="cb-reward">+75 XP · NEW TECH UNLOCKED</div>
+  </div>
+
+  <!-- CINEMATIC DEATH / EMERGENCY RECONSTRUCTION OVERLAY -->
+  <div id="death-overlay" class="hidden" aria-live="assertive">
+    <div class="death-card">
+      <div class="death-tag">CRITICAL HULL BREACH</div>
+      <h2>UNIT M1A-09 DESTROYED</h2>
+      <p>Emergency Drop-Pod neural backup initiated. All inventory &amp; quest progress preserved.</p>
+      <div class="death-count">RECONSTRUCTING IN <strong id="death-timer">3</strong>s...</div>
+      <div class="death-bar"><div id="death-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- CINEMATIC BOSS VICTORY / EXOPLANET LIBERATED OVERLAY -->
+  <div id="victory-overlay" class="hidden" aria-live="assertive">
+    <div class="victory-card">
+      <div class="vic-tag">🏆 EXOPLANET AETHER-9 LIBERATED</div>
+      <h2>OBSIDIAN TITAN DEFEATED!</h2>
+      <p>The ancient vault resonates across the skies of Aether-9. Your starship, fortress, and planet are secured.</p>
+      <div class="vic-stats">
+        <div><strong id="vic-kills">0</strong><span>Hostiles Cleared</span></div>
+        <div><strong id="vic-lvl">1</strong><span>Commander Level</span></div>
+        <div><strong id="vic-scans">0/3</strong><span>Fauna Scanned</span></div>
+        <div><strong id="vic-time">0m 00s</strong><span>Mission Time</span></div>
+      </div>
+      <div class="vic-btns">
+        <button type="button" class="play-cta" id="btn-vic-continue"><span>🚀 CONTINUE FREE SANDBOX</span><small>Keep Flying &amp; Building</small></button>
+      </div>
+    </div>
+  </div>
 
   <!-- TOP HUD -->
   <header class="hud-top hidden-in-menu" id="hud-top">
     <div class="hud-brand-pill">
       <a href="/">&larr; MIA FUTURE</a>
-      <span class="sub">AETHER-9 V2 · <strong id="hud-lvl">LVL 1</strong></span>
+      <span class="sub">AETHER-9 V3 · <strong id="hud-lvl">LVL 1</strong></span>
     </div>
 
     <div class="hud-center-status">
       <div class="hud-clock">
-        <span class="biome" id="hud-biome">CRASH BEACH</span>
+        <span class="biome" id="hud-biome">STARPORT BEACH</span>
         <span>·</span>
         <span class="phase" id="hud-phase">DAY 1</span>
         <span>·</span>
@@ -55,6 +94,7 @@
         <span>·</span>
         <span class="fps" id="hud-fps">60 FPS</span>
       </div>
+      <div id="flight-hud">✈️ AETHER-WING FLIGHT · ALT <strong id="flight-alt">0m</strong> · SPD <strong id="flight-spd">0</strong> · [L-CLICK] CANNONS · [SHIFT] BOOST · [F] LAND</div>
       <div id="boss-bar-wrap">
         <div class="boss-title">
           <span id="boss-name">OBSIDIAN TITAN WARDEN · PHASE I</span>
@@ -66,10 +106,12 @@
 
     <div class="hud-right-col">
       <div class="hud-top-btns">
-        <button type="button" class="hud-btn" id="btn-lock" title="Lock mouse for crisp FPS/TPS aiming">Aim Lock</button>
-        <button type="button" class="hud-btn" id="btn-menu" title="Pause & Settings (ESC)">Menu</button>
-        <button type="button" class="hud-btn" id="btn-save">Save</button>
-        <button type="button" class="hud-btn gold" id="btn-cloud">Google Cloud Save</button>
+        <button type="button" class="hud-btn" id="btn-cam" title="Toggle 3rd-Person / 1st-Person Camera [V]">3RD PERSON [V]</button>
+        <button type="button" class="hud-btn" id="btn-trailer" title="Toggle Cinematic Trailer Orbit [C]">TRAILER [C]</button>
+        <button type="button" class="hud-btn" id="btn-audio" title="Toggle Studio Audio [M]">AUDIO ON [M]</button>
+        <button type="button" class="hud-btn" id="btn-menu" title="Pause & Settings [ESC]">MENU</button>
+        <button type="button" class="hud-btn" id="btn-save">SAVE</button>
+        <button type="button" class="hud-btn gold" id="btn-cloud">CLOUD SAVE</button>
       </div>
       <div class="radar-wrap" title="Tactical Exoplanet Radar">
         <span class="radar-n">N</span>
@@ -90,7 +132,7 @@
         <div class="bar-track"><div class="bar-fill sh" id="bar-sh" style="width:100%"></div></div>
       </div>
       <div class="bar-row">
-        <div class="bar-lbl"><span>JETPACK / ENERGY</span><span id="txt-en">100</span></div>
+        <div class="bar-lbl"><span>JETPACK / THRUST</span><span id="txt-en">100</span></div>
         <div class="bar-track"><div class="bar-fill en" id="bar-en" style="width:100%"></div></div>
       </div>
       <div class="bar-row">
@@ -107,11 +149,11 @@
     <div class="hotbar-wrap">
       <div id="interact-prompt"></div>
       <div class="hotbar" role="toolbar" aria-label="Weapons & Base Building">
-        <button type="button" class="slot active" data-tool="miner">
-          <span class="k">1</span><span class="ic">⛏️</span><span class="nm">Mining Beam</span><span class="cost">Hold L-Click</span>
+        <button type="button" class="slot active" data-tool="rifle">
+          <span class="k">1</span><span class="ic">🔫</span><span class="nm">Plasma Rifle</span><span class="cost">Auto Combat</span>
         </button>
-        <button type="button" class="slot" data-tool="rifle">
-          <span class="k">2</span><span class="ic">🔫</span><span class="nm">Plasma Rifle</span><span class="cost">Rapid Fire</span>
+        <button type="button" class="slot" data-tool="miner">
+          <span class="k">2</span><span class="ic">⛏️</span><span class="nm">Mining Beam</span><span class="cost">Hold L-Click</span>
         </button>
         <button type="button" class="slot locked" data-tool="rail" id="slot-rail">
           <span class="k">3</span><span class="ic">⚡</span><span class="nm">Rail-Cannon</span><span class="cost" id="rail-cost">Quest #2</span>
@@ -130,6 +172,14 @@
           <span class="k">7</span><span class="ic">🏎️</span><span class="nm">Hover-Car</span><span class="cost">30A·18C·8B</span>
         </button>
       </div>
+      <div class="ctrl-strip">
+        <span><kbd>WASD</kbd> Move</span>
+        <span><kbd>MOUSE</kbd> Look &amp; Aim</span>
+        <span><kbd>L-CLICK</kbd> Shoot / Mine</span>
+        <span><kbd>SPACE</kbd> Jetpack</span>
+        <span><kbd>F</kbd> Fly Starship</span>
+        <span><kbd>V</kbd> 1st/3rd Cam</span>
+      </div>
     </div>
 
     <aside class="mission-box" aria-label="Story Quests & Mini-Quests">
@@ -138,16 +188,16 @@
         <span class="q-badge" id="q-step-badge">CH 1/6</span>
       </div>
       <div class="main-quest-card">
-        <div class="mq-title" id="mq-title">First Light: Farm Resources</div>
-        <div class="mq-desc" id="mq-desc">Equip [1] Mining Beam &amp; hold Left-Click on Golden Ore &amp; Crystals.</div>
+        <div class="mq-title" id="mq-title">First Light: Farm &amp; Defend</div>
+        <div class="mq-desc" id="mq-desc">Aim with your mouse! Press [F] at the Starship on the Starport Pad, or mine Ore &amp; Crystals!</div>
         <div class="mq-track"><div id="mq-fill" style="width:0%"></div></div>
         <div class="mq-stat" id="mq-stat">0 / 12 Alloy · 0 / 6 Crystal</div>
       </div>
 
       <h4 class="side-h4">SIDE MINI-QUESTS</h4>
-      <div class="mission-item" id="sq-fauna"><span>Scan 3 Living Fauna [E]</span><em id="sq-fauna-c">0/3</em></div>
+      <div class="mission-item" id="sq-fauna"><span>Scan 3 Alien Stags [E]</span><em id="sq-fauna-c">0/3</em></div>
       <div class="mission-item" id="sq-cores"><span>Recover 3 Data Cores [E]</span><em id="sq-cores-c">0/3</em></div>
-      <div class="mission-item" id="sq-drones"><span>Destroy 3 Rogue Robots</span><em id="sq-drones-c">0/3</em></div>
+      <div class="mission-item" id="sq-drones"><span>Destroy 3 Rogue Mechs</span><em id="sq-drones-c">0/3</em></div>
     </aside>
   </footer>
 
@@ -155,12 +205,12 @@
   <div id="main-menu">
     <div class="menu-shell">
       <div class="menu-left">
-        <span class="ov-tag">MIA FUTURE 3D LAB · PROJECT #02 · STUDIO BUILD V2</span>
+        <span class="ov-tag">MIA FUTURE 3D LAB · V3 NO MAN'S SKY EDITION</span>
         <h1>AETHER-9:<br /><em>ROBOT FRONTIER</em></h1>
-        <p class="lead">Crash-landed on a living alien exoplanet with <strong>zero resources</strong>. Mine glowing ore with your plasma beam, build fortified bases with real timers, scan living wildlife, craft the sculpted <strong>Valkyrie-X Hover-Car</strong>, unlock the <strong>Rail-Cannon</strong>, and challenge the 3-phase <strong>Obsidian Titan Warden</strong>.</p>
+        <p class="lead">Explore a vibrant alien exoplanet with <strong>AI-sculpted Tripo H3.5 rigged PBR models</strong>, <strong>2K photorealistic terrain</strong>, crystal turquoise ocean, mastered studio audio, and your own <strong>flyable Aether-Wing Starship</strong> parked right on the Starport Pad.</p>
 
         <div id="load-progress-wrap">
-          <div class="lp-lbl"><span id="load-txt">Loading 16 Sculpted Draco 3D Models...</span><span id="load-pct">0%</span></div>
+          <div class="lp-lbl"><span id="load-txt">Loading Rigged Tripo 3D Models &amp; 2K PBR Textures...</span><span id="load-pct">0%</span></div>
           <div class="lp-track"><div id="load-bar" style="width:8%"></div></div>
         </div>
 
@@ -171,31 +221,31 @@
           </button>
           <button type="button" class="play-cta" id="btn-new-game" disabled>
             <span>🚀 LAUNCH NEW EXPEDITION</span>
-            <small>Start at 0 Resources · Full Survival</small>
+            <small>Instant Mouse Look · Flyable Starship · Full Survival</small>
           </button>
           <button type="button" class="hud-btn gold big-btn" id="btn-ov-cloud">☁️ Sign in with Google (Free Cloud Save)</button>
         </div>
 
-        <div class="ov-foot">Auto-saves locally every 18s · Free Google Cloud Save syncs PC &amp; Mobile on miafuture.com</div>
+        <div class="ov-foot">Click Launch for instant Mouse Look · Auto-saves locally &amp; syncs via Google Cloud on miafuture.com</div>
       </div>
 
       <div class="menu-right">
         <div class="menu-tabs">
           <button type="button" class="mtab active" data-tab="controls">Controls</button>
-          <button type="button" class="mtab" data-tab="settings">Graphics &amp; Settings</button>
-          <button type="button" class="mtab" data-tab="codex">World Codex</button>
+          <button type="button" class="mtab" data-tab="settings">Graphics &amp; Audio</button>
+          <button type="button" class="mtab" data-tab="codex">Starship Codex</button>
         </div>
 
         <div class="mtab-pane active" id="pane-controls">
           <div class="ctrl-list">
-            <div class="ctrl-row"><kbd>W A S D</kbd><span>Move · <kbd>SHIFT</kbd> Sprint / Hover Turbo</span></div>
-            <div class="ctrl-row"><kbd>SPACE</kbd><span>Jump &amp; Hold for <strong>Jetpack Boost</strong></span></div>
-            <div class="ctrl-row"><kbd>L-CLICK</kbd><span>Hold Mine [1] · Shoot [2/3] · Place Build [4–7]</span></div>
-            <div class="ctrl-row"><kbd>R-DRAG</kbd><span>Orbit Camera (or click <strong>Aim Lock</strong>)</span></div>
-            <div class="ctrl-row"><kbd>1 – 3</kbd><span>Mining Beam · Plasma Rifle · Rail-Cannon</span></div>
-            <div class="ctrl-row"><kbd>4 – 7</kbd><span>Beacon · Auto-Turret · Wall · Hover-Car</span></div>
-            <div class="ctrl-row"><kbd>E</kbd><span>Scan Fauna · Grab Data Core · Rotate Laser · Heal</span></div>
-            <div class="ctrl-row"><kbd>F</kbd><span>Enter / Exit Valkyrie-X · <kbd>ESC</kbd> Pause Menu</span></div>
+            <div class="ctrl-row"><kbd>MOUSE</kbd><span><strong>Instant Camera Look &amp; Crosshair Aim</strong> (Auto-locks on click!)</span></div>
+            <div class="ctrl-row"><kbd>W A S D</kbd><span>Move / Fly · <kbd>SHIFT</kbd> Sprint / Starship Mach Boost</span></div>
+            <div class="ctrl-row"><kbd>L-CLICK</kbd><span><strong>Shoot Enemies</strong> (auto-locks reticle!) · Mine Ore · Place Build</span></div>
+            <div class="ctrl-row"><kbd>F</kbd><span><strong>Board / Fly / Land Aether-Wing Starship</strong> (or Hover-Car)</span></div>
+            <div class="ctrl-row"><kbd>SPACE</kbd><span>Jump · Hold for <strong>Jetpack Boost</strong> / Vertical Takeoff</span></div>
+            <div class="ctrl-row"><kbd>1 – 3</kbd><span>Plasma Rifle · Mining Beam · Nova Rail-Cannon</span></div>
+            <div class="ctrl-row"><kbd>4 – 7</kbd><span>Solar Beacon · Auto-Turret · Energy Wall · Hover Garage</span></div>
+            <div class="ctrl-row"><kbd>V / C / M</kbd><span>1st/3rd Person Camera · Trailer Cam · Mute Audio</span></div>
           </div>
         </div>
 
@@ -203,35 +253,35 @@
           <div class="set-group">
             <label>Graphics Quality Preset</label>
             <div class="preset-row">
-              <button type="button" class="preset-btn active" data-quality="ultra">ULTRA<small>Bloom + Mirror Water</small></button>
-              <button type="button" class="preset-btn" data-quality="balanced">BALANCED<small>Bloom + Fast Water</small></button>
-              <button type="button" class="preset-btn" data-quality="eco">ECO<small>Max 60 FPS Mobile</small></button>
+              <button type="button" class="preset-btn active" data-quality="ultra">ULTRA<small>Bloom + Full Flora</small></button>
+              <button type="button" class="preset-btn" data-quality="balanced">BALANCED<small>Bloom + Crisp 60fps</small></button>
+              <button type="button" class="preset-btn" data-quality="eco">ECO<small>Max Mobile Speed</small></button>
             </div>
           </div>
           <div class="set-group">
-            <label>Master Audio Volume <strong id="val-vol">80%</strong></label>
+            <label>Master Studio Audio <strong id="val-vol">80%</strong></label>
             <input type="range" id="set-vol" min="0" max="100" value="80" />
           </div>
           <div class="set-group">
-            <label>Camera Sensitivity <strong id="val-sens">1.0x</strong></label>
+            <label>Mouse Look Sensitivity <strong id="val-sens">1.0x</strong></label>
             <input type="range" id="set-sens" min="40" max="200" value="100" />
           </div>
           <div class="set-group">
-            <label>Field of View (FOV) <strong id="val-fov">60°</strong></label>
-            <input type="range" id="set-fov" min="52" max="76" value="60" />
+            <label>Field of View (FOV) <strong id="val-fov">64°</strong></label>
+            <input type="range" id="set-fov" min="54" max="82" value="64" />
           </div>
         </div>
 
         <div class="mtab-pane" id="pane-codex">
-          <div class="codex-item"><strong>4 Seamless Alien Biomes</strong><span>Crash Beach, Neon Crystal Valley, Mech Graveyard &amp; Obsidian Spire with real solid terrain &amp; obstacle collisions.</span></div>
-          <div class="codex-item"><strong>16 Sculpted Draco 3D Models</strong><span>Rounded Blender 5.2 SubSurf &amp; Bevel hard-surface assets compressed under 360 KB total for instant loading.</span></div>
-          <div class="codex-item"><strong>Living Ecosystem &amp; Water</strong><span>Planar mirror-reflective ocean, cascading lagoon waterfall, 12,000 wind-swaying grass blades, Sky-Mantas &amp; Lumina Deer.</span></div>
-          <div class="codex-item"><strong>Timed Holographic Building</strong><span>Anti-overlap build validator + 3s–6s holographic construction timers with welding sparks &amp; resource farming from zero.</span></div>
+          <div class="codex-item"><strong>Aether-Wing Fighter Starship</strong><span>Parked on the metallic Starport Pad near Crash Beach. Press [F] to launch vertically, soar above clouds, and strafe hostile mechs with twin wing Plasma Cannons.</span></div>
+          <div class="codex-item"><strong>Tripo H3.5 Rigged PBR Models</strong><span>High-detail AI-sculpted hero exo-suit, Sentinel Drones, Stalker War-Mechs, Obsidian Titan Boss, Alien Stags, Canopy Trees &amp; Orbital Drop-Pod with skeletal animations.</span></div>
+          <div class="codex-item"><strong>2K PBR Splatmap &amp; Crystal Ocean</strong><span>Real 1024px coastal sand, meadow grass, volcanic dirt &amp; cliff rock textures blended by elevation and slope beside a transparent turquoise depth-refraction ocean.</span></div>
+          <div class="codex-item"><strong>Mastered Studio Audio Engine</strong><span>Custom reverberated SciPy plasma bursts, thruster roar, organic footsteps, quest fanfares &amp; seamless ambient ocean-synth soundscape.</span></div>
         </div>
       </div>
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v3"></script>
+  <script type="module" src="/play/main.js?v=20261227v5"></script>
 </body>
 </html>

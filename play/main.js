@@ -1,13 +1,11 @@
 /* ==========================================================================
- * AETHER-9: ROBOT FRONTIER V2 — STUDIO-GRADE 3D BROWSER SURVIVAL ENGINE
- * - EffectComposer + UnrealBloomPass + OutputPass (HDR Glow + Quality Presets!)
- * - 16 Sculpted Blender 5.2 Draco GLB Models (0 geometric cones/boxes!)
- * - Real Solid Circle-vs-Circle Collision Physics & Wall-Sliding
- * - Strict No-Overlap Build Validation (Red/Green) + 3.5s–6.0s Build Timers
- * - Active Resource Farming from 0 + Continuous Mining Beam + Magnet Loot Orbs
- * - 3 Sci-Fi Weapons (Mining Beam, Rapid Plasma Rifle, Unlockable Rail-Cannon)
- * - World-Space Enemy/Ore/Build HP Bars, Floating Damage Numbers & Hit-Markers
- * - Living Fauna (Sky-Mantas, Scannable Lumina Deer, Reef Fish) + 6 Story Quests + 3 Mini-Quests!
+ * AETHER-9 V3 · NO MAN'S SKY EDITION — AAA BROWSER 3D SURVIVAL ENGINE
+ * - Instant Pointer-Lock Mouse Look + 3rd/1st Person [V] + Trailer Cam [C]
+ * - True Center-Crosshair 3D Raycaster Target Lock & Auto-Combat Shooting
+ * - Tripo H3.5 Rigged Skeletal Animations (AnimationMixer walk/run/shoot/slash)
+ * - Flyable Aether-Wing Sci-Fi Starship [F] with Twin Plasma Cannons & Mach Boost
+ * - 1024px 4-Layer PBR Splatmap Terrain + Crystal Depth-Refraction Ocean + 360° Skybox
+ * - Mastered SciPy Studio Audio (.mp3) + Win/Lose/Quest-Complete Cinematic Animations!
  * ========================================================================== */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -16,8 +14,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 import { loadAllDracoAssets } from './assets.js';
-import { buildExoplanetWorld, createExoplanetEnvMap, heightAt, slopeAt, biomeAt, WATER_LEVEL } from './world.js';
-import { createHeroRobot, createEnemyMesh, createStructureMesh, createHoverCar, createFaunaSystem, createLaserPuzzles, BUILD_COSTS } from './entities.js';
+import { buildExoplanetWorld, setupExoplanetSkyAndEnv, heightAt, slopeAt, biomeAt, WATER_LEVEL } from './world.js';
+import { createHeroRobot, createStarship, createEnemyMesh, createStructureMesh, createHoverCar, createFaunaSystem, createLaserPuzzles, BUILD_COSTS } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
@@ -28,66 +26,70 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.98;
+renderer.toneMappingExposure = 1.04;
 
 const scene = new THREE.Scene();
-scene.environment = createExoplanetEnvMap(renderer);
-scene.environmentIntensity = 1.05;
-scene.fog = new THREE.FogExp2('#1c203a', 0.0022);
+setupExoplanetSkyAndEnv(renderer, scene);
+scene.fog = new THREE.FogExp2('#242038', 0.0017);
 
-const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.2, 750);
+const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 950);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.34, 0.42, 0.96);
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.40, 0.94);
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-const hemiLight = new THREE.HemisphereLight(0x9ac4f8, 0x2c2848, 0.82);
+const hemiLight = new THREE.HemisphereLight(0xbcd8ff, 0x382e46, 0.88);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xffcf94, 2.25);
-sunLight.position.set(60, 44, -85);
+const sunLight = new THREE.DirectionalLight(0xffd29e, 2.35);
+sunLight.position.set(60, 48, -85);
 sunLight.castShadow = true;
 sunLight.shadow.mapSize.set(1024, 1024);
 sunLight.shadow.camera.near = 5;
-sunLight.shadow.camera.far = 200;
-sunLight.shadow.camera.left = -74;
-sunLight.shadow.camera.right = 74;
-sunLight.shadow.camera.top = 74;
-sunLight.shadow.camera.bottom = -74;
+sunLight.shadow.camera.far = 220;
+sunLight.shadow.camera.left = -78;
+sunLight.shadow.camera.right = 78;
+sunLight.shadow.camera.top = 78;
+sunLight.shadow.camera.bottom = -78;
 scene.add(sunLight);
 
 const audio = new GameAudio();
+const raycaster = new THREE.Raycaster();
+const centerNDC = new THREE.Vector2(0, 0);
 
 /* -------------------- SETTINGS & GAME STATE -------------------- */
-const settings = { quality: 'ultra', sensitivity: 1.0, volume: 0.8, fov: 60 };
+const settings = { quality: 'ultra', sensitivity: 1.0, volume: 0.8, fov: 64 };
 
 const state = {
   ready: false,
   started: false,
   paused: true,
+  dead: false,
+  startTimeMs: Date.now(),
   day: 1,
-  timeOfDay: 0.12, // Golden sunset afternoon!
+  timeOfDay: 0.10,
   hp: 100, maxHp: 100,
   shield: 100, maxShield: 100,
   energy: 100, maxEnergy: 100,
   xp: 0, level: 1,
-  // Start at 0 resources on New Game so real farming matters!
   inv: { alloy: 0, crystal: 0, bio: 0 },
   totalFarmed: { alloy: 0, crystal: 0, bio: 0 },
   pos: new THREE.Vector3(0, heightAt(0, 42) + 0.05, 42),
   vel: new THREE.Vector3(),
   yaw: Math.PI,
   camYaw: 0.0,
-  camPitch: 0.24,
+  camPitch: 0.18,
+  camMode: 'third', // 'third' | 'first' | 'trailer'
   onGround: true,
   inCar: false,
-  tool: 'miner', // 'miner' | 'rifle' | 'rail' | 'beacon' | 'turret' | 'wall' | 'garage'
+  inShip: false,
+  tool: 'rifle', // Default to Plasma Rifle so shooting works IMMEDIATELY!
   railUnlocked: false,
   kills: 0,
   faunaScanned: 0,
   coresFound: 0,
-  storyChapter: 1, // 1..6 (7 = completed!)
+  storyChapter: 1,
   bossSpawned: false,
   bossDefeated: false,
   shake: 0,
@@ -96,15 +98,22 @@ const state = {
 let assets = null;
 let world = null;
 let hero = null;
+let starship = null;
+let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
+let shipYaw = 0.65;
+let shipPitch = 0;
+let shipRoll = 0;
+let shipSpeed = 0;
+
 let fauna = null;
 let puzzles = [];
 const structures = [];
-const buildSites = []; // Active timed holographic constructions!
+const buildSites = [];
 const enemies = [];
 const bolts = [];
-const beams = [];      // Instant Rail-Cannon & Boss sweep tracers!
+const beams = [];
 const sparks = [];
-const lootOrbs = [];   // Physical magnetizing loot orbs!
+const lootOrbs = [];
 let hoverCar = null;
 let hoverCarPos = new THREE.Vector3(0, 0, 0);
 let hoverCarYaw = Math.PI;
@@ -113,7 +122,14 @@ let ghostPos = new THREE.Vector3();
 let ghostValid = false;
 let ghostReason = '';
 
-/* Continuous Plasma Mining Beam visual */
+// Live Raycaster Aim State (updated every frame from exact screen center crosshair!)
+const aimState = {
+  point: new THREE.Vector3(),
+  enemy: null,
+  resource: null,
+  dist: 80,
+};
+
 const mineBeamGeo = new THREE.CylinderGeometry(0.06, 0.08, 1.0, 8);
 mineBeamGeo.rotateX(Math.PI / 2);
 mineBeamGeo.translate(0, 0, 0.5);
@@ -137,6 +153,9 @@ const ui = {
   btnContinue: document.getElementById('btn-continue'),
   continueMeta: document.getElementById('continue-meta'),
   btnNewGame: document.getElementById('btn-new-game'),
+  btnCam: document.getElementById('btn-cam'),
+  btnTrailer: document.getElementById('btn-trailer'),
+  btnAudio: document.getElementById('btn-audio'),
   btnMenu: document.getElementById('btn-menu'),
   btnSave: document.getElementById('btn-save'),
   btnCloud: document.getElementById('btn-cloud'),
@@ -144,9 +163,27 @@ const ui = {
   worldHud: document.getElementById('world-hud'),
   reticle: document.getElementById('reticle'),
   hitMarker: document.getElementById('hit-marker'),
+  targetLock: document.getElementById('target-lock-hud'),
   buildPill: document.getElementById('build-status-pill'),
+  lockHint: document.getElementById('lock-hint'),
+  flightHud: document.getElementById('flight-hud'),
+  flightAlt: document.getElementById('flight-alt'),
+  flightSpd: document.getElementById('flight-spd'),
   toasts: document.getElementById('toast-box'),
   interact: document.getElementById('interact-prompt'),
+  banner: document.getElementById('cinematic-banner'),
+  cbSub: document.getElementById('cb-sub'),
+  cbTitle: document.getElementById('cb-title'),
+  cbReward: document.getElementById('cb-reward'),
+  deathOv: document.getElementById('death-overlay'),
+  deathTimer: document.getElementById('death-timer'),
+  deathFill: document.getElementById('death-fill'),
+  vicOv: document.getElementById('victory-overlay'),
+  vicKills: document.getElementById('vic-kills'),
+  vicLvl: document.getElementById('vic-lvl'),
+  vicScans: document.getElementById('vic-scans'),
+  vicTime: document.getElementById('vic-time'),
+  btnVicCont: document.getElementById('btn-vic-continue'),
   hpBar: document.getElementById('bar-hp'), hpTxt: document.getElementById('txt-hp'),
   shBar: document.getElementById('bar-sh'), shTxt: document.getElementById('txt-sh'),
   enBar: document.getElementById('bar-en'), enTxt: document.getElementById('txt-en'),
@@ -175,6 +212,16 @@ const ui = {
   sqCores: document.getElementById('sq-cores'), sqCoresC: document.getElementById('sq-cores-c'),
   sqDrones: document.getElementById('sq-drones'), sqDronesC: document.getElementById('sq-drones-c'),
 };
+
+let bannerTimer = null;
+function showCinematicBanner(sub, title, reward) {
+  ui.cbSub.textContent = sub;
+  ui.cbTitle.textContent = title;
+  ui.cbReward.textContent = reward;
+  ui.banner.classList.add('show');
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(() => ui.banner.classList.remove('show'), 3600);
+}
 
 function toast(msg, cls = '') {
   const el = document.createElement('div');
@@ -219,18 +266,64 @@ function grantXP(amount) {
     state.maxHp += 15; state.hp = state.maxHp;
     state.maxShield += 15; state.shield = state.maxShield;
     audio.questDone();
-    toast(`LEVEL UP! Unit M1A-09 reached LEVEL ${state.level} (+15 Max HP & Shield)`, 'gold');
+    showCinematicBanner('UNIT UPGRADE', `LEVEL ${state.level} ACHIEVED`, '+15 MAX HULL · +15 MAX SHIELD · FULL REPAIR');
   }
 }
 
-/* -------------------- SOLID CIRCLE-VS-CIRCLE COLLISION ENGINE -------------------- */
+/* Cinematic Death / Emergency Reconstruction Sequence! */
+function triggerDeathSequence() {
+  if (state.dead) return;
+  state.dead = true;
+  mouseLeftDown = false;
+  if (document.pointerLockElement) document.exitPointerLock();
+  audio.hullBreach();
+  state.shake = 0.85;
+  ui.deathOv.classList.remove('hidden');
+
+  let rem = 3.0;
+  const stepIv = setInterval(() => {
+    rem -= 0.1;
+    ui.deathTimer.textContent = Math.max(1, Math.ceil(rem));
+    ui.deathFill.style.width = `${Math.min(100, ((3.0 - rem) / 3.0) * 100)}%`;
+    if (rem <= 0) {
+      clearInterval(stepIv);
+      state.dead = false;
+      state.hp = state.maxHp;
+      state.shield = state.maxShield;
+      state.energy = state.maxEnergy;
+      state.inCar = false;
+      state.inShip = false;
+      hero.root.visible = true;
+      state.pos.set(0, heightAt(0, 42) + 0.1, 42);
+      ui.deathOv.classList.add('hidden');
+      audio.questDone();
+      toast('⚡ Unit M1A-09 Reconstructed at Starport Beach!', 'green');
+    }
+  }, 100);
+}
+
+function triggerVictorySequence() {
+  if (document.pointerLockElement) document.exitPointerLock();
+  const elapsedS = Math.floor((Date.now() - state.startTimeMs) / 1000);
+  const mm = Math.floor(elapsedS / 60), ss = String(elapsedS % 60).padStart(2, '0');
+  ui.vicKills.textContent = state.kills;
+  ui.vicLvl.textContent = state.level;
+  ui.vicScans.textContent = `${Math.min(3, state.faunaScanned)}/3`;
+  ui.vicTime.textContent = `${mm}m ${ss}s`;
+  ui.vicOv.classList.remove('hidden');
+  audio.questDone();
+}
+ui.btnVicCont.addEventListener('click', () => {
+  ui.vicOv.classList.add('hidden');
+  requestLockSafe();
+});
+
+/* -------------------- COLLISIONS & BUILD VALIDATOR -------------------- */
 function resolveCollisions(posVec, actorRadius) {
   if (!world) return;
-  // 1) World obstacles (trees, boulders, crystals, Drop-Pod, Vault pillars, Laser Relays)
   for (const c of world.colliders) {
     if (c.active === false) continue;
-    const dx = posVec.x - c.x;
-    const dz = posVec.z - c.z;
+    const dx = posVec.x - c.x, dz = posVec.z - c.z;
     const minD = actorRadius + c.r;
     const d2 = dx * dx + dz * dz;
     if (d2 < minD * minD && d2 > 0.00001) {
@@ -240,10 +333,8 @@ function resolveCollisions(posVec, actorRadius) {
       posVec.z += (dz / d) * push;
     }
   }
-  // 2) Built structures & active construction sites (cannot walk through buildings!)
   for (const s of structures) {
-    const dx = posVec.x - s.pos.x;
-    const dz = posVec.z - s.pos.z;
+    const dx = posVec.x - s.pos.x, dz = posVec.z - s.pos.z;
     const minD = actorRadius + (s.type === 'garage' ? 0.0 : s.radius * 0.72);
     if (minD <= 0.1) continue;
     const d2 = dx * dx + dz * dz;
@@ -256,39 +347,27 @@ function resolveCollisions(posVec, actorRadius) {
   }
 }
 
-/* Strict Build Placement Validator (NO stacking on top of buildings, trees, rocks, water, or steep cliffs!) */
 function validateBuildSpot(type, x, z) {
   const cfg = BUILD_COSTS[type];
   if (!cfg) return { ok: false, reason: 'INVALID TOOL' };
   const y = heightAt(x, z);
   if (y < 0.75) return { ok: false, reason: 'BLOCKED: TOO CLOSE TO WATER' };
   if (Math.hypot(x, z) > 78) return { ok: false, reason: 'BLOCKED: OUT OF BOUNDS' };
+  if (Math.hypot(x - world.starportPad.x, z - world.starportPad.z) < 10.5) return { ok: false, reason: 'BLOCKED: STARPORT LANDING ZONE' };
   if (slopeAt(x, z) > 0.42) return { ok: false, reason: 'BLOCKED: TERRAIN TOO STEEP' };
 
-  // Check overlap against existing structures & active construction sites
   for (const s of structures) {
-    if (Math.hypot(s.pos.x - x, s.pos.z - z) < s.radius + cfg.radius + 0.5) {
-      return { ok: false, reason: 'BLOCKED: OVERLAPS EXISTING BUILDING' };
-    }
+    if (Math.hypot(s.pos.x - x, s.pos.z - z) < s.radius + cfg.radius + 0.5) return { ok: false, reason: 'BLOCKED: OVERLAPS EXISTING BUILDING' };
   }
   for (const b of buildSites) {
-    if (Math.hypot(b.pos.x - x, b.pos.z - z) < b.radius + cfg.radius + 0.5) {
-      return { ok: false, reason: 'BLOCKED: CONSTRUCTION IN PROGRESS' };
-    }
+    if (Math.hypot(b.pos.x - x, b.pos.z - z) < b.radius + cfg.radius + 0.5) return { ok: false, reason: 'BLOCKED: CONSTRUCTION IN PROGRESS' };
   }
-  // Check overlap against trees, boulders, crystals, Drop-Pod, Vault pillars!
   for (const c of world.colliders) {
     if (c.active === false) continue;
-    if (Math.hypot(c.x - x, c.z - z) < c.r + cfg.radius + 0.35) {
-      return { ok: false, reason: `BLOCKED: CLEAR ${c.kind.toUpperCase()} FIRST` };
-    }
+    if (Math.hypot(c.x - x, c.z - z) < c.r + cfg.radius + 0.35) return { ok: false, reason: `BLOCKED: CLEAR ${c.kind.toUpperCase()} FIRST` };
   }
-  // Check resources!
   if (state.inv.alloy < cfg.alloy || state.inv.crystal < cfg.crystal || state.inv.bio < cfg.bio) {
-    return {
-      ok: false,
-      reason: `NEED ${cfg.alloy}A · ${cfg.crystal}C${cfg.bio ? ` · ${cfg.bio}B` : ''}`,
-    };
+    return { ok: false, reason: `NEED ${cfg.alloy}A · ${cfg.crystal}C${cfg.bio ? ` · ${cfg.bio}B` : ''}` };
   }
   return { ok: true, reason: `VALID · ${cfg.buildTime.toFixed(1)}s BUILD TIMER` };
 }
@@ -300,6 +379,7 @@ function serializeSave() {
     hp: state.hp, xp: state.xp, level: state.level,
     inv: { ...state.inv }, totalFarmed: { ...state.totalFarmed },
     pos: [state.pos.x, state.pos.z],
+    ship: [shipPos.x, shipPos.z, shipYaw],
     kills: state.kills, faunaScanned: state.faunaScanned, coresFound: state.coresFound,
     storyChapter: state.storyChapter, railUnlocked: state.railUnlocked,
     bossDefeated: state.bossDefeated,
@@ -321,6 +401,11 @@ function hydrateSave(data) {
   if (Array.isArray(data.pos) && data.pos.length === 2) {
     state.pos.set(data.pos[0], heightAt(data.pos[0], data.pos[1]) + 0.1, data.pos[1]);
   }
+  if (Array.isArray(data.ship) && data.ship.length >= 2) {
+    shipPos.set(data.ship[0], Math.max(WATER_LEVEL + 0.5, heightAt(data.ship[0], data.ship[1]) + 0.48), data.ship[1]);
+    shipYaw = data.ship[2] || 0.65;
+    if (starship) { starship.root.position.copy(shipPos); starship.root.rotation.y = shipYaw; }
+  }
   if (typeof data.kills === 'number') state.kills = data.kills;
   if (typeof data.faunaScanned === 'number') state.faunaScanned = data.faunaScanned;
   if (typeof data.coresFound === 'number') state.coresFound = data.coresFound;
@@ -341,7 +426,7 @@ function hydrateSave(data) {
 }
 
 const cloudSave = new CloudSaveManager((st, label) => {
-  const txt = st === 'signed-in' ? `☁️ ${label}` : (st === 'syncing' ? '☁️ Syncing...' : `☁️ ${label}`);
+  const txt = st === 'signed-in' ? `☁️ ${label}` : (st === 'syncing' ? '☁️ Syncing...' : '☁️ CLOUD SAVE');
   if (ui.btnCloud) { ui.btnCloud.textContent = txt; ui.btnCloud.classList.toggle('cloud-ok', st === 'signed-in'); }
   if (ui.btnOvCloud) ui.btnOvCloud.textContent = st === 'signed-in' ? `☁️ Connected: ${label}` : '☁️ Sign in with Google (Free Cloud Save)';
   if (st === 'signed-in' && state.ready) {
@@ -350,7 +435,7 @@ const cloudSave = new CloudSaveManager((st, label) => {
       if (cd && (!local || (cd.savedAt || 0) > (local.savedAt || 0))) {
         hydrateSave(cd);
         refreshContinueButton(cd);
-        toast('☁️ Cloud progress synced from Google Account!', 'gold');
+        toast('☁️ Cloud progress synced!', 'gold');
       }
     });
   }
@@ -359,22 +444,20 @@ const cloudSave = new CloudSaveManager((st, label) => {
 function refreshContinueButton(saved) {
   if (!saved) { ui.btnContinue.classList.add('hidden'); return; }
   ui.btnContinue.classList.remove('hidden');
-  const ch = Math.min(6, saved.storyChapter || 1);
-  ui.continueMeta.textContent = `Day ${saved.day || 1} · LVL ${saved.level || 1} · CH ${ch}/6`;
+  ui.continueMeta.textContent = `Day ${saved.day || 1} · LVL ${saved.level || 1} · CH ${Math.min(6, saved.storyChapter || 1)}/6`;
 }
 
 function triggerSave(silent = false) {
   if (!state.ready) return;
   cloudSave.pushCloud(serializeSave());
-  if (!silent) toast(cloudSave.state === 'signed-in' ? '☁️ Saved to Google Cloud & Device!' : '💾 Progress saved locally!', 'gold');
+  if (!silent) toast(cloudSave.state === 'signed-in' ? '☁️ Saved to Google Cloud!' : '💾 Progress saved locally!', 'gold');
 }
 
-/* -------------------- STRUCTURES, TIMED CONSTRUCTION & HOVER-CAR -------------------- */
+/* -------------------- STRUCTURES & VEHICLES -------------------- */
 function spawnHoverCarAt(x, z, yaw = Math.PI) {
   if (hoverCar) scene.remove(hoverCar);
   hoverCar = createHoverCar(assets);
-  const y = Math.max(WATER_LEVEL + 0.55, heightAt(x, z) + 0.45);
-  hoverCarPos.set(x, y, z);
+  hoverCarPos.set(x, Math.max(WATER_LEVEL + 0.55, heightAt(x, z) + 0.45), z);
   hoverCarYaw = yaw;
   hoverCar.position.copy(hoverCarPos);
   hoverCar.rotation.y = hoverCarYaw;
@@ -392,7 +475,7 @@ function finishStructure(type, x, z, yaw = 0, fromSave = false) {
   structures.push(st);
   if (type === 'garage' && !hoverCar) {
     spawnHoverCarAt(x, z, yaw);
-    if (!fromSave) toast('🏎️ VALKYRIE-X HOVER-CAR READY! Press [F] near it to drive!', 'gold');
+    if (!fromSave) toast('🏎️ VALKYRIE-X HOVER-CAR READY! Press [F] to drive!', 'gold');
   }
   if (!fromSave) {
     emitSparks(st.pos.clone().add(new THREE.Vector3(0, 1.5, 0)), cfg.color, 20);
@@ -404,23 +487,16 @@ function finishStructure(type, x, z, yaw = 0, fromSave = false) {
 
 function startTimedBuild(type, x, z, yaw) {
   const cfg = BUILD_COSTS[type];
-  state.inv.alloy -= cfg.alloy;
-  state.inv.crystal -= cfg.crystal;
-  state.inv.bio -= cfg.bio;
-
+  state.inv.alloy -= cfg.alloy; state.inv.crystal -= cfg.crystal; state.inv.bio -= cfg.bio;
   const y = heightAt(x, z);
   const holo = createStructureMesh(assets, type, true);
-  holo.position.set(x, y, z);
-  holo.rotation.y = yaw;
-  holo.scale.set(1, 0.08, 1);
+  holo.position.set(x, y, z); holo.rotation.y = yaw; holo.scale.set(1, 0.08, 1);
   scene.add(holo);
-
   const ring = new THREE.Mesh(
     new THREE.TorusGeometry(cfg.radius * 0.9, 0.07, 8, 28),
     new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false })
   );
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(x, y + 0.2, z);
+  ring.rotation.x = Math.PI / 2; ring.position.set(x, y + 0.2, z);
   scene.add(ring);
 
   const barEl = document.createElement('div');
@@ -444,7 +520,7 @@ function updateRailUnlockUI() {
 
 function selectTool(toolName) {
   if (toolName === 'rail' && !state.railUnlocked) {
-    toast('⚡ Complete Story Quest #2 (Build Solar Beacon) to unlock the Nova Rail-Cannon!', 'red');
+    toast('⚡ Complete Quest #2 (Build Solar Beacon) to unlock the Nova Rail-Cannon!', 'red');
     audio.blocked();
     return;
   }
@@ -458,8 +534,8 @@ function selectTool(toolName) {
   }
 }
 
-/* -------------------- FX: SPARKS, PLASMA TRACERS, RAIL BEAMS & MAGNET LOOT ORBS -------------------- */
-const sparkGeo = new THREE.OctahedronGeometry(0.14, 0);
+/* -------------------- FX: SPARKS, PLASMA TRACERS, RAIL BEAMS & LOOT ORBS -------------------- */
+const sparkGeo = new THREE.OctahedronGeometry(0.15, 0);
 function emitSparks(pos, colorHex, count = 10) {
   const mat = new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false });
   for (let i = 0; i < count; i++) {
@@ -468,25 +544,25 @@ function emitSparks(pos, colorHex, count = 10) {
     scene.add(m);
     sparks.push({
       mesh: m,
-      vel: new THREE.Vector3((Math.random() - 0.5) * 9.5, 2.5 + Math.random() * 5.5, (Math.random() - 0.5) * 9.5),
+      vel: new THREE.Vector3((Math.random() - 0.5) * 10.5, 2.5 + Math.random() * 6.0, (Math.random() - 0.5) * 10.5),
       life: 0.42 + Math.random() * 0.25,
     });
   }
 }
 
-const boltGeo = new THREE.CylinderGeometry(0.08, 0.08, 1.35, 8);
+const boltGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.55, 8);
 boltGeo.rotateX(Math.PI / 2);
-function fireBolt(fromPos, dirVec, isPlayer, colorHex = 0x38bdf8, dmg = 26) {
+function fireBolt(fromPos, dirVec, isPlayer, colorHex = 0x38bdf8, dmg = 30) {
   const m = new THREE.Mesh(boltGeo, new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false }));
   m.position.copy(fromPos);
   const d = dirVec.clone().normalize();
   m.lookAt(fromPos.clone().add(d));
   scene.add(m);
-  bolts.push({ mesh: m, pos: fromPos.clone(), vel: d.multiplyScalar(isPlayer ? 68 : 28), isPlayer, dmg, life: 1.5 });
+  bolts.push({ mesh: m, pos: fromPos.clone(), prevPos: fromPos.clone(), vel: d.multiplyScalar(isPlayer ? 105 : 28), isPlayer, dmg, life: 1.6 });
 }
 
 function fireInstantBeam(fromPos, toPos, colorHex = 0xeab965, radius = 0.22) {
-  const dist = fromPos.distanceTo(toPos);
+  const dist = Math.max(0.2, fromPos.distanceTo(toPos));
   const g = new THREE.CylinderGeometry(radius, radius, dist, 10);
   g.rotateX(Math.PI / 2); g.translate(0, 0, dist / 2);
   const mat = new THREE.MeshBasicMaterial({
@@ -497,7 +573,7 @@ function fireInstantBeam(fromPos, toPos, colorHex = 0xeab965, radius = 0.22) {
   m.position.copy(fromPos);
   m.lookAt(toPos);
   scene.add(m);
-  beams.push({ mesh: m, mat, life: 0.28, maxLife: 0.28 });
+  beams.push({ mesh: m, mat, life: 0.26, maxLife: 0.26 });
 }
 
 const orbGeo = new THREE.OctahedronGeometry(0.26, 1);
@@ -515,31 +591,33 @@ function spawnLootOrbs(origin, kind, count) {
   }
 }
 
-/* -------------------- ENEMIES & 3-PHASE TITAN WARDEN BOSS -------------------- */
+/* -------------------- ENEMIES & 3-PHASE TITAN BOSS -------------------- */
 function spawnEnemy(type, x, z) {
   const y = heightAt(x, z);
   const mesh = createEnemyMesh(assets, type);
-  const baseY = type === 'drone' ? y + 2.6 : y;
+  const baseY = type === 'drone' ? y + 2.8 : y;
   mesh.position.set(x, baseY, z);
   scene.add(mesh);
-  const maxHp = type === 'titan' ? 750 : (type === 'stalker' ? 115 : 65);
+  const maxHp = type === 'titan' ? 750 : (type === 'stalker' ? 120 : 65);
+  const label = type === 'titan' ? 'OBSIDIAN TITAN' : (type === 'drone' ? 'SENTINEL DRONE' : 'STALKER MECH');
 
   let barEl = null;
   if (type !== 'titan') {
     barEl = document.createElement('div');
     barEl.className = 'w-bar enemy';
     barEl.style.display = 'none';
-    barEl.innerHTML = `<div class="wl">${type === 'drone' ? 'SCOUT DRONE' : 'MECH STALKER'}</div><div class="wt"><div class="wf" style="width:100%"></div></div>`;
+    barEl.innerHTML = `<div class="wl">${label}</div><div class="wt"><div class="wf" style="width:100%"></div></div>`;
     ui.worldHud.appendChild(barEl);
   }
   enemies.push({
-    type, mesh, barEl,
+    type, label, mesh, barEl,
+    anim: mesh.userData.anim,
     pos: new THREE.Vector3(x, baseY, z),
-    hp: maxHp, maxHp,
-    phase: 1,
-    speed: type === 'drone' ? 8.2 : (type === 'stalker' ? 6.4 : 4.2),
+    hp: maxHp, maxHp, phase: 1,
+    speed: type === 'drone' ? 8.2 : (type === 'stalker' ? 6.2 : 4.4),
     fireCd: 1.2 + Math.random() * 1.3,
     home: new THREE.Vector3(x, baseY, z),
+    moving: false,
   });
 }
 
@@ -555,7 +633,7 @@ function checkVaultUnlock(silent = false) {
       if (!silent) {
         audio.bossRoar();
         state.shake = 0.55;
-        toast('⚡ OBSIDIAN VAULT OPENED! 3-PHASE TITAN WARDEN AWAKENED!', 'red');
+        showCinematicBanner('WARNING · BOSS AWAKENED', 'OBSIDIAN TITAN WARDEN', 'AIM FOR THE MOLTEN CHEST CORE FOR 2x CRIT DAMAGE!');
       }
     }
   } else {
@@ -564,7 +642,7 @@ function checkVaultUnlock(silent = false) {
   }
 }
 
-/* -------------------- 6-CHAPTER STORY QUEST + 3 SIDE MINI-QUEST ENGINE -------------------- */
+/* -------------------- 6-CHAPTER STORY QUEST + 3 SIDE MINI-QUESTS -------------------- */
 function updateQuests() {
   const hasBeacon = structures.some((s) => s.type === 'beacon');
   const hasTurret = structures.some((s) => s.type === 'turret');
@@ -576,13 +654,13 @@ function updateQuests() {
   if (ch === 1) {
     const a = Math.min(12, state.totalFarmed.alloy);
     const c = Math.min(6, state.totalFarmed.crystal);
-    title = 'First Light: Farm Resources';
-    desc = 'Hold L-Click with [1] Mining Beam on Golden Boulders & Blue Crystals.';
+    title = 'First Light: Farm & Explore';
+    desc = 'Hold L-Click on Golden Ore & Blue Crystals (or press [F] at the Starship to fly!).';
     pct = ((a / 12) + (c / 6)) * 50;
     stat = `${a}/12 Alloy · ${c}/6 Crystal`;
     if (a >= 12 && c >= 6) {
       state.storyChapter = 2; grantXP(50); audio.questDone();
-      toast('QUEST COMPLETE: First Light! (+50 XP) -> Next: Build Solar Beacon [4]', 'green');
+      showCinematicBanner('CHAPTER 1 COMPLETE', 'FIRST LIGHT RESOURCES SECURED', '+50 XP · NEXT: BUILD SOLAR BEACON [4]');
     }
   } else if (ch === 2) {
     title = 'Establish Outpost Beacon';
@@ -591,48 +669,39 @@ function updateQuests() {
     stat = hasBeacon ? 'Beacon Online!' : '0 / 1 Solar Beacon';
     if (hasBeacon) {
       state.storyChapter = 3; state.railUnlocked = true; updateRailUnlockUI(); grantXP(75); audio.questDone();
-      toast('⚡ UNLOCKED [3] NOVA RAIL-CANNON! (+75 XP) -> Next: Build Auto-Turret [5]', 'gold');
+      showCinematicBanner('CHAPTER 2 COMPLETE', 'NOVA RAIL-CANNON [3] UNLOCKED!', '+75 XP · PIERCING HITSCAN RAIL BEAM READY');
     }
   } else if (ch === 3) {
-    title = 'Fortify Perimeter Defense';
-    desc = 'Construct [5] Auto-Turret (18A · 12C) & destroy 1 Rogue Drone with [2] Rifle.';
+    title = 'Fortify & Clear Hostiles';
+    desc = 'Build [5] Auto-Turret (18A·12C) & destroy 1 Sentinel Drone or Stalker Mech!';
     pct = (hasTurret ? 50 : 0) + (state.kills >= 1 ? 50 : 0);
     stat = `Turret ${hasTurret ? 1 : 0}/1 · Kills ${Math.min(1, state.kills)}/1`;
     if (hasTurret && state.kills >= 1) {
       state.storyChapter = 4; grantXP(90); audio.questDone();
-      toast('QUEST COMPLETE: Defense Online! -> Next: Craft Valkyrie-X Hover-Car [7]', 'green');
+      showCinematicBanner('CHAPTER 3 COMPLETE', 'PERIMETER DEFENSE ONLINE', '+90 XP · NEXT: ALIGN 3 NORTH LASER RELAYS [E]');
     }
   } else if (ch === 4) {
-    title = 'Forge the Valkyrie-X';
-    desc = 'Farm Bio-Gel & Ore, build [7] Hover Garage (6s timer) & drive with [F]!';
-    pct = hoverCar ? 100 : Math.min(90, ((Math.min(30, state.inv.alloy) / 30) + (Math.min(18, state.inv.crystal) / 18) + (Math.min(8, state.inv.bio) / 8)) * 30);
-    stat = hoverCar ? 'Hover-Car Ready!' : `${state.inv.alloy}/30A · ${state.inv.crystal}/18C · ${state.inv.bio}/8B`;
-    if (hoverCar) {
-      state.storyChapter = 5; grantXP(120); audio.questDone();
-      toast('🏎️ QUEST COMPLETE: Valkyrie-X Ready! -> Align 3 North Laser Relays [E]', 'gold');
-    }
-  } else if (ch === 5) {
     title = 'Ancient Resonance Puzzles';
-    desc = 'Drive North & press [E] at all 3 Laser Relays to lock beams on the Vault.';
+    desc = 'Fly your Aether-Wing Starship North & press [E] on all 3 Laser Relays!';
     pct = (lockedN / 3) * 100;
     stat = `${lockedN} / 3 Laser Relays Locked`;
     if (lockedN === 3) {
-      state.storyChapter = 6; grantXP(120);
-      toast('⚡ VAULT UNLOCKED! Final Boss: Defeat the Obsidian Titan Warden!', 'red');
+      state.storyChapter = 5; grantXP(120);
+      showCinematicBanner('CHAPTER 4 COMPLETE', 'OBSIDIAN VAULT UNSEALED', '+120 XP · DEFEAT THE OBSIDIAN TITAN WARDEN!');
     }
-  } else if (ch === 6) {
+  } else if (ch === 5 || ch === 6) {
     title = 'Defeat Obsidian Titan Boss';
-    desc = 'Use [3] Rail-Cannon & [2] Plasma Rifle on the glowing reactor core!';
+    desc = 'Strike the Boss on foot with [3] Rail-Cannon or strafe from your Starship!';
     const titan = enemies.find((e) => e.type === 'titan');
     pct = state.bossDefeated ? 100 : (titan ? ((titan.maxHp - titan.hp) / titan.maxHp) * 100 : 10);
-    stat = state.bossDefeated ? 'EXOPLANET SECURED!' : (titan ? `Boss HP: ${Math.ceil(titan.hp)}/${titan.maxHp}` : 'Approach Vault');
+    stat = state.bossDefeated ? 'EXOPLANET SECURED!' : (titan ? `Boss HP: ${Math.ceil(titan.hp)}/${titan.maxHp}` : 'Approach North Vault');
     if (state.bossDefeated) {
-      state.storyChapter = 7; grantXP(300); audio.questDone();
-      toast('🏆 ALL 6 STORY CHAPTERS COMPLETED! You conquered AETHER-9!', 'gold');
+      state.storyChapter = 7; grantXP(300);
+      triggerVictorySequence();
     }
   } else {
     title = 'Exoplanet Master · Free Sandbox';
-    desc = 'Expand your fortress, complete Side Mini-Quests & sync via Google Cloud!';
+    desc = 'Fly your Starship, expand your base & finish all Side Mini-Quests!';
     pct = 100; stat = 'ALL CHAPTERS COMPLETE';
   }
 
@@ -642,7 +711,6 @@ function updateQuests() {
   ui.mqFill.style.width = `${Math.min(100, Math.max(0, pct))}%`;
   ui.mqStat.textContent = stat;
 
-  // Side Mini-Quests
   ui.sqFaunaC.textContent = `${Math.min(3, state.faunaScanned)}/3`;
   ui.sqFauna.classList.toggle('done', state.faunaScanned >= 3);
   ui.sqCoresC.textContent = `${Math.min(3, state.coresFound)}/3`;
@@ -651,20 +719,63 @@ function updateQuests() {
   ui.sqDrones.classList.toggle('done', state.kills >= 3);
 }
 
-/* -------------------- INPUTS, MENU & SETTINGS -------------------- */
+/* -------------------- INPUTS, AUTO POINTER-LOCK & CAMERA MODES -------------------- */
 const keys = {};
 let mouseLeftDown = false, isDragging = false, lastMX = 0, lastMY = 0;
 let fireCooldown = 0, mineTickAcc = 0;
+
+function requestLockSafe() {
+  try {
+    if (canvas.requestPointerLock && document.pointerLockElement !== canvas) {
+      const p = canvas.requestPointerLock();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  } catch {}
+}
+
+document.addEventListener('pointerlockchange', () => {
+  const locked = document.pointerLockElement === canvas;
+  ui.lockHint.classList.toggle('show', state.started && !state.paused && !locked);
+});
 
 function openMenu(show) {
   state.paused = show;
   ui.menu.classList.toggle('hidden', !show);
   ui.hudTop.classList.toggle('menu-open', show);
   ui.hudBot.classList.toggle('menu-open', show);
-  if (show && document.pointerLockElement) document.exitPointerLock();
+  if (show) {
+    ui.lockHint.classList.remove('show');
+    if (document.pointerLockElement) document.exitPointerLock();
+  } else {
+    audio.ensure();
+    requestLockSafe();
+    ui.lockHint.classList.toggle('show', document.pointerLockElement !== canvas);
+  }
 }
 
-// Menu Tabs & Settings bindings
+function toggleCameraMode() {
+  state.camMode = state.camMode === 'third' ? 'first' : 'third';
+  ui.btnCam.textContent = state.camMode === 'first' ? '1ST PERSON [V]' : '3RD PERSON [V]';
+  ui.btnCam.classList.toggle('active', state.camMode === 'first');
+  ui.btnTrailer.classList.remove('active');
+  hero.root.visible = !state.inCar && !state.inShip && state.camMode !== 'first';
+  toast(state.camMode === 'first' ? '👁️ 1st-Person Visor Camera' : '🎥 3rd-Person Over-Shoulder Camera');
+}
+
+function toggleTrailerCam() {
+  state.camMode = state.camMode === 'trailer' ? 'third' : 'trailer';
+  ui.btnTrailer.classList.toggle('active', state.camMode === 'trailer');
+  hero.root.visible = !state.inCar && !state.inShip;
+  toast(state.camMode === 'trailer' ? '🎬 Cinematic Trailer Orbit Camera ON' : '🎥 Gameplay Camera Restored');
+}
+
+function toggleAudioMute() {
+  const on = audio.toggleMute();
+  ui.btnAudio.textContent = on ? 'AUDIO ON [M]' : 'MUTED [M]';
+  ui.btnAudio.classList.toggle('active', !on);
+}
+
+// Menu Tabs & Sliders
 document.querySelectorAll('.mtab').forEach((btn) => btn.addEventListener('click', () => {
   document.querySelectorAll('.mtab').forEach((b) => b.classList.toggle('active', b === btn));
   document.querySelectorAll('.mtab-pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
@@ -696,65 +807,86 @@ ui.btnContinue.addEventListener('click', () => {
   if (!state.ready) return;
   state.started = true;
   openMenu(false);
-  audio.buildComplete();
-  toast('▶ Expedition Resumed!', 'gold');
+  audio.questDone();
+  toast('▶ Expedition Resumed! Move Mouse to Look & Aim.', 'gold');
 });
 ui.btnNewGame.addEventListener('click', () => {
   if (!state.ready) return;
   cloudSave.clearLocal();
-  state.started = true;
+  state.started = true; state.startTimeMs = Date.now();
   state.day = 1; state.hp = 100; state.shield = 100; state.energy = 100;
   state.inv = { alloy: 0, crystal: 0, bio: 0 };
   state.totalFarmed = { alloy: 0, crystal: 0, bio: 0 };
   state.storyChapter = 1; state.railUnlocked = false; state.kills = 0; state.faunaScanned = 0; state.coresFound = 0;
-  state.pos.set(0, heightAt(0, 42) + 0.05, 42); state.camYaw = 0.0; state.camPitch = 0.24;
+  state.pos.set(0, heightAt(0, 42) + 0.05, 42); state.camYaw = 0.20; state.camPitch = 0.16;
+  state.inCar = false; state.inShip = false; hero.root.visible = true;
+  shipPos.copy(world.starportPad); shipYaw = 0.65; shipPitch = 0; shipRoll = 0; shipSpeed = 0;
+  starship.root.position.copy(shipPos); starship.root.rotation.set(0, shipYaw, 0);
   while (structures.length) { const s = structures.pop(); scene.remove(s.mesh); }
-  if (hoverCar) { scene.remove(hoverCar); hoverCar = null; state.inCar = false; hero.root.visible = true; }
+  if (hoverCar) { scene.remove(hoverCar); hoverCar = null; }
   updateRailUnlockUI();
-  selectTool('miner');
+  selectTool('rifle');
   openMenu(false);
-  audio.buildComplete();
-  toast('🚀 NEW EXPEDITION! Equip [1] Mining Beam & farm Titanium Ore & Crystals!', 'gold');
+  audio.questDone();
+  toast('🚀 LAUNCHED! Move Mouse to Aim · [L-Click] Shoot/Mine · [F] Fly Starship on Pad!', 'gold');
 });
+
+ui.btnCam.addEventListener('click', toggleCameraMode);
+ui.btnTrailer.addEventListener('click', toggleTrailerCam);
+ui.btnAudio.addEventListener('click', toggleAudioMute);
 ui.btnMenu.addEventListener('click', () => openMenu(true));
 ui.btnSave.addEventListener('click', () => triggerSave(false));
 const onCloud = () => {
   if (cloudSave.state === 'signed-in') triggerSave(false);
-  else if (!cloudSave.signInGoogle()) toast('💾 Local Save active. Google Cloud Save unlocks live on miafuture.com!', 'gold');
+  else if (!cloudSave.signInGoogle()) toast('💾 Local Save active. Google Cloud unlocks live on miafuture.com!', 'gold');
 };
 ui.btnCloud.addEventListener('click', onCloud);
 ui.btnOvCloud.addEventListener('click', onCloud);
-document.getElementById('btn-lock').addEventListener('click', () => { if (canvas.requestPointerLock) canvas.requestPointerLock(); });
 document.querySelectorAll('.slot').forEach((s) => s.addEventListener('click', () => selectTool(s.dataset.tool)));
 
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
-    if (BUILD_COSTS[state.tool]) selectTool('miner');
+    if (BUILD_COSTS[state.tool]) selectTool('rifle');
     else openMenu(!state.paused);
     return;
   }
-  if (!state.started || state.paused) return;
-  if (e.code === 'Digit1') selectTool('miner');
-  else if (e.code === 'Digit2') selectTool('rifle');
+  if (!state.started || state.paused || state.dead) return;
+  if (e.code === 'Digit1') selectTool('rifle');
+  else if (e.code === 'Digit2') selectTool('miner');
   else if (e.code === 'Digit3') selectTool('rail');
   else if (e.code === 'Digit4') selectTool('beacon');
   else if (e.code === 'Digit5') selectTool('turret');
   else if (e.code === 'Digit6') selectTool('wall');
   else if (e.code === 'Digit7') selectTool('garage');
   else if (e.code === 'KeyE') handleInteract();
-  else if (e.code === 'KeyF') toggleHoverCar();
+  else if (e.code === 'KeyF') toggleVehicle();
+  else if (e.code === 'KeyV') toggleCameraMode();
+  else if (e.code === 'KeyC') toggleTrailerCam();
+  else if (e.code === 'KeyM') toggleAudioMute();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
 canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.dead) return;
+  audio.ensure();
+  // Auto-lock pointer on first canvas click so mouse ALWAYS rotates the camera!
+  if (document.pointerLockElement !== canvas) {
+    requestLockSafe();
+  }
   if (e.button === 2) { isDragging = true; lastMX = e.clientX; lastMY = e.clientY; }
   else if (e.button === 0) {
     mouseLeftDown = true;
-    if (BUILD_COSTS[state.tool]) handleBuildClick();
-    else if (state.tool === 'rifle' || state.tool === 'rail') handleWeaponFire();
+    if (state.inShip) {
+      fireStarshipCannons();
+    } else if (BUILD_COSTS[state.tool]) {
+      handleBuildClick();
+    } else {
+      // Smart Combat: If aiming at an enemy, shoot immediately even if Mining Beam was selected!
+      if (state.tool === 'rail' && state.railUnlocked) handleWeaponFire('rail');
+      else if (state.tool === 'rifle' || aimState.enemy) handleWeaponFire('rifle');
+    }
   }
 });
 window.addEventListener('mouseup', (e) => {
@@ -762,43 +894,116 @@ window.addEventListener('mouseup', (e) => {
   if (e.button === 0) mouseLeftDown = false;
 });
 window.addEventListener('mousemove', (e) => {
-  if (!state.started || state.paused) return;
+  if (!state.started || state.paused || state.dead) return;
   const s = settings.sensitivity;
   if (document.pointerLockElement === canvas) {
-    state.camYaw -= e.movementX * 0.0026 * s;
-    state.camPitch = Math.max(0.06, Math.min(1.05, state.camPitch + e.movementY * 0.0022 * s));
+    state.camYaw -= e.movementX * 0.0024 * s;
+    state.camPitch = Math.max(-0.55, Math.min(1.02, state.camPitch + e.movementY * 0.0020 * s));
   } else if (isDragging) {
-    state.camYaw -= (e.clientX - lastMX) * 0.0048 * s;
-    state.camPitch = Math.max(0.06, Math.min(1.05, state.camPitch + (e.clientY - lastMY) * 0.0040 * s));
+    state.camYaw -= (e.clientX - lastMX) * 0.0045 * s;
+    state.camPitch = Math.max(-0.55, Math.min(1.02, state.camPitch + (e.clientY - lastMY) * 0.0038 * s));
     lastMX = e.clientX; lastMY = e.clientY;
   }
 });
 
-/* -------------------- ACTIONS: INTERACT, BUILD, WEAPONS & CONTINUOUS MINING BEAM -------------------- */
+/* -------------------- CENTER CROSSHAIR 3D RAYCASTER TARGETING -------------------- */
+function updateCrosshairRaycaster() {
+  raycaster.setFromCamera(centerNDC, camera);
+  const origin = raycaster.ray.origin;
+  const dir = raycaster.ray.direction;
+
+  let bestEnemy = null;
+  let bestEnemyT = 95;
+  let bestPoint = origin.clone().addScaledVector(dir, 80);
+
+  // 1) Crisp Sphere/Capsule Raycast against every active Enemy (generous AAA hitbox so shots NEVER miss frustratingly!)
+  for (const e of enemies) {
+    const hOff = e.type === 'titan' ? 3.8 : (e.type === 'stalker' ? 1.35 : 0.65);
+    const rad  = e.type === 'titan' ? 4.2 : (e.type === 'stalker' ? 1.85 : 1.95);
+    const center = e.pos.clone().add(new THREE.Vector3(0, hOff, 0));
+    const toC = center.clone().sub(origin);
+    const proj = toC.dot(dir);
+    if (proj > 1.2 && proj < bestEnemyT) {
+      const perpSq = toC.lengthSq() - proj * proj;
+      if (perpSq <= rad * rad) {
+        bestEnemyT = proj;
+        bestEnemy = e;
+        bestPoint = origin.clone().addScaledVector(dir, proj);
+      }
+    }
+  }
+
+  // 2) Check Harvestable Ore / Crystal / Bio-Pod Nodes under crosshair
+  let bestRes = null;
+  let bestResT = 18.0;
+  if (!bestEnemy) {
+    for (const r of world.resources) {
+      if (!r.alive) continue;
+      const center = r.pos.clone().add(new THREE.Vector3(0, 0.95, 0));
+      const toC = center.clone().sub(origin);
+      const proj = toC.dot(dir);
+      if (proj > 1.0 && proj < bestResT) {
+        const perpSq = toC.lengthSq() - proj * proj;
+        if (perpSq <= 1.7 * 1.7) {
+          bestResT = proj;
+          bestRes = r;
+          bestPoint = origin.clone().addScaledVector(dir, proj);
+        }
+      }
+    }
+  }
+
+  // 3) Approximate terrain intersection along aim ray when aiming at open ground
+  if (!bestEnemy && !bestRes) {
+    for (let d = 6; d <= 90; d += 3) {
+      const p = origin.clone().addScaledVector(dir, d);
+      if (p.y <= heightAt(p.x, p.z) + 0.15) {
+        bestPoint.copy(p);
+        break;
+      }
+    }
+  }
+
+  aimState.enemy = bestEnemy;
+  aimState.resource = bestRes;
+  aimState.point.copy(bestPoint);
+  aimState.dist = origin.distanceTo(bestPoint);
+
+  // Update dynamic Crosshair & Target Lock HUD!
+  ui.reticle.classList.toggle('locked-enemy', !!bestEnemy);
+  if (bestEnemy) {
+    ui.targetLock.textContent = `🎯 ${bestEnemy.label} · ${Math.ceil(bestEnemy.hp)}/${bestEnemy.maxHp} HP`;
+    ui.targetLock.className = 'show';
+  } else if (bestRes && !state.inShip) {
+    ui.targetLock.textContent = `⛏️ ${bestRes.label} · ${Math.ceil(bestRes.hp)}%`;
+    ui.targetLock.className = 'show ore';
+  } else {
+    ui.targetLock.className = '';
+  }
+}
+
+/* -------------------- ACTIONS: INTERACT, VEHICLES (STARSHIP + HOVER-CAR), COMBAT & MINING -------------------- */
 function handleInteract() {
-  // 1) Rotate nearest Laser Relay
   for (const p of puzzles) {
     if (p.pos.distanceTo(state.pos) < 8.0) {
       p.step = (p.step + 1) % 8; p.applyAngle();
       if (p.locked) { audio.puzzleLock(); toast(`⚡ LASER RELAY #${p.idx + 1} LOCKED!`, 'gold'); checkVaultUnlock(false); triggerSave(true); }
-      else { audio.mineTick(); toast(`🔄 Rotated Relay #${p.idx + 1} toward North Obsidian Vault`); }
+      else { audio.mineTick(); toast(`🔄 Rotated Relay #${p.idx + 1} toward Obsidian Vault`); }
       return;
     }
   }
-  // 2) Collect Ancient Data Core (Side Mini-Quest!)
   for (const dc of world.dataCores) {
     if (!dc.collected && dc.pos.distanceTo(state.pos) < 6.5) {
       dc.collected = true; dc.mesh.visible = false;
       state.coresFound++; state.inv.crystal += 10; state.totalFarmed.crystal += 10;
       grantXP(65); audio.questDone();
-      toast(`💾 RECOVERED ${dc.name.toUpperCase()}! (+10 Crystal · +65 XP)`, 'gold');
+      showCinematicBanner('DATA CORE RECOVERED', dc.name.toUpperCase(), '+10 AETHER CRYSTAL · +65 XP');
       triggerSave(true);
       return;
     }
   }
-  // 3) Bio-Scan Living Alien Fauna (Side Mini-Quest!)
   for (const c of fauna.critters) {
-    if (!c.scanned && c.pos.distanceTo(state.pos) < 10.5) {
+    if (!c.scanned && c.pos.distanceTo(state.pos) < 11.5) {
       c.scanned = true; state.faunaScanned++; state.inv.bio += 3; state.totalFarmed.bio += 3;
       grantXP(40); audio.scanFauna();
       emitSparks(c.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 0x34d399, 16);
@@ -807,49 +1012,94 @@ function handleInteract() {
       return;
     }
   }
-  // 4) Heal with Bio-Gel
   if (state.hp < state.maxHp && state.inv.bio >= 2) {
     state.inv.bio -= 2; state.hp = Math.min(state.maxHp, state.hp + 45);
-    audio.orbPickup(); toast('💚 Used 2 Bio-Gel -> +45 Hull Repaired!', 'green'); return;
+    audio.orbPickup(); toast('💚 Bio-Gel Applied -> +45 Hull HP!', 'green'); return;
   }
-  if (hoverCar && hoverCarPos.distanceTo(state.pos) < 7.0) toggleHoverCar();
 }
 
-function toggleHoverCar() {
-  if (!hoverCar) { toast('Construct [7] Hover Garage (30A · 18C · 8B) to craft the Valkyrie-X!'); return; }
-  if (state.inCar) {
-    state.inCar = false;
-    state.pos.set(hoverCarPos.x + 2.8, heightAt(hoverCarPos.x + 2.8, hoverCarPos.z) + 0.1, hoverCarPos.z);
-    hero.root.visible = true; audio.mineTick();
-  } else if (hoverCarPos.distanceTo(state.pos) < 8.5) {
-    state.inCar = true; hero.root.visible = false; audio.buildComplete();
-    toast('🏎️ VALKYRIE-X ONLINE! [WASD] Drive · [SHIFT] Turbo · [F] Exit', 'gold');
+function toggleVehicle() {
+  // 1) Exit Starship (smooth safe landing)
+  if (state.inShip) {
+    const gY = heightAt(shipPos.x, shipPos.z);
+    if (gY < 0.4) { toast('⚠️ Fly over dry land before landing!', 'red'); audio.blocked(); return; }
+    state.inShip = false;
+    shipPos.y = gY + 0.45;
+    shipPitch = 0; shipRoll = 0; shipSpeed = 0;
+    starship.root.position.copy(shipPos);
+    starship.root.rotation.set(0, shipYaw, 0);
+    starship.plumeMat.opacity = 0;
+    state.pos.set(shipPos.x + 3.8, heightAt(shipPos.x + 3.8, shipPos.z) + 0.1, shipPos.z);
+    hero.root.visible = state.camMode !== 'first';
+    ui.flightHud.classList.remove('show');
+    audio.mineTick();
+    toast('🛬 Aether-Wing Landed Safely.', 'gold');
+    return;
   }
+  // 2) Board Starship if nearby!
+  if (starship && shipPos.distanceTo(state.pos) < 9.5) {
+    state.inShip = true;
+    state.inCar = false;
+    hero.root.visible = false;
+    shipSpeed = 12;
+    shipPos.y = Math.max(shipPos.y + 3.5, heightAt(shipPos.x, shipPos.z) + 4.0);
+    ui.flightHud.classList.add('show');
+    audio.shipLaunch();
+    showCinematicBanner('STARSHIP ONLINE', 'AETHER-WING INTERCEPTOR LAUNCHED', 'MOUSE STEER · [W/S] THROTTLE · [SPACE] CLIMB · [L-CLICK] CANNONS · [F] LAND');
+    return;
+  }
+  // 3) Hover-Car toggle
+  if (hoverCar) {
+    if (state.inCar) {
+      state.inCar = false;
+      state.pos.set(hoverCarPos.x + 2.8, heightAt(hoverCarPos.x + 2.8, hoverCarPos.z) + 0.1, hoverCarPos.z);
+      hero.root.visible = state.camMode !== 'first'; audio.mineTick();
+    } else if (hoverCarPos.distanceTo(state.pos) < 8.5) {
+      state.inCar = true; hero.root.visible = false; audio.shipLaunch();
+      toast('🏎️ VALKYRIE-X ONLINE! [WASD] Drive · [SHIFT] Turbo · [F] Exit', 'gold');
+    }
+    return;
+  }
+  toast('✈️ Walk to the Aether-Wing Starship on the Starport Pad & press [F] to fly!', 'gold');
 }
 
 function handleBuildClick() {
   if (!ghostMesh) return;
   const check = validateBuildSpot(state.tool, ghostPos.x, ghostPos.z);
-  if (!check.ok) {
-    audio.blocked();
-    toast(`✕ ${check.reason}`, 'red');
-    return;
-  }
+  if (!check.ok) { audio.blocked(); toast(`✕ ${check.reason}`, 'red'); return; }
   startTimedBuild(state.tool, ghostPos.x, ghostPos.z, state.camYaw + Math.PI);
-  selectTool('miner');
+  selectTool('rifle');
 }
 
 function getMuzzleWorldPos() {
-  const v = new THREE.Vector3();
   if (state.inCar) return hoverCarPos.clone().add(new THREE.Vector3(0, 1.3, 0));
+  if (state.camMode === 'first') {
+    const right = new THREE.Vector3(1, 0, 0).applyQuaternion(camera.quaternion);
+    const up = new THREE.Vector3(0, -1, 0).applyQuaternion(camera.quaternion);
+    const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion);
+    return camera.position.clone().addScaledVector(right, 0.35).addScaledVector(up, 0.25).addScaledVector(fwd, 0.85);
+  }
+  const v = new THREE.Vector3();
   hero.muzzlePoint.getWorldPosition(v);
   return v;
+}
+
+function fireStarshipCannons() {
+  if (fireCooldown > 0) return;
+  fireCooldown = 0.18;
+  const targetPt = aimState.point.clone();
+  const wingL = new THREE.Vector3(-2.6, 0.8, 1.8).applyQuaternion(starship.root.quaternion).add(shipPos);
+  const wingR = new THREE.Vector3(2.6, 0.8, 1.8).applyQuaternion(starship.root.quaternion).add(shipPos);
+  fireBolt(wingL, targetPt.clone().sub(wingL), true, 0x38bdf8, 42);
+  fireBolt(wingR, targetPt.clone().sub(wingR), true, 0xeab965, 42);
+  audio.plasmaShot();
+  state.shake = Math.max(state.shake, 0.06);
 }
 
 function damageEnemy(e, dmg, hitPos, isCrit = false) {
   e.hp -= dmg;
   showHitMarker();
-  emitSparks(hitPos, isCrit ? 0xeab965 : 0xfb923c, isCrit ? 16 : 9);
+  emitSparks(hitPos, isCrit ? 0xeab965 : 0xfb923c, isCrit ? 18 : 10);
   spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? 'crit' : 'hit');
   audio.hit(isCrit);
 
@@ -858,92 +1108,90 @@ function damageEnemy(e, dmg, hitPos, isCrit = false) {
     if (e.barEl) e.barEl.remove();
     const idx = enemies.indexOf(e);
     if (idx >= 0) enemies.splice(idx, 1);
-    emitSparks(e.pos.clone().add(new THREE.Vector3(0, 1.6, 0)), 0xf43f5e, 28);
+    emitSparks(e.pos.clone().add(new THREE.Vector3(0, 1.8, 0)), 0xf43f5e, 34);
+    audio.explosion();
     state.kills++;
     if (e.type === 'titan') {
-      state.bossDefeated = true; state.shake = 0.7;
+      state.bossDefeated = true; state.shake = 0.8;
       spawnLootOrbs(e.pos, 'alloy', 10); spawnLootOrbs(e.pos, 'crystal', 8);
-      audio.questDone();
-      toast('🏆 OBSIDIAN TITAN WARDEN DEFEATED! Collect the Boss Loot Orbs!', 'gold');
       triggerSave(true);
     } else {
       spawnLootOrbs(e.pos, 'alloy', 4); spawnLootOrbs(e.pos, 'crystal', 2);
       grantXP(35);
-      toast(`💥 Rogue ${e.type} destroyed! (+35 XP)`);
+      toast(`💥 ${e.label} DESTROYED! (+35 XP)`);
     }
   }
 }
 
-function handleWeaponFire() {
+function handleWeaponFire(forcedMode = null) {
   if (fireCooldown > 0) return;
-  const aimDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+  const mode = forcedMode || state.tool;
   const muzzle = getMuzzleWorldPos();
+  // TRUE CROSSHAIR CONVERGENCE: bullet ALWAYS flies directly from muzzle to exact 3D crosshair aimState.point!
+  const aimDir = aimState.point.clone().sub(muzzle).normalize();
 
-  if (state.tool === 'rifle') {
-    if (state.energy < 3) return;
-    fireCooldown = 0.17;
-    state.energy = Math.max(0, state.energy - 3);
+  if (mode === 'rifle') {
+    if (state.energy < 2) return;
+    fireCooldown = 0.16;
+    state.energy = Math.max(0, state.energy - 2);
     hero.recoil = 0.22; hero.flashT = 0.08;
     hero.muzzleLight.color.setHex(0x38bdf8);
-    state.shake = Math.max(state.shake, 0.07);
+    state.shake = Math.max(state.shake, 0.06);
     ui.reticle.classList.add('firing');
     setTimeout(() => ui.reticle.classList.remove('firing'), 80);
-    fireBolt(muzzle, aimDir, true, 0x38bdf8, 28);
     audio.plasmaShot();
-  } else if (state.tool === 'rail' && state.railUnlocked) {
-    if (state.energy < 18) { toast('⚡ Recharging Rail-Cannon Energy...', 'red'); return; }
-    fireCooldown = 0.85;
-    state.energy = Math.max(0, state.energy - 18);
+    if (aimState.enemy) {
+      // Crisp zero-lag crosshair lock hit confirmation + glowing plasma tracer!
+      const e = aimState.enemy;
+      const hitPos = aimState.point.clone();
+      fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.065);
+      const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
+      damageEnemy(e, isCrit ? 64 : 32, hitPos, isCrit);
+    } else {
+      fireBolt(muzzle, aimDir, true, 0x38bdf8, 32);
+    }
+  } else if (mode === 'rail' && state.railUnlocked) {
+    if (state.energy < 16) { toast('⚡ Recharging Rail-Cannon Energy...', 'red'); return; }
+    fireCooldown = 0.80;
+    state.energy = Math.max(0, state.energy - 16);
     hero.recoil = 0.45; hero.flashT = 0.16;
     hero.muzzleLight.color.setHex(0xeab965);
     state.shake = Math.max(state.shake, 0.24);
     audio.railCannon();
 
-    // Hitscan piercing golden-cyan rail beam!
-    let hitPos = muzzle.clone().addScaledVector(aimDir, 64);
-    let hitEnemy = null, bestT = 64;
-    for (const e of enemies) {
-      const center = e.pos.clone().add(new THREE.Vector3(0, e.type === 'titan' ? 3.8 : 1.0, 0));
-      const toE = center.clone().sub(muzzle);
-      const proj = toE.dot(aimDir);
-      if (proj > 0 && proj < bestT) {
-        const perp = toE.sub(aimDir.clone().multiplyScalar(proj)).length();
-        if (perp < (e.type === 'titan' ? 3.4 : 1.6)) {
-          bestT = proj; hitEnemy = e; hitPos = muzzle.clone().addScaledVector(aimDir, proj);
-        }
-      }
-    }
-    fireInstantBeam(muzzle, hitPos, 0xeab965, 0.20);
-    fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.09);
-    if (hitEnemy) {
-      const isCrit = hitEnemy.type === 'titan' && Math.abs(hitPos.y - (hitEnemy.pos.y + 4.3)) < 1.6;
-      damageEnemy(hitEnemy, isCrit ? 185 : 105, hitPos, isCrit);
+    const hitPos = aimState.point.clone();
+    fireInstantBeam(muzzle, hitPos, 0xeab965, 0.22);
+    fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.10);
+    if (aimState.enemy) {
+      const e = aimState.enemy;
+      const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
+      damageEnemy(e, isCrit ? 195 : 115, hitPos, isCrit);
     }
   }
 }
 
-/* Continuous Plasma Mining Beam (Active Farming!) */
 let activeOreBar = null;
 function updateMiningBeam(dt) {
   mineBeamMesh.visible = false;
   ui.reticle.classList.remove('mining');
   if (activeOreBar) activeOreBar.style.display = 'none';
 
-  if (!mouseLeftDown || state.tool !== 'miner' || state.inCar || state.paused) return;
+  // Smart Mining: works when [2] Mining Beam is selected OR when [1] Rifle aims directly at a nearby ore node without an enemy in sight!
+  const allowMine = mouseLeftDown && !state.inCar && !state.inShip && !state.paused && !BUILD_COSTS[state.tool]
+    && !aimState.enemy && (state.tool === 'miner' || (state.tool === 'rifle' && aimState.resource && aimState.dist < 14));
+  if (!allowMine) return;
 
-  const aimDir = new THREE.Vector3(0, 0, -1).applyQuaternion(camera.quaternion).normalize();
+  let best = aimState.resource;
   const muzzle = getMuzzleWorldPos();
-  let best = null, bestD = 14.5;
-  for (const r of world.resources) {
-    if (!r.alive) continue;
-    const center = r.pos.clone().add(new THREE.Vector3(0, 0.9, 0));
-    const d = center.distanceTo(muzzle);
-    if (d < bestD) {
-      const dot = center.clone().sub(muzzle).normalize().dot(aimDir);
-      if (dot > 0.72 || d < 4.5) { best = r; bestD = d; }
+  if (!best && state.tool === 'miner') {
+    let bestD = 12;
+    for (const r of world.resources) {
+      if (!r.alive) continue;
+      const d = r.pos.distanceTo(state.pos);
+      if (d < bestD) { best = r; bestD = d; }
     }
   }
-  if (!best) return;
+  if (!best || !best.alive) return;
 
   const targetPt = best.pos.clone().add(new THREE.Vector3(0, 0.95, 0));
   mineBeamMesh.visible = true;
@@ -953,16 +1201,15 @@ function updateMiningBeam(dt) {
   mineBeamMat.color.setHex(best.kind === 'alloy' ? 0xeab965 : (best.kind === 'crystal' ? 0x38bdf8 : 0x34d399));
   ui.reticle.classList.add('mining');
 
-  best.hp -= 68 * dt;
+  best.hp -= 75 * dt;
   best.shakeT = 0.14;
   mineTickAcc += dt;
-  if (mineTickAcc > 0.14) {
+  if (mineTickAcc > 0.18) {
     mineTickAcc = 0;
     audio.mineTick();
-    emitSparks(targetPt, best.kind === 'alloy' ? 0xeab965 : 0x38bdf8, 5);
+    emitSparks(targetPt, best.kind === 'alloy' ? 0xeab965 : 0x38bdf8, 6);
   }
 
-  // Project live durability bar over resource node!
   if (!activeOreBar) {
     activeOreBar = document.createElement('div');
     activeOreBar.className = 'w-bar ore';
@@ -972,20 +1219,17 @@ function updateMiningBeam(dt) {
   const scr = projectToScreen(best.pos.clone().add(new THREE.Vector3(0, 2.4, 0)));
   if (scr) {
     activeOreBar.style.display = 'block';
-    activeOreBar.style.left = `${scr.x}px`;
-    activeOreBar.style.top = `${scr.y}px`;
+    activeOreBar.style.left = `${scr.x}px`; activeOreBar.style.top = `${scr.y}px`;
     activeOreBar.querySelector('.wl').textContent = `${best.label} · ${Math.max(0, Math.ceil(best.hp))}%`;
     activeOreBar.querySelector('.wf').style.width = `${Math.max(0, best.hp)}%`;
   }
 
   if (best.hp <= 0) {
-    best.alive = false;
-    best.mesh.visible = false;
-    best.collider.active = false;
+    best.alive = false; best.mesh.visible = false; best.collider.active = false;
     best.respawnAt = performance.now() + 42000;
-    const orbs = best.kind === 'alloy' ? 6 : (best.kind === 'crystal' ? 5 : 4);
-    spawnLootOrbs(best.pos, best.kind, orbs);
-    emitSparks(targetPt, 0xffffff, 18);
+    spawnLootOrbs(best.pos, best.kind, best.kind === 'alloy' ? 6 : (best.kind === 'crystal' ? 5 : 4));
+    emitSparks(targetPt, 0xffffff, 20);
+    audio.orbPickup();
     grantXP(15);
   }
 }
@@ -998,8 +1242,8 @@ function drawRadar() {
   rCtx.strokeStyle = 'rgba(56,189,248,0.18)'; rCtx.lineWidth = 1;
   [26, 52].forEach((r) => { rCtx.beginPath(); rCtx.arc(cx, cy, r, 0, Math.PI * 2); rCtx.stroke(); });
 
-  const px = state.inCar ? hoverCarPos.x : state.pos.x;
-  const pz = state.inCar ? hoverCarPos.z : state.pos.z;
+  const px = state.inShip ? shipPos.x : (state.inCar ? hoverCarPos.x : state.pos.x);
+  const pz = state.inShip ? shipPos.z : (state.inCar ? hoverCarPos.z : state.pos.z);
   const plot = (wx, wz, col, rad = 3) => {
     const dx = (wx - px) * scale, dz = (wz - pz) * scale;
     if (dx * dx + dz * dz > 66 * 66) return;
@@ -1012,7 +1256,7 @@ function drawRadar() {
   world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 3.5); });
   fauna.critters.forEach((c) => plot(c.pos.x, c.pos.z, '#6ee7b7', 2.4));
   structures.forEach((s) => plot(s.pos.x, s.pos.z, '#34d399', 3.4));
-  if (hoverCar && !state.inCar) plot(hoverCarPos.x, hoverCarPos.z, '#c084fc', 4.4);
+  if (!state.inShip) plot(shipPos.x, shipPos.z, '#38bdf8', 4.8);
   enemies.forEach((e) => plot(e.pos.x, e.pos.z, '#f43f5e', e.type === 'titan' ? 6 : 3.2));
 
   rCtx.fillStyle = '#ffffff';
@@ -1024,20 +1268,20 @@ const clock = new THREE.Clock();
 let nightRaidSpawned = false, autosaveAcc = 0, fpsAcc = 0, fpsFrames = 0;
 
 function updateDayNight(dt, t) {
-  if (!state.paused) state.timeOfDay = (state.timeOfDay + dt / 260.0) % 1.0;
+  if (!state.paused) state.timeOfDay = (state.timeOfDay + dt / 320.0) % 1.0;
   if (state.timeOfDay < 0.01 && nightRaidSpawned) {
     state.day++; nightRaidSpawned = false; state.shield = state.maxShield;
     toast(`🌅 DAY ${state.day} DAWNED! Shields Restored.`, 'gold');
   }
   const sunAng = state.timeOfDay * Math.PI * 2;
-  const sunY = Math.sin(sunAng) * 0.65 + 0.14;
+  const sunY = Math.sin(sunAng) * 0.55 + 0.20;
   const sunDir = new THREE.Vector3(Math.cos(sunAng) * 0.85, sunY, -0.62).normalize();
-  sunLight.position.copy(sunDir).multiplyScalar(105);
+  sunLight.position.copy(sunDir).multiplyScalar(110);
 
-  const night = Math.max(0, Math.min(1, (-sunY + 0.10) * 2.6));
-  sunLight.intensity = Math.max(0.32, 2.25 * (1.0 - night * 0.84));
-  hemiLight.intensity = 0.82 - night * 0.42;
-  scene.fog.color.setHex(night > 0.55 ? 0x0a0f22 : 0x1c203a);
+  const night = Math.max(0, Math.min(1, (-sunY + 0.08) * 2.5));
+  sunLight.intensity = Math.max(0.42, 2.35 * (1.0 - night * 0.78));
+  hemiLight.intensity = 0.88 - night * 0.36;
+  scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x242038);
   ui.phase.textContent = night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`;
 
   world.update(dt, t, sunDir, night);
@@ -1047,7 +1291,7 @@ function updateDayNight(dt, t) {
     const ang = Math.random() * Math.PI * 2;
     spawnEnemy('drone', state.pos.x + Math.cos(ang) * 32, state.pos.z + Math.sin(ang) * 32);
     spawnEnemy('stalker', state.pos.x + Math.cos(ang + 1.3) * 36, state.pos.z + Math.sin(ang + 1.3) * 36);
-    toast('⚠️ NIGHT RAID! Rogue Robots approaching your base!', 'red');
+    toast('⚠️ NIGHT RAID! Sentinel Drones & Stalker Mechs inbound!', 'red');
   }
 }
 
@@ -1063,15 +1307,56 @@ function updatePlayer(dt, t) {
   const moving = move.lengthSq() > 0.001;
   if (moving) move.normalize();
 
-  if (state.inCar && hoverCar) {
+  if (state.inShip && starship) {
+    /* ===== FULL 3D NO MAN'S SKY STARSHIP FLIGHT PHYSICS ===== */
+    const boost = (keys.ShiftLeft || keys.ShiftRight) && state.energy > 4;
+    const targetSpd = (keys.KeyW || keys.ArrowUp) ? (boost ? 64 : 38) : ((keys.KeyS || keys.ArrowDown) ? 6 : 18);
+    if (boost) state.energy = Math.max(0, state.energy - 14 * dt);
+    else state.energy = Math.min(state.maxEnergy, state.energy + 12 * dt);
+
+    shipSpeed += (targetSpd - shipSpeed) * Math.min(1, dt * 4.5);
+    const targetYaw = state.camYaw + Math.PI;
+    const yawDiff = Math.atan2(Math.sin(targetYaw - shipYaw), Math.cos(targetYaw - shipYaw));
+    shipYaw += yawDiff * Math.min(1, dt * 5.2);
+    shipPitch += (-state.camPitch * 0.72 - shipPitch) * Math.min(1, dt * 5.0);
+    shipRoll += (Math.max(-0.65, Math.min(0.65, -yawDiff * 1.4)) - shipRoll) * Math.min(1, dt * 6.0);
+
+    const dir3 = new THREE.Vector3(
+      Math.sin(shipYaw) * Math.cos(shipPitch),
+      Math.sin(shipPitch),
+      Math.cos(shipYaw) * Math.cos(shipPitch)
+    ).normalize();
+    shipPos.addScaledVector(dir3, shipSpeed * dt);
+    if (keys.Space) shipPos.y += 18 * dt;
+    // Keep within exoplanet flight airspace & above terrain/ocean
+    const rDist = Math.hypot(shipPos.x, shipPos.z);
+    if (rDist > 165) { shipPos.x *= 165 / rDist; shipPos.z *= 165 / rDist; }
+    const minY = Math.max(WATER_LEVEL + 2.8, heightAt(shipPos.x, shipPos.z) + 3.2);
+    shipPos.y = Math.max(minY, Math.min(78, shipPos.y));
+
+    starship.root.position.copy(shipPos);
+    starship.root.rotation.order = 'YXZ';
+    starship.root.rotation.set(-shipPitch, shipYaw, shipRoll);
+    starship.plumeMat.opacity = boost ? 0.96 : 0.65;
+    starship.plumeL.scale.set(1, 1, boost ? 1.85 + Math.random() * 0.35 : 0.95);
+    starship.plumeR.scale.copy(starship.plumeL.scale);
+    starship.engineLight.intensity = boost ? 22 : 10;
+    state.pos.copy(shipPos);
+
+    ui.flightAlt.textContent = `${Math.round(shipPos.y)}m`;
+    ui.flightSpd.textContent = `${Math.round(shipSpeed * 4)} u/s`;
+
+    fireCooldown = Math.max(0, fireCooldown - dt);
+    if (mouseLeftDown) fireStarshipCannons();
+  } else if (state.inCar && hoverCar) {
     const turbo = keys.ShiftLeft || keys.ShiftRight;
-    const spd = turbo && state.energy > 5 ? 32.0 : 20.5;
+    const spd = turbo && state.energy > 5 ? 34.0 : 21.0;
     if (turbo && moving) state.energy = Math.max(0, state.energy - 15 * dt);
     else state.energy = Math.min(state.maxEnergy, state.energy + 14 * dt);
 
     hoverCarPos.x = Math.max(-88, Math.min(88, hoverCarPos.x + move.x * spd * dt));
     hoverCarPos.z = Math.max(-88, Math.min(88, hoverCarPos.z + move.z * spd * dt));
-    resolveCollisions(hoverCarPos, 1.85); // SOLID Hover-Car Collision!
+    resolveCollisions(hoverCarPos, 1.85);
     const groundY = Math.max(WATER_LEVEL + 0.55, heightAt(hoverCarPos.x, hoverCarPos.z) + 0.55);
     hoverCarPos.y += (groundY + Math.sin(t * 5.0) * 0.14 - hoverCarPos.y) * Math.min(1, dt * 10);
     if (moving) {
@@ -1089,7 +1374,7 @@ function updatePlayer(dt, t) {
 
     state.pos.x = Math.max(-82, Math.min(82, state.pos.x + move.x * speed * dt));
     state.pos.z = Math.max(-82, Math.min(82, state.pos.z + move.z * speed * dt));
-    resolveCollisions(state.pos, 0.72); // SOLID Robot Collision against all trees, boulders & buildings!
+    resolveCollisions(state.pos, 0.72);
 
     let boosting = false;
     if (keys.Space) {
@@ -1101,20 +1386,30 @@ function updatePlayer(dt, t) {
     const floor = Math.max(WATER_LEVEL + 0.1, heightAt(state.pos.x, state.pos.z));
     if (state.pos.y <= floor) { state.pos.y = floor; state.vel.y = 0; state.onGround = true; }
 
-    // Rotate robot smoothly toward aim when firing/mining, or movement direction when running!
-    const targetYaw = (mouseLeftDown && !BUILD_COSTS[state.tool])
+    // Rotate robot smoothly to face camera aim when shooting/aiming or movement direction when running!
+    const targetYaw = (mouseLeftDown || state.camMode === 'first' || !moving)
       ? Math.atan2(fwd.x, fwd.z)
-      : (moving ? Math.atan2(move.x, move.z) : state.yaw);
-    state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 12);
+      : Math.atan2(move.x, move.z);
+    state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 13);
 
-    hero.root.position.set(state.pos.x, state.pos.y + (moving && state.onGround ? Math.abs(Math.sin(t * (sprint ? 14 : 10))) * 0.12 : 0), state.pos.z);
+    // REAL SKELETAL ANIMATION PLAYBACK (Tripo Auto-Rig AnimationMixer + Footsteps!)
+    if (hero.anim.hasRig) {
+      if (mouseLeftDown && !moving) hero.anim.play('shoot', 1.1);
+      else if (moving && sprint) hero.anim.play('run', 1.15);
+      else if (moving) hero.anim.play('walk', 1.1);
+      else hero.anim.play('idle', 1.0);
+      hero.anim.update(dt);
+      hero.root.position.copy(state.pos);
+    } else {
+      hero.root.position.set(state.pos.x, state.pos.y + (moving && state.onGround ? Math.abs(Math.sin(t * (sprint ? 14 : 10))) * 0.14 : 0), state.pos.z);
+      hero.model.rotation.z = moving && state.onGround ? Math.sin(t * (sprint ? 14 : 10)) * 0.06 : 0;
+    }
+    if (moving && state.onGround) audio.footstep(sprint);
+
     hero.root.rotation.y = state.yaw;
-    hero.model.rotation.z = moving && state.onGround ? Math.sin(t * (sprint ? 14 : 10)) * 0.045 : 0;
-
-    // Weapon recoil & muzzle flash decay
     hero.recoil = Math.max(0, hero.recoil - dt * 1.6);
-    hero.weaponPivot.position.z = 0.36 - hero.recoil * 0.45;
-    hero.weaponPivot.rotation.x = -hero.recoil * 0.55;
+    hero.weaponPivot.position.z = 0.34 - hero.recoil * 0.42;
+    hero.weaponPivot.rotation.x = -hero.recoil * 0.5;
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
@@ -1122,49 +1417,87 @@ function updatePlayer(dt, t) {
     hero.flameMat.opacity = boosting ? 0.92 : 0.0;
     hero.flameL.scale.y = boosting ? 0.85 + Math.random() * 0.5 : 0.1;
     hero.flameR.scale.y = hero.flameL.scale.y;
+
+    fireCooldown = Math.max(0, fireCooldown - dt);
+    if (mouseLeftDown && !BUILD_COSTS[state.tool] && (state.tool === 'rifle' || aimState.enemy)) {
+      if (!(state.tool === 'rifle' && aimState.resource && !aimState.enemy && aimState.dist < 14)) {
+        handleWeaponFire('rifle');
+      }
+    }
+    updateMiningBeam(dt);
   }
 
-  // Rapid fire while holding Left-Click on Plasma Rifle!
-  fireCooldown = Math.max(0, fireCooldown - dt);
-  if (mouseLeftDown && state.tool === 'rifle' && !state.paused) handleWeaponFire();
-  updateMiningBeam(dt);
-
-  // Shield & HP regen near Solar Beacons!
+  // Shield & HP regen near Solar Beacons
   const nearBeacon = structures.some((s) => s.type === 'beacon' && s.pos.distanceTo(state.pos) < 18);
   state.shield = Math.min(state.maxShield, state.shield + (nearBeacon ? 14 : 4.5) * dt);
   if (nearBeacon) state.hp = Math.min(state.maxHp, state.hp + 5.0 * dt);
 
-  // Third-person smooth orbit camera + micro screen-shake!
-  const camDist = state.inCar ? 10.6 : 7.4;
-  const focus = (state.inCar ? hoverCarPos : state.pos).clone().add(new THREE.Vector3(0, state.inCar ? 1.8 : 2.15, 0));
-  const desired = new THREE.Vector3(
-    focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
-    focus.y + Math.sin(state.camPitch) * camDist,
-    focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
-  );
-  const camFloor = heightAt(desired.x, desired.z) + 0.9;
-  if (desired.y < camFloor) desired.y = camFloor;
-  camera.position.lerp(desired, Math.min(1, dt * 14));
-  if (state.shake > 0.005) {
-    camera.position.x += (Math.random() - 0.5) * state.shake;
-    camera.position.y += (Math.random() - 0.5) * state.shake;
-    state.shake = Math.max(0, state.shake - dt * 1.8);
+  /* ===== CAMERA RIG (3RD-PERSON OVER-SHOULDER / 1ST-PERSON VISOR / STARSHIP CHASE / TRAILER ORBIT) ===== */
+  if (state.camMode === 'trailer') {
+    const a = t * 0.32;
+    const focus = (state.inShip ? shipPos : state.pos).clone().add(new THREE.Vector3(0, 2.2, 0));
+    camera.position.set(focus.x + Math.sin(a) * 14, focus.y + 4.8, focus.z + Math.cos(a) * 14);
+    camera.lookAt(focus);
+  } else if (state.inShip) {
+    const chaseDist = 14.5;
+    const focus = shipPos.clone().add(new THREE.Vector3(0, 1.8, 0));
+    const desired = new THREE.Vector3(
+      focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * chaseDist,
+      focus.y + 3.2 + Math.sin(state.camPitch) * chaseDist,
+      focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * chaseDist
+    );
+    camera.position.lerp(desired, Math.min(1, dt * 10));
+    const lookAhead = shipPos.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * 28, -Math.sin(state.camPitch) * 22 + 1.5, -Math.cos(state.camYaw) * 28));
+    camera.lookAt(lookAhead);
+  } else if (state.camMode === 'first' && !state.inCar) {
+    const eye = state.pos.clone().add(new THREE.Vector3(0, 1.72, 0));
+    camera.position.copy(eye);
+    const lookPt = eye.clone().add(new THREE.Vector3(
+      -Math.sin(state.camYaw) * Math.cos(state.camPitch),
+      -Math.sin(state.camPitch),
+      -Math.cos(state.camYaw) * Math.cos(state.camPitch)
+    ));
+    camera.lookAt(lookPt);
+  } else {
+    // Crisp Over-the-Shoulder 3rd-Person Camera (shifted right by +0.95m so robot NEVER blocks crosshair!)
+    const camDist = state.inCar ? 10.6 : 6.4;
+    const shoulder = state.inCar ? 0 : 0.95;
+    const focus = (state.inCar ? hoverCarPos : state.pos).clone()
+      .add(new THREE.Vector3(0, state.inCar ? 1.8 : 1.75, 0))
+      .addScaledVector(right, shoulder);
+    const desired = new THREE.Vector3(
+      focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
+      focus.y + Math.sin(state.camPitch) * camDist,
+      focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
+    );
+    const camFloor = heightAt(desired.x, desired.z) + 0.75;
+    if (desired.y < camFloor) desired.y = camFloor;
+    camera.position.lerp(desired, Math.min(1, dt * 18));
+    if (state.shake > 0.005) {
+      camera.position.x += (Math.random() - 0.5) * state.shake;
+      camera.position.y += (Math.random() - 0.5) * state.shake;
+      state.shake = Math.max(0, state.shake - dt * 1.8);
+    }
+    const lookTarget = focus.clone().add(new THREE.Vector3(
+      -Math.sin(state.camYaw) * Math.cos(state.camPitch) * 24,
+      -Math.sin(state.camPitch) * 24,
+      -Math.cos(state.camYaw) * Math.cos(state.camPitch) * 24
+    ));
+    camera.lookAt(lookTarget);
   }
-  camera.lookAt(focus);
 
-  // Update Red/Green Build Hologram Ghost + Validation Pill!
+  // Update center-screen 3D Raycaster AFTER camera updates!
+  updateCrosshairRaycaster();
+
   if (ghostMesh) {
     const gx = state.pos.x + fwd.x * 6.8;
     const gz = state.pos.z + fwd.z * 6.8;
-    const gy = heightAt(gx, gz);
-    ghostPos.set(gx, gy, gz);
+    ghostPos.set(gx, heightAt(gx, gz), gz);
     ghostMesh.position.copy(ghostPos);
     ghostMesh.rotation.y = state.camYaw + Math.PI;
     const check = validateBuildSpot(state.tool, gx, gz);
     ghostValid = check.ok; ghostReason = check.reason;
-    if (ghostMesh.userData.ghostMat) {
-      ghostMesh.userData.ghostMat.color.setHex(ghostValid ? 0x34d399 : 0xf43f5e);
-    }
+    if (ghostMesh.userData.ghostMat) ghostMesh.userData.ghostMat.color.setHex(ghostValid ? 0x34d399 : 0xf43f5e);
     ui.buildPill.textContent = ghostValid ? `✓ ${ghostReason}` : `✕ ${ghostReason}`;
     ui.buildPill.classList.add('show');
     ui.buildPill.classList.toggle('bad', !ghostValid);
@@ -1177,22 +1510,16 @@ function updateWorldEntities(dt, t) {
   world.vault.vortex.rotation.z = -t * 1.8;
   world.vault.vortexMat.opacity = puzzles.every((p) => p.locked) ? 0.56 + Math.sin(t * 4) * 0.14 : 0.14;
 
-  // Resource shake & respawn
   const now = performance.now();
   for (const r of world.resources) {
-    if (!r.alive && now >= r.respawnAt) {
-      r.alive = true; r.hp = r.maxHp; r.mesh.visible = true; r.collider.active = true;
-    }
+    if (!r.alive && now >= r.respawnAt) { r.alive = true; r.hp = r.maxHp; r.mesh.visible = true; r.collider.active = true; }
     if (r.shakeT > 0) {
       r.shakeT -= dt;
       r.mesh.position.x = r.pos.x + (Math.random() - 0.5) * 0.12;
       r.mesh.position.z = r.pos.z + (Math.random() - 0.5) * 0.12;
-    } else if (r.alive) {
-      r.mesh.position.x = r.pos.x; r.mesh.position.z = r.pos.z;
-    }
+    } else if (r.alive) { r.mesh.position.x = r.pos.x; r.mesh.position.z = r.pos.z; }
   }
 
-  // Update Timed Construction Sites!
   for (let i = buildSites.length - 1; i >= 0; i--) {
     const b = buildSites[i];
     b.elapsed += dt;
@@ -1201,19 +1528,13 @@ function updateWorldEntities(dt, t) {
     b.ring.position.y = b.pos.y + 0.2 + p * 2.6;
     b.ring.rotation.z = t * 4.2;
     b.sparkAcc += dt;
-    if (b.sparkAcc > 0.22) {
-      b.sparkAcc = 0;
-      emitSparks(b.ring.position.clone(), 0xeab965, 5);
-      audio.buildTick();
-    }
+    if (b.sparkAcc > 0.22) { b.sparkAcc = 0; emitSparks(b.ring.position.clone(), 0xeab965, 5); audio.buildTick(); }
     const scr = projectToScreen(b.pos.clone().add(new THREE.Vector3(0, 3.2, 0)));
     if (scr) {
-      b.barEl.style.display = 'block';
-      b.barEl.style.left = `${scr.x}px`; b.barEl.style.top = `${scr.y}px`;
+      b.barEl.style.display = 'block'; b.barEl.style.left = `${scr.x}px`; b.barEl.style.top = `${scr.y}px`;
       b.barEl.querySelector('.wl').textContent = `BUILDING ${b.name.toUpperCase()} · ${Math.round(p * 100)}%`;
       b.barEl.querySelector('.wf').style.width = `${p * 100}%`;
     } else b.barEl.style.display = 'none';
-
     if (p >= 1) {
       scene.remove(b.holo); scene.remove(b.ring); b.barEl.remove();
       buildSites.splice(i, 1);
@@ -1222,50 +1543,44 @@ function updateWorldEntities(dt, t) {
     }
   }
 
-  // Update Magnetizing Loot Orbs!
   for (let i = lootOrbs.length - 1; i >= 0; i--) {
     const o = lootOrbs[i];
     o.age += dt;
     if (o.age < 0.45) {
-      o.vel.y -= 14 * dt;
-      o.pos.addScaledVector(o.vel, dt);
+      o.vel.y -= 14 * dt; o.pos.addScaledVector(o.vel, dt);
       const fy = heightAt(o.pos.x, o.pos.z) + 0.35;
       if (o.pos.y < fy) { o.pos.y = fy; o.vel.y *= -0.3; }
     } else {
       const target = state.pos.clone().add(new THREE.Vector3(0, 1.35, 0));
-      const dir = target.sub(o.pos);
-      const d = dir.length();
-      if (d < 1.35) {
+      const dir = target.sub(o.pos); const d = dir.length();
+      if (d < 1.65) {
         state.inv[o.kind]++; state.totalFarmed[o.kind]++;
         audio.orbPickup();
         spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), `+1 ${o.kind.toUpperCase()}`, 'loot');
         scene.remove(o.mesh); lootOrbs.splice(i, 1); continue;
       }
-      o.pos.addScaledVector(dir.normalize(), Math.min(d, 22 * dt));
+      o.pos.addScaledVector(dir.normalize(), Math.min(d, 24 * dt));
     }
-    o.mesh.position.copy(o.pos);
-    o.mesh.rotation.y = t * 4.0;
+    o.mesh.position.copy(o.pos); o.mesh.rotation.y = t * 4.0;
   }
 
-  // Auto-Tracking Plasma Turrets
   for (const s of structures) {
     if (s.type === 'turret') {
       s.cooldown = Math.max(0, s.cooldown - dt);
-      let target = null, bestD = 36;
+      let target = null, bestD = 38;
       for (const e of enemies) { const d = e.pos.distanceTo(s.pos); if (d < bestD) { bestD = d; target = e; } }
       if (target) {
         s.mesh.lookAt(target.pos.x, s.pos.y, target.pos.z);
         if (s.cooldown <= 0) {
-          s.cooldown = 0.68;
+          s.cooldown = 0.65;
           const mPos = s.pos.clone().add(new THREE.Vector3(0, 1.65, 0));
-          fireBolt(mPos, target.pos.clone().add(new THREE.Vector3(0, 1.1, 0)).sub(mPos), true, 0x38bdf8, 22);
+          fireBolt(mPos, target.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(mPos), true, 0x38bdf8, 24);
           audio.plasmaShot();
         }
       }
     }
   }
 
-  // Enemies & 3-Phase Titan Boss AI!
   let activeBoss = null;
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
@@ -1276,44 +1591,58 @@ function updateWorldEntities(dt, t) {
         e.phase = 2; audio.bossRoar(); state.shake = 0.45;
         spawnEnemy('drone', e.pos.x - 9, e.pos.z + 6);
         spawnEnemy('drone', e.pos.x + 9, e.pos.z + 6);
-        toast('⚠️ TITAN PHASE II! Summoned Rogue Scout Drones!', 'red');
+        showCinematicBanner('BOSS PHASE II', 'SENTINEL ESCORT DEPLOYED', 'WATCH THE SKIES!');
       } else if (frac < 0.30 && e.phase === 2) {
         e.phase = 3; audio.bossRoar(); state.shake = 0.55;
-        toast('🔥 TITAN PHASE III ENRAGED! Aim Rail-Cannon at Chest Core!', 'red');
+        showCinematicBanner('BOSS PHASE III', 'OBSIDIAN TITAN ENRAGED', 'FINISH IT NOW!');
       }
       if (e.mesh.userData.groundRing) e.mesh.userData.groundRing.rotation.z = t * (1.2 + e.phase * 0.8);
     }
 
     const distP = e.pos.distanceTo(state.pos);
-    const aggroR = e.type === 'titan' ? 54 : 30;
-    if (distP < aggroR && state.started && !state.paused) {
+    const aggroR = e.type === 'titan' ? 62 : 34;
+    let isMoving = false;
+    if (distP < aggroR && state.started && !state.paused && !state.dead) {
       const toP = state.pos.clone().sub(e.pos); toP.y = 0;
-      if (toP.length() > (e.type === 'drone' ? 11 : 6.2)) {
+      if (toP.length() > (e.type === 'drone' ? 11 : 6.8)) {
         toP.normalize();
         e.pos.x += toP.x * e.speed * dt; e.pos.z += toP.z * e.speed * dt;
+        isMoving = true;
       }
       e.mesh.lookAt(state.pos.x, e.pos.y, state.pos.z);
       e.fireCd -= dt;
-      if (e.fireCd <= 0 && distP < 34) {
-        e.fireCd = e.type === 'titan' ? (e.phase === 3 ? 0.72 : 1.15) : 1.95;
-        const orig = e.pos.clone().add(new THREE.Vector3(0, e.type === 'titan' ? 3.5 : 1.0, 0));
+      if (e.fireCd <= 0 && distP < 42) {
+        e.fireCd = e.type === 'titan' ? (e.phase === 3 ? 0.72 : 1.15) : 1.9;
+        const orig = e.pos.clone().add(new THREE.Vector3(0, e.type === 'titan' ? 3.5 : 1.2, 0));
         fireBolt(orig, state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).sub(orig), false, 0xf43f5e, e.type === 'titan' ? 18 : 10);
       }
     } else {
       const a = t * 0.52 + i * 2.1;
       e.pos.x = e.home.x + Math.cos(a) * 5.2;
       e.pos.z = e.home.z + Math.sin(a) * 5.2;
+      isMoving = true;
     }
+
     const gy = heightAt(e.pos.x, e.pos.z);
-    e.pos.y = e.type === 'drone' ? gy + 2.6 + Math.sin(t * 3.5 + i) * 0.35 : gy;
+    e.pos.y = e.type === 'drone' ? gy + 2.8 + Math.sin(t * 3.5 + i) * 0.35 : gy;
     e.mesh.position.copy(e.pos);
 
+    // REAL RIGGED SKELETAL LEG ANIMATIONS FOR STALKER MECHS & TITAN BOSS!
+    if (e.anim && e.anim.hasRig) {
+      if (distP < 12 && e.type === 'titan') e.anim.play('attack', 1.1);
+      else if (isMoving) e.anim.play(distP < aggroR ? 'run' : 'walk', 1.05);
+      else e.anim.play('idle', 1.0);
+      e.anim.update(dt);
+    } else if (e.mesh.userData.body && isMoving) {
+      e.mesh.userData.body.position.y = Math.abs(Math.sin(t * 9 + i)) * 0.16;
+      e.mesh.userData.body.rotation.z = Math.sin(t * 9 + i) * 0.06;
+    }
+
     if (e.barEl) {
-      if (e.hp < e.maxHp || distP < 26) {
-        const scr = projectToScreen(e.pos.clone().add(new THREE.Vector3(0, 2.3, 0)));
+      if (e.hp < e.maxHp || distP < 30) {
+        const scr = projectToScreen(e.pos.clone().add(new THREE.Vector3(0, 2.6, 0)));
         if (scr) {
-          e.barEl.style.display = 'block';
-          e.barEl.style.left = `${scr.x}px`; e.barEl.style.top = `${scr.y}px`;
+          e.barEl.style.display = 'block'; e.barEl.style.left = `${scr.x}px`; e.barEl.style.top = `${scr.y}px`;
           e.barEl.querySelector('.wf').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`;
         } else e.barEl.style.display = 'none';
       } else e.barEl.style.display = 'none';
@@ -1327,47 +1656,49 @@ function updateWorldEntities(dt, t) {
     ui.bossHpTxt.textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
   } else ui.bossWrap.classList.remove('show');
 
-  // Plasma Bolts
   for (let i = bolts.length - 1; i >= 0; i--) {
     const b = bolts[i];
-    b.life -= dt; b.pos.addScaledVector(b.vel, dt); b.mesh.position.copy(b.pos);
+    b.life -= dt;
+    b.prevPos.copy(b.pos);
+    b.pos.addScaledVector(b.vel, dt);
+    b.mesh.position.copy(b.pos);
     let dead = b.life <= 0 || b.pos.y < heightAt(b.pos.x, b.pos.z) - 0.15;
     if (!dead && b.isPlayer) {
+      // Continuous segment-to-sphere hit detection -> ZERO tunneling at ANY framerate!
+      const seg = b.pos.clone().sub(b.prevPos);
+      const segLenSq = Math.max(0.0001, seg.lengthSq());
       for (const e of [...enemies]) {
-        const hitR = e.type === 'titan' ? 3.4 : 1.65;
-        if (b.pos.distanceTo(e.pos.clone().add(new THREE.Vector3(0, e.type === 'titan' ? 3.5 : 0.9, 0))) < hitR) {
+        const hitR = e.type === 'titan' ? 4.2 : 2.15;
+        const hitY = e.type === 'titan' ? 3.8 : (e.type === 'stalker' ? 1.35 : 0.75);
+        const center = e.pos.clone().add(new THREE.Vector3(0, hitY, 0));
+        const tProj = Math.max(0, Math.min(1, center.clone().sub(b.prevPos).dot(seg) / segLenSq));
+        const closest = b.prevPos.clone().addScaledVector(seg, tProj);
+        if (closest.distanceTo(center) < hitR) {
           dead = true;
-          const isCrit = e.type === 'titan' && Math.abs(b.pos.y - (e.pos.y + 4.3)) < 1.3;
-          damageEnemy(e, isCrit ? b.dmg * 2 : b.dmg, b.pos, isCrit);
+          const isCrit = e.type === 'titan' && Math.abs(closest.y - (e.pos.y + 4.2)) < 1.8;
+          damageEnemy(e, isCrit ? b.dmg * 2 : b.dmg, closest, isCrit);
           break;
         }
       }
-    } else if (!dead && !b.isPlayer) {
-      if (b.pos.distanceTo(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0))) < 1.35) {
+    } else if (!dead && !b.isPlayer && !state.dead) {
+      if (b.pos.distanceTo(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0))) < (state.inShip ? 2.6 : 1.35)) {
         dead = true; audio.hit(false); emitSparks(b.pos, 0xf43f5e, 8);
         spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), `-${b.dmg}`, 'hurt');
         const rem = Math.max(0, b.dmg - state.shield);
         state.shield = Math.max(0, state.shield - b.dmg);
         state.hp = Math.max(0, state.hp - rem);
-        if (state.hp <= 0) {
-          state.hp = state.maxHp; state.shield = state.maxShield;
-          state.inCar = false; hero.root.visible = true;
-          state.pos.set(0, heightAt(0, 42) + 0.1, 42);
-          toast('⚡ Emergency Reconstruct at Drop-Pod! Inventory preserved.', 'red');
-        }
+        if (state.hp <= 0) triggerDeathSequence();
       }
     }
     if (dead) { scene.remove(b.mesh); bolts.splice(i, 1); }
   }
 
-  // Instant Rail-Cannon Beams fade
   for (let i = beams.length - 1; i >= 0; i--) {
     const bm = beams[i]; bm.life -= dt;
     bm.mat.opacity = Math.max(0, bm.life / bm.maxLife);
     if (bm.life <= 0) { scene.remove(bm.mesh); beams.splice(i, 1); }
   }
 
-  // Sparks
   for (let i = sparks.length - 1; i >= 0; i--) {
     const sp = sparks[i]; sp.life -= dt; sp.vel.y -= 16 * dt;
     sp.mesh.position.addScaledVector(sp.vel, dt);
@@ -1386,26 +1717,33 @@ function updateHUD() {
   ui.xpBar.style.width = `${(state.xp / needXP) * 100}%`; ui.xpTxt.textContent = `${state.xp} / ${needXP}`;
   ui.lvlTxt.textContent = `LVL ${state.level}`;
   ui.rAlloy.textContent = state.inv.alloy; ui.rCrystal.textContent = state.inv.crystal; ui.rBio.textContent = state.inv.bio;
-  ui.biome.textContent = biomeAt(state.pos.x, state.pos.z);
+  ui.biome.textContent = state.inShip ? 'ORBITAL AIRSPACE' : biomeAt(state.pos.x, state.pos.z);
 
   let prompt = '';
-  for (const p of puzzles) {
-    if (p.pos.distanceTo(state.pos) < 8.0) {
-      prompt = p.locked ? `⚡ LASER RELAY #${p.idx + 1} LOCKED!` : `[E] Rotate Laser Relay #${p.idx + 1} toward Obsidian Vault`; break;
+  if (!state.inShip) {
+    if (starship && shipPos.distanceTo(state.pos) < 9.5) {
+      prompt = '✈️ [F] BOARD & FLY AETHER-WING STARSHIP';
     }
-  }
-  if (!prompt) {
-    for (const dc of world.dataCores) {
-      if (!dc.collected && dc.pos.distanceTo(state.pos) < 6.5) { prompt = `[E] Recover ${dc.name}`; break; }
+    if (!prompt) {
+      for (const p of puzzles) {
+        if (p.pos.distanceTo(state.pos) < 8.0) {
+          prompt = p.locked ? `⚡ LASER RELAY #${p.idx + 1} LOCKED!` : `[E] Rotate Laser Relay #${p.idx + 1} toward Obsidian Vault`; break;
+        }
+      }
     }
-  }
-  if (!prompt) {
-    for (const c of fauna.critters) {
-      if (!c.scanned && c.pos.distanceTo(state.pos) < 10.5) { prompt = `[E] Bio-Scan Living ${c.name} (+3 Bio-Gel)`; break; }
+    if (!prompt) {
+      for (const dc of world.dataCores) {
+        if (!dc.collected && dc.pos.distanceTo(state.pos) < 6.5) { prompt = `[E] Recover ${dc.name}`; break; }
+      }
     }
-  }
-  if (!prompt && hoverCar && !state.inCar && hoverCarPos.distanceTo(state.pos) < 8.0) {
-    prompt = '[F] Enter Valkyrie-X Hover-Car';
+    if (!prompt) {
+      for (const c of fauna.critters) {
+        if (!c.scanned && c.pos.distanceTo(state.pos) < 11.5) { prompt = `[E] Bio-Scan Living ${c.name} (+3 Bio-Gel)`; break; }
+      }
+    }
+    if (!prompt && hoverCar && !state.inCar && hoverCarPos.distanceTo(state.pos) < 8.0) {
+      prompt = '🏎️ [F] Enter Valkyrie-X Hover-Car';
+    }
   }
   ui.interact.textContent = prompt;
   ui.interact.classList.toggle('show', !!prompt);
@@ -1419,27 +1757,34 @@ window.addEventListener('resize', () => {
   composer.setSize(window.innerWidth, window.innerHeight);
 });
 
-/* -------------------- BOOTSTRAP ASYNC DRACO GLB PACK + QA HOOKS -------------------- */
+/* -------------------- BOOTSTRAP ASYNC TRIPO H3.5 + QA HOOKS -------------------- */
 async function boot() {
   assets = await loadAllDracoAssets((frac, key) => {
     const pct = Math.round(frac * 100);
     ui.loadBar.style.width = `${pct}%`;
     ui.loadPct.textContent = `${pct}%`;
-    ui.loadTxt.textContent = pct < 100 ? `Loaded ${key}.glb...` : 'All 16 Sculpted 3D Models Ready!';
+    ui.loadTxt.textContent = pct < 100 ? `Loading ${key}.glb...` : 'All Rigged PBR 3D Assets Ready!';
   });
 
   world = buildExoplanetWorld(scene, assets);
   hero = createHeroRobot(assets);
   scene.add(hero.root);
+
+  starship = createStarship(assets);
+  shipPos.copy(world.starportPad);
+  starship.root.position.copy(shipPos);
+  starship.root.rotation.y = shipYaw;
+  scene.add(starship.root);
+
   fauna = createFaunaSystem(scene, assets);
   puzzles = createLaserPuzzles(scene, world.vault.pos, world.colliders);
 
-  // Initial roaming Rogue Robots across Crystal Valley & Mech Graveyard
+  // Place Sentinel Drones & Stalker Mechs right across visible range (including one near Beach outskirts for instant combat test!)
+  spawnEnemy('drone', 18, 20);
   spawnEnemy('drone', 32, 6);
-  spawnEnemy('drone', -32, 12);
-  spawnEnemy('stalker', -42, -6);
-  spawnEnemy('stalker', -34, -22);
-  spawnEnemy('drone', 22, -24);
+  spawnEnemy('drone', -30, 12);
+  spawnEnemy('stalker', -34, -4);
+  spawnEnemy('stalker', 24, -18);
 
   const saved = cloudSave.loadLocal();
   if (saved) { hydrateSave(saved); refreshContinueButton(saved); }
@@ -1448,53 +1793,44 @@ async function boot() {
   ui.btnNewGame.disabled = false;
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
-  // Clean Studio QA & Episode #2 Capture Hooks
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna,
-    openMenu,
-    demoBaseAndTimer() {
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship,
+    openMenu, triggerDeathSequence, triggerVictorySequence,
+    demoStarportHero() {
       state.started = true; openMenu(false);
-      state.inCar = false; hero.root.visible = true;
-      state.inv = { alloy: 65, crystal: 45, bio: 18 };
-      state.totalFarmed = { alloy: 65, crystal: 45, bio: 18 };
-      state.storyChapter = 4; state.railUnlocked = true; updateRailUnlockUI();
-      if (!structures.length) {
-        finishStructure('beacon', -6.5, 34, 0, true);
-        finishStructure('garage', -10.5, 40, 0.55, true);
-      }
-      if (!buildSites.length) startTimedBuild('turret', 5.2, 33.5, 0);
-      state.pos.set(0, heightAt(0, 42.5) + 0.05, 42.5);
-      state.yaw = Math.PI; state.camYaw = 0.16; state.camPitch = 0.22;
+      state.inShip = false; state.inCar = false; hero.root.visible = true;
+      ui.flightHud.classList.remove('show');
+      state.pos.set(-5.5, heightAt(-5.5, 42.5) + 0.05, 42.5);
+      state.yaw = -0.8; state.camYaw = 0.55; state.camPitch = 0.16;
       selectTool('rifle');
     },
-    demoMiningAndFauna() {
+    demoStarshipFlight() {
       state.started = true; openMenu(false);
-      state.inCar = false; hero.root.visible = true;
-      state.pos.set(4.5, heightAt(4.5, 33.5) + 0.05, 33.5);
-      state.camYaw = -1.15; state.camPitch = 0.18;
-      selectTool('miner');
-      mouseLeftDown = true;
+      state.inShip = true; hero.root.visible = false;
+      shipPos.set(6, 22, 18); shipYaw = 2.6; shipPitch = -0.06; shipRoll = 0.18; shipSpeed = 42;
+      starship.root.position.copy(shipPos);
+      starship.root.rotation.set(-shipPitch, shipYaw, shipRoll);
+      starship.plumeMat.opacity = 0.92;
+      state.camYaw = shipYaw - Math.PI; state.camPitch = 0.14;
+      ui.flightHud.classList.add('show');
     },
-    demoOceanWaterfall() {
-      this.demoBaseAndTimer();
-      mouseLeftDown = false;
-      if (hoverCar) {
-        hoverCarPos.set(14, WATER_LEVEL + 0.62, 68);
-        hoverCarYaw = 0.85;
-        hoverCar.position.copy(hoverCarPos); hoverCar.rotation.y = hoverCarYaw;
-        state.inCar = true; hero.root.visible = false; state.pos.copy(hoverCarPos);
-        state.camYaw = -1.05; state.camPitch = 0.18;
-      }
+    demoMeadowCombat() {
+      state.started = true; openMenu(false);
+      state.inShip = false; state.inCar = false; hero.root.visible = true;
+      ui.flightHud.classList.remove('show');
+      state.pos.set(12, heightAt(12, 16) + 0.05, 16);
+      state.camYaw = -0.75; state.camPitch = -0.05;
+      selectTool('rifle');
     },
     demoBossBattle() {
       state.started = true; openMenu(false);
-      mouseLeftDown = false; state.inCar = false; hero.root.visible = true;
+      state.inShip = false; state.inCar = false; hero.root.visible = true;
+      ui.flightHud.classList.remove('show');
       state.railUnlocked = true; updateRailUnlockUI(); selectTool('rail');
       puzzles.forEach((p) => { p.step = 0; p.applyAngle(); });
       checkVaultUnlock(true);
-      state.pos.set(4.5, heightAt(4.5, -34) + 0.05, -34);
-      state.yaw = Math.PI; state.camYaw = 0.14; state.camPitch = 0.12;
-      handleWeaponFire();
+      state.pos.set(4.5, heightAt(4.5, -29) + 0.05, -29);
+      state.yaw = Math.PI; state.camYaw = 0.16; state.camPitch = -0.15;
     },
   };
 
@@ -1503,24 +1839,22 @@ async function boot() {
     const dt = Math.min(0.05, clock.getDelta());
     const t = clock.elapsedTime;
     fpsAcc += dt; fpsFrames++;
-    if (fpsAcc >= 0.5) {
-      ui.fps.textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`;
-      fpsAcc = 0; fpsFrames = 0;
-    }
+    if (fpsAcc >= 0.5) { ui.fps.textContent = `${Math.round(fpsFrames / fpsAcc)} FPS`; fpsAcc = 0; fpsFrames = 0; }
 
     updateDayNight(dt, t);
-    if (state.started && !state.paused) {
+    if (state.started && !state.paused && !state.dead) {
       updatePlayer(dt, t);
       updateWorldEntities(dt, t);
       autosaveAcc += dt;
       if (autosaveAcc > 18) { autosaveAcc = 0; triggerSave(true); }
     } else {
-      // Live animated cinematic flyover behind Main Menu (reflective ocean, gliding Sky-Mantas, swaying grass!)
       fauna.update(dt, t, state.pos);
+      if (hero.anim.hasRig) hero.anim.update(dt);
       hero.root.position.copy(state.pos);
-      const a = t * 0.16;
-      camera.position.set(Math.sin(a) * 18, heightAt(0, 42) + 7.2, 42 + Math.cos(a) * 18);
-      camera.lookAt(6, heightAt(0, 42) + 2.5, 22);
+      const a = t * 0.14;
+      // Show Starport Pad + Aether-Wing Starship + Drop-Pod + Crystal Ocean behind Main Menu!
+      camera.position.set(-6 + Math.sin(a) * 18, heightAt(-6, 40) + 6.5, 40 + Math.cos(a) * 18);
+      camera.lookAt(-6, heightAt(-6, 38) + 2.2, 34);
     }
     updateHUD();
     drawRadar();

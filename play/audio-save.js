@@ -1,91 +1,144 @@
 /* ==========================================================================
- * AETHER-9 V2 · PROCEDURAL WEB AUDIO ENGINE + $0 SUPABASE GOOGLE CLOUD SAVE
- * Expanded punchy SFX (Mining Beam Hum, Plasma Rifle, Rail-Cannon, Loot Orbs,
- * Timed Welding Build Ticks, Blocked Buzz, Fauna Scan, Quest Fanfare & Boss Roar)
- * + Safe Merge into Pedro's existing `public.game_saves` (`data.games.aether9_3d`)!
+ * AETHER-9 V3 · MASTERED STUDIO AUDIO ENGINE (.mp3) + $0 GOOGLE CLOUD SAVE
+ * Replaces raw browser oscillator beeps with mastered SciPy studio audio
+ * buffers (polyphonic SFX + seamless No Man's Sky ocean/synth ambience).
  * ========================================================================== */
 
 const SUPABASE_URL = 'https://bmpvinhoaarzkjwjdxzg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_UMr2ArK0oH_0NjHchTs0IQ_BbSglJRl';
-const LOCAL_KEY = 'mia_aether9_save_v2';
+const LOCAL_KEY = 'mia_aether9_save_v3';
 const CLOUD_GAME_KEY = 'aether9_3d';
+
+const SFX_FILES = {
+  plasma:    '/play/sfx/plasma_shot.mp3',
+  rail:      '/play/sfx/rail_shot.mp3',
+  harvest:   '/play/sfx/harvest_chime.mp3',
+  hit:       '/play/sfx/hit_impact.mp3',
+  explosion: '/play/sfx/explosion.mp3',
+  footstep:  '/play/sfx/footstep.mp3',
+  fanfare:   '/play/sfx/quest_fanfare.mp3',
+  breach:    '/play/sfx/hull_breach.mp3',
+  launch:    '/play/sfx/ship_launch.mp3',
+  ambient:   '/play/sfx/ambient_planet_loop.mp3',
+};
 
 export class GameAudio {
   constructor() {
     this.ctx = null;
+    this.masterGain = null;
+    this.ambGain = null;
+    this.ambSource = null;
+    this.buffers = {};
+    this.loading = false;
+    this.loaded = false;
     this.muted = false;
     this.volume = 0.8;
+    this.lastStepAt = 0;
   }
-  setVolume(v) { this.volume = Math.max(0, Math.min(1, v)); }
+
   ensure() {
-    if (this.muted || this.volume <= 0.01) return null;
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.masterGain = this.ctx.createGain();
+      this.masterGain.gain.value = this.muted ? 0 : this.volume;
+      this.masterGain.connect(this.ctx.destination);
+
+      this.ambGain = this.ctx.createGain();
+      this.ambGain.gain.value = 0.34;
+      this.ambGain.connect(this.masterGain);
     }
     if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+    if (!this.loading && !this.loaded) this.preload();
     return this.ctx;
   }
-  tone(type, f1, f2, dur, gainVal) {
-    const c = this.ensure();
-    if (!c) return;
-    const now = c.currentTime;
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = type;
-    o.frequency.setValueAtTime(f1, now);
-    if (f2 !== f1) o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
-    g.gain.setValueAtTime(gainVal * this.volume, now);
-    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
-    o.connect(g); g.connect(c.destination);
-    o.start(now); o.stop(now + dur + 0.02);
+
+  async preload() {
+    if (this.loading || this.loaded || !this.ctx) return;
+    this.loading = true;
+    await Promise.all(Object.entries(SFX_FILES).map(async ([key, url]) => {
+      try {
+        const r = await fetch(url);
+        if (!r.ok) return;
+        const arr = await r.arrayBuffer();
+        this.buffers[key] = await this.ctx.decodeAudioData(arr);
+      } catch {
+        // Ignore single buffer decode errors gracefully
+      }
+    }));
+    this.loaded = true;
+    this.loading = false;
+    this.startAmbient();
   }
-  plasmaShot() {
-    this.tone('sawtooth', 880, 190, 0.12, 0.14);
-    this.tone('square', 440, 110, 0.09, 0.08);
+
+  startAmbient() {
+    if (!this.ctx || !this.buffers.ambient || this.ambSource) return;
+    try {
+      const src = this.ctx.createBufferSource();
+      src.buffer = this.buffers.ambient;
+      src.loop = true;
+      src.connect(this.ambGain);
+      src.start(0);
+      this.ambSource = src;
+    } catch {}
   }
-  railCannon() {
-    this.tone('sawtooth', 1420, 62, 0.36, 0.24);
-    this.tone('sine', 220, 42, 0.42, 0.28);
+
+  setVolume(v) {
+    this.volume = Math.max(0, Math.min(1, v));
+    if (this.masterGain && !this.muted) {
+      this.masterGain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.04);
+    }
   }
-  mineTick() {
-    this.tone('triangle', 680 + Math.random() * 240, 1120, 0.09, 0.09);
-  }
-  orbPickup() {
-    this.tone('sine', 960, 1480, 0.12, 0.11);
-  }
-  buildTick() {
-    this.tone('square', 520 + Math.random() * 160, 740, 0.06, 0.06);
-  }
-  buildComplete() {
-    [440, 554, 659, 880].forEach((f, i) => setTimeout(() => this.tone('triangle', f, f * 1.02, 0.22, 0.13), i * 65));
-  }
-  blocked() {
-    this.tone('sawtooth', 150, 95, 0.14, 0.12);
-  }
-  hit(crit = false) {
-    this.tone('sawtooth', crit ? 260 : 160, 44, crit ? 0.22 : 0.14, crit ? 0.22 : 0.15);
-  }
-  jetpack() {
-    this.tone('triangle', 125, 290, 0.15, 0.10);
-  }
-  scanFauna() {
-    [523, 784, 1046].forEach((f, i) => setTimeout(() => this.tone('sine', f, f * 1.05, 0.18, 0.12), i * 70));
-  }
-  questDone() {
-    [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone('triangle', f, f, 0.28, 0.15), i * 85));
-  }
-  puzzleLock() {
-    [392, 523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone('sine', f, f, 0.30, 0.16), i * 80));
-  }
-  bossRoar() {
-    this.tone('sawtooth', 110, 38, 0.72, 0.28);
-    this.tone('square', 72, 28, 0.80, 0.20);
-  }
+
   toggleMute() {
     this.muted = !this.muted;
+    if (this.masterGain) {
+      this.masterGain.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.04);
+    }
     return !this.muted;
+  }
+
+  play(key, gain = 0.75, rateMin = 0.96, rateMax = 1.05) {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    const buf = this.buffers[key];
+    if (!buf) return;
+    try {
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.playbackRate.value = rateMin + Math.random() * (rateMax - rateMin);
+      const g = c.createGain();
+      g.gain.value = gain;
+      src.connect(g);
+      g.connect(this.masterGain);
+      src.start(0);
+    } catch {}
+  }
+
+  plasmaShot()    { this.play('plasma',    0.62, 0.93, 1.09); }
+  railCannon()    { this.play('rail',      0.88, 0.97, 1.03); }
+  mineTick()      { this.play('harvest',   0.26, 1.15, 1.38); }
+  orbPickup()     { this.play('harvest',   0.52, 0.96, 1.12); }
+  buildTick()     { this.play('hit',       0.22, 1.25, 1.45); }
+  buildComplete() { this.play('fanfare',   0.65, 1.00, 1.02); }
+  blocked()       { this.play('hit',       0.45, 0.55, 0.62); }
+  hit(crit=false) { this.play('hit',       crit ? 0.85 : 0.55, crit ? 0.78 : 0.94, crit ? 0.88 : 1.08); }
+  explosion()     { this.play('explosion', 0.86, 0.88, 1.08); }
+  jetpack()       { this.play('launch',    0.34, 1.18, 1.32); }
+  shipLaunch()    { this.play('launch',    0.85, 0.95, 1.05); }
+  scanFauna()     { this.play('harvest',   0.68, 0.85, 0.95); }
+  questDone()     { this.play('fanfare',   0.85, 0.99, 1.01); }
+  puzzleLock()    { this.play('fanfare',   0.78, 1.08, 1.12); }
+  bossRoar()      { this.play('explosion', 0.95, 0.55, 0.65); }
+  hullBreach()    { this.play('breach',    0.90, 0.98, 1.02); }
+  footstep(sprint = false) {
+    const now = performance.now();
+    const gap = sprint ? 260 : 390;
+    if (now - this.lastStepAt < gap) return;
+    this.lastStepAt = now;
+    this.play('footstep', sprint ? 0.34 : 0.24, 0.88, 1.14);
   }
 }
 
@@ -137,7 +190,7 @@ export class CloudSaveManager {
   }
   loadLocal() {
     try {
-      const raw = localStorage.getItem(LOCAL_KEY);
+      const raw = localStorage.getItem(LOCAL_KEY) || localStorage.getItem('mia_aether9_save_v2');
       return raw ? JSON.parse(raw) : null;
     } catch { return null; }
   }
@@ -148,7 +201,7 @@ export class CloudSaveManager {
     } catch { return false; }
   }
   clearLocal() {
-    try { localStorage.removeItem(LOCAL_KEY); } catch {}
+    try { localStorage.removeItem(LOCAL_KEY); localStorage.removeItem('mia_aether9_save_v2'); } catch {}
   }
   async pullCloud() {
     if (!this.sb || !this.user) return null;

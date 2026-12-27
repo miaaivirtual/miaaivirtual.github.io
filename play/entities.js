@@ -1,6 +1,8 @@
 /* ==========================================================================
- * AETHER-9 V2 · SCULPTED DRACO GLB ENTITIES, WEAPONS, TIMED CONSTRUCTION,
- * LIVING ANIMATED ALIEN FAUNA (Sky-Mantas, Lumina Deer, Glow-Fish) & LASER PUZZLES
+ * AETHER-9 V3 · RIGGED ANIMATED TRIPO H3.5 ENTITIES, FLYABLE NO MAN'S SKY
+ * STARSHIP, SENTINEL DRONES, STALKER MECHS, TITAN BOSS & LIVING FAUNA!
+ * - Real THREE.AnimationMixer skeletal playback (idle / walk / run / shoot / slash)
+ * - Automatic procedural stride fallback if any mesh lacks bone tracks!
  * ========================================================================== */
 import * as THREE from 'three';
 import { heightAt, WATER_LEVEL } from './world.js';
@@ -12,20 +14,89 @@ export const BUILD_COSTS = {
   garage: { name: 'Hover Garage',  alloy: 30, crystal: 18, bio: 8, radius: 4.2, buildTime: 6.0, glb: 'hover_garage',  color: 0xa78bfa },
 };
 
-/* -------------------- 1) HERO ROBOT M1A-09 WITH VISIBLE SCULPTED WEAPON & JETPACK -------------------- */
+/* Universal Skeletal Animation Controller (handles Tripo Auto-Rig clips + smooth crossfades!) */
+export function createAnimController(modelRoot, clips) {
+  if (!clips || !clips.length) {
+    return {
+      hasRig: false,
+      current: 'none',
+      play() {},
+      update() {},
+    };
+  }
+  const mixer = new THREE.AnimationMixer(modelRoot);
+  const map = {};
+  clips.forEach((clip) => {
+    const n = (clip.name || '').toLowerCase();
+    const act = mixer.clipAction(clip);
+    map[n] = act;
+    if (n.includes('idle') || n.includes('stand') || n.includes('breath')) map.idle = act;
+    if (n.includes('walk') || n.includes('quadruped')) map.walk = act;
+    if (n.includes('run') || n.includes('sprint') || n.includes('jog')) map.run = act;
+    if (n.includes('shoot') || n.includes('aim') || n.includes('fire')) map.shoot = act;
+    if (n.includes('slash') || n.includes('attack') || n.includes('punch')) map.attack = act;
+  });
+  // Ensure every state resolves to at least the first valid clip
+  const fallback = mixer.clipAction(clips[0]);
+  if (!map.idle)   map.idle   = map.walk || fallback;
+  if (!map.walk)   map.walk   = map.run  || fallback;
+  if (!map.run)    map.run    = map.walk || fallback;
+  if (!map.shoot)  map.shoot  = map.idle;
+  if (!map.attack) map.attack = map.run  || fallback;
+
+  let currentName = 'idle';
+  let currentAct = map.idle;
+  currentAct.reset().play();
+
+  return {
+    hasRig: true,
+    get current() { return currentName; },
+    play(stateName, speedScale = 1.0) {
+      const next = map[stateName] || map.idle;
+      if (next) next.setEffectiveTimeScale(speedScale);
+      if (next === currentAct) return;
+      next.reset().setEffectiveWeight(1.0).play();
+      if (currentAct) currentAct.crossFadeTo(next, 0.18, true);
+      currentAct = next;
+      currentName = stateName;
+    },
+    update(dt) {
+      mixer.update(dt);
+    },
+  };
+}
+
+/* -------------------- 1) HERO EXPLORER ROBOT M1A-09 (TRIPO H3.5 RIGGED + RIFLE + JETPACK!) -------------------- */
 export function createHeroRobot(assets) {
   const root = new THREE.Group();
   const model = assets.clone('hero_robot', 1.0);
   root.add(model);
 
-  // Visible sculpted Plasma Rifle mounted cleanly on right arm/hip with recoil pivot & muzzle flash!
+  const anim = createAnimController(model, assets.getClips('hero_robot'));
+
+  // Sleek sculpted Sci-Fi Plasma Pulse Carbine (zero blocky grey box!) tucked on Hero's RIGHT side (-X)
   const weaponPivot = new THREE.Group();
-  weaponPivot.position.set(0.56, 1.24, 0.36);
-  const rifle = assets.clone('weapon_rifle', 0.92);
+  weaponPivot.position.set(-0.38, 1.22, 0.24);
+  const rifle = new THREE.Group();
+  const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e2636, metalness: 0.86, roughness: 0.28 });
+  const gunTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.90, roughness: 0.22 });
+  const gunGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
+
+  const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.62), gunDark);
+  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.52, 10), gunTrim);
+  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, 0.44);
+  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.025, 0.48), gunGlow);
+  railL.position.set(-0.06, 0.02, 0.20);
+  const railR = railL.clone(); railR.position.x = 0.06;
+  const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.024, 0.20, 8), gunDark);
+  scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.10, 0.04);
+  const stock = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.11, 0.24), gunDark);
+  stock.position.set(0, -0.02, -0.34);
+  rifle.add(body, barrel, railL, railR, scope, stock);
   weaponPivot.add(rifle);
 
   const muzzlePoint = new THREE.Object3D();
-  muzzlePoint.position.set(0, 0.04, 1.05);
+  muzzlePoint.position.set(0, 0.02, 0.74);
   weaponPivot.add(muzzlePoint);
 
   const muzzleFlash = new THREE.Mesh(
@@ -40,13 +111,13 @@ export function createHeroRobot(assets) {
   weaponPivot.add(muzzleLight);
   root.add(weaponPivot);
 
-  // Twin animated Mach-cyan jetpack thruster cones attached cleanly under the sculpted turbines!
+  // Twin animated Mach-cyan jetpack flames
   const flameMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.0,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
-  const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.12, 1.05, 10), flameMat);
-  flameL.rotation.x = Math.PI; flameL.position.set(-0.18, 0.65, -0.32);
+  const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.11, 1.05, 10), flameMat);
+  flameL.rotation.x = Math.PI; flameL.position.set(-0.18, 0.65, -0.34);
   const flameR = flameL.clone(); flameR.position.x = 0.18;
   root.add(flameL, flameR);
 
@@ -55,64 +126,99 @@ export function createHeroRobot(assets) {
   root.add(lamp);
 
   return {
-    root, model, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
+    root, model, anim, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
     flameMat, flameL, flameR, recoil: 0, flashT: 0,
   };
 }
 
-/* -------------------- 2) ENEMY CLASSES (Sculpted Drone, Stalker & 7m Titan Boss) -------------------- */
+/* -------------------- 2) FLYABLE NO MAN'S SKY STARSHIP (AETHER-WING FIGHTER!) -------------------- */
+export function createStarship(assets) {
+  const root = new THREE.Group();
+  const model = assets.clone('starship', 1.05);
+  root.add(model);
+
+  // Twin glowing cyan-gold afterburner plumes aligned behind the rear thrusters (-Z)
+  const plumeMat = new THREE.MeshBasicMaterial({
+    color: 0x38bdf8, transparent: true, opacity: 0.0,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+  });
+  const plumeGeo = new THREE.ConeGeometry(0.38, 4.2, 12);
+  plumeGeo.rotateX(-Math.PI / 2);
+  plumeGeo.translate(0, 0, -2.1);
+
+  const plumeL = new THREE.Mesh(plumeGeo, plumeMat);
+  plumeL.position.set(-0.62, 1.38, -4.55);
+  const plumeR = plumeL.clone();
+  plumeR.position.x = 0.62;
+
+  const engineLight = new THREE.PointLight(0x38bdf8, 8, 26);
+  engineLight.position.set(0, 1.45, -5.1);
+
+  // Wingtip navigation strobes (Red port / Green starboard)
+  const navL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false }));
+  navL.position.set(-5.05, 1.15, -0.35);
+  const navR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false }));
+  navR.position.set(5.05, 1.15, -0.35);
+
+  root.add(plumeL, plumeR, engineLight, navL, navR);
+  return { root, model, plumeMat, plumeL, plumeR, engineLight };
+}
+
+/* -------------------- 3) ENEMIES (SENTINEL DRONE, RIGGED STALKER MECH, RIGGED TITAN BOSS) -------------------- */
 export function createEnemyMesh(assets, type) {
   const g = new THREE.Group();
+  let anim = createAnimController(g, []);
   if (type === 'drone') {
-    const m = assets.clone('drone_enemy', 1.05);
+    const m = assets.clone('drone_enemy', 1.0);
     g.add(m);
-    const l = new THREE.PointLight(0xf43f5e, 6, 14);
-    l.position.set(0, 0, 0.6);
+    const l = new THREE.PointLight(0xf43f5e, 7, 16);
+    l.position.set(0, 0.4, 0.8);
     g.add(l);
     g.userData.core = m;
   } else if (type === 'stalker') {
-    const m = assets.clone('stalker_enemy', 1.05);
+    const m = assets.clone('stalker_enemy', 1.0);
     g.add(m);
-    const l = new THREE.PointLight(0xf43f5e, 7, 16);
-    l.position.set(0, 1.1, 0.9);
+    anim = createAnimController(m, assets.getClips('stalker_enemy'));
+    const l = new THREE.PointLight(0xf43f5e, 8, 18);
+    l.position.set(0, 1.4, 1.0);
     g.add(l);
+    g.userData.body = m;
   } else {
-    // 7m Colossal Sculpted Obsidian Titan Warden Boss!
-    const m = assets.clone('titan_boss', 1.05);
+    const m = assets.clone('titan_boss', 1.0);
     g.add(m);
+    anim = createAnimController(m, assets.getClips('titan_boss'));
     const groundRing = new THREE.Mesh(
-      new THREE.RingGeometry(2.8, 3.35, 36),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.60, side: THREE.DoubleSide, toneMapped: false })
+      new THREE.RingGeometry(3.0, 3.65, 36),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.65, side: THREE.DoubleSide, toneMapped: false })
     );
     groundRing.rotation.x = -Math.PI / 2;
     groundRing.position.y = 0.16;
-    const bossLight = new THREE.PointLight(0xff5a36, 26, 48);
-    bossLight.position.set(0, 4.5, 2.4);
+    const bossLight = new THREE.PointLight(0xff6b2b, 28, 52);
+    bossLight.position.set(0, 4.6, 2.6);
     g.add(groundRing, bossLight);
     g.userData.groundRing = groundRing;
     g.userData.bossLight = bossLight;
+    g.userData.body = m;
   }
+  g.userData.anim = anim;
   return g;
 }
 
-/* -------------------- 3) BUILDABLE STRUCTURES (Sculpted GLB + Energy Wall + Ghost) -------------------- */
+/* -------------------- 4) BUILDABLE STRUCTURES -------------------- */
 export function createStructureMesh(assets, type, isGhost = false) {
   const cfg = BUILD_COSTS[type];
   if (cfg.glb) {
     const m = isGhost ? assets.cloneGhost(cfg.glb, cfg.color, 1.0) : assets.clone(cfg.glb, 1.0);
     if (!isGhost && type === 'beacon') {
       const l = new THREE.PointLight(0xeab965, 14, 28);
-      l.position.y = 3.2;
-      m.add(l);
+      l.position.y = 3.2; m.add(l);
     }
     if (!isGhost && type === 'garage') {
       const l = new THREE.PointLight(0xa78bfa, 12, 24);
-      l.position.y = 2.6;
-      m.add(l);
+      l.position.y = 2.6; m.add(l);
     }
     return m;
   }
-  // Curved Holographic Energy Wall (twin rounded armored posts + translucent plasma barrier)
   const g = new THREE.Group();
   const mat = isGhost
     ? new THREE.MeshBasicMaterial({ color: cfg.color, wireframe: true, transparent: true, opacity: 0.72 })
@@ -120,132 +226,118 @@ export function createStructureMesh(assets, type, isGhost = false) {
   const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.34, 2.9, 14), mat);
   postL.position.set(-2.1, 1.45, 0); postL.castShadow = !isGhost;
   const postR = postL.clone(); postR.position.x = 2.1;
-  const shieldMat = new THREE.MeshBasicMaterial({
-    color: 0x34d399, transparent: true, opacity: isGhost ? 0.35 : 0.48,
-    side: THREE.DoubleSide, toneMapped: false,
-  });
-  const shield = new THREE.Mesh(new THREE.PlaneGeometry(4.0, 2.5), shieldMat);
+  const shield = new THREE.Mesh(
+    new THREE.PlaneGeometry(4.0, 2.5),
+    new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: isGhost ? 0.35 : 0.48, side: THREE.DoubleSide, toneMapped: false })
+  );
   shield.position.set(0, 1.45, 0);
   g.add(postL, postR, shield);
   if (isGhost) g.userData.ghostMat = mat;
   return g;
 }
 
-/* Sculpted Draco GLB Hover-Car Valkyrie-X */
 export function createHoverCar(assets) {
   const g = new THREE.Group();
-  const model = assets.clone('hover_car', 1.12);
-  g.add(model);
+  g.add(assets.clone('hover_car', 1.15));
   const underLight = new THREE.PointLight(0x38bdf8, 14, 22);
   underLight.position.set(0, 0.4, 0);
   g.add(underLight);
   return g;
 }
 
-/* -------------------- 4) LIVING ALIEN FAUNA ECOSYSTEM (Sky-Mantas, Lumina Deer, Reef Fish!) -------------------- */
+/* -------------------- 5) LIVING ANIMATED ALIEN FAUNA (RIGGED STAGS, SKY-MANTAS, REEF FISH!) -------------------- */
 export function createFaunaSystem(scene, assets) {
   const mantas = [];
   const critters = [];
   const fish = [];
 
-  // A) 6 Graceful Gliding Bioluminescent Sky-Mantas banking high over ocean & valleys!
   for (let i = 0; i < 6; i++) {
-    const m = assets.clone('sky_manta', 1.35 + (i % 3) * 0.28);
-    const orbitR = 32 + i * 11;
-    const alt = 18 + (i % 3) * 6.5;
+    const m = assets.clone('sky_manta', 1.4 + (i % 3) * 0.28);
+    const orbitR = 34 + i * 11;
+    const alt = 19 + (i % 3) * 6.5;
     const ang = (i / 6) * Math.PI * 2;
     m.position.set(Math.cos(ang) * orbitR, alt, Math.sin(ang) * orbitR);
     scene.add(m);
-    mantas.push({ mesh: m, orbitR, alt, ang, spd: 0.18 + (i % 3) * 0.045, phase: i * 1.3 });
+    mantas.push({ mesh: m, orbitR, alt, ang, spd: 0.17 + (i % 3) * 0.04, phase: i * 1.3 });
   }
 
-  // B) 7 Grazing Alien Lumina Deer-Critters (scannable with [E] for Mini-Quest!)
   const critterSpots = [
-    [-16, 36], [19, 34], [-22, 12], [24, 6], [10, -8], [-15, -12], [32, 26],
+    [-16, 22], [19, 24], [-22, 10], [24, 6], [10, -8], [-15, -12], [28, 18],
   ];
+  const stagClips = assets.getClips('lumina_critter');
   critterSpots.forEach(([x, z], idx) => {
     const y = heightAt(x, z);
-    const m = assets.clone('lumina_critter', 0.96);
+    const m = assets.clone('lumina_critter', 1.0);
     m.position.set(x, y, z);
     scene.add(m);
+    const anim = createAnimController(m, stagClips);
     critters.push({
-      id: idx,
-      name: 'Lumina Stag',
-      mesh: m,
+      id: idx, name: 'Lumina Stag', mesh: m, anim,
       pos: new THREE.Vector3(x, y, z),
       home: new THREE.Vector3(x, y, z),
-      yaw: idx * 1.1,
-      wanderAng: idx * 1.7,
-      scanned: false,
-      fleeT: 0,
+      yaw: idx * 1.1, wanderAng: idx * 1.7, scanned: false, fleeT: 0,
     });
   });
 
-  // C) 18 Schooling Bioluminescent Reef Glow-Fish swimming beneath the reflective coastal waters!
   const fishGeo = new THREE.SphereGeometry(0.24, 10, 8);
   fishGeo.scale(0.55, 0.65, 1.9);
   const fishMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
-  for (let i = 0; i < 18; i++) {
+  for (let i = 0; i < 20; i++) {
     const fm = new THREE.Mesh(fishGeo, fishMat);
-    const ang = (i / 18) * Math.PI * 2;
-    const rad = 76 + (i % 4) * 4.5;
+    const ang = (i / 20) * Math.PI * 2;
+    const rad = 74 + (i % 4) * 4.5;
     fm.position.set(Math.cos(ang) * rad, WATER_LEVEL - 0.35, Math.sin(ang) * rad);
     scene.add(fm);
     fish.push({ mesh: fm, ang, rad, spd: 0.14 + (i % 3) * 0.035, phase: i });
   }
 
   function update(dt, t, playerPos) {
-    // Update Sky-Mantas banking gracefully
     for (const m of mantas) {
       m.ang += m.spd * dt;
-      const nx = Math.cos(m.ang) * m.orbitR;
-      const nz = Math.sin(m.ang) * m.orbitR;
-      const ny = m.alt + Math.sin(t * 1.3 + m.phase) * 2.2;
-      m.mesh.position.set(nx, ny, nz);
-      // Tangent direction (+Z forward!)
+      m.mesh.position.set(Math.cos(m.ang) * m.orbitR, m.alt + Math.sin(t * 1.3 + m.phase) * 2.2, Math.sin(m.ang) * m.orbitR);
       m.mesh.rotation.y = Math.atan2(-Math.sin(m.ang), Math.cos(m.ang));
       m.mesh.rotation.z = -0.22 + Math.sin(t * 2.4 + m.phase) * 0.12;
       m.mesh.rotation.x = Math.cos(t * 1.3 + m.phase) * 0.08;
     }
 
-    // Update Grazing Lumina Critters (gentle wander + flee if player sprints right next to them!)
     for (const c of critters) {
       const toP = c.pos.clone().sub(playerPos);
       toP.y = 0;
       const d = toP.length();
-      let spd = 1.6;
+      let spd = 1.8;
       if (d < 8.5) {
-        c.fleeT = 2.4;
+        c.fleeT = 2.6;
         c.wanderAng = Math.atan2(toP.x, toP.z);
       }
       if (c.fleeT > 0) {
         c.fleeT -= dt;
-        spd = 6.2;
+        spd = 6.4;
       } else {
         c.wanderAng += Math.sin(t * 0.45 + c.id * 2.3) * 0.65 * dt;
-        // Gently pull back toward home meadow
         const toHome = c.home.clone().sub(c.pos);
         if (toHome.length() > 16) c.wanderAng = Math.atan2(toHome.x, toHome.z);
       }
       const nx = Math.max(-72, Math.min(72, c.pos.x + Math.sin(c.wanderAng) * spd * dt));
       const nz = Math.max(-72, Math.min(72, c.pos.z + Math.cos(c.wanderAng) * spd * dt));
       const ny = heightAt(nx, nz);
-      if (ny > 0.95) {
-        c.pos.set(nx, ny, nz);
-      } else {
-        c.wanderAng += 1.6;
-      }
+      if (ny > 1.2) c.pos.set(nx, ny, nz);
+      else c.wanderAng += 1.6;
+
       c.yaw += Math.atan2(Math.sin(c.wanderAng - c.yaw), Math.cos(c.wanderAng - c.yaw)) * Math.min(1, dt * 6);
-      c.mesh.position.set(c.pos.x, c.pos.y + Math.abs(Math.sin(t * (spd > 3 ? 11 : 4) + c.id)) * (spd > 3 ? 0.25 : 0.05), c.pos.z);
       c.mesh.rotation.y = c.yaw;
+      if (c.anim.hasRig) {
+        c.anim.play('walk', spd > 3.5 ? 1.85 : 0.95);
+        c.anim.update(dt);
+        c.mesh.position.copy(c.pos);
+      } else {
+        c.mesh.position.set(c.pos.x, c.pos.y + Math.abs(Math.sin(t * (spd > 3 ? 11 : 4.5) + c.id)) * (spd > 3 ? 0.28 : 0.07), c.pos.z);
+        c.mesh.rotation.x = Math.sin(t * (spd > 3 ? 11 : 4.5) + c.id) * 0.08;
+      }
     }
 
-    // Update Reef Glow-Fish schooling under reflective coastal waves
     for (const f of fish) {
       f.ang += f.spd * dt;
-      const fx = Math.cos(f.ang) * f.rad;
-      const fz = Math.sin(f.ang) * f.rad;
-      f.mesh.position.set(fx, WATER_LEVEL - 0.32 + Math.sin(t * 3 + f.phase) * 0.14, fz);
+      f.mesh.position.set(Math.cos(f.ang) * f.rad, WATER_LEVEL - 0.34 + Math.sin(t * 3 + f.phase) * 0.14, Math.sin(f.ang) * f.rad);
       f.mesh.rotation.y = Math.atan2(-Math.sin(f.ang), Math.cos(f.ang));
     }
   }
@@ -253,7 +345,7 @@ export function createFaunaSystem(scene, assets) {
   return { mantas, critters, fish, update };
 }
 
-/* -------------------- 5) 3 DUAL-LAYER PLASMA LASER-MIRROR PUZZLES (YXZ Upward Lock!) -------------------- */
+/* -------------------- 6) 3 DUAL-LAYER PLASMA LASER-MIRROR PUZZLES -------------------- */
 export function createLaserPuzzles(scene, vaultPos, colliders) {
   const coords = [
     { x: -24, z: -26, startStep: 2 },
@@ -304,11 +396,9 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
     const targetYaw = Math.atan2(vaultPos.x - cfg.x, vaultPos.z - cfg.z);
     const targetPitch = -Math.atan2(dy, horizLen);
     const p = {
-      idx,
-      pos: new THREE.Vector3(cfg.x, y, cfg.z),
+      idx, pos: new THREE.Vector3(cfg.x, y, cfg.z),
       head, beamMat, light, targetYaw,
-      step: cfg.startStep % 8,
-      locked: false,
+      step: cfg.startStep % 8, locked: false,
       applyAngle() {
         this.head.rotation.y = this.targetYaw + this.step * (Math.PI / 4);
         this.head.rotation.x = targetPitch;
