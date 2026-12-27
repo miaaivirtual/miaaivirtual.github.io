@@ -26,6 +26,7 @@ import { GameAudio, CloudSaveManager } from './audio-save.js';
 import { SnapBuildingSystem } from './building.js';
 import { stepHeroPhysics, querySolidSurfaceY } from './physics.js';
 import { QuestBoardSystem } from './quests.js';
+import { DungeonArchiveSystem } from './dungeon.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -91,7 +92,7 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
 let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false;
@@ -140,6 +141,7 @@ const ui = {
   hpBar: document.getElementById('bar-hp'), hpTxt: document.getElementById('txt-hp'),
   shBar: document.getElementById('bar-sh'), shTxt: document.getElementById('txt-sh'),
   foodBar: document.getElementById('bar-food'), foodTxt: document.getElementById('txt-food'),
+  o2Row: document.getElementById('row-o2'), o2Bar: document.getElementById('bar-o2'), o2Txt: document.getElementById('txt-o2'),
   enBar: document.getElementById('bar-en'), enTxt: document.getElementById('txt-en'),
   xpBar: document.getElementById('bar-xp'), xpTxt: document.getElementById('txt-xp'),
   rationsTxt: document.getElementById('hud-rations'), lvlTxt: document.getElementById('hud-lvl'),
@@ -373,7 +375,7 @@ function serializeSave() {
     ship: [shipPos.x, shipPos.y, shipPos.z, shipYaw],
     shipRepair: state.shipRepair, kills: state.kills, ringsCleared: state.ringsCleared,
     storyChapter: state.storyChapter, railUnlocked: state.railUnlocked, bossDefeated: state.bossDefeated,
-    dungeonSolved: world?.dungeon?.solved || false, dungeonLooted: world?.dungeon?.looted || false,
+    dungeonArchive: dungeonArchive ? dungeonArchive.serialize() : null,
     collectedCores: world ? world.dataCores.map((d) => d.collected) : [],
     clearedRings: world ? world.skyRings.map((r) => r.cleared) : [],
     puzzleSteps: puzzles.map((p) => p.step),
@@ -413,11 +415,9 @@ function hydrateSave(data) {
   if (Array.isArray(data.clearedRings)) {
     data.clearedRings.forEach((c, i) => { if (world.skyRings[i] && c) { world.skyRings[i].cleared = true; world.skyRings[i].mat.color.setHex(0x34d399); } });
   }
-  if (data.dungeonSolved && world.dungeon) {
-    world.dungeon.solved = true; world.dungeon.shield.visible = false;
-    world.dungeon.obelisks.forEach((o) => { o.state = 0; o.apply(); });
+  if (data.dungeonArchive && dungeonArchive) {
+    dungeonArchive.hydrate(data.dungeonArchive);
   }
-  if (data.dungeonLooted && world.dungeon) { world.dungeon.looted = true; world.dungeon.chest.visible = false; }
   if (Array.isArray(data.puzzleSteps)) {
     data.puzzleSteps.forEach((st, idx) => { if (puzzles[idx]) { puzzles[idx].step = st % 8; puzzles[idx].applyAngle(); } });
   }
@@ -804,7 +804,13 @@ function spawnLootCrate(pos, drops, rarityHex = 0xeab965) {
 }
 
 /* -------------------- ENEMIES (DRONE, STALKER, CHITIN RAVAGER BEAST, SKY-INTERCEPTOR, TITAN BOSS!) -------------------- */
-function spawnEnemy(type, x, z, customY = null) {
+function isEnemyInActiveZone(e) {
+  if (!state.inDungeon) return !e.isDungeon;
+  if (!e.isDungeon) return false;
+  return !dungeonArchive || e.dungeonFloorId === dungeonArchive.activeFloorId;
+}
+
+function spawnEnemy(type, x, z, customY = null, dungeonFloorId = 0) {
   const y = customY !== null ? customY : (type === 'interceptor' ? 38 + Math.random() * 14 : heightAt(x, z));
   const mesh = createEnemyMesh(assets, type);
   const baseY = type === 'drone' ? y + 2.8 : y;
@@ -822,11 +828,12 @@ function spawnEnemy(type, x, z, customY = null) {
     barEl.innerHTML = `<div class="wl">${lblMap[type]}</div><div class="wt"><div class="wf" style="width:100%"></div></div>`;
     ui.worldHud.appendChild(barEl);
   }
+  const dgFloor = dungeonFloorId || (baseY < -60 ? (baseY < -140 ? 2 : 1) : 0);
   enemies.push({
     type, label: lblMap[type], mesh, barEl, anim: mesh.userData.anim,
     pos: new THREE.Vector3(x, baseY, z), hp: hpMap[type], maxHp: hpMap[type], phase: 1,
     speed: spdMap[type], fireCd: 1.2 + Math.random() * 1.4, home: new THREE.Vector3(x, baseY, z),
-    orbitA: Math.random() * Math.PI * 2, isDungeon: baseY < -60,
+    orbitA: Math.random() * Math.PI * 2, isDungeon: dgFloor > 0, dungeonFloorId: dgFloor,
   });
 }
 
@@ -1000,8 +1007,7 @@ ui.btnNewGame.addEventListener('click', () => {
   if (hoverCar) { scene.remove(hoverCar); hoverCar = null; }
   world.dataCores.forEach((d) => { d.collected = false; d.mesh.visible = true; });
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
-  world.dungeon.solved = false; world.dungeon.looted = false; world.dungeon.shield.visible = true; world.dungeon.chest.visible = true;
-  world.dungeon.obelisks.forEach((o, i) => { o.state = (i % 2) + 1; o.apply(); });
+  if (dungeonArchive) dungeonArchive.exitArchive();
   updateRailUnlockUI(); updateShipDamageVisual(); selectTool('rifle');
   ui.menu.classList.add('hidden');
   ui.storyIntro.classList.remove('hidden');
@@ -1063,6 +1069,9 @@ window.addEventListener('keydown', (e) => {
       toast('🎯 Aponta para uma peça construída (≤ 14m) e prime [X] para desmontar!', 'red');
       audio.blocked();
     }
+  } else if (e.code === 'KeyB' && state.inDungeon && dungeonArchive) {
+    const mk = dungeonArchive.dropFloorMarker(state.pos.x, state.pos.z);
+    if (mk) { audio.mineTick(); toast('📍 Marca luminosa colocada no chão do labirinto (visível no Mapa)!', 'gold', 'marker'); triggerSave(true); }
   } else if (e.code === 'KeyE') {
     if (!e.repeat) handleInteract(e.shiftKey);
   }
@@ -1111,7 +1120,7 @@ function updateCrosshairRaycaster() {
 
   let bestEnemy = null, bestEnemyT = 135, bestPoint = origin.clone().addScaledVector(dir, 85);
   for (const e of enemies) {
-    if (state.inDungeon !== !!e.isDungeon) continue;
+    if (!isEnemyInActiveZone(e)) continue;
     const hOff = e.type === 'titan' ? 3.8 : (e.type === 'stalker' ? 1.35 : (e.type === 'beast' ? 1.05 : 0.75));
     const rad  = e.type === 'titan' ? 4.2 : (e.type === 'interceptor' ? 3.2 : 1.95);
     const center = e.pos.clone().add(new THREE.Vector3(0, hOff, 0));
@@ -1183,17 +1192,28 @@ function snapCameraNow() {
     camera.lookAt(shipPos.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * 28, -Math.sin(state.camPitch) * 22 + 1.5, -Math.cos(state.camYaw) * 28)));
   } else {
     const right = new THREE.Vector3(Math.cos(state.camYaw), 0, -Math.sin(state.camYaw));
-    const focus = state.pos.clone().add(new THREE.Vector3(0, 1.75, 0)).addScaledVector(right, 0.95);
-    const camDist = 6.4;
-    camera.position.set(
+    const focus = state.pos.clone().add(new THREE.Vector3(0, 1.75, 0)).addScaledVector(right, 0.85);
+    const camDist = state.inDungeon ? 4.4 : 6.4;
+    const desired = new THREE.Vector3(
       focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
       focus.y + Math.sin(state.camPitch) * camDist,
       focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
     );
-    if (state.inDungeon) {
-      camera.position.x = Math.max(-DUNGEON_HALF + 0.6, Math.min(DUNGEON_HALF - 0.6, camera.position.x));
-      camera.position.z = Math.max(-DUNGEON_HALF + 0.6, Math.min(DUNGEON_HALF - 0.6, camera.position.z));
+    if (state.inDungeon && dungeonArchive?.activeFloor) {
+      const fY = dungeonArchive.activeFloor.originY;
+      desired.x = Math.max(-35.0, Math.min(35.0, desired.x));
+      desired.z = Math.max(-35.0, Math.min(35.0, desired.z));
+      desired.y = Math.max(fY + 0.75, Math.min(fY + 4.8, desired.y));
+      const cDir = desired.clone().sub(focus);
+      const maxD = cDir.length();
+      if (maxD > 0.5) {
+        cDir.divideScalar(maxD);
+        const rc = new THREE.Raycaster(focus, cDir, 0.25, maxD);
+        const hits = rc.intersectObjects(dungeonArchive.activeFloor.group.children.filter((o) => o.isInstancedMesh), false);
+        if (hits.length) desired.copy(focus).addScaledVector(cDir, Math.max(1.25, hits[0].distance - 0.35));
+      }
     }
+    camera.position.copy(desired);
     camera.lookAt(focus.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch) * 24, -Math.sin(state.camPitch) * 24, -Math.cos(state.camYaw) * Math.cos(state.camPitch) * 24)));
   }
   camera.updateMatrixWorld(true);
@@ -1204,57 +1224,72 @@ function snapCameraNow() {
 function handleInteract(shiftHeld = false) {
   const dg = world.dungeon;
 
-  // 1) Inside Underground Ancient Precursor Dungeon!
-  if (state.inDungeon) {
-    if (state.pos.distanceTo(dg.exitPos) < 5.5) {
+  // 1) Inside Giant 2-Floor Submerged Archive Labyrinth!
+  if (state.inDungeon && dungeonArchive) {
+    const res = dungeonArchive.handleInteract(state.pos);
+    if (!res) return;
+    if (res.action === 'exit_to_surface') {
       state.inDungeon = false;
-      state.pos.set(dg.doorPos.x - 2.5, heightAt(dg.doorPos.x - 2.5, dg.doorPos.z + 3.5) + 0.1, dg.doorPos.z + 3.5);
+      dungeonArchive.exitArchive();
+      const dp = world.dungeon.doorPos;
+      state.pos.set(dp.x - 2.5, heightAt(dp.x - 2.5, dp.z + 3.5) + 0.1, dp.z + 3.5);
       snapCameraNow();
-      audio.shipLaunch(); toast('🌅 Warped back to Aether-9 Surface!', 'gold');
-      return;
-    }
-    for (const ob of dg.obelisks) {
-      if (state.pos.distanceTo(ob.pos) < 5.5) {
-        ob.state = (ob.state + 1) % 3; ob.apply();
-        audio.puzzleLock();
-        const doneN = dg.obelisks.filter((o) => o.locked).length;
-        toast(ob.locked ? `⚡ RUNE OBELISK #${ob.idx + 1} ALIGNED CYAN (${doneN}/4)!` : `🔄 Cycled Rune Obelisk #${ob.idx + 1}`, ob.locked ? 'gold' : '');
-        if (doneN === 4 && !dg.solved) {
-          dg.solved = true; dg.shield.visible = false;
-          audio.questDone(); state.shake = 0.45;
-          if (!dg.guardianSpawned) {
-            dg.guardianSpawned = true;
-            spawnEnemy('stalker', 0, -10.5, DUNGEON_ORIGIN.y);
-          }
-          showCinematicBanner('ANCIENT SEAL BROKEN!', 'PRECURSOR VAULT UNLOCKED', 'CLAIM THE HYPER-NAV MATRIX + LEGENDARY TREASURE AT THE CENTER PEDESTAL!');
-        }
-        return;
-      }
-    }
-    if (dg.solved && !dg.looted && state.pos.distanceTo(dg.chestPos) < 6.0) {
-      dg.looted = true; dg.chest.visible = false;
-      state.inv.modules++; state.inv.alloy += 20; state.inv.crystal += 15;
-      grantXP(200); audio.questDone();
-      if (questBoard) questBoard.onEvent('dungeon_clear');
-      showCinematicBanner('DUNGEON CONQUERED!', 'HYPER-NAV MATRIX RECOVERED', '+1 SHIP MODULE · +20 METAL · +15 CRYSTAL · +200 XP');
+      audio.shipLaunch(); toast('🌅 Regressaste à superfície de Aether-9!', 'gold');
+    } else if (res.action === 'switch_floor') {
+      const sp = dungeonArchive.enterFloor(res.targetFloor);
+      state.pos.copy(sp); state.camYaw = 0; state.camPitch = 0.08;
+      spawnDungeonFloorEnemies(res.targetFloor);
+      snapCameraNow();
+      audio.shipLaunch();
+      const fDef = dungeonArchive.activeFloor.def;
+      showCinematicBanner('ELEVADOR DO ARQUIVO SUBMERSO', fDef.shortName, fDef.id === 2 ? 'CISTERNA INUNDADA · ATENÇÃO AO OXIGÉNIO E ENGUIAS! RESOLVE COMPORTAS (4) E CANTO DOS CRISTAIS!' : 'REGRESSASTE À ANTECÂMARA');
+    } else if (res.action === 'checkpoint') {
+      triggerSave(false);
+      audio.orbPickup();
+      toast(res.msg, 'green', 'cp');
+    } else if (res.action === 'shortcut_opened') {
+      audio.puzzleLock(); triggerSave(true);
+      showCinematicBanner('ATALHO DESBLOQUEADO', 'CORREDOR DIRETO ABERTO', res.msg);
+    } else if (res.action === 'mural') {
+      audio.scanFauna();
+      showCinematicBanner(res.title, 'PISTA DA SEQUÊNCIA DOS OBELISCOS', res.msg);
+    } else if (res.action === 'melody_demo') {
+      toast(res.msg, 'gold', 'melody');
+    } else if (res.action === 'step_ok') {
+      audio.mineTick();
+      toast(res.msg, 'green', 'puz');
+    } else if (res.action === 'puzzle_error') {
+      audio.blocked(); state.shake = 0.25;
+      toast(res.msg, 'red', 'puz');
+    } else if (res.action === 'blocked') {
+      audio.blocked();
+      toast(res.msg, 'red', 'puz');
+    } else if (res.action === 'puzzle_solved') {
+      audio.questDone(); state.shake = 0.35; grantXP(90);
+      if (res.puzzle === 'obelisks') state.inv.crystal += 10;
+      if (res.puzzle === 'floodgates') state.inv.alloy += 12;
+      showCinematicBanner('QUEBRA-CABEÇAS RESOLVIDO!', res.title, res.msg);
       triggerSave(true);
-      return;
+    } else if (res.action === 'vault_looted') {
+      state.inv.modules++; state.inv.alloy += 25; state.inv.crystal += 20;
+      grantXP(240); audio.questDone();
+      if (questBoard) questBoard.onEvent('dungeon_clear');
+      showCinematicBanner('ARQUIVO SUBMERSO CONQUISTADO!', 'HYPER-NAV MATRIX RECUPERADA', '+1 MÓDULO DE NAVE · +25 METAL · +20 CRISTAL · +240 XP');
+      triggerSave(true);
     }
     return;
   }
 
-  // 2) Enter Ancient Precursor Dungeon Door at the Ruins!
-  if (state.pos.distanceTo(dg.doorPos) < 6.5) {
+  // 2) Enter Giant Submerged Archive Portal Door at the Ruins!
+  if (state.pos.distanceTo(dg.doorPos) < 6.5 && dungeonArchive) {
     state.inDungeon = true; state.inCar = false; state.inShip = false;
-    state.pos.set(0, DUNGEON_ORIGIN.y + 0.1, 7.5);
+    const sp = dungeonArchive.enterFloor(1);
+    state.pos.copy(sp);
     state.camYaw = 0; state.camPitch = 0.08;
-    if (!dg.guardianSpawned) {
-      dg.guardianSpawned = true;
-      spawnEnemy('stalker', 0, -10.5, DUNGEON_ORIGIN.y);
-    }
+    spawnDungeonFloorEnemies(1);
     snapCameraNow();
     audio.shipLaunch();
-    showCinematicBanner('ANCIENT SANCTUM ENTERED', 'PRECURSOR RUNE DUNGEON', 'DEFEAT THE GUARDIAN & ALIGN ALL 4 OBELISKS TO CYAN [E] TO BREAK THE SEAL!');
+    showCinematicBanner('O ARQUIVO SUBMERSO', 'ANDAR 1 · ANTECÂMARA (LABIRINTO 72×72m)', 'EXPLORA OS 3 MURAIS, RESOLVE OBELISCOS & 5 ESPELHOS · [B] MARCA NO CHÃO!');
     return;
   }
 
@@ -1592,10 +1627,9 @@ function drawRadar() {
     rCtx.fillStyle = col; rCtx.beginPath(); rCtx.arc(cx + dx, cy + dz, rad, 0, Math.PI * 2); rCtx.fill();
   };
 
-  if (state.inDungeon) {
-    world.dungeon.obelisks.forEach((o) => plot(o.pos.x, o.pos.z, o.locked ? '#38bdf8' : '#f43f5e', 4.5));
-    plot(world.dungeon.chestPos.x, world.dungeon.chestPos.z, '#facc15', 5);
-    plot(world.dungeon.exitPos.x, world.dungeon.exitPos.z, '#34d399', 5);
+  if (state.inDungeon && dungeonArchive) {
+    dungeonArchive.drawMap(rCtx, W, state.pos, state.yaw);
+    return;
   } else {
     plot(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.z, '#67e8f9', 6); // 54m Sky-Fortress!
     plot(WRECK_POS.x, WRECK_POS.z, '#fb923c', 5);               // Helios-9 Wreck!
@@ -1628,16 +1662,21 @@ function updateDayNight(dt, t) {
 
   const night = Math.max(0, Math.min(1, (-sunY + 0.08) * 2.5));
   isNightNow = night > 0.52;
-  sunLight.intensity = state.inDungeon ? 0.18 : Math.max(0.45, 2.35 * (1.0 - night * 0.76));
-  hemiLight.intensity = state.inDungeon ? 0.42 : (0.92 - night * 0.36);
-  scene.fog.color.setHex(state.inDungeon ? 0x090e1c : (night > 0.55 ? 0x0b1024 : 0x242038));
-  scene.fog.density = state.inDungeon ? 0.0105 : 0.00155;
-  if (state.inDungeon) {
-    scene.background = new THREE.Color(0x070b18);
-  } else if (scene.userData.skyTexture && scene.background !== scene.userData.skyTexture) {
-    scene.background = scene.userData.skyTexture;
+  const fDef = (state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.def : null;
+  sunLight.intensity = state.inDungeon ? 0.16 : Math.max(0.45, 2.35 * (1.0 - night * 0.76));
+  hemiLight.intensity = state.inDungeon ? 0.46 : (0.92 - night * 0.36);
+  if (fDef) {
+    scene.fog.color.set(fDef.fogColor);
+    scene.fog.density = fDef.fogDensity || 0.022;
+    scene.background = new THREE.Color(fDef.bgColor);
+  } else {
+    scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x242038);
+    scene.fog.density = 0.00155;
+    if (scene.userData.skyTexture && scene.background !== scene.userData.skyTexture) {
+      scene.background = scene.userData.skyTexture;
+    }
   }
-  ui.phase.textContent = state.inDungeon ? '🏛️ DUNGEON' : (night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`);
+  ui.phase.textContent = fDef ? `🏛️ ${fDef.shortName}` : (night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`);
   world.update(dt, t, sunDir, night);
 }
 
@@ -1780,6 +1819,7 @@ function updatePlayer(dt, t) {
       });
     }
     const snapCols = snapBuild ? snapBuild.getAllColliders() : [];
+    const dgCols = (state.inDungeon && dungeonArchive) ? dungeonArchive.getActiveColliders() : [];
     const moveVelXZ = { x: move.x * speed, z: move.z * speed };
     prevOnGround = state.onGround;
     const prevAirTime = state.airTime || 0;
@@ -1788,11 +1828,11 @@ function updatePlayer(dt, t) {
     state.onGround = stepHeroPhysics(state.pos, state.vel, moveVelXZ, dt, {
       wasGrounded: prevOnGround,
       inDungeon: state.inDungeon,
-      dungeonHalf: DUNGEON_HALF,
-      dungeonFloorY: DUNGEON_ORIGIN.y,
+      dungeonHalf: 35.4,
+      dungeonFloorY: (state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.originY : DUNGEON_ORIGIN.y,
       terrainHeightFn: heightAt,
       onPierFn: (px, pz) => Math.abs(px - PIER_POS.x) < 2.35 && pz > 70.5 && pz < 85.5,
-      worldColliders: world.colliders,
+      worldColliders: state.inDungeon ? dgCols : world.colliders,
       snapColliders: snapCols,
       applianceColliders: applianceCols,
       waterLevel: WATER_LEVEL,
@@ -1907,17 +1947,28 @@ function updatePlayer(dt, t) {
     camera.position.copy(eye);
     camera.lookAt(eye.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch))));
   } else {
-    const camDist = state.inCar ? 10.6 : 6.4, shoulder = state.inCar ? 0 : 0.95;
+    const camDist = state.inCar ? 10.6 : (state.inDungeon ? 4.4 : 6.4), shoulder = state.inCar ? 0 : 0.85;
     const focus = (state.inCar ? hoverCarPos : state.pos).clone().add(new THREE.Vector3(0, state.inCar ? 1.8 : 1.75, 0)).addScaledVector(right, shoulder);
     const desired = new THREE.Vector3(
       focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
       focus.y + Math.sin(state.camPitch) * camDist,
       focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
     );
-    if (state.inDungeon) {
-      desired.x = Math.max(-DUNGEON_HALF + 0.5, Math.min(DUNGEON_HALF - 0.5, desired.x));
-      desired.z = Math.max(-DUNGEON_HALF + 0.5, Math.min(DUNGEON_HALF - 0.5, desired.z));
-      desired.y = Math.max(DUNGEON_ORIGIN.y + 0.75, Math.min(DUNGEON_ORIGIN.y + 10.5, desired.y));
+    if (state.inDungeon && dungeonArchive?.activeFloor) {
+      const fY = dungeonArchive.activeFloor.originY;
+      desired.x = Math.max(-35.2, Math.min(35.2, desired.x));
+      desired.z = Math.max(-35.2, Math.min(35.2, desired.z));
+      desired.y = Math.max(fY + 0.75, Math.min(fY + 4.8, desired.y));
+      const cDir = desired.clone().sub(focus);
+      const maxD = cDir.length();
+      if (maxD > 0.5) {
+        cDir.divideScalar(maxD);
+        const rc = new THREE.Raycaster(focus, cDir, 0.25, maxD);
+        const hits = rc.intersectObjects(dungeonArchive.activeFloor.group.children.filter((o) => o.isInstancedMesh), false);
+        if (hits.length) {
+          desired.copy(focus).addScaledVector(cDir, Math.max(1.25, hits[0].distance - 0.35));
+        }
+      }
     } else {
       const cf = surfaceHeightAt(desired.x, desired.z, state.pos.y, structures) + 0.75;
       if (desired.y < cf) desired.y = cf;
@@ -2046,7 +2097,7 @@ function updateWorldEntities(dt, t) {
     companionMesh.rotation.y = t * 2.4;
     companionFireCd = Math.max(0, companionFireCd - dt);
     if (companionFireCd <= 0) {
-      const target = enemies.find((e) => (state.inDungeon === !!e.isDungeon) && e.pos.distanceTo(state.pos) < 26);
+      const target = enemies.find((e) => isEnemyInActiveZone(e) && e.pos.distanceTo(state.pos) < 26);
       if (target) {
         companionFireCd = 1.4;
         const tp = target.pos.clone().add(new THREE.Vector3(0, 1.2, 0));
@@ -2092,6 +2143,8 @@ function updateWorldEntities(dt, t) {
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
     if (e.type === 'titan') activeBoss = e;
+    const inZone = isEnemyInActiveZone(e);
+    e.mesh.visible = inZone;
     const distP = e.pos.distanceTo(state.pos);
     let isMoving = false;
 
@@ -2115,7 +2168,7 @@ function updateWorldEntities(dt, t) {
           fireBolt(e.pos.clone(), state.pos.clone().sub(e.pos), false, 0xf43f5e, 10);
         }
       }
-    } else if (state.inDungeon === !!e.isDungeon) {
+    } else if (inZone) {
       const aggroR = e.type === 'titan' ? 62 : (e.isDungeon ? 24 : 32);
       if (distP < aggroR && state.started && !state.paused && !state.dead) {
         const toP = state.pos.clone().sub(e.pos); toP.y = 0;
@@ -2143,7 +2196,7 @@ function updateWorldEntities(dt, t) {
         const a = t * 0.52 + i * 2.1;
         e.pos.x = e.home.x + Math.cos(a) * 5.2; e.pos.z = e.home.z + Math.sin(a) * 5.2; isMoving = true;
       }
-      const gy = e.isDungeon ? DUNGEON_ORIGIN.y : surfaceHeightAt(e.pos.x, e.pos.z, e.pos.y, structures);
+      const gy = e.isDungeon ? (dungeonArchive?.floors[e.dungeonFloorId]?.originY ?? DUNGEON_ORIGIN.y) : surfaceHeightAt(e.pos.x, e.pos.z, e.pos.y, structures);
       e.pos.y = e.type === 'drone' ? gy + 2.8 + Math.sin(t * 3.5 + i) * 0.35 : gy;
       e.mesh.position.copy(e.pos);
       if (e.anim && e.anim.hasRig) {
@@ -2155,7 +2208,7 @@ function updateWorldEntities(dt, t) {
     }
 
     if (e.barEl) {
-      if (state.inDungeon === !!e.isDungeon && (e.hp < e.maxHp || distP < (e.type === 'interceptor' ? 75 : 32))) {
+      if (inZone && (e.hp < e.maxHp || distP < (e.type === 'interceptor' ? 75 : 32))) {
         const scr = projectToScreen(e.pos.clone().add(new THREE.Vector3(0, 2.6, 0)));
         if (scr) { e.barEl.style.display = 'block'; e.barEl.style.left = `${scr.x}px`; e.barEl.style.top = `${scr.y}px`; e.barEl.querySelector('.wf').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`; }
         else e.barEl.style.display = 'none';
@@ -2176,6 +2229,7 @@ function updateWorldEntities(dt, t) {
     if (!dead && b.isPlayer) {
       const seg = b.pos.clone().sub(b.prevPos), segLenSq = Math.max(0.0001, seg.lengthSq());
       for (const e of [...enemies]) {
+        if (!isEnemyInActiveZone(e)) continue;
         const hitR = e.type === 'titan' ? 4.2 : (e.type === 'interceptor' ? 3.5 : 2.15);
         const hitY = e.type === 'titan' ? 3.8 : (e.type === 'stalker' ? 1.35 : 0.85);
         const center = e.pos.clone().add(new THREE.Vector3(0, hitY, 0));
@@ -2203,13 +2257,32 @@ function updateWorldEntities(dt, t) {
     sp.mesh.scale.setScalar(Math.max(0.01, sp.life * 2.1));
     if (sp.life <= 0) { scene.remove(sp.mesh); sparks.splice(i, 1); }
   }
-  if (!state.inDungeon) fauna.update(dt, t, state.pos);
+  if (state.inDungeon && dungeonArchive) {
+    dungeonArchive.update(dt, t, state.pos, questBoard?.hasUnlock('oxygen_module'), (dmg, label) => {
+      state.hp = Math.max(0, state.hp - dmg);
+      if (label && dmg >= 2) {
+        audio.hit(false);
+        spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.2, 0)), label, 'hurt');
+      }
+      if (state.hp <= 0) triggerDeathSequence();
+    });
+  } else {
+    fauna.update(dt, t, state.pos);
+  }
 }
 
 function updateHUD() {
   ui.hpBar.style.width = `${(state.hp / state.maxHp) * 100}%`; ui.hpTxt.textContent = Math.ceil(state.hp);
   ui.shBar.style.width = `${(state.shield / state.maxShield) * 100}%`; ui.shTxt.textContent = Math.ceil(state.shield);
   ui.foodBar.style.width = `${(state.food / state.maxFood) * 100}%`; ui.foodTxt.textContent = Math.ceil(state.food);
+  const showO2 = state.inDungeon && dungeonArchive && dungeonArchive.activeFloorId === 2;
+  if (ui.o2Row) {
+    ui.o2Row.classList.toggle('hidden', !showO2);
+    if (showO2) {
+      ui.o2Bar.style.width = `${(dungeonArchive.oxygen / dungeonArchive.maxOxygen) * 100}%`;
+      ui.o2Txt.textContent = Math.ceil(dungeonArchive.oxygen);
+    }
+  }
   ui.enBar.style.width = `${(state.energy / state.maxEnergy) * 100}%`; ui.enTxt.textContent = Math.ceil(state.energy);
   const needXP = state.level * 100;
   ui.xpBar.style.width = `${(state.xp / needXP) * 100}%`; ui.xpTxt.textContent = `${state.xp} / ${needXP}`;
@@ -2222,19 +2295,10 @@ function updateHUD() {
 
   let prompt = '';
   const dg = world.dungeon;
-  if (state.inDungeon) {
-    if (state.pos.distanceTo(dg.exitPos) < 5.5) prompt = '🌅 [E] EXIT ANCIENT DUNGEON TO SURFACE';
-    else if (dg.solved && !dg.looted && state.pos.distanceTo(dg.chestPos) < 6.0) prompt = '🏆 [E] CLAIM HYPER-NAV MATRIX + LEGENDARY TREASURE!';
-    else {
-      for (const ob of dg.obelisks) {
-        if (state.pos.distanceTo(ob.pos) < 5.5) {
-          prompt = ob.locked ? `⚡ RUNE OBELISK #${ob.idx + 1} ALIGNED CYAN!` : `🔮 [E] Align Rune Obelisk #${ob.idx + 1} to CYAN (${dg.obelisks.filter((o) => o.locked).length}/4)`;
-          break;
-        }
-      }
-    }
+  if (state.inDungeon && dungeonArchive) {
+    prompt = dungeonArchive.getPrompt(state.pos);
   } else if (!state.inShip) {
-    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTER ANCIENT PRECURSOR DUNGEON (Rune Puzzle + Ship Module!)';
+    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTRAR NO ARQUIVO SUBMERSO (Labirinto Gigante · 2 Andares · 4 Puzzles!)';
     else if (starship && shipPos.distanceTo(state.pos) < 10.0) {
       prompt = state.shipRepair < 3
         ? `🔧 [E] REPAIR STARSHIP (${state.shipRepair}/3 · Need 1 Module or 15M+8C)`
@@ -2280,15 +2344,32 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
 });
 
-/* -------------------- BOOTSTRAP V4 SKYFORGE + QA HOOKS -------------------- */
+const spawnedDgFloors = new Set();
+function spawnDungeonFloorEnemies(floorId) {
+  if (!dungeonArchive || spawnedDgFloors.has(floorId)) return;
+  spawnedDgFloors.add(floorId);
+  const f = dungeonArchive.floors[floorId];
+  if (!f) return;
+  for (const ed of f.def.enemies || []) {
+    if (ed.type === 'eel') continue;
+    const wp = dungeonArchive.cellToWorld(ed.cell[0], ed.cell[1], floorId);
+    spawnEnemy(ed.type, wp.x, wp.z, f.originY, floorId);
+  }
+}
+
+/* -------------------- BOOTSTRAP V5 SKYFORGE + QA HOOKS -------------------- */
 async function boot() {
   assets = await loadAllDracoAssets((frac, key) => {
     const pct = Math.round(frac * 100);
     ui.loadBar.style.width = `${pct}%`; ui.loadPct.textContent = `${pct}%`;
-    ui.loadTxt.textContent = pct < 100 ? `Loading ${key}.glb...` : 'AETHER-9 V4 Skyforge Ready!';
+    ui.loadTxt.textContent = pct < 100 ? `Loading ${key}.glb...` : 'AETHER-9 V5 Skyforge Ready!';
   });
 
   world = buildExoplanetWorld(scene, assets);
+  dungeonArchive = new DungeonArchiveSystem(scene, world.textures);
+  await dungeonArchive.init();
+  dungeonArchive.onAudioTone = (freq, dur) => audio.playTone(freq, dur);
+  dungeonArchive.onSpawnPenaltyDrone = (x, z, oy) => spawnEnemy('drone', x + 1.5, z + 1.5, oy, dungeonArchive.activeFloorId);
   snapBuild = new SnapBuildingSystem(scene);
   await snapBuild.init();
   questBoard = new QuestBoardSystem();
@@ -2361,8 +2442,8 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, keys,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies,
     stepPhysicsSim(frames = 60, heldKeys = {}) {
       for (const [k, v] of Object.entries(heldKeys)) keys[k] = v;
       for (let i = 0; i < frames; i++) updatePlayer(1 / 60, clock.elapsedTime + i / 60);
@@ -2407,14 +2488,13 @@ async function boot() {
       state.pos.set(PIER_POS.x, 1.40, PIER_POS.z - 2.0); state.camYaw = Math.PI; state.camPitch = 0.24;
       snapCameraNow();
     },
-    demoAncientDungeon() {
+    demoAncientDungeon(floorId = 1) {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = true; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
-      if (!world.dungeon.guardianSpawned) {
-        world.dungeon.guardianSpawned = true;
-        spawnEnemy('stalker', 0, -10.5, DUNGEON_ORIGIN.y);
-      }
-      state.pos.set(0, DUNGEON_ORIGIN.y + 0.1, 7.5); state.camYaw = 0; state.camPitch = 0.08;
+      const sp = dungeonArchive.enterFloor(floorId);
+      spawnDungeonFloorEnemies(floorId);
+      state.pos.copy(sp); state.camYaw = 0; state.camPitch = 0.08;
+      updateHUD();
       snapCameraNow();
     },
     demoFlightSkyRings() {

@@ -448,142 +448,8 @@ export function buildExoplanetWorld(scene, assets) {
     { id: 'door_frame_R', kind: 'obb', cx: doorPos.x + 1.65 * dCos, cy: doorPos.y + 2.3, cz: doorPos.z - 1.65 * dSin, x: doorPos.x, z: doorPos.z, r: 0.6, hx: 0.48, hy: 2.35, hz: 0.52, yaw: -0.65 }
   );
 
-  /* 4E) REAL ENTERABLE UNDERGROUND ANCIENT PRECURSOR DUNGEON CHAMBER (at y = -120m!) */
-  const dgGroup = new THREE.Group();
-  dgGroup.position.copy(DUNGEON_ORIGIN);
-  const dgWallMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, color: 0x3b4863, roughness: 0.72, metalness: 0.32 });
-  const dgFloorMat = new THREE.MeshStandardMaterial({ map: tPadA, normalMap: tPadN, color: 0x5c6f91, roughness: 0.38, metalness: 0.70 });
-  const dgGoldTrim = new THREE.MeshStandardMaterial({ color: 0xeab965, metalness: 0.88, roughness: 0.22 });
-  const dgGlowCyan = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
-  const dgGlowGold = new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false });
-
-  // Solid 36x36 Stone Temple Chamber (Floor, Ceiling, 4 Walls, 8 Runic Columns, Golden Floor Conduits!)
-  const dgFloor = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), dgFloorMat);
-  dgFloor.rotation.x = -Math.PI / 2; dgFloor.receiveShadow = true;
-  const dgCeil = new THREE.Mesh(new THREE.PlaneGeometry(36, 36), dgWallMat);
-  dgCeil.rotation.x = Math.PI / 2; dgCeil.position.y = 11.5;
-  dgGroup.add(dgFloor, dgCeil);
-
-  // 2 Static Sanctuary PointLights (baked once at boot -> 0 dynamic shader recompiles!)
-  const dgLightGold = new THREE.PointLight(0xffcb78, 36, 34, 1.4);
-  dgLightGold.position.set(0, 7.8, -2.0);
-  const dgLightCyan = new THREE.PointLight(0x38bdf8, 28, 34, 1.4);
-  dgLightCyan.position.set(0, 6.2, 8.5);
-  dgGroup.add(dgLightGold, dgLightCyan);
-
-  [
-    [0, 5.75, -18, 36, 11.5, 1.0],
-    [0, 5.75,  18, 36, 11.5, 1.0],
-    [-18, 5.75, 0, 1.0, 11.5, 36],
-    [ 18, 5.75, 0, 1.0, 11.5, 36],
-  ].forEach(([wx, wy2, wz, sx, sy, sz]) => {
-    const w = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), dgWallMat);
-    w.position.set(wx, wy2, wz); dgGroup.add(w);
-  });
-
-  // Glowing golden & cyan floor circuit conduits radiating from Central Vault to all 4 Obelisks!
-  const circRing = new THREE.Mesh(new THREE.RingGeometry(4.3, 4.75, 40), dgGlowCyan);
-  circRing.rotation.x = -Math.PI / 2; circRing.position.set(0, 0.04, -2.0);
-  const circOuter = new THREE.Mesh(new THREE.RingGeometry(10.5, 10.75, 48), dgGlowGold);
-  circOuter.rotation.x = -Math.PI / 2; circOuter.position.set(0, 0.04, -2.0);
-  dgGroup.add(circRing, circOuter);
-
-  for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const cx = Math.cos(a) * 14.2, cz = Math.sin(a) * 14.2;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.92, 11.5, 8), dgWallMat);
-    col.position.set(cx, 5.75, cz);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 0.80, 0.9, 8), dgGoldTrim);
-    cap.position.set(cx, 1.0, cz);
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.08, 8, 20), i % 2 === 0 ? dgGlowCyan : dgGlowGold);
-    band.rotation.x = Math.PI / 2; band.position.set(cx, 4.4, cz);
-    const bandTop = band.clone(); bandTop.position.y = 8.4;
-    dgGroup.add(col, cap, band, bandTop);
-    colliders.push({
-      id: `dg_col_${i}`, kind: 'cyl',
-      cx, cz, x: cx, z: cz, r: 0.95, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 11.5,
-    });
-  }
-
-  // Surface Return Exit Portal flush against South Wall (z = +17.2 so 3rd-person camera NEVER clips behind glass!)
-  const exitPos = new THREE.Vector3(0, DUNGEON_ORIGIN.y, 16.0);
-  const exitGate = doorGroup.clone();
-  exitGate.position.set(0, 0, 17.2);
-  exitGate.rotation.y = 0;
-  dgGroup.add(exitGate);
-
-  // 4 Interactive Rune Frequency Obelisks (Puzzle!) + Glowing Floor Energy Conduits!
-  const dgObelisks = [];
-  const obSpots = [[-9.5, -9.5, 1], [9.5, -9.5, 2], [-9.5, 4.5, 2], [9.5, 4.5, 1]];
-  obSpots.forEach(([ox, oz, startSt], idx) => {
-    const og = new THREE.Group();
-    og.position.set(ox, 0, oz);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 1.05, 2.8, 6), dgWallMat);
-    base.position.y = 1.4;
-    const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.88, 0.95, 0.25, 6), dgGoldTrim);
-    collar.position.y = 2.75;
-    const orbMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
-    const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.58, 0), orbMat);
-    orb.position.y = 3.55;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 8, 24), orbMat);
-    ring.position.y = 3.55;
-    og.add(base, collar, orb, ring);
-    dgGroup.add(og);
-
-    // Floor conduit line from obelisk straight to Central Vault Pedestal (0, -2.0)
-    const dx = -ox, dz = -2.0 - oz, len = Math.hypot(dx, dz);
-    const conduit = new THREE.Mesh(new THREE.PlaneGeometry(0.26, len), orbMat);
-    conduit.rotation.x = -Math.PI / 2;
-    conduit.rotation.z = -Math.atan2(dx, dz);
-    conduit.position.set(ox + dx * 0.5, 0.05, oz + dz * 0.5);
-    dgGroup.add(conduit);
-
-    const ob = {
-      idx, pos: new THREE.Vector3(ox, DUNGEON_ORIGIN.y, oz),
-      orb, ring, orbMat, state: startSt, locked: false,
-      apply() {
-        this.locked = (this.state % 3 === 0);
-        const col = this.locked ? 0x38bdf8 : (this.state % 3 === 1 ? 0xf43f5e : 0xeab965);
-        this.orbMat.color.setHex(col);
-      },
-    };
-    ob.apply();
-    dgObelisks.push(ob);
-    colliders.push({
-      id: `dg_ob_${idx}`, kind: 'cyl',
-      cx: ox, cz: oz, x: ox, z: oz, r: 1.05, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 3.2,
-    });
-  });
-
-  // Central Sealed Precursor Treasure Pedestal (Unlocks Hyper-Nav Matrix + Legendary Loot when all 4 Obelisks turn Cyan!)
-  const dgPedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.5, 1.1, 8), dgFloorMat);
-  dgPedestal.position.set(0, 0.55, -2.0);
-  colliders.push({
-    id: 'dg_center_pedestal', kind: 'cyl',
-    cx: 0, cz: -2.0, x: 0, z: -2.0, r: 2.35, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 1.1, walkableTop: true,
-  });
-  const dgPedTrim = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.10, 8, 24), dgGoldTrim);
-  dgPedTrim.rotation.x = Math.PI / 2; dgPedTrim.position.set(0, 1.12, -2.0);
-  const dgShieldMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.42, wireframe: true, toneMapped: false });
-  const dgShield = new THREE.Mesh(new THREE.IcosahedronGeometry(2.65, 1), dgShieldMat);
-  dgShield.position.set(0, 2.6, -2.0);
-  const dgChest = new THREE.Mesh(new THREE.OctahedronGeometry(0.88, 1), dgGlowGold);
-  dgChest.position.set(0, 2.3, -2.0);
-  dgGroup.add(dgPedestal, dgPedTrim, dgShield, dgChest);
-  worldGroup.add(dgGroup);
-
-  const dungeon = {
-    doorPos,
-    exitPos,
-    chestPos: new THREE.Vector3(0, DUNGEON_ORIGIN.y + 1.5, -2.0),
-    obelisks: dgObelisks,
-    shield: dgShield,
-    shieldMat: dgShieldMat,
-    chest: dgChest,
-    solved: false,
-    looted: false,
-    guardianSpawned: false,
-  };
+  // 4E) Submerged Archive Portal Reference (Giant 2-Floor Labyrinth built by DungeonArchiveSystem in play/dungeon.js!)
+  const dungeon = { doorPos };
 
   // 4D) Coastal Fishing & Research Pier extending straight from South Beach (z=71) out over Turquoise Coral Reef (z=85)!
   const pier = assets.clone('fishing_pier', 1.75);
@@ -981,17 +847,11 @@ export function buildExoplanetWorld(scene, assets) {
       if (!sr.cleared) sr.mesh.rotation.z = t * 0.8 + sr.idx;
     }
     dRing.rotation.z = t * 1.1;
-    dgChest.rotation.y = t * 1.8;
-    dgChest.position.y = 2.2 + Math.sin(t * 2.6) * 0.22;
-    dgShield.rotation.y = -t * 0.7;
-    for (const ob of dgObelisks) {
-      ob.orb.rotation.y = t * 1.6 + ob.idx;
-      ob.ring.rotation.x = t * 1.2 + ob.idx;
-    }
   }
 
   return {
     worldGroup, resources, colliders, dataCores, skyRings, water, skyFortress, dungeon,
+    textures: { tRock, nRock, tPadA, tPadN },
     starportPad: new THREE.Vector3(padX, padY + 0.48, padZ),
     vault: { group: vault, core: vaultCore, coreMat: vaultCoreMat, vortex: vortexDisc, vortexMat, pos: new THREE.Vector3(0, vy, -58) },
     setQuality, update,

@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v10" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v11" />
   <script type="importmap">
     {
       "imports": {
@@ -145,6 +145,10 @@
         <div class="bar-lbl"><span>NUTRITION (EAT [R])</span><span id="txt-food">100</span></div>
         <div class="bar-track"><div class="bar-fill food" id="bar-food" style="width:100%"></div></div>
       </div>
+      <div class="bar-row hidden" id="row-o2">
+        <div class="bar-lbl"><span>OXYGEN O₂ (CISTERNA)</span><span id="txt-o2">100</span></div>
+        <div class="bar-track"><div class="bar-fill o2" id="bar-o2" style="width:100%"></div></div>
+      </div>
       <div class="bar-row">
         <div class="bar-lbl"><span>JETPACK / THRUST</span><span id="txt-en">100</span></div>
         <div class="bar-track"><div class="bar-fill en" id="bar-en" style="width:100%"></div></div>
@@ -208,6 +212,7 @@
         <span><kbd>SPACE</kbd> Jetpack</span>
         <span><kbd>4</kbd> Build (<kbd>T</kbd> Peça · <kbd>R</kbd> Rodar · <kbd>G</kbd> Mat · <kbd>X</kbd> Desmontar)</span>
         <span><kbd>E</kbd> Interact</span>
+        <span><kbd>B</kbd> Marca Chão</span>
         <span><kbd>F</kbd> Ship</span>
       </div>
     </div>
@@ -352,6 +357,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v10"></script>
+  <script type="module" src="/play/main.js?v=20261227v11"></script>
 </body>
 </html>

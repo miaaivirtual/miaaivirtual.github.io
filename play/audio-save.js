@@ -140,6 +140,22 @@ export class GameAudio {
     this.lastStepAt = now;
     this.play('footstep', sprint ? 0.34 : 0.24, 0.88, 1.14);
   }
+  playTone(freq = 392, dur = 0.28) {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = freq < 180 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, c.currentTime);
+      g.gain.setValueAtTime(0.001, c.currentTime);
+      g.gain.linearRampToValueAtTime(0.28, c.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(); osc.stop(c.currentTime + dur + 0.02);
+    } catch {}
+  }
 }
 
 export class CloudSaveManager {

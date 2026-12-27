@@ -402,6 +402,7 @@ html, body {
 .bar-fill.hp { background: linear-gradient(90deg, #34d399, #10b981); }
 .bar-fill.sh { background: linear-gradient(90deg, #eab965, #f59e0b); }
 .bar-fill.food { background: linear-gradient(90deg, #fb923c, #f97316); }
+.bar-fill.o2 { background: linear-gradient(90deg, #0ea5e9, #67e8f9); }
 .bar-fill.en { background: linear-gradient(90deg, #38bdf8, #818cf8); }
 .bar-fill.xp { background: linear-gradient(90deg, #a78bfa, #38bdf8); }
 .res-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 3px; }

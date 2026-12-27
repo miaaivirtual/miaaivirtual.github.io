@@ -1,0 +1,124 @@
+{
+  "version": 1,
+  "gridSize": 9,
+  "cellSize": 8.0,
+  "wallHeight": 5.4,
+  "loopBreakRatio": 0.12,
+  "maxMarkersPerFloor": 16,
+  "floors": [
+    {
+      "id": 1,
+      "key": "antecamara",
+      "name": "ARQUIVO SUBMERSO · ANDAR 1: ANTECÂMARA",
+      "shortName": "ANDAR 1 · ANTECÂMARA",
+      "seed": 10901,
+      "originY": -120.0,
+      "fogColor": "#0a1714",
+      "fogDensity": 0.022,
+      "bgColor": "#060e0c",
+      "wallColor": "#42524c",
+      "floorColor": "#4a5a56",
+      "accentColor": "#34d399",
+      "secondaryColor": "#eab965",
+      "hasWater": false,
+      "oxygenDrain": 0,
+      "spawnCell": [4, 8],
+      "exitCell": [4, 8],
+      "liftCell": [4, 0],
+      "shortcutWall": { "a": [4, 6], "b": [4, 5], "triggerCell": [4, 5] },
+      "checkpointCell": [4, 7],
+      "rooms": [
+        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Entrada & Gravação" },
+        { "id": "mural_1", "cells": [[1, 6]],         "label": "Mural Partido I/III" },
+        { "id": "mural_2", "cells": [[7, 6]],         "label": "Mural Partido II/III" },
+        { "id": "mural_3", "cells": [[1, 2]],         "label": "Mural Partido III/III" },
+        { "id": "obelisks","cells": [[2, 4], [3, 4], [2, 3], [3, 3]], "label": "Câmara dos Obeliscos" },
+        { "id": "mirrors", "cells": [[5, 2], [6, 2], [5, 1], [6, 1]], "label": "Sala dos 5 Espelhos" },
+        { "id": "lift",    "cells": [[4, 0], [4, 1]], "label": "Elevador p/ Cisterna" }
+      ],
+      "enemies": [
+        { "type": "drone", "cell": [2, 6] },
+        { "type": "drone", "cell": [6, 5] },
+        { "type": "drone", "cell": [3, 2] },
+        { "type": "drone", "cell": [7, 2] }
+      ],
+      "puzzles": {
+        "obelisks": {
+          "centerCell": [2.5, 3.5],
+          "sequence": ["rubi", "ouro", "ciano", "esmeralda"],
+          "murals": [
+            { "id": "m1", "cell": [1, 6], "part": "I/III",   "clue": "1.º RUBI (Vermelho) — «A primeira faísca acordou a ilha»" },
+            { "id": "m2", "cell": [7, 6], "part": "II/III",  "clue": "2.º OURO (Âmbar) — «Depois veio a ordem da Forja»" },
+            { "id": "m3", "cell": [1, 2], "part": "III/III", "clue": "3.º CIANO · 4.º ESMERALDA — «Água e vida fecharam o selo»" }
+          ]
+        },
+        "mirrors": {
+          "originCell": [5.5, 1.5],
+          "description": "Roda os 5 Espelhos [E] para conduzir o feixe laser até aos 2 Recetores simultaneamente."
+        }
+      }
+    },
+    {
+      "id": 2,
+      "key": "cisterna",
+      "name": "ARQUIVO SUBMERSO · ANDAR 2: CISTERNA INUNDADA",
+      "shortName": "ANDAR 2 · CISTERNA",
+      "seed": 20902,
+      "originY": -165.0,
+      "fogColor": "#061828",
+      "fogDensity": 0.024,
+      "bgColor": "#040d18",
+      "wallColor": "#334d66",
+      "floorColor": "#2c465e",
+      "accentColor": "#38bdf8",
+      "secondaryColor": "#67e8f9",
+      "hasWater": true,
+      "waterDepth": 0.82,
+      "oxygenDrain": 2.4,
+      "spawnCell": [4, 8],
+      "exitCell": [4, 8],
+      "liftCell": [4, 8],
+      "vaultCell": [4, 0],
+      "shortcutWall": { "a": [4, 6], "b": [4, 5], "triggerCell": [4, 5] },
+      "checkpointCell": [4, 7],
+      "airVents": [[4, 7], [1, 5], [7, 5], [2, 2], [6, 2], [4, 1]],
+      "rooms": [
+        { "id": "start",      "cells": [[4, 8], [4, 7]], "label": "Elevador & Ar Comprimido" },
+        { "id": "floodgates", "cells": [[1, 4], [2, 4], [1, 3], [2, 3]], "label": "Câmara das Comportas (0–8)" },
+        { "id": "crystalsong","cells": [[6, 3], [7, 3], [6, 2], [7, 2]], "label": "Anfiteatro do Canto" },
+        { "id": "vault",      "cells": [[4, 0], [4, 1]], "label": "Cofre do Arquivo Submerso" }
+      ],
+      "enemies": [
+        { "type": "eel", "cell": [2, 6] },
+        { "type": "eel", "cell": [6, 6] },
+        { "type": "eel", "cell": [3, 2] },
+        { "type": "eel", "cell": [6, 4] },
+        { "type": "stalker", "cell": [4, 1] }
+      ],
+      "puzzles": {
+        "floodgates": {
+          "centerCell": [1.5, 3.5],
+          "min": 0,
+          "max": 8,
+          "target": 4,
+          "valveA": 5,
+          "valveB": -3
+        },
+        "crystalsong": {
+          "centerCell": [6.5, 2.5],
+          "notes": [
+            { "id": "rubi",      "label": "RUBI ▲",      "color": "#f43f5e", "freq": 261.63 },
+            { "id": "ouro",      "label": "OURO ●",      "color": "#eab965", "freq": 329.63 },
+            { "id": "ciano",     "label": "CIANO ◆",     "color": "#38bdf8", "freq": 392.00 },
+            { "id": "esmeralda", "label": "ESMERALDA ★", "color": "#34d399", "freq": 493.88 }
+          ],
+          "rounds": [
+            [0, 2, 1],
+            [2, 0, 3, 1],
+            [1, 3, 2, 0, 3]
+          ]
+        }
+      }
+    }
+  ]
+}
