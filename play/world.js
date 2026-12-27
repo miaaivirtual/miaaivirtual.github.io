@@ -68,7 +68,22 @@ export function heightAt(x, z) {
   const base = (fbm(x * 0.026 + 10.0, z * 0.026 + 10.0) * 6.8 + 0.85) * islandMask;
   const flatMix = Math.min(1.0, spawnFlat * 0.72 + padFlat * 0.85 + ruinsFlat * 0.65);
   let h = (base + northRidge + eastHill + westDip) * (1.0 - flatMix) + flatMix * 1.52;
-  if (r > 72) h -= (r - 72) * 0.25;
+  if (r > 72) {
+    // Ocean Frontier Stage A: Realistic sculpted seabed (0m -> -36m) preserving Island 1 (r<=72) 100% intact!
+    const dOut = r - 72;
+    const shelf = -Math.min(26.0, dOut * 0.28 + Math.pow(Math.max(0, dOut - 18), 1.15) * 0.09);
+    const seaNoise = (fbm(x * 0.022 - 3.4, z * 0.022 + 8.1) - 0.5) * 4.8 * Math.min(1.0, dOut / 18.0);
+    // Deep Abyssal Trench basin around Northern Underwater Alien Base (28, -138 -> ~ -31m!)
+    const trenchD2 = (x - 28) * (x - 28) + (z + 138) * (z + 138);
+    const trenchDip = Math.exp(-trenchD2 / 1450.0) * -12.5;
+    // West Bioluminescent Cave basin (-118, -26 -> ~ -21m!)
+    const caveD2 = (x + 118) * (x + 118) + (z + 26) * (z + 26);
+    const caveDip = Math.exp(-caveD2 / 1100.0) * -6.5;
+    // East Kelp Forest plateau (100, 12 -> ~ -13.5m!)
+    const kelpD2 = (x - 100) * (x - 100) + (z - 12) * (z - 12);
+    const kelpLift = Math.exp(-kelpD2 / 1400.0) * 3.2;
+    h = Math.max(-38.0, h + shelf + seaNoise + trenchDip + caveDip + kelpLift);
+  }
   return h;
 }
 
@@ -181,7 +196,7 @@ export function buildExoplanetWorld(scene, assets) {
   const nRock  = loadTileTex(texLoader, '/play/textures/rock_normal.jpg?v=3.0',  false);
   nGrass.repeat.set(22, 22);
 
-  const size = 246, segs = 168;
+  const size = 440, segs = 200;
   const tGeo = new THREE.PlaneGeometry(size, size, segs, segs);
   tGeo.rotateX(-Math.PI / 2);
   const pos = tGeo.attributes.position;
@@ -242,6 +257,11 @@ export function buildExoplanetWorld(scene, assets) {
         vec3 blended = cSand * vSplat.x + cGrass * vSplat.y + cDirt * vSplat.z + cRock * vSplat.w;
         float eastTint = smoothstep(14.0, 48.0, vWPos.x) * 0.14;
         blended = mix(blended, blended * vec3(0.75, 1.12, 1.18), eastTint);
+        // Deep Seabed Shading (Reef Sand -> Kelp Moss -> Dark Abyssal Basalt!)
+        float subMask = smoothstep(-0.4, -3.5, vWPos.y);
+        float abyssMask = smoothstep(-14.0, -28.0, vWPos.y);
+        vec3 seabedCol = mix(cSand * vec3(0.76, 0.92, 0.96), cRock * vec3(0.32, 0.44, 0.52), abyssMask);
+        blended = mix(blended, seabedCol, subMask);
         diffuseColor.rgb *= blended;
       `);
   };
@@ -287,8 +307,8 @@ export function buildExoplanetWorld(scene, assets) {
   }
   worldGroup.add(padGroup);
 
-  /* 3) CRYSTAL TURQUOISE DEPTH-ABSORPTION OCEAN SHADER (Zero Horizon Moire!) */
-  const waterGeo = new THREE.PlaneGeometry(760, 760, 150, 150);
+  /* 3) CRYSTAL TURQUOISE DEPTH-ABSORPTION OCEAN SHADER (Double-Sided for Scuba Underside View!) */
+  const waterGeo = new THREE.PlaneGeometry(1100, 1100, 150, 150);
   waterGeo.rotateX(-Math.PI / 2);
   const wPos = waterGeo.attributes.position;
   const wDepth = new Float32Array(wPos.count);
@@ -301,9 +321,11 @@ export function buildExoplanetWorld(scene, assets) {
     uTime: { value: 0 },
     uSunDir: { value: new THREE.Vector3(0.45, 0.26, -0.84).normalize() },
     uNight: { value: 0.0 },
+    uSubFogCol: { value: new THREE.Color(0x043d52) },
+    uSubFogDen: { value: 0.020 },
   };
   const waterMat = new THREE.ShaderMaterial({
-    uniforms: waterUniforms, transparent: true, depthWrite: false,
+    uniforms: waterUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
     vertexShader: /* glsl */`
       uniform float uTime;
       attribute float aDepth;
@@ -326,6 +348,8 @@ export function buildExoplanetWorld(scene, assets) {
       uniform float uTime;
       uniform vec3 uSunDir;
       uniform float uNight;
+      uniform vec3 uSubFogCol;
+      uniform float uSubFogDen;
       varying vec3 vWorldPos;
       varying float vDepth;
       float waveNoise(vec2 p) {
@@ -356,6 +380,21 @@ export function buildExoplanetWorld(scene, assets) {
         float surfWave = sin(vDepth * 8.5 - uTime * 3.2 + hC * 2.5) * 0.5 + 0.5;
         float foam = shoreBand * smoothstep(0.48, 0.88, surfWave) * 0.82 + (1.0 - smoothstep(0.0, 0.20, vDepth)) * 0.68;
         col = mix(col, vec3(0.92, 0.98, 1.0), clamp(foam, 0.0, 0.88));
+        if (!gl_FrontFacing) {
+          // Looking UP from underwater: organic sunlit Snell's window + depth/distance fog (NO Moire, fades cleanly into Abyss!)
+          float camDepth = max(0.0, -cameraPosition.y);
+          float depthAtten = 1.0 - smoothstep(5.0, 21.0, camDepth);
+          float snell = pow(clamp(-V.y, 0.0, 1.0), 1.45);
+          float softWave = waveNoise(vWorldPos.xz * 0.12) * 0.08 * (1.0 - smoothstep(14.0, 65.0, dist));
+          vec3 litCol = mix(vec3(0.06, 0.38, 0.52), vec3(0.24, 0.84, 0.92), snell);
+          vec3 upCol = mix(litCol, vec3(0.03, 0.14, 0.24), uNight) + vec3(softWave * snell);
+          float subFog = 1.0 - exp(-pow(dist * max(uSubFogDen, 0.018) * 1.15, 2.0));
+          upCol = mix(upCol, uSubFogCol, clamp(subFog, 0.0, 1.0));
+          float upAlpha = (0.14 + 0.44 * snell) * depthAtten * (1.0 - subFog * 0.92);
+          if (upAlpha < 0.01) discard;
+          gl_FragColor = vec4(upCol, upAlpha);
+          return;
+        }
         float alpha = clamp(0.42 + depthT * 0.50 + foam * 0.42, 0.0, 0.96);
         float fogF = 1.0 - exp(-pow(dist * 0.0020, 2.0));
         col = mix(col, mix(vec3(0.56, 0.36, 0.44), vec3(0.05, 0.07, 0.14), uNight), clamp(fogF, 0.0, 0.78));
@@ -455,23 +494,35 @@ export function buildExoplanetWorld(scene, assets) {
   const pier = assets.clone('fishing_pier', 1.75);
   pier.position.set(PIER_POS.x, -1.72, PIER_POS.z);
   worldGroup.add(pier);
+  // Deep seabed-anchored steel/timber support pilings (ZERO floating pier posts underwater!)
+  const pilingMat = new THREE.MeshStandardMaterial({ color: 0x3b4454, roughness: 0.72, metalness: 0.48 });
+  for (const dz of [-4.6, 0.4, 5.4]) {
+    for (const dx of [-1.85, 1.85]) {
+      const px = PIER_POS.x + dx, pz = PIER_POS.z + dz;
+      const bedY = heightAt(px, pz) - 1.4;
+      const topY = 1.08;
+      const h = Math.max(2.0, topY - bedY);
+      const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, h, 8), pilingMat);
+      pile.position.set(px, bedY + h * 0.5, pz);
+      worldGroup.add(pile);
+    }
+  }
   colliders.push({
     id: 'coastal_fishing_pier', kind: 'obb',
     cx: PIER_POS.x, cy: 1.18, cz: PIER_POS.z, x: PIER_POS.x, z: PIER_POS.z, r: 3.0,
     hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
   });
 
-  // 28 Vivid Bioluminescent Reef Corals blooming right around the Pier Lagoon & Island Shallows!
+  // 28 Vivid Bioluminescent Reef Corals solidly rooted onto the sculpted seabed (ZERO floating corals!)
   for (let i = 0; i < 28; i++) {
     const nearPier = i < 16;
     const a = nearPier ? (-Math.PI * 0.15 + (i / 16) * Math.PI * 1.3) : ((i / 12) * Math.PI * 2);
     const cx = nearPier ? (PIER_POS.x + Math.cos(a) * (4.2 + (i % 4) * 2.8)) : Math.cos(a) * (76 + (i % 3) * 4);
     const cz = nearPier ? (PIER_POS.z + 6.5 + Math.sin(a) * (3.6 + (i % 3) * 2.4)) : Math.sin(a) * (76 + (i % 3) * 4);
     const cy = heightAt(cx, cz);
-    if (!nearPier && cy > 0.25) continue;
+    if (cy > -0.25 || cy < -14.0) continue;
     const coral = assets.clone('reef_coral', nearPier ? (0.85 + (i % 3) * 0.28) : (0.78 + (i % 3) * 0.25));
-    // Keep reef corals visibly blooming right through the clear shallow water!
-    coral.position.set(cx, Math.max(-1.45, Math.min(-0.32, cy - 0.15)), cz);
+    coral.position.set(cx, cy - 0.14, cz);
     coral.rotation.y = i * 1.4;
     worldGroup.add(coral);
   }
@@ -833,6 +884,10 @@ export function buildExoplanetWorld(scene, assets) {
     waterUniforms.uTime.value = t;
     waterUniforms.uSunDir.value.copy(sunDir).normalize();
     waterUniforms.uNight.value = nightFactor;
+    if (scene.fog) {
+      waterUniforms.uSubFogCol.value.copy(scene.fog.color);
+      waterUniforms.uSubFogDen.value = scene.fog.density || 0.020;
+    }
     grassUniforms.uTime.value = t;
     skyBeamMat.opacity = 0.12 + Math.sin(t * 2.4) * 0.05;
     scene.backgroundIntensity = Math.max(0.28, 1.0 - nightFactor * 0.65);

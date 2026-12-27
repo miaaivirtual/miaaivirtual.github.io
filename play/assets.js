@@ -36,8 +36,14 @@ export const ASSET_MANIFEST = {
   solar_beacon:     { url: '/play/models/solar_beacon.glb',     targetH: 4.20, rotY: 0 },
   hover_garage:     { url: '/play/models/hover_garage.glb',     targetH: 3.40, rotY: 0 },
   hover_car:        { url: '/play/models/hover_car.glb',        targetH: 1.65, rotY: 0 },
-  crystal_cluster:  { url: '/play/models/crystal_cluster.glb',  targetH: 2.25, rotY: 0 },
-  sky_manta:        { url: '/play/models/sky_manta.glb',        targetH: 1.40, rotY: 0 },
+  crystal_cluster:       { url: '/play/models/crystal_cluster.glb',       targetH: 2.25, rotY: 0 },
+  sky_manta:             { url: '/play/models/sky_manta.glb',             targetH: 1.40, rotY: 0 },
+
+  // Ocean Frontier Stage A — Blender 5.2 Sculpted Underwater Molds (0 Tripo credits!)
+  sunken_wreck:          { url: '/play/models/sunken_wreck.glb',          targetH: 6.20, rotY: 0 },
+  alien_underwater_base: { url: '/play/models/alien_underwater_base.glb', targetH: 15.5, rotY: 0 },
+  treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.45, rotY: 0 },
+  hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.20, rotY: 0 },
 };
 
 function normalizeModelRoot(rawScene, cfg) {

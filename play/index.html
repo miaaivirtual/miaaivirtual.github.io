@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v12" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v13" />
   <script type="importmap">
     {
       "imports": {
@@ -104,6 +104,7 @@
         <span class="fps" id="hud-fps">60 FPS</span>
       </div>
       <div id="flight-hud">✈️ AETHER-WING FLIGHT · ALT <strong id="flight-alt">0m</strong> · SPD <strong id="flight-spd">0</strong> · RINGS <strong id="flight-rings">0/6</strong> · [L-CLICK] CANNONS · [F] LAND</div>
+      <div id="dive-hud">🤿 <span id="dive-biome">RECIFE DE CORAL</span> · PROF <strong id="dive-depth">-0m</strong> · <strong id="dive-atm">1.0 ATM</strong> · [ESPAÇO] SUBIR · [CTRL/Z] MERGULHAR · [Q] SONAR · [N] FAROL</div>
       <div id="lore-comm-bar" aria-live="polite"><span id="lore-comm-speaker">SINAL 08</span><span id="lore-comm-text"></span></div>
       <div id="boss-bar-wrap">
         <div class="boss-title">
@@ -148,7 +149,7 @@
         <div class="bar-track"><div class="bar-fill food" id="bar-food" style="width:100%"></div></div>
       </div>
       <div class="bar-row hidden" id="row-o2">
-        <div class="bar-lbl"><span>OXYGEN O₂ (CISTERNA)</span><span id="txt-o2">100</span></div>
+        <div class="bar-lbl"><span id="lbl-o2">OXYGEN O₂</span><span id="txt-o2">100</span></div>
         <div class="bar-track"><div class="bar-fill o2" id="bar-o2" style="width:100%"></div></div>
       </div>
       <div class="bar-row">
@@ -208,14 +209,17 @@
         <button type="button" class="slot" data-tool="garage">
           <span class="k">9</span><span class="ic">🏎️</span><span class="nm">Garage</span><span class="cost">8W·20M·12C</span>
         </button>
+        <button type="button" class="slot locked" data-tool="auto_miner" id="slot-miner">
+          <span class="k">0</span><span class="ic">⚙️</span><span class="nm">Mina</span><span class="cost" id="miner-cost">Naufrágio</span>
+        </button>
       </div>
       <div class="ctrl-strip">
-        <span><kbd>WASD</kbd> Move</span>
-        <span><kbd>SPACE</kbd> Jetpack</span>
-        <span><kbd>4</kbd> Build (<kbd>T</kbd> Peça · <kbd>R</kbd> Rodar · <kbd>G</kbd> Mat · <kbd>X</kbd> Desmontar)</span>
+        <span><kbd>WASD</kbd> Move/Swim</span>
+        <span><kbd>SPACE</kbd> Jetpack/Subir</span>
+        <span><kbd>CTRL/Z</kbd> Mergulhar</span>
+        <span><kbd>Q</kbd> Sonar</span>
         <span><kbd>E</kbd> Interact</span>
         <span><kbd>L</kbd> Diário</span>
-        <span><kbd>B</kbd> Marca Chão</span>
         <span><kbd>F</kbd> Ship</span>
       </div>
     </div>
@@ -410,6 +414,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v12"></script>
+  <script type="module" src="/play/main.js?v=20261227v13"></script>
 </body>
 </html>

@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "oceanBounds": 192.0,
+  "waterLevel": 0.0,
+  "safeDepthBase": 22.0,
+  "safeDepthSuitMk1": 42.0,
+  "baseO2": 100,
+  "tankMk2O2": 160,
+  "biomes": [
+    {
+      "id": "coral_shallows",
+      "name": "RECIFE DE CORAL RASO",
+      "minDepth": 0,
+      "maxDepth": 10,
+      "fogColor": "#0c5a72",
+      "fogDensity": 0.018,
+      "bgColor": "#083d52"
+    },
+    {
+      "id": "kelp_forest",
+      "name": "FLORESTA DE ALGAS GIGANTES",
+      "minDepth": 10,
+      "maxDepth": 21,
+      "fogColor": "#083846",
+      "fogDensity": 0.026,
+      "bgColor": "#04232d"
+    },
+    {
+      "id": "abyss_trench",
+      "name": "FOSSA DO ABISMO · PRESSÃO ELEVADA",
+      "minDepth": 21,
+      "maxDepth": 45,
+      "fogColor": "#031018",
+      "fogDensity": 0.044,
+      "bgColor": "#01080e"
+    }
+  ],
+  "kelpGroves": [
+    { "cx": 96,  "cz": 18,  "radius": 26, "count": 46 },
+    { "cx": 88,  "cz": -34, "radius": 24, "count": 42 },
+    { "cx": -92, "cz": 44,  "radius": 24, "count": 38 }
+  ],
+  "caveArches": [
+    { "x": -108, "z": -12, "yaw": 0.4,  "scale": 1.35, "label": "GRUTA BIOLUMINESCENTE (ENTRADA)" },
+    { "x": -118, "z": -24, "yaw": 0.9,  "scale": 1.55, "label": "GRUTA BIOLUMINESCENTE (CÂMARA)" },
+    { "x": -126, "z": -38, "yaw": 1.3,  "scale": 1.45, "label": "GRUTA BIOLUMINESCENTE (NÚCLEO)" }
+  ],
+  "wrecks": [
+    {
+      "id": "wreck_kelp",
+      "name": "NAUFRÁGIO DA CORVETA VANGUARD-4",
+      "x": 104,
+      "z": 24,
+      "yaw": 0.72,
+      "scale": 1.15,
+      "hint": "Este da Ilha · Floresta de Algas (-14m)"
+    },
+    {
+      "id": "wreck_cave",
+      "name": "NAUFRÁGIO DO EXPLORADOR NEREUS-7",
+      "x": -118,
+      "z": -26,
+      "yaw": -1.15,
+      "scale": 1.25,
+      "hint": "Oeste da Ilha · Gruta Bioluminescente (-21m)"
+    }
+  ],
+  "alienBase": {
+    "id": "abyss_alien_base",
+    "name": "BASE ALIENÍGENA SUBMERSA · SETOR ABISSAL",
+    "x": 28,
+    "z": -138,
+    "yaw": 0.12,
+    "scale": 1.35,
+    "hint": "Norte-Nordeste da Ilha · Fossa do Abismo (-30m)",
+    "rewardXp": 300,
+    "rewardAlloy": 30,
+    "rewardCrystal": 25
+  },
+  "vents": [
+    { "x": 14,  "z": -124, "scale": 1.1 },
+    { "x": 44,  "z": -132, "scale": 1.25 },
+    { "x": 20,  "z": -150, "scale": 1.35 },
+    { "x": -96, "z": -48,  "scale": 1.0 }
+  ],
+  "chests": [
+    {
+      "id": "bp_auto_miner",
+      "blueprint": "auto_miner",
+      "name": "BLUEPRINT: EXTRATOR AUTOMÁTICO DE MINA (ATLAS)",
+      "desc": "Permite construir Extratores de Minério [0] na superfície para farmar Ferro, Pedra e Cristal passivamente!",
+      "x": 108,
+      "z": 20,
+      "reward": { "alloy": 12, "crystal": 6, "xp": 90 }
+    },
+    {
+      "id": "bp_o2_tank_2",
+      "blueprint": "o2_tank_2",
+      "name": "BLUEPRINT: TANQUE DE OXIGÉNIO MK.II (160 O₂)",
+      "desc": "Aumenta a capacidade de oxigénio de mergulho de 100 para 160 (+60% tempo debaixo de água)!",
+      "x": 92,
+      "z": -38,
+      "reward": { "alloy": 10, "crystal": 8, "xp": 95 }
+    },
+    {
+      "id": "bp_pressure_suit",
+      "blueprint": "pressure_suit_1",
+      "name": "BLUEPRINT: FATO DE PRESSÃO MK.I (ATÉ -42m)",
+      "desc": "Anula o dreno extremo de pressão abaixo dos -22m — essencial para explorar a Fossa do Abismo e a Base Alienígena!",
+      "x": -122,
+      "z": -28,
+      "reward": { "alloy": 14, "crystal": 10, "xp": 120 }
+    },
+    {
+      "id": "bp_abyss_lantern",
+      "blueprint": "abyss_sonar",
+      "name": "BLUEPRINT: FAROL ABISSAL & SONAR PORTÁTIL [Q]",
+      "desc": "Duplica o alcance do farol subaquático nas profundezas negras e ativa o pulso de Sonar [Q] para revelar tesouros e ameaças!",
+      "x": 28,
+      "z": -130,
+      "reward": { "alloy": 18, "crystal": 16, "xp": 150 }
+    }
+  ],
+  "seaOres": [
+    { "x": 98,  "z": 12,   "kind": "alloy",   "label": "Filão de Ferro Submarino" },
+    { "x": 102, "z": 32,   "kind": "crystal", "label": "Quartzo Marinho" },
+    { "x": 86,  "z": -28,  "kind": "alloy",   "label": "Minério de Titânio Raso" },
+    { "x": -102,"z": -16,  "kind": "crystal", "label": "Cristal Bioluminescente" },
+    { "x": -115,"z": -32,  "kind": "alloy",   "label": "Liga de Naufrágio" },
+    { "x": 18,  "z": -120, "kind": "crystal", "label": "Cristal Abissal" },
+    { "x": 38,  "z": -126, "kind": "alloy",   "label": "Minério Hidrotermal" },
+    { "x": 26,  "z": -148, "kind": "crystal", "label": "Núcleo Precursor" }
+  ],
+  "guardians": [
+    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 90,  "label": "SENTINELA ABISSAL" },
+    { "type": "stalker_sea", "x": -114, "z": -22,  "patrolR": 10.0, "hp": 110, "label": "PREDADOR DA GRUTA" },
+    { "type": "stalker_sea", "x": 28,   "z": -132, "patrolR": 12.0, "hp": 150, "label": "GUARDIÃO DA BASE ALIENÍGENA" }
+  ]
+}

@@ -347,6 +347,18 @@ html, body {
 #flight-hud.show { display: block; }
 #flight-hud strong { color: var(--gold); }
 
+#dive-hud {
+  display: none; padding: 6px 15px; border-radius: 999px;
+  background: rgba(4, 24, 38, 0.90); border: 1px solid rgba(56, 189, 248, 0.72);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700; color: #bae6fd;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+#dive-hud.show { display: block; }
+#dive-hud.danger { background: rgba(42, 8, 16, 0.94); border-color: var(--red); color: #fecdd3; }
+#dive-hud strong { color: #38bdf8; }
+#dive-hud.danger strong { color: #fb7185; }
+body.underwater-tint #game-canvas { filter: saturate(1.12) contrast(1.04); }
+
 #boss-bar-wrap {
   display: none; width: min(460px, 86vw); padding: 9px 14px; border-radius: 12px;
   background: rgba(22, 8, 16, 0.90); border: 1.5px solid rgba(244, 63, 94, 0.72);

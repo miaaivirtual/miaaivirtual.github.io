@@ -156,6 +156,60 @@ export class GameAudio {
       osc.start(); osc.stop(c.currentTime + dur + 0.02);
     } catch {}
   }
+  underwaterBubble() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      for (let i = 0; i < 3; i++) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        const f0 = 260 + i * 95 + Math.random() * 55;
+        osc.frequency.setValueAtTime(f0, now + i * 0.09);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 2.1, now + i * 0.09 + 0.12);
+        g.gain.setValueAtTime(0.001, now + i * 0.09);
+        g.gain.linearRampToValueAtTime(0.08, now + i * 0.09 + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.13);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now + i * 0.09); osc.stop(now + i * 0.09 + 0.14);
+      }
+    } catch {}
+  }
+  sonarPing() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1180, now);
+      osc.frequency.exponentialRampToValueAtTime(920, now + 0.65);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.24, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 0.75);
+    } catch {}
+  }
+  abyssRumble() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(54, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 1.8);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.22, now + 0.35);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 1.9);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 1.95);
+    } catch {}
+  }
 }
 
 export class CloudSaveManager {

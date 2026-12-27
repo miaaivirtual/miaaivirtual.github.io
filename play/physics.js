@@ -185,18 +185,14 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
     pos.z += moveVelXZ.z * sdt;
     pos.y += vel.y * sdt;
 
-    // World / Dungeon outer bounds
+    // World / Dungeon outer bounds (Ocean Frontier Stage A: open swim ocean up to ±192m!)
     if (inDungeon) {
       pos.x = clamp(pos.x, -dungeonHalf, dungeonHalf);
       pos.z = clamp(pos.z, -dungeonHalf, dungeonHalf);
     } else {
-      pos.x = clamp(pos.x, -82, 82);
-      pos.z = clamp(pos.z, -82, 82);
-      const onPier = onPierFn ? onPierFn(pos.x, pos.z) : false;
-      if (!onPier && pos.y < waterLevel + 0.35 && terrainHeightFn(pos.x, pos.z) < waterLevel - 1.05) {
-        pos.x = prevX;
-        pos.z = prevZ;
-      }
+      const bound = opts.oceanBounds || 192;
+      pos.x = clamp(pos.x, -bound, bound);
+      pos.z = clamp(pos.z, -bound, bound);
     }
 
     const st = { grounded: false };
@@ -216,10 +212,10 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
       }
     }
 
-    // Terrain / Dungeon Floor clamp + smooth downhill slope-stick (prevents micro-hopping & dust spam!)
+    // Terrain / Dungeon Floor clamp + smooth downhill slope-stick (allows walking cleanly into shallow water!)
     const baseFloor = inDungeon
       ? dungeonFloorY
-      : Math.max(waterLevel - 1.05, terrainHeightFn(pos.x, pos.z));
+      : terrainHeightFn(pos.x, pos.z);
     if (pos.y <= baseFloor) {
       pos.y = baseFloor;
       if (vel.y < 0) vel.y = 0;
@@ -234,6 +230,53 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
   }
 
   return anyGrounded;
+}
+
+/* 3D Scuba Diving & Swimming Physics (Subnautica-Style Smooth 3D Buoyancy + Solid Underwater Colliders!) */
+export function stepHeroSwimPhysics(pos, vel, swimVel3D, dt, opts) {
+  const {
+    terrainHeightFn,
+    oceanBounds = 192,
+    waterLevel = 0.0,
+    oceanColliders = [],
+    surfaceBoost = false,
+  } = opts;
+
+  const drag = Math.exp(-4.6 * dt);
+  vel.x = vel.x * drag + swimVel3D.x * (1 - drag);
+  vel.y = vel.y * drag + swimVel3D.y * (1 - drag);
+  vel.z = vel.z * drag + swimVel3D.z * (1 - drag);
+
+  const dist = Math.hypot(vel.x * dt, vel.y * dt, vel.z * dt);
+  const subSteps = clamp(Math.ceil(dist / 0.22), 1, 8);
+  const sdt = dt / subSteps;
+
+  for (let s = 0; s < subSteps; s++) {
+    pos.x = clamp(pos.x + vel.x * sdt, -oceanBounds, oceanBounds);
+    pos.y += vel.y * sdt;
+    pos.z = clamp(pos.z + vel.z * sdt, -oceanBounds, oceanBounds);
+
+    const floorY = terrainHeightFn(pos.x, pos.z) + 0.35;
+    if (pos.y < floorY) {
+      pos.y = floorY;
+      if (vel.y < 0) vel.y = 0;
+    }
+    const maxY = surfaceBoost ? (waterLevel + 0.65) : (waterLevel - 0.55);
+    if (pos.y > maxY) {
+      pos.y = maxY;
+      if (vel.y > 0) vel.y = 0;
+    }
+
+    // Resolve solid underwater wrecks, alien base, vents & cave arches!
+    const st = { grounded: false };
+    for (let i = 0; i < oceanColliders.length; i++) {
+      const c = oceanColliders[i];
+      if (c.active === false) continue;
+      if (c.kind === 'obb') solveOBB(pos, vel, c, st);
+      else solveCyl(pos, vel, c, st);
+    }
+  }
+  return pos.y < waterLevel - 0.35;
 }
 
 /* Unified Surface Query for Camera Anti-Clip, Structure Preview & Drops */
