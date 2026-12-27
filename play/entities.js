@@ -74,9 +74,20 @@ export function createHeroRobot(assets) {
 
   const anim = createAnimController(model, assets.getClips('hero_robot'));
 
-  // Sleek sculpted Sci-Fi Plasma Pulse Carbine (zero blocky grey box!) tucked on Hero's RIGHT side (-X)
+  // Locate Hero's RightHand & Spine2 bones so Plasma Carbine physically tracks the robot's body 100% (NEVER left behind!)
+  let rightHandBone = null;
+  let spineBone = null;
+  model.traverse((o) => {
+    if (o.isBone) {
+      const bn = (o.name || '').toLowerCase();
+      if (bn.includes('righthand') && !bn.includes('index') && !bn.includes('thumb') && !bn.includes('middle') && !bn.includes('ring') && !bn.includes('pinky')) rightHandBone = o;
+      if (bn.includes('spine2')) spineBone = o;
+    }
+  });
+
+  // Sleek sculpted Sci-Fi Plasma Pulse Carbine (zero blocky grey box!)
   const weaponPivot = new THREE.Group();
-  weaponPivot.position.set(-0.38, 1.22, 0.24);
+  weaponPivot.position.set(-0.36, 1.18, 0.24);
   const rifle = new THREE.Group();
   const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e2636, metalness: 0.86, roughness: 0.28 });
   const gunTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.90, roughness: 0.22 });
@@ -121,12 +132,8 @@ export function createHeroRobot(assets) {
   const flameR = flameL.clone(); flameR.position.x = 0.18;
   root.add(flameL, flameR);
 
-  const lamp = new THREE.PointLight(0x38bdf8, 2.8, 15);
-  lamp.position.set(0, 2.1, 0.7);
-  root.add(lamp);
-
   return {
-    root, model, anim, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
+    root, model, anim, rightHandBone, spineBone, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
     flameMat, flameL, flameR, recoil: 0, flashT: 0,
   };
 }
@@ -151,37 +158,37 @@ export function createStarship(assets) {
   const plumeR = plumeL.clone();
   plumeR.position.x = 0.62;
 
-  const engineLight = new THREE.PointLight(0x38bdf8, 8, 26);
-  engineLight.position.set(0, 1.45, -5.1);
-
-  // Wingtip navigation strobes (Red port / Green starboard)
+  // Wingtip navigation strobes (Red port / Green starboard) — zero extra PointLight shader recompiles!
   const navL = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false }));
   navL.position.set(-5.05, 1.15, -0.35);
   const navR = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false }));
   navR.position.set(5.05, 1.15, -0.35);
 
-  root.add(plumeL, plumeR, engineLight, navL, navR);
-  return { root, model, plumeMat, plumeL, plumeR, engineLight };
+  root.add(plumeL, plumeR, navL, navR);
+  return { root, model, plumeMat, plumeL, plumeR, engineLight: { intensity: 0 } };
 }
 
 /* -------------------- 3) ENEMIES (SENTINEL DRONE, RIGGED STALKER MECH, RIGGED TITAN BOSS) -------------------- */
+/* NOTE: ZERO dynamic PointLights inside enemy meshes! Removing/adding PointLights forces Three.js
+ * to recompile every PBR shader in the scene (causing multi-second freezes on kill!). Instead,
+ * use emissive Bloom cores for 0.00ms GPU cost and rock-solid 60 FPS on every kill! */
 export function createEnemyMesh(assets, type) {
   const g = new THREE.Group();
   let anim = createAnimController(g, []);
   if (type === 'drone') {
     const m = assets.clone('drone_enemy', 1.0);
     g.add(m);
-    const l = new THREE.PointLight(0xf43f5e, 7, 16);
-    l.position.set(0, 0.4, 0.8);
-    g.add(l);
+    const eyeGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.22, 10, 8),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.75, toneMapped: false })
+    );
+    eyeGlow.position.set(0, 0.72, 0.58);
+    g.add(eyeGlow);
     g.userData.core = m;
   } else if (type === 'stalker') {
     const m = assets.clone('stalker_enemy', 1.0);
     g.add(m);
     anim = createAnimController(m, assets.getClips('stalker_enemy'));
-    const l = new THREE.PointLight(0xf43f5e, 8, 18);
-    l.position.set(0, 1.4, 1.0);
-    g.add(l);
     g.userData.body = m;
   } else {
     const m = assets.clone('titan_boss', 1.0);
@@ -193,29 +200,25 @@ export function createEnemyMesh(assets, type) {
     );
     groundRing.rotation.x = -Math.PI / 2;
     groundRing.position.y = 0.16;
-    const bossLight = new THREE.PointLight(0xff6b2b, 28, 52);
-    bossLight.position.set(0, 4.6, 2.6);
-    g.add(groundRing, bossLight);
+    g.add(groundRing);
     g.userData.groundRing = groundRing;
-    g.userData.bossLight = bossLight;
     g.userData.body = m;
   }
   g.userData.anim = anim;
   return g;
 }
 
-/* -------------------- 4) BUILDABLE STRUCTURES -------------------- */
+/* -------------------- 4) BUILDABLE STRUCTURES (ZERO dynamic PointLights -> ZERO build stutter!) -------------------- */
 export function createStructureMesh(assets, type, isGhost = false) {
   const cfg = BUILD_COSTS[type];
   if (cfg.glb) {
     const m = isGhost ? assets.cloneGhost(cfg.glb, cfg.color, 1.0) : assets.clone(cfg.glb, 1.0);
     if (!isGhost && type === 'beacon') {
-      const l = new THREE.PointLight(0xeab965, 14, 28);
-      l.position.y = 3.2; m.add(l);
-    }
-    if (!isGhost && type === 'garage') {
-      const l = new THREE.PointLight(0xa78bfa, 12, 24);
-      l.position.y = 2.6; m.add(l);
+      const orb = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 12, 10),
+        new THREE.MeshBasicMaterial({ color: 0xfacc15, toneMapped: false })
+      );
+      orb.position.y = 3.6; m.add(orb);
     }
     return m;
   }
@@ -239,9 +242,12 @@ export function createStructureMesh(assets, type, isGhost = false) {
 export function createHoverCar(assets) {
   const g = new THREE.Group();
   g.add(assets.clone('hover_car', 1.15));
-  const underLight = new THREE.PointLight(0x38bdf8, 14, 22);
-  underLight.position.set(0, 0.4, 0);
-  g.add(underLight);
+  const glowRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1.45, 24),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.55, side: THREE.DoubleSide, toneMapped: false })
+  );
+  glowRing.rotation.x = -Math.PI / 2; glowRing.position.y = 0.08;
+  g.add(glowRing);
   return g;
 }
 

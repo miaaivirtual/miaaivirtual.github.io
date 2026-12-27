@@ -80,7 +80,7 @@ export async function loadAllDracoAssets(onProgress) {
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=3.2`;
+  const cacheBust = `?v=3.3`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
     const cfg = ASSET_MANIFEST[key];
     loader.load(

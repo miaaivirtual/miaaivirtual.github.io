@@ -57,6 +57,25 @@ export function heightAt(x, z) {
   return h;
 }
 
+export function surfaceHeightAt(x, z) {
+  let h = heightAt(x, z);
+  // Solid walkable Starport Landing Pad deck (-14, 38)
+  const padD = Math.hypot(x + 14, z - 38);
+  if (padD < 9.2) {
+    const padTop = heightAt(-14, 38) + 0.46;
+    if (padD < 8.4) h = Math.max(h, padTop);
+    else h = Math.max(h, THREE.MathUtils.lerp(padTop, h, (padD - 8.4) / 0.8));
+  }
+  // Solid walkable Obsidian Vault Arena Platform (0, -58) with smooth perimeter climb ramp!
+  const vaultD = Math.hypot(x, z + 58);
+  if (vaultD < 14.2) {
+    const vTop = heightAt(0, -58) + 0.52;
+    if (vaultD < 11.4) h = Math.max(h, vTop);
+    else h = Math.max(h, THREE.MathUtils.lerp(vTop, h, (vaultD - 11.4) / 2.8));
+  }
+  return h;
+}
+
 export function slopeAt(x, z) {
   const e = 1.0;
   const dx = heightAt(x + e, z) - heightAt(x - e, z);
@@ -86,7 +105,7 @@ export function setupExoplanetSkyAndEnv(renderer, scene) {
   scene.environment = fallbackRT.texture;
   scene.environmentIntensity = 1.15;
 
-  loader.load('/play/textures/sky_equirect.jpg?v=3.0', (skyTex) => {
+  loader.load('/play/textures/sky_equirect.jpg?v=3.3', (skyTex) => {
     skyTex.mapping = THREE.EquirectangularReflectionMapping;
     skyTex.colorSpace = THREE.SRGBColorSpace;
     scene.background = skyTex;
@@ -360,42 +379,9 @@ export function buildExoplanetWorld(scene, assets) {
   water.position.y = WATER_LEVEL;
   worldGroup.add(water);
 
-  /* 4) CASCADING CLIFFSIDE WATERFALL & GLOWING CRYSTAL LAGOON */
+  /* 4) (Removed flat 2D waterfall plane — clean sculpted natural terrain & coastal lagoon!) */
   const wfUniforms = { uTime: { value: 0 } };
-  const wfGroup = new THREE.Group();
   const wfX = 28, wfZ = 22;
-  const wfTopY = heightAt(wfX + 6, wfZ - 3);
-  const wfBotY = heightAt(wfX - 3, wfZ + 4);
-  const wfH = Math.max(4.5, wfTopY - Math.min(wfBotY, 1.4));
-  wfGroup.position.set(wfX, Math.min(wfBotY, 1.4) + wfH * 0.5, wfZ);
-  wfGroup.rotation.y = -0.78;
-  const wfMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(4.4, wfH + 1.2, 8, 16),
-    new THREE.ShaderMaterial({
-      uniforms: wfUniforms, transparent: true, side: THREE.DoubleSide, depthWrite: false,
-      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
-      fragmentShader: `
-        uniform float uTime; varying vec2 vUv;
-        void main() {
-          float edge = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);
-          float s1 = sin(vUv.x * 24.0 + sin(vUv.y * 8.0 - uTime * 5.0)) * 0.5 + 0.5;
-          float s2 = sin(vUv.x * 42.0 - uTime * 2.0 + vUv.y * 16.0 - uTime * 8.5) * 0.5 + 0.5;
-          float foam = smoothstep(0.16, 0.0, vUv.y) * 0.85 + smoothstep(0.88, 1.0, vUv.y) * 0.5;
-          vec3 col = mix(vec3(0.18, 0.82, 0.96), vec3(0.95, 0.99, 1.0), s1 * 0.45 + s2 * 0.35 + foam);
-          gl_FragColor = vec4(col, min(0.92, edge * (0.45 + s1 * 0.35 + foam * 0.3)));
-        }
-      `,
-    })
-  );
-  wfGroup.add(wfMesh);
-  const splashPool = new THREE.Mesh(
-    new THREE.CircleGeometry(4.8, 28),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.42, depthWrite: false })
-  );
-  splashPool.rotation.x = -Math.PI / 2;
-  splashPool.position.set(0, -wfH * 0.5 + 0.25, 1.8);
-  wfGroup.add(splashPool);
-  worldGroup.add(wfGroup);
 
   /* 5) TRIPO H3.5 ORBITAL DROP-POD BASE AT SPAWN (Solid Collider!) */
   const pod = assets.clone('drop_pod', 1.05);
@@ -702,7 +688,7 @@ export function buildExoplanetWorld(scene, assets) {
 
   function spawnResource(kind, x, z) {
     const y = heightAt(x, z);
-    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 10.5) return;
+    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 14.2) return;
     if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < 2.8)) return;
     let mesh, rad = 1.2;
     if (kind === 'alloy') {

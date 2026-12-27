@@ -14,7 +14,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 import { loadAllDracoAssets } from './assets.js';
-import { buildExoplanetWorld, setupExoplanetSkyAndEnv, heightAt, slopeAt, biomeAt, WATER_LEVEL } from './world.js';
+import { buildExoplanetWorld, setupExoplanetSkyAndEnv, heightAt, surfaceHeightAt, slopeAt, biomeAt, WATER_LEVEL } from './world.js';
 import { createHeroRobot, createStarship, createEnemyMesh, createStructureMesh, createHoverCar, createFaunaSystem, createLaserPuzzles, BUILD_COSTS } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
 
@@ -534,10 +534,19 @@ function selectTool(toolName) {
   }
 }
 
-/* -------------------- FX: SPARKS, PLASMA TRACERS, RAIL BEAMS & LOOT ORBS -------------------- */
+/* -------------------- FX: POOLED ZERO-ALLOCATION SPARKS, BOLTS, BEAMS & LOOT ORBS -------------------- */
 const sparkGeo = new THREE.OctahedronGeometry(0.15, 0);
+const fxMatCache = new Map();
+function getFxMat(colorHex) {
+  let m = fxMatCache.get(colorHex);
+  if (!m) {
+    m = new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false });
+    fxMatCache.set(colorHex, m);
+  }
+  return m;
+}
 function emitSparks(pos, colorHex, count = 10) {
-  const mat = new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false });
+  const mat = getFxMat(colorHex);
   for (let i = 0; i < count; i++) {
     const m = new THREE.Mesh(sparkGeo, mat);
     m.position.copy(pos);
@@ -553,7 +562,7 @@ function emitSparks(pos, colorHex, count = 10) {
 const boltGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.55, 8);
 boltGeo.rotateX(Math.PI / 2);
 function fireBolt(fromPos, dirVec, isPlayer, colorHex = 0x38bdf8, dmg = 30) {
-  const m = new THREE.Mesh(boltGeo, new THREE.MeshBasicMaterial({ color: colorHex, toneMapped: false }));
+  const m = new THREE.Mesh(boltGeo, getFxMat(colorHex));
   m.position.copy(fromPos);
   const d = dirVec.clone().normalize();
   m.lookAt(fromPos.clone().add(d));
@@ -561,26 +570,29 @@ function fireBolt(fromPos, dirVec, isPlayer, colorHex = 0x38bdf8, dmg = 30) {
   bolts.push({ mesh: m, pos: fromPos.clone(), prevPos: fromPos.clone(), vel: d.multiplyScalar(isPlayer ? 105 : 28), isPlayer, dmg, life: 1.6 });
 }
 
+const unitBeamGeo = new THREE.CylinderGeometry(1.0, 1.0, 1.0, 8);
+unitBeamGeo.rotateX(Math.PI / 2);
+unitBeamGeo.translate(0, 0, 0.5);
 function fireInstantBeam(fromPos, toPos, colorHex = 0xeab965, radius = 0.22) {
   const dist = Math.max(0.2, fromPos.distanceTo(toPos));
-  const g = new THREE.CylinderGeometry(radius, radius, dist, 10);
-  g.rotateX(Math.PI / 2); g.translate(0, 0, dist / 2);
   const mat = new THREE.MeshBasicMaterial({
     color: colorHex, transparent: true, opacity: 0.95,
     blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
   });
-  const m = new THREE.Mesh(g, mat);
+  const m = new THREE.Mesh(unitBeamGeo, mat);
   m.position.copy(fromPos);
   m.lookAt(toPos);
+  m.scale.set(radius, radius, dist);
   scene.add(m);
-  beams.push({ mesh: m, mat, life: 0.26, maxLife: 0.26 });
+  beams.push({ mesh: m, mat, life: 0.22, maxLife: 0.22 });
 }
 
 const orbGeo = new THREE.OctahedronGeometry(0.26, 1);
 function spawnLootOrbs(origin, kind, count) {
   const col = kind === 'alloy' ? 0xeab965 : (kind === 'crystal' ? 0x38bdf8 : 0x34d399);
+  const mat = getFxMat(col);
   for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(orbGeo, new THREE.MeshBasicMaterial({ color: col, toneMapped: false }));
+    const m = new THREE.Mesh(orbGeo, mat);
     m.position.copy(origin).add(new THREE.Vector3(0, 0.8, 0));
     scene.add(m);
     lootOrbs.push({
@@ -1176,21 +1188,14 @@ function updateMiningBeam(dt) {
   ui.reticle.classList.remove('mining');
   if (activeOreBar) activeOreBar.style.display = 'none';
 
-  // Smart Mining: works when [2] Mining Beam is selected OR when [1] Rifle aims directly at a nearby ore node without an enemy in sight!
+  // Mining Beam ONLY fires at the EXACT ore node directly under your center crosshair (NEVER behind you!)
   const allowMine = mouseLeftDown && !state.inCar && !state.inShip && !state.paused && !BUILD_COSTS[state.tool]
-    && !aimState.enemy && (state.tool === 'miner' || (state.tool === 'rifle' && aimState.resource && aimState.dist < 14));
+    && !aimState.enemy && aimState.resource && aimState.dist < 16
+    && (state.tool === 'miner' || state.tool === 'rifle');
   if (!allowMine) return;
 
-  let best = aimState.resource;
+  const best = aimState.resource;
   const muzzle = getMuzzleWorldPos();
-  if (!best && state.tool === 'miner') {
-    let bestD = 12;
-    for (const r of world.resources) {
-      if (!r.alive) continue;
-      const d = r.pos.distanceTo(state.pos);
-      if (d < bestD) { best = r; bestD = d; }
-    }
-  }
   if (!best || !best.alive) return;
 
   const targetPt = best.pos.clone().add(new THREE.Vector3(0, 0.95, 0));
@@ -1372,8 +1377,14 @@ function updatePlayer(dt, t) {
     if (sprint && moving) state.energy = Math.max(0, state.energy - 14 * dt);
     else if (!keys.Space) state.energy = Math.min(state.maxEnergy, state.energy + 19 * dt);
 
+    const prevX = state.pos.x, prevZ = state.pos.z;
     state.pos.x = Math.max(-82, Math.min(82, state.pos.x + move.x * speed * dt));
     state.pos.z = Math.max(-82, Math.min(82, state.pos.z + move.z * speed * dt));
+    // Prevent walking out on top of deep ocean — wade naturally into crystal shallows, block deep sea unless flying!
+    if (heightAt(state.pos.x, state.pos.z) < WATER_LEVEL - 1.05 && state.pos.y < WATER_LEVEL + 0.35) {
+      state.pos.x = prevX;
+      state.pos.z = prevZ;
+    }
     resolveCollisions(state.pos, 0.72);
 
     let boosting = false;
@@ -1383,7 +1394,8 @@ function updatePlayer(dt, t) {
     }
     state.vel.y -= 23.0 * dt;
     state.pos.y += state.vel.y * dt;
-    const floor = Math.max(WATER_LEVEL + 0.1, heightAt(state.pos.x, state.pos.z));
+    // Walk cleanly on terrain, crystal shallow seabed, Starport Pad, and Obsidian Vault Platform (NEVER walk on water!)
+    const floor = Math.max(WATER_LEVEL - 1.05, surfaceHeightAt(state.pos.x, state.pos.z));
     if (state.pos.y <= floor) { state.pos.y = floor; state.vel.y = 0; state.onGround = true; }
 
     // Rotate robot smoothly to face camera aim when shooting/aiming or movement direction when running!
@@ -1392,11 +1404,11 @@ function updatePlayer(dt, t) {
       : Math.atan2(move.x, move.z);
     state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 13);
 
-    // REAL SKELETAL ANIMATION PLAYBACK (Tripo Auto-Rig AnimationMixer + Footsteps!)
+    // REAL SKELETAL ANIMATION PLAYBACK (In-place full-body athletic motion + RightHand gun lock!)
     if (hero.anim.hasRig) {
-      if (mouseLeftDown && !moving) hero.anim.play('shoot', 1.1);
-      else if (moving && sprint) hero.anim.play('run', 1.15);
-      else if (moving) hero.anim.play('walk', 1.1);
+      if (mouseLeftDown && !moving) hero.anim.play('idle', 1.0);
+      else if (moving && sprint) hero.anim.play('run', 1.18);
+      else if (moving) hero.anim.play('run', 0.74);
       else hero.anim.play('idle', 1.0);
       hero.anim.update(dt);
       hero.root.position.copy(state.pos);
@@ -1408,8 +1420,26 @@ function updatePlayer(dt, t) {
 
     hero.root.rotation.y = state.yaw;
     hero.recoil = Math.max(0, hero.recoil - dt * 1.6);
-    hero.weaponPivot.position.z = 0.34 - hero.recoil * 0.42;
-    hero.weaponPivot.rotation.x = -hero.recoil * 0.5;
+    // Lock Plasma Carbine directly to Hero's RightHand AND Jetpack Flames directly to Hero's Spine2 backpack!
+    if (hero.rightHandBone || hero.spineBone) {
+      hero.root.updateMatrixWorld(true);
+      if (hero.rightHandBone) {
+        const hw = new THREE.Vector3();
+        hero.rightHandBone.getWorldPosition(hw);
+        const hl = hero.root.worldToLocal(hw);
+        hero.weaponPivot.position.set(hl.x - 0.04, hl.y + 0.06, hl.z + 0.20 - hero.recoil * 0.35);
+      }
+      if (hero.spineBone) {
+        const sw = new THREE.Vector3();
+        hero.spineBone.getWorldPosition(sw);
+        const sl = hero.root.worldToLocal(sw);
+        hero.flameL.position.set(sl.x - 0.16, sl.y - 0.42, sl.z - 0.34);
+        hero.flameR.position.set(sl.x + 0.16, sl.y - 0.42, sl.z - 0.34);
+      }
+    } else {
+      hero.weaponPivot.position.set(-0.36, 1.18, 0.24 - hero.recoil * 0.35);
+    }
+    hero.weaponPivot.rotation.x = -hero.recoil * 0.45;
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
@@ -1581,6 +1611,16 @@ function updateWorldEntities(dt, t) {
     }
   }
 
+  // Keep planet patrols alive if all roaming hostiles were cleared (spawns safely out of view!)
+  if (state.started && !state.paused && enemies.filter((x) => x.type !== 'titan').length < 3 && Math.random() < dt * 0.14) {
+    const a = Math.random() * Math.PI * 2;
+    const sx = Math.max(-60, Math.min(60, Math.cos(a) * 38));
+    const sz = Math.max(-36, Math.min(24, Math.sin(a) * 36));
+    if (Math.hypot(sx - state.pos.x, sz - state.pos.z) > 26) {
+      spawnEnemy(Math.random() < 0.55 ? 'drone' : 'stalker', sx, sz);
+    }
+  }
+
   let activeBoss = null;
   for (let i = enemies.length - 1; i >= 0; i--) {
     const e = enemies[i];
@@ -1623,14 +1663,14 @@ function updateWorldEntities(dt, t) {
       isMoving = true;
     }
 
-    const gy = heightAt(e.pos.x, e.pos.z);
+    const gy = surfaceHeightAt(e.pos.x, e.pos.z);
     e.pos.y = e.type === 'drone' ? gy + 2.8 + Math.sin(t * 3.5 + i) * 0.35 : gy;
     e.mesh.position.copy(e.pos);
 
     // REAL RIGGED SKELETAL LEG ANIMATIONS FOR STALKER MECHS & TITAN BOSS!
     if (e.anim && e.anim.hasRig) {
       if (distP < 12 && e.type === 'titan') e.anim.play('attack', 1.1);
-      else if (isMoving) e.anim.play(distP < aggroR ? 'run' : 'walk', 1.05);
+      else if (isMoving) e.anim.play('run', distP < aggroR ? 1.02 : 0.72);
       else e.anim.play('idle', 1.0);
       e.anim.update(dt);
     } else if (e.mesh.userData.body && isMoving) {
@@ -1696,7 +1736,7 @@ function updateWorldEntities(dt, t) {
   for (let i = beams.length - 1; i >= 0; i--) {
     const bm = beams[i]; bm.life -= dt;
     bm.mat.opacity = Math.max(0, bm.life / bm.maxLife);
-    if (bm.life <= 0) { scene.remove(bm.mesh); beams.splice(i, 1); }
+    if (bm.life <= 0) { scene.remove(bm.mesh); bm.mat.dispose(); beams.splice(i, 1); }
   }
 
   for (let i = sparks.length - 1; i >= 0; i--) {
@@ -1740,6 +1780,12 @@ function updateHUD() {
       for (const c of fauna.critters) {
         if (!c.scanned && c.pos.distanceTo(state.pos) < 11.5) { prompt = `[E] Bio-Scan Living ${c.name} (+3 Bio-Gel)`; break; }
       }
+    }
+    if (!prompt && Math.hypot(state.pos.x, state.pos.z + 58) < 18.0) {
+      const lockedN = puzzles.filter((p) => p.locked).length;
+      prompt = lockedN < 3
+        ? `🏛️ OBSIDIAN TITAN VAULT (${lockedN}/3 Lasers) · Rotate the 3 Laser Relays South [E] to Awaken the Boss!`
+        : (state.bossDefeated ? '🏆 ANCIENT OBSIDIAN VAULT LIBERATED!' : '⚔️ OBSIDIAN TITAN ARENA UNSEALED · DEFEAT THE BOSS!');
     }
     if (!prompt && hoverCar && !state.inCar && hoverCarPos.distanceTo(state.pos) < 8.0) {
       prompt = '🏎️ [F] Enter Valkyrie-X Hover-Car';
