@@ -4,6 +4,9 @@
  * ========================================================================== */
 (function () {
   const SEARCH_INDEX = [
+    // Mia Lab 3D Playable Game
+    { t: "PLAY NOW: AETHER-9: Robot Frontier (Free 3D Browser Survival Sandbox)", d: "4 alien biomes, base turrets, driveable Valkyrie-X Hover-Car, 3 laser puzzles, Titan Boss & Google Cloud Save", u: "/play/", c: "3D Game" },
+
     // Gaming Department
     { t: "Gaming Hub Overview — All Blockbuster Guides & Freebies", d: "GTA 6, Elden Ring, Warzone, Fortnite, Marvel Rivals, Minecraft & weekly €0 drops", u: "/gaming/", c: "Gaming" },
     { t: "GTA 6 Complete Survival Guide: Cars, Weapons, Money & Police Heat", d: "Moses' Car Shop, Pay 'N' Spray trackers, car trunk armory, Ammu-Nation lockers & fuel", u: "/gaming/gta-6.html", c: "GTA 6" },
@@ -64,6 +67,7 @@
         <div class="mp-item">
           <a class="mp-link ${activeDept==='gaming'?'active':''}" href="/gaming/">🎮 Gaming <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
+            <a href="/play/"><strong>🚀 PLAY: AETHER-9 3D Game (Free)</strong><span>Browser 3D sci-fi survival sandbox + Google Cloud Save</span></a>
             <a href="/gaming/"><strong>🎮 Gaming Hub Overview</strong><span>All blockbuster game guides &amp; weekly freebies</span></a>
             <a href="/gaming/gta-6.html"><strong>🚗 GTA 6 Complete Survival Guide</strong><span>Keep cars, trunk weapon armory, K-9 heat &amp; cash</span></a>
             <a href="/gaming/rpg-guides.html"><strong>⚔️ Elden Ring, PoE 2 &amp; Cyberpunk</strong><span>Fast progression, builds &amp; resistance caps</span></a>
@@ -128,7 +132,8 @@
 
     <div class="mp-drawer" id="mp-drawer">
       <div class="mp-drawer-group">
-        <div class="mp-drawer-title">🎮 Gaming Guides</div>
+        <div class="mp-drawer-title">🎮 Gaming &amp; 3D Browser Game</div>
+        <a href="/play/">🚀 PLAY: AETHER-9 3D Game (Free)</a>
         <a href="/gaming/">Gaming Hub Overview</a>
         <a href="/gaming/gta-6.html">GTA 6 Complete Survival Guide</a>
         <a href="/gaming/rpg-guides.html">Elden Ring, PoE 2 &amp; Cyberpunk</a>
@@ -183,6 +188,7 @@
         </div>
         <div class="mp-foot-col">
           <h4>🎮 Gaming</h4>
+          <a href="/play/">🚀 Play AETHER-9 (3D Game)</a>
           <a href="/gaming/gta-6.html">GTA 6 Survival Guide</a>
           <a href="/gaming/rpg-guides.html">Elden Ring &amp; PoE 2</a>
           <a href="/gaming/competitive-shooters.html">Warzone &amp; Rivals</a>
