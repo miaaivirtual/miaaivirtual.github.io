@@ -67,14 +67,26 @@ export function createHeroRobot(assets) {
   root.add(model);
 
   const anim = createAnimController(model, assets.getClips('hero_robot'));
+  // Evaluate clean standing idle pose at t=0 so we snapshot exact rest quaternions!
+  anim.update(0);
 
   let spineBone = null;
   let rightShoulderBone = null;
+  const bones = {};
+  const restQuats = {};
   model.traverse((o) => {
     if (o.isBone) {
       const bn = (o.name || '').toLowerCase();
       if (bn.includes('spine2')) spineBone = o;
       if (bn.includes('rightshoulder')) rightShoulderBone = o;
+      // Cache exact Mixamo/Tripo skeletal bones & clean standing rest quaternions!
+      const key = bn.replace('mixamorig:', '').replace('mixamorig', '');
+      if (['hips', 'spine', 'spine1', 'spine2', 'neck', 'head',
+           'leftupleg', 'leftleg', 'leftfoot', 'rightupleg', 'rightleg', 'rightfoot',
+           'leftarm', 'leftforearm', 'rightarm', 'rightforearm'].includes(key)) {
+        bones[key] = o;
+        restQuats[key] = o.quaternion.clone();
+      }
     }
   });
 
@@ -128,9 +140,85 @@ export function createHeroRobot(assets) {
   root.add(flameL, flameR);
 
   return {
-    root, model, anim, spineBone, rightShoulderBone, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
+    root, model, anim, spineBone, rightShoulderBone, bones, restQuats, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
     flameMat, flameL, flameR, recoil: 0, flashT: 0,
+    flightBlend: 0, flightPitch: 0, flightBank: 0, wasAirborne: false,
   };
+}
+
+/* Dedicated ARK Tek-Suit Jetpack Flight Pose (Computed strictly from clean restQuats — ZERO frame compounding!) */
+const _tmpEuler = new THREE.Euler(0, 0, 0, 'XYZ');
+const _tmpQuat  = new THREE.Quaternion();
+const _poseQuat = new THREE.Quaternion();
+
+function setBoneFlightPose(bones, restQuats, key, rx, ry, rz, blend) {
+  const bone = bones[key];
+  const rest = restQuats[key];
+  if (!bone || !rest) return;
+  _tmpEuler.set(rx, ry, rz, 'XYZ');
+  _tmpQuat.setFromEuler(_tmpEuler);
+  _poseQuat.copy(rest).multiply(_tmpQuat);
+  bone.quaternion.copy(rest).slerp(_poseQuat, blend);
+}
+
+export function updateHeroFlightPose(hero, dt, airborne, boosting, forwardSpeed, strafeSpeed, t) {
+  const targetBlend = airborne ? 1.0 : 0.0;
+  hero.flightBlend += (targetBlend - hero.flightBlend) * Math.min(1, dt * (airborne ? 11.0 : 18.0));
+  if (!airborne && hero.flightBlend < 0.02) hero.flightBlend = 0.0;
+
+  // Sleek ARK Tek-Suit torso lean into movement direction (capped cleanly at 28 deg!)
+  const targetPitch = airborne
+    ? Math.min(0.50, Math.max(0.10, (boosting ? 0.24 : 0.14) + Math.max(0, forwardSpeed) * 0.022))
+    : 0.0;
+  const targetBank = airborne
+    ? Math.max(-0.22, Math.min(0.22, -strafeSpeed * 0.020))
+    : 0.0;
+
+  hero.flightPitch += (targetPitch - hero.flightPitch) * Math.min(1, dt * 10.0);
+  hero.flightBank  += (targetBank  - hero.flightBank)  * Math.min(1, dt * 10.0);
+  if (!airborne && Math.abs(hero.flightPitch) < 0.01) hero.flightPitch = 0;
+  if (!airborne && Math.abs(hero.flightBank)  < 0.01) hero.flightBank  = 0;
+
+  hero.model.rotation.x = hero.flightPitch;
+  hero.model.rotation.z = hero.flightBank;
+
+  const b = hero.flightBlend;
+  if (!hero.bones || !hero.restQuats) return;
+
+  // Cleanly restore rest quaternions on landing so idle legs NEVER stay stuck bent!
+  if (b <= 0.001) {
+    if (hero.wasAirborne) {
+      for (const key of Object.keys(hero.restQuats)) {
+        if (hero.bones[key]) hero.bones[key].quaternion.copy(hero.restQuats[key]);
+      }
+      hero.wasAirborne = false;
+    }
+    return;
+  }
+  hero.wasAirborne = true;
+
+  // Compute target ARK Tek-Suit pose strictly from restQuats (0% drift across any flight duration!)
+  const hoverWave = Math.sin(t * 4.5) * 0.03;
+  const thrustF   = Math.min(1, Math.max(0, forwardSpeed / 12.0) + (boosting ? 0.35 : 0));
+  const B = hero.bones, R = hero.restQuats;
+
+  // Counter-pitch Head upward so helmet looks forward into flight horizon!
+  setBoneFlightPose(B, R, 'spine1', 0, 0,  0.06 * thrustF, b);
+  setBoneFlightPose(B, R, 'head',   0, 0,  hero.flightPitch * 0.65, b);
+
+  // Legs held neatly TOGETHER & relaxed trailing slightly back (soft staggered bend, ZERO running!)
+  setBoneFlightPose(B, R, 'leftupleg',   0.04, 0, -0.14 - thrustF * 0.12 + hoverWave, b);
+  setBoneFlightPose(B, R, 'rightupleg', -0.04, 0, -0.06 - thrustF * 0.08 - hoverWave, b);
+  setBoneFlightPose(B, R, 'leftleg',     0,    0,  0.22 + thrustF * 0.08, b);
+  setBoneFlightPose(B, R, 'rightleg',    0,    0,  0.34 + thrustF * 0.08, b);
+  setBoneFlightPose(B, R, 'leftfoot',    0,    0, -0.28, b);
+  setBoneFlightPose(B, R, 'rightfoot',   0,    0, -0.28, b);
+
+  // Arms swept neatly downward & slightly back beside torso for aerodynamic balance!
+  setBoneFlightPose(B, R, 'leftarm',      0.16, -0.18 - thrustF * 0.14, -0.12 + hoverWave, b);
+  setBoneFlightPose(B, R, 'rightarm',    -0.16,  0.18 + thrustF * 0.14, -0.12 - hoverWave, b);
+  setBoneFlightPose(B, R, 'leftforearm',  0,    -0.12, 0, b);
+  setBoneFlightPose(B, R, 'rightforearm', 0,     0.12, 0, b);
 }
 
 /* -------------------- 2) AETHER-WING STARSHIP (STARTS DAMAGED -> 3-STAGE REPAIR -> FLYABLE!) -------------------- */
@@ -429,7 +517,7 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
 
     g.add(plinth, ped, collar, head);
     scene.add(g);
-    colliders.push({ id: `relay_${idx}`, x: cfg.x, z: cfg.z, r: 1.45, kind: 'landmark' });
+    colliders.push({ id: `relay_${idx}`, kind: 'cyl', cx: cfg.x, cz: cfg.z, x: cfg.x, z: cfg.z, r: 1.45, yMin: y - 0.5, yMax: y + 3.4 });
 
     const targetYaw = Math.atan2(vaultPos.x - cfg.x, vaultPos.z - cfg.z);
     const targetPitch = -Math.atan2(dy, horizLen);

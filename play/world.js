@@ -368,10 +368,22 @@ export function buildExoplanetWorld(scene, assets) {
   worldGroup.add(water);
 
   /* 4) V4 NEW EXPLORABLE LANDMARKS (MOTHERSHIP WRECK + PRECURSOR RUINS + FISHING PIER + CORAL REEF + 54m SKY-FORTRESS!) */
-  // 4A) Floating Aerial Sky-Fortress Platform (54m high in the sunset clouds — dream goal visible from ground!)
+  // 4A) Floating Aerial Sky-Fortress Platform (54m high — solid walkable deck + solid underbelly!)
   const skyFortress = assets.clone('sky_platform', 1.0);
   skyFortress.position.copy(SKY_PLATFORM_POS);
   worldGroup.add(skyFortress);
+  colliders.push({
+    id: 'sky_fortress_deck', kind: 'cyl',
+    cx: SKY_PLATFORM_POS.x, cz: SKY_PLATFORM_POS.z, x: SKY_PLATFORM_POS.x, z: SKY_PLATFORM_POS.z,
+    r: SKY_PLATFORM_RADIUS, yMin: SKY_PLATFORM_POS.y - 6.2, yMax: SKY_PLATFORM_POS.y,
+    walkableTop: true, solidCeiling: true, topOnly: true,
+  });
+  // Solid Starport Landing Pad cylinder (walkable top, prevents clipping inside deck!)
+  colliders.push({
+    id: 'starport_pad_deck', kind: 'cyl',
+    cx: padX, cz: padZ, x: padX, z: padZ,
+    r: 8.75, yMin: padY - 1.5, yMax: padY + 0.46, walkableTop: true,
+  });
   // Shimmering vertical Skyforge Anchor Beam guiding pilots up to the Sky-Fortress!
   const skyBeamMat = new THREE.MeshBasicMaterial({
     color: 0x38bdf8, transparent: true, opacity: 0.16,
@@ -381,23 +393,41 @@ export function buildExoplanetWorld(scene, assets) {
   skyBeam.position.set(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.y - 28, SKY_PLATFORM_POS.z);
   worldGroup.add(skyBeam);
 
-  // 4B) Crashed Colony Mothership Wreck (USV HELIOS-9)
+  // 4B) Crashed Colony Mothership Wreck (USV HELIOS-9) + Exact Solid OBB Hull Colliders!
   const wreck = assets.clone('mothership_wreck', 1.25);
   const wy = Math.max(0.2, heightAt(WRECK_POS.x, WRECK_POS.z) - 0.6);
   wreck.position.set(WRECK_POS.x, wy, WRECK_POS.z);
   wreck.rotation.y = 0.55;
   worldGroup.add(wreck);
-  colliders.push({ id: 'helios_wreck', x: WRECK_POS.x, z: WRECK_POS.z, r: 6.2, kind: 'landmark' });
+  colliders.push(
+    { id: 'helios_hull_main', kind: 'obb', cx: WRECK_POS.x, cy: wy + 3.4, cz: WRECK_POS.z, x: WRECK_POS.x, z: WRECK_POS.z, r: 7.5, hx: 8.8, hy: 3.6, hz: 3.4, yaw: 0.55 },
+    { id: 'helios_hull_stern', kind: 'obb', cx: WRECK_POS.x - 8.2, cy: wy + 2.4, cz: WRECK_POS.z + 5.6, x: WRECK_POS.x - 8.2, z: WRECK_POS.z + 5.6, r: 4.5, hx: 4.2, hy: 2.6, hz: 2.9, yaw: 0.15 }
+  );
 
-  // 4C) Ancient Precursor Monolith Ruins + Glowing Enterable ANCIENT DUNGEON DOOR!
+  // 4C) Ancient Precursor Monolith Ruins + Solid Stepped Dais + 6 Solid Stone Columns + Portal Frame!
   const ruins = assets.clone('ancient_ruins', 1.15);
   const ry = heightAt(RUINS_POS.x, RUINS_POS.z);
   ruins.position.set(RUINS_POS.x, ry - 0.15, RUINS_POS.z);
   worldGroup.add(ruins);
-  colliders.push({ id: 'precursor_ruins', x: RUINS_POS.x, z: RUINS_POS.z, r: 2.2, kind: 'landmark' });
+  // Exact 2-step walkable octagonal stone dais (hero climbs seamlessly, NEVER sinks inside!)
+  colliders.push(
+    { id: 'ruins_step_1', kind: 'cyl', cx: RUINS_POS.x, cz: RUINS_POS.z, x: RUINS_POS.x, z: RUINS_POS.z, r: 7.70, yMin: ry - 1.5, yMax: ry + 0.68, walkableTop: true },
+    { id: 'ruins_dais_2', kind: 'cyl', cx: RUINS_POS.x, cz: RUINS_POS.z, x: RUINS_POS.x, z: RUINS_POS.z, r: 6.08, yMin: ry - 1.5, yMax: ry + 1.32, walkableTop: true }
+  );
+  // All 6 tall hexagonal stone columns (exact Blender -> glTF Z-flip positions!)
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2 + 0.3;
+    const colX = RUINS_POS.x + Math.cos(a) * 5.38;
+    const colZ = RUINS_POS.z - Math.sin(a) * 5.38;
+    colliders.push({
+      id: `ruins_col_${i}`, kind: 'cyl',
+      cx: colX, cz: colZ, x: colX, z: colZ,
+      r: 0.90, yMin: ry + 0.2, yMax: ry + 9.5, walkableTop: false,
+    });
+  }
 
   // Glowing Runic Ancient Dungeon Portal Door right at the Ruins entrance!
-  const doorPos = new THREE.Vector3(RUINS_POS.x - 4.8, ry, RUINS_POS.z + 5.2);
+  const doorPos = new THREE.Vector3(RUINS_POS.x - 4.8, ry + 0.65, RUINS_POS.z + 5.2);
   const doorGroup = new THREE.Group();
   doorGroup.position.copy(doorPos);
   doorGroup.rotation.y = -0.65;
@@ -411,6 +441,12 @@ export function buildExoplanetWorld(scene, assets) {
   dRing.position.set(0, 2.3, 0.08);
   doorGroup.add(dFrameL, dFrameR, dLintel, dPortal, dRing);
   worldGroup.add(doorGroup);
+  // Solid OBB door frame jambs (left & right stone posts solid, center portal open!)
+  const dCos = Math.cos(-0.65), dSin = Math.sin(-0.65);
+  colliders.push(
+    { id: 'door_frame_L', kind: 'obb', cx: doorPos.x - 1.65 * dCos, cy: doorPos.y + 2.3, cz: doorPos.z + 1.65 * dSin, x: doorPos.x, z: doorPos.z, r: 0.6, hx: 0.48, hy: 2.35, hz: 0.52, yaw: -0.65 },
+    { id: 'door_frame_R', kind: 'obb', cx: doorPos.x + 1.65 * dCos, cy: doorPos.y + 2.3, cz: doorPos.z - 1.65 * dSin, x: doorPos.x, z: doorPos.z, r: 0.6, hx: 0.48, hy: 2.35, hz: 0.52, yaw: -0.65 }
+  );
 
   /* 4E) REAL ENTERABLE UNDERGROUND ANCIENT PRECURSOR DUNGEON CHAMBER (at y = -120m!) */
   const dgGroup = new THREE.Group();
@@ -463,6 +499,10 @@ export function buildExoplanetWorld(scene, assets) {
     band.rotation.x = Math.PI / 2; band.position.set(cx, 4.4, cz);
     const bandTop = band.clone(); bandTop.position.y = 8.4;
     dgGroup.add(col, cap, band, bandTop);
+    colliders.push({
+      id: `dg_col_${i}`, kind: 'cyl',
+      cx, cz, x: cx, z: cz, r: 0.95, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 11.5,
+    });
   }
 
   // Surface Return Exit Portal flush against South Wall (z = +17.2 so 3rd-person camera NEVER clips behind glass!)
@@ -509,11 +549,19 @@ export function buildExoplanetWorld(scene, assets) {
     };
     ob.apply();
     dgObelisks.push(ob);
+    colliders.push({
+      id: `dg_ob_${idx}`, kind: 'cyl',
+      cx: ox, cz: oz, x: ox, z: oz, r: 1.05, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 3.2,
+    });
   });
 
   // Central Sealed Precursor Treasure Pedestal (Unlocks Hyper-Nav Matrix + Legendary Loot when all 4 Obelisks turn Cyan!)
   const dgPedestal = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.5, 1.1, 8), dgFloorMat);
   dgPedestal.position.set(0, 0.55, -2.0);
+  colliders.push({
+    id: 'dg_center_pedestal', kind: 'cyl',
+    cx: 0, cz: -2.0, x: 0, z: -2.0, r: 2.35, yMin: DUNGEON_ORIGIN.y, yMax: DUNGEON_ORIGIN.y + 1.1, walkableTop: true,
+  });
   const dgPedTrim = new THREE.Mesh(new THREE.TorusGeometry(2.0, 0.10, 8, 24), dgGoldTrim);
   dgPedTrim.rotation.x = Math.PI / 2; dgPedTrim.position.set(0, 1.12, -2.0);
   const dgShieldMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.42, wireframe: true, toneMapped: false });
@@ -541,6 +589,11 @@ export function buildExoplanetWorld(scene, assets) {
   const pier = assets.clone('fishing_pier', 1.75);
   pier.position.set(PIER_POS.x, -1.72, PIER_POS.z);
   worldGroup.add(pier);
+  colliders.push({
+    id: 'coastal_fishing_pier', kind: 'obb',
+    cx: PIER_POS.x, cy: 1.18, cz: PIER_POS.z, x: PIER_POS.x, z: PIER_POS.z, r: 3.0,
+    hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
+  });
 
   // 28 Vivid Bioluminescent Reef Corals blooming right around the Pier Lagoon & Island Shallows!
   for (let i = 0; i < 28; i++) {
@@ -559,10 +612,11 @@ export function buildExoplanetWorld(scene, assets) {
 
   /* 5) TRIPO ORBITAL DROP-POD BASE + MECH GRAVEYARD + OBSIDIAN VAULT */
   const pod = assets.clone('drop_pod', 1.05);
-  pod.position.set(11.5, heightAt(11.5, 42.5) - 0.12, 42.5);
+  const podY = heightAt(11.5, 42.5);
+  pod.position.set(11.5, podY - 0.12, 42.5);
   pod.rotation.set(0, -0.58, 0);
   worldGroup.add(pod);
-  colliders.push({ id: 'drop_pod', x: 11.5, z: 42.5, r: 3.1, kind: 'landmark' });
+  colliders.push({ id: 'drop_pod', kind: 'cyl', cx: 11.5, cz: 42.5, x: 11.5, z: 42.5, r: 3.1, yMin: podY - 0.5, yMax: podY + 4.8, walkableTop: true });
 
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4b5870, metalness: 0.86, roughness: 0.28 });
   for (let i = 0; i < 6; i++) {
@@ -597,8 +651,11 @@ export function buildExoplanetWorld(scene, assets) {
   vortexDisc.position.set(0, 6.0, 0);
   vault.add(plaza, plazaRing, pillarL, pillarR, arch, vaultCore, vortexDisc);
   worldGroup.add(vault);
-  colliders.push({ id: 'vault_pL', x: -4.8, z: -58, r: 1.9, kind: 'landmark' });
-  colliders.push({ id: 'vault_pR', x:  4.8, z: -58, r: 1.9, kind: 'landmark' });
+  colliders.push(
+    { id: 'vault_plaza', kind: 'cyl', cx: 0, cz: -58, x: 0, z: -58, r: 12.1, yMin: vy - 5.0, yMax: vy + 0.52, walkableTop: true },
+    { id: 'vault_pL', kind: 'cyl', cx: -4.8, cz: -58, x: -4.8, z: -58, r: 1.9, yMin: vy, yMax: vy + 12.2 },
+    { id: 'vault_pR', kind: 'cyl', cx:  4.8, cz: -58, x:  4.8, z: -58, r: 1.9, yMin: vy, yMax: vy + 12.2 }
+  );
 
   /* 6) 68 HARVESTABLE TRIPO ALIEN CANOPY TREES (CHOP FOR WOOD!) */
   const resources = [];
@@ -622,7 +679,7 @@ export function buildExoplanetWorld(scene, assets) {
     tree.position.set(tx, ty - 0.18, tz);
     tree.rotation.y = hash2(i, 4.4) * Math.PI * 2;
     worldGroup.add(tree);
-    const colObj = { id: `tree_${treesPlaced}`, x: tx, z: tz, r: 0.9 * sc, kind: 'tree', active: true };
+    const colObj = { id: `tree_${treesPlaced}`, kind: 'cyl', tag: 'tree', cx: tx, cz: tz, x: tx, z: tz, r: 0.9 * sc, yMin: ty - 0.5, yMax: ty + 7.5, active: true };
     colliders.push(colObj);
     // Every Alien Canopy Tree is harvestable for ARK Timber / Wood!
     resources.push({
@@ -830,7 +887,7 @@ export function buildExoplanetWorld(scene, assets) {
     mesh.rotation.y = hash2(x, z) * Math.PI * 2;
     worldGroup.add(mesh);
 
-    const colObj = { id: `res_${resources.length}`, x, z, r: rad, kind: 'resource', active: true };
+    const colObj = { id: `res_${resources.length}`, kind: 'cyl', tag: 'resource', cx: x, cz: z, x, z, r: rad, yMin: y - 0.5, yMax: y + 2.2, active: true };
     colliders.push(colObj);
     const lbls = { stone: 'BASALT STONE', alloy: 'TITANIUM METAL ORE', crystal: 'AETHER CRYSTAL', bio: 'BIO-GEL POD' };
     resources.push({

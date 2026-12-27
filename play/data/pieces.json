@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "gridSize": 4.0,
+  "floorHeight": 3.0,
+  "snapRadius": 1.5,
+  "maxStability": 4,
+  "dismantleRefund": 0.75,
+  "materials": {
+    "wood": {
+      "label": "Madeira",
+      "hpMult": 1.0,
+      "costResource": "wood",
+      "color": "#c8925a",
+      "trim": "#704926",
+      "roughness": 0.78,
+      "metalness": 0.08,
+      "emissive": "#000000"
+    },
+    "metal": {
+      "label": "Metal",
+      "hpMult": 1.75,
+      "costResource": "alloy",
+      "color": "#9bb0cc",
+      "trim": "#3d4f6a",
+      "roughness": 0.34,
+      "metalness": 0.76,
+      "emissive": "#000000"
+    },
+    "crystal": {
+      "label": "Cristal",
+      "hpMult": 2.4,
+      "costResource": "crystal",
+      "color": "#5cc8ff",
+      "trim": "#eab965",
+      "roughness": 0.18,
+      "metalness": 0.32,
+      "emissive": "#0ea5e9",
+      "emissiveIntensity": 0.45
+    }
+  },
+  "pieces": [
+    {
+      "id": "fundacao",
+      "name": "Fundação",
+      "short": "Fundação",
+      "icon": "⬛",
+      "category": "base",
+      "isGroundSupport": true,
+      "allowTerrain": true,
+      "accepts": ["found_edge"],
+      "size": [4.0, 0.70, 4.0],
+      "cost": { "primary": 4, "stone": 2 },
+      "baseHp": 260,
+      "sockets": [
+        { "type": "found_edge", "pos": [ 4, 0,  0], "rot": 0 },
+        { "type": "found_edge", "pos": [-4, 0,  0], "rot": 0 },
+        { "type": "found_edge", "pos": [ 0, 0,  4], "rot": 0 },
+        { "type": "found_edge", "pos": [ 0, 0, -4], "rot": 0 },
+        { "type": "wall_edge",  "pos": [ 0, 0.70, -2], "rot": 0 },
+        { "type": "wall_edge",  "pos": [ 0, 0.70,  2], "rot": 180 },
+        { "type": "wall_edge",  "pos": [-2, 0.70,  0], "rot": 90 },
+        { "type": "wall_edge",  "pos": [ 2, 0.70,  0], "rot": 270 },
+        { "type": "corner",     "pos": [-2, 0.70, -2], "rot": 0 },
+        { "type": "corner",     "pos": [ 2, 0.70, -2], "rot": 0 },
+        { "type": "corner",     "pos": [-2, 0.70,  2], "rot": 0 },
+        { "type": "corner",     "pos": [ 2, 0.70,  2], "rot": 0 },
+        { "type": "ramp_cell",  "pos": [ 0, 0.70,  0], "rot": 0 },
+        { "type": "catwalk_edge","pos": [ 4, 0.70,  0], "rot": 90 },
+        { "type": "catwalk_edge","pos": [-4, 0.70,  0], "rot": 90 },
+        { "type": "catwalk_edge","pos": [ 0, 0.70,  4], "rot": 0 },
+        { "type": "catwalk_edge","pos": [ 0, 0.70, -4], "rot": 0 },
+        { "type": "center",     "pos": [ 0, 0.70,  0], "rot": 0 }
+      ]
+    },
+    {
+      "id": "chao",
+      "name": "Chão / Teto",
+      "short": "Chão/Teto",
+      "icon": "⬜",
+      "category": "floor",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["floor_cell", "floor_edge", "pillar_floor"],
+      "size": [4.0, 0.28, 4.0],
+      "cost": { "primary": 3 },
+      "baseHp": 180,
+      "sockets": [
+        { "type": "floor_edge", "pos": [ 4, 0,  0], "rot": 0 },
+        { "type": "floor_edge", "pos": [-4, 0,  0], "rot": 0 },
+        { "type": "floor_edge", "pos": [ 0, 0,  4], "rot": 0 },
+        { "type": "floor_edge", "pos": [ 0, 0, -4], "rot": 0 },
+        { "type": "wall_edge",  "pos": [ 0, 0, -2], "rot": 0 },
+        { "type": "wall_edge",  "pos": [ 0, 0,  2], "rot": 180 },
+        { "type": "wall_edge",  "pos": [-2, 0,  0], "rot": 90 },
+        { "type": "wall_edge",  "pos": [ 2, 0,  0], "rot": 270 },
+        { "type": "corner",     "pos": [-2, 0, -2], "rot": 0 },
+        { "type": "corner",     "pos": [ 2, 0, -2], "rot": 0 },
+        { "type": "corner",     "pos": [-2, 0,  2], "rot": 0 },
+        { "type": "corner",     "pos": [ 2, 0,  2], "rot": 0 },
+        { "type": "ramp_cell",  "pos": [ 0, 0,  0], "rot": 0 },
+        { "type": "catwalk_edge","pos": [ 4, 0,  0], "rot": 90 },
+        { "type": "catwalk_edge","pos": [-4, 0,  0], "rot": 90 },
+        { "type": "catwalk_edge","pos": [ 0, 0,  4], "rot": 0 },
+        { "type": "catwalk_edge","pos": [ 0, 0, -4], "rot": 0 },
+        { "type": "center",     "pos": [ 0, 0,  0], "rot": 0 }
+      ]
+    },
+    {
+      "id": "parede",
+      "name": "Parede",
+      "short": "Parede",
+      "icon": "🧱",
+      "category": "wall",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["wall_edge", "wall_top"],
+      "size": [4.0, 3.0, 0.30],
+      "cost": { "primary": 3 },
+      "baseHp": 200,
+      "sockets": [
+        { "type": "wall_top",   "pos": [ 0, 3.0,  0], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0, -2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0, -2], "rot": 180 }
+      ]
+    },
+    {
+      "id": "porta",
+      "name": "Parede c/ Porta",
+      "short": "Porta",
+      "icon": "🚪",
+      "category": "wall",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["wall_edge", "wall_top"],
+      "size": [4.0, 3.0, 0.30],
+      "doorOpening": { "width": 1.70, "height": 2.38 },
+      "cost": { "primary": 3 },
+      "baseHp": 180,
+      "sockets": [
+        { "type": "wall_top",   "pos": [ 0, 3.0,  0], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0, -2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0, -2], "rot": 180 }
+      ]
+    },
+    {
+      "id": "janela",
+      "name": "Parede c/ Janela",
+      "short": "Janela",
+      "icon": "🪟",
+      "category": "wall",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["wall_edge", "wall_top"],
+      "size": [4.0, 3.0, 0.30],
+      "cost": { "primary": 3 },
+      "baseHp": 170,
+      "sockets": [
+        { "type": "wall_top",   "pos": [ 0, 3.0,  0], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "floor_cell", "pos": [ 0, 3.0, -2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0,  2], "rot": 0 },
+        { "type": "roof_cell",  "pos": [ 0, 3.0, -2], "rot": 180 }
+      ]
+    },
+    {
+      "id": "meia_parede",
+      "name": "Meia Parede",
+      "short": "Guarda",
+      "icon": "🚧",
+      "category": "rail",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["wall_edge", "wall_top"],
+      "size": [4.0, 1.35, 0.28],
+      "cost": { "primary": 2 },
+      "baseHp": 130,
+      "sockets": [
+        { "type": "wall_top", "pos": [0, 1.35, 0], "rot": 0 }
+      ]
+    },
+    {
+      "id": "pilar",
+      "name": "Pilar",
+      "short": "Pilar",
+      "icon": "🏛️",
+      "category": "pillar",
+      "isGroundSupport": true,
+      "allowTerrain": true,
+      "accepts": ["corner", "pillar_top"],
+      "size": [0.54, 3.0, 0.54],
+      "cost": { "primary": 2 },
+      "baseHp": 240,
+      "sockets": [
+        { "type": "pillar_top",   "pos": [ 0, 3.0,  0], "rot": 0 },
+        { "type": "pillar_floor", "pos": [ 2, 3.0,  2], "rot": 0 },
+        { "type": "pillar_floor", "pos": [-2, 3.0,  2], "rot": 0 },
+        { "type": "pillar_floor", "pos": [ 2, 3.0, -2], "rot": 0 },
+        { "type": "pillar_floor", "pos": [-2, 3.0, -2], "rot": 0 }
+      ]
+    },
+    {
+      "id": "rampa",
+      "name": "Rampa / Escada",
+      "short": "Rampa",
+      "icon": "📐",
+      "category": "ramp",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["ramp_cell", "floor_edge", "found_edge"],
+      "size": [4.0, 3.0, 4.0],
+      "cost": { "primary": 3 },
+      "baseHp": 180,
+      "sockets": [
+        { "type": "floor_edge", "pos": [0, 3.0,  4], "rot": 0 },
+        { "type": "floor_edge", "pos": [0, 0.0, -4], "rot": 0 }
+      ]
+    },
+    {
+      "id": "telhado",
+      "name": "Telhado Inclinado",
+      "short": "Telhado",
+      "icon": "🏠",
+      "category": "roof",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["roof_cell", "floor_cell", "floor_edge", "roof_edge"],
+      "size": [4.0, 1.80, 4.0],
+      "cost": { "primary": 3 },
+      "baseHp": 170,
+      "sockets": [
+        { "type": "roof_edge", "pos": [ 4, 0,  0], "rot": 0 },
+        { "type": "roof_edge", "pos": [-4, 0,  0], "rot": 0 },
+        { "type": "roof_edge", "pos": [ 0, 0,  4], "rot": 0 },
+        { "type": "roof_edge", "pos": [ 0, 0, -4], "rot": 0 }
+      ]
+    },
+    {
+      "id": "passadico",
+      "name": "Passadiço",
+      "short": "Passadiço",
+      "icon": "🌉",
+      "category": "catwalk",
+      "isGroundSupport": false,
+      "allowTerrain": false,
+      "accepts": ["catwalk_edge", "floor_edge", "found_edge"],
+      "size": [2.4, 0.24, 4.0],
+      "cost": { "primary": 2 },
+      "baseHp": 140,
+      "sockets": [
+        { "type": "catwalk_edge", "pos": [ 0, 0,  4], "rot": 0 },
+        { "type": "catwalk_edge", "pos": [ 0, 0, -4], "rot": 0 },
+        { "type": "catwalk_edge", "pos": [ 4, 0,  0], "rot": 90 },
+        { "type": "catwalk_edge", "pos": [-4, 0,  0], "rot": 90 }
+      ]
+    }
+  ]
+}

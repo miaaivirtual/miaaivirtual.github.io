@@ -19,10 +19,12 @@ import {
   WATER_LEVEL, SKY_PLATFORM_POS, SKY_PLATFORM_RADIUS, PIER_POS, WRECK_POS, RUINS_POS, DUNGEON_ORIGIN, DUNGEON_HALF,
 } from './world.js';
 import {
-  createHeroRobot, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
+  createHeroRobot, updateHeroFlightPose, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
   createFaunaSystem, createLaserPuzzles, BUILD_COSTS,
 } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
+import { SnapBuildingSystem } from './building.js';
+import { stepHeroPhysics, querySolidSurfaceY } from './physics.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -88,9 +90,10 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [];
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
+let prevOnGround = true, lookedDismantlePiece = null;
 
 const structures = [], buildSites = [], enemies = [], bolts = [], beams = [], sparks = [], lootOrbs = [], lootCrates = [];
 let hoverCar = null, hoverCarPos = new THREE.Vector3(0, 0, 0), hoverCarYaw = Math.PI;
@@ -151,6 +154,12 @@ const ui = {
   sqMod: document.getElementById('sq-modules'), sqModC: document.getElementById('sq-modules-c'),
   sqFish: document.getElementById('sq-fish'), sqFishC: document.getElementById('sq-fish-c'),
   sqRings: document.getElementById('sq-rings'), sqRingsC: document.getElementById('sq-rings-c'),
+  snapBar: document.getElementById('snap-build-bar'),
+  snapPiecesRow: document.getElementById('snap-pieces-row'),
+  btnSnapMat: document.getElementById('btn-snap-mat'),
+  snapMatLbl: document.getElementById('snap-mat-lbl'),
+  btnSnapRot: document.getElementById('btn-snap-rot'),
+  snapRotLbl: document.getElementById('snap-rot-lbl'),
 };
 
 let bannerTimer = null;
@@ -313,10 +322,10 @@ function validateBuildSpot(type, x, z, refY) {
   return { ok: true, reason: onSkyDeck ? `SKY-FORTRESS BUILD · ${cfg.buildTime.toFixed(1)}s` : `VALID · ${cfg.buildTime.toFixed(1)}s TIMER` };
 }
 
-/* -------------------- CLOUD + LOCAL SAVE -------------------- */
+/* -------------------- CLOUD + LOCAL SAVE (V5 SNAP PIECES + SEAMLESS V4 MIGRATION!) -------------------- */
 function serializeSave() {
   return {
-    v: 4, day: state.day, timeOfDay: state.timeOfDay,
+    v: 5, day: state.day, timeOfDay: state.timeOfDay,
     hp: state.hp, food: state.food, xp: state.xp, level: state.level,
     inv: { ...state.inv }, totalFarmed: { ...state.totalFarmed },
     pos: [state.pos.x, state.pos.y, state.pos.z],
@@ -327,13 +336,14 @@ function serializeSave() {
     collectedCores: world ? world.dataCores.map((d) => d.collected) : [],
     clearedRings: world ? world.skyRings.map((r) => r.cleared) : [],
     puzzleSteps: puzzles.map((p) => p.step),
+    snapPieces: snapBuild ? snapBuild.serialize() : [],
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
 }
 
 function hydrateSave(data) {
-  if (!data || typeof data !== 'object' || data.v !== 4) return false;
+  if (!data || typeof data !== 'object' || (data.v !== 4 && data.v !== 5)) return false;
   if (typeof data.day === 'number') state.day = data.day;
   if (typeof data.timeOfDay === 'number') state.timeOfDay = data.timeOfDay;
   if (typeof data.hp === 'number') state.hp = Math.max(25, Math.min(state.maxHp, data.hp));
@@ -370,9 +380,12 @@ function hydrateSave(data) {
     data.puzzleSteps.forEach((st, idx) => { if (puzzles[idx]) { puzzles[idx].step = st % 8; puzzles[idx].applyAngle(); } });
   }
   while (structures.length) { const s = structures.pop(); scene.remove(s.mesh); }
-  if (Array.isArray(data.structures)) {
-    data.structures.forEach((sd) => finishStructure(sd.type, sd.x, sd.y ?? heightAt(sd.x, sd.z), sd.z, sd.yaw || 0, true));
-  }
+  // Hydrate V5 snap pieces & migrate legacy V4 foundation/wall entries cleanly!
+  const remainingAppliances = snapBuild
+    ? snapBuild.hydrate(data.snapPieces || [], data.structures || [])
+    : (data.structures || []);
+  remainingAppliances.forEach((sd) => finishStructure(sd.type, sd.x, sd.y ?? heightAt(sd.x, sd.z), sd.z, sd.yaw || 0, true));
+  state.skyBaseCount = structures.filter((s) => s.pos.y > 46).length + (snapBuild ? snapBuild.pieces.filter((p) => p.y > 46).length : 0);
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
   checkVaultUnlock(true); updateRailUnlockUI(); updateShipDamageVisual();
   return true;
@@ -382,10 +395,19 @@ const cloudSave = new CloudSaveManager((st, label) => {
   const txt = st === 'signed-in' ? `☁️ ${label}` : (st === 'syncing' ? '☁️ Syncing...' : '☁️ CLOUD SAVE');
   if (ui.btnCloud) { ui.btnCloud.textContent = txt; ui.btnCloud.classList.toggle('cloud-ok', st === 'signed-in'); }
   if (ui.btnOvCloud) ui.btnOvCloud.textContent = st === 'signed-in' ? `☁️ Connected: ${label}` : '☁️ Sign in with Google (Free Cloud Save)';
+  if (st === 'signed-in' && state.ready && !state.started) {
+    cloudSave.pullCloud().then((remote) => {
+      const local = cloudSave.loadLocal();
+      if (remote && (remote.v === 4 || remote.v === 5) && (!local || (remote.savedAt || 0) > (local.savedAt || 0))) {
+        hydrateSave(remote);
+        refreshContinueButton(remote);
+      }
+    }).catch(() => {});
+  }
 });
 
 function refreshContinueButton(saved) {
-  if (!saved || saved.v !== 4) { ui.btnContinue.classList.add('hidden'); return; }
+  if (!saved || (saved.v !== 4 && saved.v !== 5)) { ui.btnContinue.classList.add('hidden'); return; }
   ui.btnContinue.classList.remove('hidden');
   ui.continueMeta.textContent = `Day ${saved.day || 1} · LVL ${saved.level || 1} · ACT ${Math.min(6, saved.storyChapter || 1)}/6`;
 }
@@ -460,6 +482,18 @@ function updateShipDamageVisual() {
   ui.shipStat.textContent = fixed ? `SHIP READY · RINGS ${state.ringsCleared}/6` : `SHIP REPAIR ${state.shipRepair}/3`;
 }
 
+function refreshSnapBarUI() {
+  if (!ui.snapBar || !snapBuild || !snapBuild.spec) return;
+  ui.snapBar.classList.toggle('hidden', !snapBuild.active);
+  if (!snapBuild.active) return;
+  const activeId = snapBuild.currentPieceDef?.id;
+  ui.snapPiecesRow.querySelectorAll('.snap-pbtn').forEach((btn) => {
+    btn.classList.toggle('active', btn.dataset.piece === activeId);
+  });
+  if (ui.snapMatLbl) ui.snapMatLbl.textContent = snapBuild.currentMaterialDef.label;
+  if (ui.snapRotLbl) ui.snapRotLbl.textContent = `${snapBuild.rotOffset}°`;
+}
+
 function selectTool(toolName) {
   if (toolName === 'rail' && !state.railUnlocked) {
     toast('⚡ Complete Act 2 (Build Plasma Forge & Cook 1 Ration) to unlock the Nova Railgun!', 'red');
@@ -469,6 +503,16 @@ function selectTool(toolName) {
   document.querySelectorAll('.slot').forEach((s) => s.classList.toggle('active', s.dataset.tool === toolName));
   if (ghostMesh) { scene.remove(ghostMesh); ghostMesh = null; }
   ui.buildPill.classList.remove('show');
+
+  if (snapBuild && (toolName === 'snap_base' || toolName === 'snap_wall')) {
+    snapBuild.setActive(true, toolName === 'snap_wall' ? 'parede' : null);
+    refreshSnapBarUI();
+    return;
+  }
+  if (snapBuild && snapBuild.active) {
+    snapBuild.setActive(false);
+    refreshSnapBarUI();
+  }
   if (BUILD_COSTS[toolName] && assets) {
     ghostMesh = createStructureMesh(assets, toolName, true);
     scene.add(ghostMesh);
@@ -580,7 +624,7 @@ function checkVaultUnlock(silent = false) {
 
 /* -------------------- 6-ACT SKYFORGE STORY PROGRESSION -------------------- */
 function updateQuests() {
-  const hasDeck  = structures.some((s) => s.type === 'foundation');
+  const hasDeck  = structures.some((s) => s.type === 'foundation') || (snapBuild && snapBuild.pieces.some((p) => p.tipo === 'fundacao'));
   const hasForge = structures.some((s) => s.type === 'forge');
   let ch = state.storyChapter, title = '', desc = '', pct = 0, stat = '';
 
@@ -719,6 +763,7 @@ ui.btnNewGame.addEventListener('click', () => {
   shipPos.copy(world.starportPad); shipYaw = 0.65; shipPitch = 0; shipRoll = 0; shipSpeed = 0;
   starship.root.position.copy(shipPos); starship.root.rotation.set(0, shipYaw, 0);
   while (structures.length) { const s = structures.pop(); scene.remove(s.mesh); }
+  if (snapBuild) snapBuild.clearAll();
   if (hoverCar) { scene.remove(hoverCar); hoverCar = null; }
   world.dataCores.forEach((d) => { d.collected = false; d.mesh.visible = true; });
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
@@ -748,15 +793,39 @@ window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
     if (!ui.storyIntro.classList.contains('hidden')) { ui.btnStoryGo.click(); return; }
-    if (BUILD_COSTS[state.tool]) selectTool('rifle');
+    if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('rifle');
     else openMenu(!state.paused);
     return;
   }
   if (!state.started || state.paused || state.dead) return;
-  const toolKeys = { Digit1: 'rifle', Digit2: 'miner', Digit3: 'rail', Digit4: 'foundation', Digit5: 'wall', Digit6: 'forge', Digit7: 'turret', Digit8: 'beacon', Digit9: 'garage' };
+  const toolKeys = { Digit1: 'rifle', Digit2: 'miner', Digit3: 'rail', Digit4: 'snap_base', Digit5: 'snap_wall', Digit6: 'forge', Digit7: 'turret', Digit8: 'beacon', Digit9: 'garage' };
   if (toolKeys[e.code]) selectTool(toolKeys[e.code]);
-  else if (e.code === 'KeyE') handleInteract();
-  else if (e.code === 'KeyR') eatHyperRation();
+  else if (e.code === 'KeyT' && snapBuild) {
+    if (!snapBuild.active) selectTool('snap_base');
+    else { snapBuild.cyclePiece(1); refreshSnapBarUI(); audio.mineTick(); }
+  } else if (e.code === 'KeyR') {
+    if (snapBuild?.active) { snapBuild.rotate90(); refreshSnapBarUI(); audio.mineTick(); }
+    else eatHyperRation();
+  } else if (e.code === 'KeyH') {
+    eatHyperRation();
+  } else if (e.code === 'KeyG' && snapBuild?.active) {
+    snapBuild.cycleMaterial(); refreshSnapBarUI(); audio.mineTick();
+  } else if (e.code === 'KeyX' && snapBuild) {
+    const target = snapBuild.raycastLookedPiece(camera, 14.0);
+    if (target) {
+      const res = snapBuild.dismantlePiece(target, state.inv);
+      if (res) {
+        emitSparks(new THREE.Vector3(res.piece.x, res.piece.y + 1.0, res.piece.z), 0xeab965, 16);
+        audio.mineTick();
+        const refTxt = snapBuild.formatCost(res.refund);
+        toast(`🔨 Desmontado ${res.def?.name || res.piece.tipo} (+75%: ${refTxt})`, 'gold');
+        triggerSave(true);
+      }
+    } else {
+      toast('🎯 Aponta para uma peça construída (≤ 14m) e prime [X] para desmontar!', 'red');
+      audio.blocked();
+    }
+  } else if (e.code === 'KeyE') handleInteract();
   else if (e.code === 'KeyF') toggleVehicle();
   else if (e.code === 'KeyV') toggleCameraMode();
   else if (e.code === 'KeyC') toggleTrailerCam();
@@ -773,6 +842,7 @@ canvas.addEventListener('mousedown', (e) => {
   else if (e.button === 0) {
     mouseLeftDown = true;
     if (state.inShip) fireStarshipCannons();
+    else if (snapBuild?.active) handleSnapBuildClick();
     else if (BUILD_COSTS[state.tool]) handleBuildClick();
     else {
       if (state.tool === 'rail' && state.railUnlocked) handleWeaponFire('rail');
@@ -1077,6 +1147,22 @@ function toggleVehicle() {
   }
 }
 
+function handleSnapBuildClick() {
+  if (!snapBuild || !snapBuild.active) return;
+  const res = snapBuild.tryPlaceCurrent(state.inv, state.pos, state.inDungeon, world.starportPad, world.colliders);
+  if (!res.ok) {
+    audio.blocked();
+    toast(`✕ ${res.reason}`, 'red');
+    return;
+  }
+  if (res.piece.y > 46) state.skyBaseCount++;
+  emitSparks(new THREE.Vector3(res.piece.x, res.piece.y + 0.8, res.piece.z), 0x38bdf8, 16);
+  audio.buildComplete();
+  grantXP(18);
+  toast(`✓ ${res.def.name} (${snapBuild.currentMaterialDef.label}) encaixada!`, 'green');
+  triggerSave(true);
+}
+
 function handleBuildClick() {
   if (!ghostMesh) return;
   const check = validateBuildSpot(state.tool, ghostPos.x, ghostPos.z, state.pos.y);
@@ -1193,7 +1279,7 @@ function updateMiningBeam(dt) {
   mineBeamMesh.visible = false; ui.reticle.classList.remove('mining');
   if (activeOreBar) activeOreBar.style.display = 'none';
 
-  const allowMine = mouseLeftDown && !state.inCar && !state.inShip && !state.paused && !BUILD_COSTS[state.tool]
+  const allowMine = mouseLeftDown && !state.inCar && !state.inShip && !state.paused && !snapBuild?.active && !BUILD_COSTS[state.tool]
     && !aimState.enemy && !aimState.critter && aimState.resource && aimState.dist < 16.5
     && (state.tool === 'miner' || state.tool === 'rifle');
   if (!allowMine) return;
@@ -1260,6 +1346,7 @@ function drawRadar() {
     world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 4.2); });
     lootCrates.forEach((lc) => plot(lc.pos.x, lc.pos.z, '#f472b6', 3.4));
     structures.forEach((s) => plot(s.pos.x, s.pos.z, '#34d399', 3.4));
+    if (snapBuild) snapBuild.pieces.forEach((sp) => plot(sp.x, sp.z, '#34d399', 2.4));
     if (!state.inShip) plot(shipPos.x, shipPos.z, '#38bdf8', 4.8);
     enemies.forEach((e) => { if (!e.isDungeon) plot(e.pos.x, e.pos.z, '#f43f5e', e.type === 'titan' ? 6 : 3.2); });
   }
@@ -1410,43 +1497,80 @@ function updatePlayer(dt, t) {
     if (sprint && moving) state.energy = Math.max(0, state.energy - 13 * dt);
     else if (!keys.Space) state.energy = Math.min(state.maxEnergy, state.energy + 20 * dt);
 
-    const prevX = state.pos.x, prevZ = state.pos.z;
-    state.pos.x += move.x * speed * dt; state.pos.z += move.z * speed * dt;
-
-    if (state.inDungeon) {
-      state.pos.x = Math.max(-DUNGEON_HALF, Math.min(DUNGEON_HALF, state.pos.x));
-      state.pos.z = Math.max(-DUNGEON_HALF, Math.min(DUNGEON_HALF, state.pos.z));
-    } else {
-      state.pos.x = Math.max(-82, Math.min(82, state.pos.x));
-      state.pos.z = Math.max(-82, Math.min(82, state.pos.z));
-      // Keep on Pier OR shallow wading — block walking over deep ocean unless airborne!
-      const onPier = Math.abs(state.pos.x - PIER_POS.x) < 2.35 && state.pos.z > 70.5 && state.pos.z < 85.5;
-      if (!onPier && state.pos.y < WATER_LEVEL + 0.35 && heightAt(state.pos.x, state.pos.z) < WATER_LEVEL - 1.05) {
-        state.pos.x = prevX; state.pos.z = prevZ;
-      }
-      resolveCollisions(state.pos, 0.72);
-    }
-
     let boosting = false;
+    let jetThrust = 0;
     if (keys.Space) {
-      if (state.onGround) { state.vel.y = 9.8; state.onGround = false; audio.jetpack(); }
-      else if (state.energy > 3) { state.vel.y = Math.min(8.4, state.vel.y + 34 * dt); state.energy = Math.max(0, state.energy - 26 * dt); boosting = true; }
+      if (state.onGround) {
+        state.vel.y = 9.8; state.onGround = false; audio.jetpack();
+      } else if (state.energy > 3) {
+        jetThrust = 34.0;
+        state.energy = Math.max(0, state.energy - 26 * dt);
+        boosting = true;
+      }
     }
-    state.vel.y -= 23.0 * dt; state.pos.y += state.vel.y * dt;
-    const floor = state.inDungeon
-      ? DUNGEON_ORIGIN.y
-      : Math.max(WATER_LEVEL - 1.05, surfaceHeightAt(state.pos.x, state.pos.z, state.pos.y, structures));
-    if (state.pos.y <= floor) { state.pos.y = floor; state.vel.y = 0; state.onGround = true; }
+
+    // Unified Sub-Stepped Solid Capsule Physics (Boxes/OBBs + Ramps + Ruins + Platforms + Snap Houses!)
+    const applianceCols = [];
+    for (const s of structures) {
+      if (s.type === 'foundation' || s.type === 'garage') continue;
+      applianceCols.push({
+        id: `app_${s.type}`, kind: 'cyl',
+        cx: s.pos.x, cz: s.pos.z, r: s.radius * 0.65,
+        yMin: s.pos.y, yMax: s.pos.y + 2.4, walkableTop: false,
+      });
+    }
+    const snapCols = snapBuild ? snapBuild.getAllColliders() : [];
+    const moveVelXZ = { x: move.x * speed, z: move.z * speed };
+    prevOnGround = state.onGround;
+    state.onGround = stepHeroPhysics(state.pos, state.vel, moveVelXZ, dt, {
+      inDungeon: state.inDungeon,
+      dungeonHalf: DUNGEON_HALF,
+      dungeonFloorY: DUNGEON_ORIGIN.y,
+      terrainHeightFn: heightAt,
+      onPierFn: (px, pz) => Math.abs(px - PIER_POS.x) < 2.35 && pz > 70.5 && pz < 85.5,
+      worldColliders: world.colliders,
+      snapColliders: snapCols,
+      applianceColliders: applianceCols,
+      waterLevel: WATER_LEVEL,
+      gravity: 23.0,
+      jetThrust,
+      maxAscend: 8.4,
+    });
+    // Landing dust puff when touching down from jetpack flight!
+    if (!prevOnGround && state.onGround) {
+      emitSparks(state.pos.clone().add(new THREE.Vector3(0, 0.15, 0)), 0xcbd5e1, 7);
+    }
+
+    // Subtle dynamic FOV widen during jetpack thrust!
+    const targetFov = settings.fov + (boosting ? 5.5 : 0);
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 8);
+      camera.updateProjectionMatrix();
+    }
 
     const targetYaw = (mouseLeftDown || state.camMode === 'first' || !moving) ? Math.atan2(fwd.x, fwd.z) : Math.atan2(move.x, move.z);
     state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 13);
 
+    const airborne = !state.onGround;
     if (hero.anim.hasRig) {
-      if (mouseLeftDown && !moving) hero.anim.play('idle', 1.0);
-      else if (moving && sprint) hero.anim.play('run', 1.18);
-      else if (moving) hero.anim.play('run', 0.74);
-      else hero.anim.play('idle', 1.0);
+      if (airborne) {
+        // Dedicated Jetpack Flight State: ZERO running legs in mid-air!
+        hero.anim.play('idle', 0.25);
+      } else if (mouseLeftDown && !moving) {
+        hero.anim.play('idle', 1.0);
+      } else if (moving && sprint) {
+        hero.anim.play('run', 1.18);
+      } else if (moving) {
+        hero.anim.play('run', 0.74);
+      } else {
+        hero.anim.play('idle', 1.0);
+      }
       hero.anim.update(dt);
+      const hFwd = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw));
+      const hRight = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
+      const fwdSpd = moving ? move.dot(hFwd) * speed : 0;
+      const strSpd = moving ? move.dot(hRight) * speed : 0;
+      updateHeroFlightPose(hero, dt, airborne, boosting, fwdSpd, strSpd, t);
       hero.root.position.copy(state.pos);
     }
     if (moving && state.onGround) audio.footstep(sprint);
@@ -1454,7 +1578,7 @@ function updatePlayer(dt, t) {
     hero.root.rotation.y = state.yaw;
     hero.recoil = Math.max(0, hero.recoil - dt * 1.6);
 
-    // Shoulder-Locked Tactical Plasma Carbine & Spine2 Backpack Jetpack (100% glued to torso, NEVER awkward wrist twist!)
+    // Shoulder-Locked Tactical Plasma Carbine & Spine2 Backpack Jetpack (tracks tilted flight torso cleanly!)
     if (hero.spineBone) {
       hero.root.updateMatrixWorld(true);
       const sw = new THREE.Vector3(); hero.spineBone.getWorldPosition(sw);
@@ -1467,12 +1591,12 @@ function updatePlayer(dt, t) {
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
-    hero.flameMat.opacity = boosting ? 0.92 : 0.0;
-    hero.flameL.scale.y = boosting ? 0.85 + Math.random() * 0.5 : 0.1;
+    hero.flameMat.opacity = boosting ? 0.94 : (airborne && state.vel.y > 0.5 ? 0.45 : 0.0);
+    hero.flameL.scale.y = boosting ? 0.95 + Math.random() * 0.55 : 0.35;
     hero.flameR.scale.y = hero.flameL.scale.y;
 
     fireCooldown = Math.max(0, fireCooldown - dt);
-    if (mouseLeftDown && !BUILD_COSTS[state.tool] && (state.tool === 'rifle' || aimState.enemy || aimState.critter)) {
+    if (mouseLeftDown && !snapBuild?.active && !BUILD_COSTS[state.tool] && (state.tool === 'rifle' || aimState.enemy || aimState.critter)) {
       if (!(state.tool === 'rifle' && aimState.resource && !aimState.enemy && !aimState.critter && aimState.dist < 15)) {
         handleWeaponFire('rifle');
       }
@@ -1518,6 +1642,20 @@ function updatePlayer(dt, t) {
     } else {
       const cf = surfaceHeightAt(desired.x, desired.z, state.pos.y, structures) + 0.75;
       if (desired.y < cf) desired.y = cf;
+      // Indoor Camera Spring-Arm: pull camera cleanly in front of player-built walls/ceilings!
+      if (snapBuild && snapBuild.pieces.length) {
+        const camDir = desired.clone().sub(focus);
+        const maxD = camDir.length();
+        if (maxD > 0.5) {
+          camDir.divideScalar(maxD);
+          const camRc = new THREE.Raycaster(focus, camDir, 0.25, maxD);
+          const camHits = camRc.intersectObjects(snapBuild.pieces.map((p) => p.mesh), true);
+          if (camHits.length) {
+            const safeD = Math.max(1.35, camHits[0].distance - 0.35);
+            desired.copy(focus).addScaledVector(camDir, safeD);
+          }
+        }
+      }
     }
     camera.position.lerp(desired, Math.min(1, dt * 18));
     if (state.shake > 0.005) { camera.position.x += (Math.random() - 0.5) * state.shake; camera.position.y += (Math.random() - 0.5) * state.shake; state.shake = Math.max(0, state.shake - dt * 1.8); }
@@ -1526,16 +1664,27 @@ function updatePlayer(dt, t) {
 
   updateCrosshairRaycaster();
 
-  if (ghostMesh) {
-    const gx = state.pos.x + fwd.x * 6.8, gz = state.pos.z + fwd.z * 6.8;
-    const gy = surfaceHeightAt(gx, gz, state.pos.y, structures);
+  if (snapBuild?.active) {
+    const pv = snapBuild.updatePreview(camera, state.pos, state.inv, state.inDungeon, world.starportPad, world.colliders);
+    if (pv) {
+      ui.buildPill.textContent = pv.check.ok ? `✓ ${pv.check.reason}` : `✕ ${pv.check.reason}`;
+      ui.buildPill.classList.add('show');
+      ui.buildPill.classList.toggle('bad', !pv.check.ok);
+    }
+  } else if (ghostMesh) {
+    let gx = state.pos.x + fwd.x * 6.8, gz = state.pos.z + fwd.z * 6.8;
+    let gy = querySolidSurfaceY(gx, gz, state.pos.y, surfaceHeightAt(gx, gz, state.pos.y, structures), world.colliders, snapBuild ? snapBuild.getAllColliders() : []);
+    // Appliances snap cleanly onto Center sockets of Snap Foundations & Floors!
+    const snapCenter = snapBuild ? snapBuild.findApplianceCenterSnap(new THREE.Vector3(gx, gy, gz)) : null;
+    if (snapCenter) { gx = snapCenter.x; gy = snapCenter.y; gz = snapCenter.z; }
     ghostPos.set(gx, gy, gz); ghostMesh.position.copy(ghostPos); ghostMesh.rotation.y = state.camYaw + Math.PI;
     const check = validateBuildSpot(state.tool, gx, gz, state.pos.y);
     ghostValid = check.ok; ghostReason = check.reason;
-    if (ghostMesh.userData.ghostMat) ghostMesh.userData.ghostMat.color.setHex(ghostValid ? 0x34d399 : 0xf43f5e);
+    if (ghostMesh.userData.ghostMat) ghostMesh.userData.ghostMat.color.setHex(ghostValid ? 0x38bdf8 : 0xf43f5e);
     ui.buildPill.textContent = ghostValid ? `✓ ${ghostReason}` : `✕ ${ghostReason}`;
     ui.buildPill.classList.add('show'); ui.buildPill.classList.toggle('bad', !ghostValid);
   }
+  lookedDismantlePiece = (snapBuild && !state.inShip && !state.inCar) ? snapBuild.raycastLookedPiece(camera, 14.0) : null;
 }
 
 function updateWorldEntities(dt, t) {
@@ -1804,6 +1953,10 @@ function updateHUD() {
       const lN = puzzles.filter((p) => p.locked).length;
       prompt = lN < 3 ? `🏛️ OBSIDIAN TITAN VAULT (${lN}/3 Lasers) · Rotate South Relays [E]` : '⚔️ OBSIDIAN TITAN ARENA UNSEALED!';
     }
+    if (!prompt && lookedDismantlePiece && snapBuild?.active) {
+      const pDef = snapBuild.pieceMap.get(lookedDismantlePiece.tipo);
+      prompt = `🔨 [X] DESMONTAR ${(pDef?.name || lookedDismantlePiece.tipo).toUpperCase()} (+75% Recursos)`;
+    }
   }
   ui.interact.textContent = prompt; ui.interact.classList.toggle('show', !!prompt);
   updateQuests(); updateShipDamageVisual();
@@ -1823,6 +1976,24 @@ async function boot() {
   });
 
   world = buildExoplanetWorld(scene, assets);
+  snapBuild = new SnapBuildingSystem(scene);
+  await snapBuild.init();
+  if (ui.snapPiecesRow && snapBuild.spec) {
+    ui.snapPiecesRow.innerHTML = '';
+    snapBuild.spec.pieces.forEach((p, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'snap-pbtn' + (idx === 0 ? ' active' : '');
+      btn.dataset.piece = p.id;
+      btn.textContent = `${p.icon} ${p.short}`;
+      btn.addEventListener('click', () => {
+        snapBuild.selectedIdx = idx; snapBuild.rebuildGhost(); refreshSnapBarUI(); audio.mineTick();
+      });
+      ui.snapPiecesRow.appendChild(btn);
+    });
+  }
+  if (ui.btnSnapMat) ui.btnSnapMat.addEventListener('click', () => { snapBuild.cycleMaterial(); refreshSnapBarUI(); audio.mineTick(); });
+  if (ui.btnSnapRot) ui.btnSnapRot.addEventListener('click', () => { snapBuild.rotate90(); refreshSnapBarUI(); audio.mineTick(); });
+
   hero = createHeroRobot(assets); scene.add(hero.root);
   starship = createStarship(assets);
   shipPos.copy(world.starportPad); starship.root.position.copy(shipPos); starship.root.rotation.y = shipYaw;
@@ -1841,15 +2012,45 @@ async function boot() {
   spawnEnemy('interceptor',  26,  10, 48);
 
   const saved = cloudSave.loadLocal();
-  if (saved && saved.v === 4) { hydrateSave(saved); refreshContinueButton(saved); }
+  if (saved && (saved.v === 4 || saved.v === 5)) { hydrateSave(saved); refreshContinueButton(saved); }
   updateShipDamageVisual();
 
   state.ready = true; ui.btnNewGame.disabled = false;
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI,
+    stepPhysicsSim(frames = 60, heldKeys = {}) {
+      for (const [k, v] of Object.entries(heldKeys)) keys[k] = v;
+      for (let i = 0; i < frames; i++) updatePlayer(1 / 60, clock.elapsedTime + i / 60);
+      for (const k of Object.keys(heldKeys)) keys[k] = false;
+      snapCameraNow();
+    },
+    demoJetpackFlight() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      state.pos.set(4, heightAt(4, 34) + 6.5, 34); state.onGround = false; state.vel.set(0, 2.0, 0);
+      state.yaw = Math.PI; state.camYaw = 0.72; state.camPitch = 0.08;
+      // Step 25 smooth frames with Space+W so flightBlend reaches ~0.95 deterministically!
+      for (let i = 0; i < 25; i++) {
+        keys.Space = true; keys.KeyW = true;
+        updatePlayer(1 / 60, clock.elapsedTime + i / 60);
+      }
+      keys.Space = false; keys.KeyW = false;
+      state.onGround = false;
+      snapCameraNow();
+    },
+    demoRuinsPlatform() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      keys.Space = false; keys.KeyW = false; state.vel.set(0, 0, 0);
+      const ry = heightAt(RUINS_POS.x, RUINS_POS.z);
+      state.pos.set(RUINS_POS.x, ry + 1.40, RUINS_POS.z + 2.5);
+      state.camYaw = 0.0; state.camPitch = 0.14;
+      for (let i = 0; i < 15; i++) updatePlayer(1 / 60, clock.elapsedTime + i / 60);
+      snapCameraNow();
+    },
     demoWreckAndBeast() {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');

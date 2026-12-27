@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v8" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v9" />
   <script type="importmap">
     {
       "imports": {
@@ -90,7 +90,7 @@
   <header class="hud-top hidden-in-menu" id="hud-top">
     <div class="hud-brand-pill">
       <a href="/">&larr; MIA FUTURE</a>
-      <span class="sub">AETHER-9 V4 · <strong id="hud-lvl">LVL 1</strong></span>
+      <span class="sub">AETHER-9 V5 · <strong id="hud-lvl">LVL 1</strong></span>
     </div>
 
     <div class="hud-center-status">
@@ -163,6 +163,15 @@
 
     <div class="hotbar-wrap">
       <div id="interact-prompt"></div>
+      <!-- V5 PHASE 1: DATA-DRIVEN SNAP BUILD BAR (visible in Snap Build Mode!) -->
+      <div id="snap-build-bar" class="hidden" aria-label="Snap Building Controls">
+        <div class="snap-pieces-row" id="snap-pieces-row"></div>
+        <div class="snap-meta-row">
+          <button type="button" class="snap-chip" id="btn-snap-mat">🧱 Material: <strong id="snap-mat-lbl">Metal</strong> [G]</button>
+          <button type="button" class="snap-chip" id="btn-snap-rot">🔄 Rodar: <strong id="snap-rot-lbl">0°</strong> [R]</button>
+          <span class="snap-hint"><kbd>T</kbd> Trocar Peça · <kbd>X</kbd> Desmontar (75%)</span>
+        </div>
+      </div>
       <div class="hotbar" role="toolbar" aria-label="Weapons & ARK Base Building">
         <button type="button" class="slot active" data-tool="rifle">
           <span class="k">1</span><span class="ic">🔫</span><span class="nm">Plasma</span><span class="cost">Shoot/Hunt</span>
@@ -174,11 +183,11 @@
           <span class="k">3</span><span class="ic">⚡</span><span class="nm">Railgun</span><span class="cost" id="rail-cost">Ch 2</span>
         </button>
         <div class="hotbar-sep"></div>
-        <button type="button" class="slot" data-tool="foundation">
-          <span class="k">4</span><span class="ic">⬛</span><span class="nm">Base Deck</span><span class="cost">6W·6S</span>
+        <button type="button" class="slot" data-tool="snap_base">
+          <span class="k">4</span><span class="ic">🏠</span><span class="nm">Snap Base</span><span class="cost">10 Peças [T]</span>
         </button>
-        <button type="button" class="slot" data-tool="wall">
-          <span class="k">5</span><span class="ic">🧱</span><span class="nm">Base Wall</span><span class="cost">4W·6S·4M</span>
+        <button type="button" class="slot" data-tool="snap_wall">
+          <span class="k">5</span><span class="ic">🧱</span><span class="nm">Parede</span><span class="cost">Encaixe 4m</span>
         </button>
         <button type="button" class="slot" data-tool="forge">
           <span class="k">6</span><span class="ic">🔥</span><span class="nm">Nano-Forge</span><span class="cost">6S·8M·4C</span>
@@ -195,11 +204,10 @@
       </div>
       <div class="ctrl-strip">
         <span><kbd>WASD</kbd> Move</span>
-        <span><kbd>MOUSE</kbd> Aim</span>
-        <span><kbd>L-CLICK</kbd> Shoot/Farm</span>
-        <span><kbd>E</kbd> Fish/Cook/Repair</span>
-        <span><kbd>R</kbd> Eat Ration</span>
-        <span><kbd>F</kbd> Fly Starship</span>
+        <span><kbd>SPACE</kbd> Jetpack</span>
+        <span><kbd>4</kbd> Build (<kbd>T</kbd> Peça · <kbd>R</kbd> Rodar · <kbd>G</kbd> Mat · <kbd>X</kbd> Desmontar)</span>
+        <span><kbd>E</kbd> Interact</span>
+        <span><kbd>F</kbd> Ship</span>
       </div>
     </div>
 
@@ -263,9 +271,10 @@
             <div class="ctrl-row"><kbd>W A S D</kbd><span>Move / Fly · <kbd>SHIFT</kbd> Sprint / Starship Boost</span></div>
             <div class="ctrl-row"><kbd>L-CLICK</kbd><span><strong>Shoot Enemies / Hunt Stags</strong> · Farm Wood, Stone, Metal, Crystal</span></div>
             <div class="ctrl-row"><kbd>E</kbd><span><strong>Fish at Pier · Cook at Nano-Forge · Repair Ship · Salvage Modules</strong></span></div>
-            <div class="ctrl-row"><kbd>R</kbd><span>Eat Cooked <strong>Hyper-Ration</strong> (+55 HP &amp; +60 Nutrition!)</span></div>
+            <div class="ctrl-row"><kbd>4 – 5</kbd><span><strong>Snap Base Kit (4m×3m):</strong> <kbd>T</kbd> Peça · <kbd>R</kbd> Rodar 90° · <kbd>G</kbd> Material · <kbd>X</kbd> Desmontar (75%)</span></div>
+            <div class="ctrl-row"><kbd>6 – 9</kbd><span><strong>Appliances:</strong> Plasma Forge · Rail-Turret · Solar Beacon · Hover Garage</span></div>
+            <div class="ctrl-row"><kbd>R / H</kbd><span>Eat Cooked <strong>Hyper-Ration</strong> (+55 HP &amp; +60 Nutrition · <kbd>H</kbd> anytime!)</span></div>
             <div class="ctrl-row"><kbd>F</kbd><span><strong>Launch / Land Repaired Starship</strong> (Animated Vertical Takeoff!)</span></div>
-            <div class="ctrl-row"><kbd>4 – 9</kbd><span><strong>ARK Base Kit:</strong> Deck · Wall · Forge · Turret · Beacon · Garage</span></div>
             <div class="ctrl-row"><kbd>V / C / M</kbd><span>1st/3rd Person Camera · Trailer Cam · Mute Audio</span></div>
           </div>
         </div>
@@ -303,6 +312,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v8"></script>
+  <script type="module" src="/play/main.js?v=20261227v9"></script>
 </body>
 </html>
