@@ -1,0 +1,469 @@
+/* ==========================================================================
+ * MIA FUTURE 3.0 · FUTURISTIC 3D WEBGL PORTAL LAYER (Project #1)
+ * Hybrid architecture: fixed GPU Three.js/GLSL stage + translucent Obsidian
+ * Glassmorphism UI + Interactive Prompt #1->#2->#3 VFX Slider + Zero SEO loss
+ * ========================================================================== */
+
+body.mp-portal-3d {
+  background: #05070c;
+}
+
+/* Fixed Full-Viewport Interactive 3D WebGL Stage */
+#mia-3d-bg {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(1200px 640px at 78% 18%, rgba(56, 189, 248, 0.10), transparent 65%),
+    radial-gradient(960px 560px at 18% 72%, rgba(234, 185, 101, 0.09), transparent 68%),
+    linear-gradient(180deg, #05070d 0%, #070911 55%, #05060b 100%);
+}
+#mia-3d-bg canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Foreground content floats crisply above 3D canvas */
+body.mp-portal-3d #mp-header-slot,
+body.mp-portal-3d .mp-3d-hero,
+body.mp-portal-3d main.mp-wrap,
+body.mp-portal-3d #mp-footer-slot {
+  position: relative;
+  z-index: 2;
+}
+
+body.mp-portal-3d .mp-header {
+  background: rgba(6, 8, 14, 0.72);
+  border-bottom: 1px solid rgba(234, 185, 101, 0.16);
+}
+
+/* ================= FUTURISTIC 3D HERO STAGE ================= */
+.mp-3d-hero {
+  min-height: calc(100vh - 70px);
+  display: flex;
+  align-items: center;
+  padding: 36px 0 42px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.mp-3d-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.06fr) minmax(340px, 0.94fr);
+  gap: 34px;
+  align-items: center;
+}
+
+.mp-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(12, 16, 28, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7dd3fc;
+  margin-bottom: 16px;
+}
+.mp-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 12px #34d399;
+  animation: mpPulse 2s infinite ease-in-out;
+}
+@keyframes mpPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+
+.mp-3d-hero h1.mp-h1 {
+  font-size: clamp(34px, 4.7vw, 58px);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  margin: 0 0 16px;
+  text-shadow: 0 10px 36px rgba(0, 0, 0, 0.65);
+}
+.mp-3d-hero h1.mp-h1 em {
+  background: linear-gradient(95deg, #f8d482 0%, #eab965 45%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  font-style: italic;
+}
+
+.mp-3d-hero .mp-lead {
+  font-size: 17px;
+  color: #d6dbea;
+  max-width: 590px;
+  margin-bottom: 22px;
+}
+
+.mp-3d-hero .mp-search-bar-hero {
+  background: rgba(13, 17, 29, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(234, 185, 101, 0.30);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+.mp-3d-hero .mp-search-bar-hero:hover {
+  border-color: var(--mp-gold);
+}
+
+/* Interactive 3D Portal Crystals Viewport (Right Hero Column) */
+.mp-crystal-stage-wrap {
+  position: relative;
+  border-radius: 24px;
+  background: radial-gradient(circle at 50% 45%, rgba(56, 189, 248, 0.08), rgba(9, 12, 22, 0.62) 72%);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 26px 70px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+#mia-crystal-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  z-index: 1;
+}
+#mia-crystal-canvas:active { cursor: grabbing; }
+
+.mp-crystal-hud-top,
+.mp-crystal-hud-bot {
+  position: relative;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+}
+.mp-crystal-hud-top {
+  background: linear-gradient(180deg, rgba(6, 9, 16, 0.78), transparent);
+}
+.mp-crystal-hud-bot {
+  background: linear-gradient(0deg, rgba(6, 9, 16, 0.90) 20%, transparent);
+  flex-wrap: wrap;
+}
+.mp-hud-chip {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(10, 14, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #cbd5e1;
+}
+.mp-hud-chip.gold { color: var(--mp-gold); border-color: rgba(234, 185, 101, 0.42); }
+.mp-hud-chip.cyan { color: var(--mp-cyan); border-color: rgba(56, 189, 248, 0.42); }
+
+/* Clickable Crystal Portal Dock Buttons inside Stage */
+.mp-crystal-dock {
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.mp-crystal-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(10, 14, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f1f5f9 !important;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+  text-align: left;
+}
+.mp-crystal-btn small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  font-weight: 500;
+  color: var(--mp-muted);
+}
+.mp-crystal-btn:hover,
+.mp-crystal-btn.is-active {
+  transform: translateY(-2px);
+  background: rgba(18, 24, 42, 0.94);
+  border-color: var(--c-accent, var(--mp-gold));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+#mp-crystal-tooltip {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: rgba(7, 10, 18, 0.92);
+  border: 1px solid rgba(234, 185, 101, 0.55);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -125%);
+  transition: opacity 0.15s ease;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65);
+}
+
+/* ================= FLAGSHIP MIA LAB 3.0 SHOWCASE + VFX SLIDER ================= */
+.mp-lab-panel {
+  border-radius: 22px;
+  background: rgba(12, 16, 28, 0.78);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(234, 185, 101, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+  padding: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 28px;
+  align-items: center;
+}
+
+.mp-vfx-compare {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(234, 185, 101, 0.40);
+  background: #05070c;
+  user-select: none;
+  touch-action: pan-y;
+}
+.mp-vfx-compare img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.mp-vfx-before-wrap {
+  position: absolute;
+  inset: 0;
+  width: 50%;
+  overflow: hidden;
+  border-right: 3px solid var(--mp-gold);
+  box-shadow: 4px 0 24px rgba(234, 185, 101, 0.55);
+}
+.mp-vfx-before-wrap img {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+.mp-vfx-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: rgba(8, 11, 18, 0.92);
+  border: 2.5px solid var(--mp-gold);
+  color: var(--mp-gold);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 16px;
+  box-shadow: 0 0 22px rgba(234, 185, 101, 0.55);
+  pointer-events: none;
+  z-index: 4;
+}
+.mp-vfx-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  z-index: 5;
+}
+.mp-vfx-lbl {
+  position: absolute;
+  top: 12px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  background: rgba(8, 11, 18, 0.86);
+  backdrop-filter: blur(8px);
+  z-index: 3;
+  pointer-events: none;
+}
+.mp-vfx-lbl.left { left: 12px; color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.45); }
+.mp-vfx-lbl.right { right: 12px; color: var(--mp-gold); border: 1px solid rgba(234, 185, 101, 0.55); }
+
+.mp-vfx-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.mp-vfx-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--mp-line-hi);
+  color: var(--mp-body);
+  cursor: pointer;
+}
+.mp-vfx-pill.active,
+.mp-vfx-pill:hover {
+  background: var(--mp-gold);
+  border-color: var(--mp-gold);
+  color: #07090f;
+}
+
+.mp-lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 16px 0 18px;
+}
+.mp-lab-metric {
+  padding: 11px 12px;
+  border-radius: 12px;
+  background: rgba(8, 11, 18, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.mp-lab-metric strong {
+  display: block;
+  font-size: 18px;
+  color: var(--mp-gold);
+  line-height: 1.2;
+}
+.mp-lab-metric span {
+  font-size: 11px;
+  color: var(--mp-muted);
+}
+
+/* ================= GLASSMORPHISM UPGRADE FOR ALL DEPARTMENT CARDS ================= */
+body.mp-portal-3d .mp-sec {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  scroll-margin-top: 78px;
+}
+body.mp-portal-3d .mp-card {
+  background: rgba(13, 17, 28, 0.76);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+body.mp-portal-3d .mp-card:hover {
+  background: rgba(18, 24, 40, 0.88);
+  border-color: rgba(234, 185, 101, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 20px 48px rgba(0, 0, 0, 0.60),
+    0 0 28px rgba(56, 189, 248, 0.10);
+}
+body.mp-portal-3d .mp-footer {
+  background: rgba(5, 7, 12, 0.88);
+  backdrop-filter: blur(14px);
+}
+
+/* ================= FLOATING BOTTOM-RIGHT 3D PORTAL HUD ================= */
+.mp-3d-hud {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 95;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(8, 11, 20, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(234, 185, 101, 0.34);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+.mp-3d-hud-sep { width: 1px; height: 14px; background: rgba(255, 255, 255, 0.16); }
+.mp-3d-hud button {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f1f5f9;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+.mp-3d-hud button:hover,
+.mp-3d-hud button.on {
+  background: rgba(234, 185, 101, 0.22);
+  border-color: var(--mp-gold);
+  color: var(--mp-gold);
+}
+
+/* Scroll reveal smooth animation */
+.mp-reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mp-reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 960px) {
+  .mp-3d-hero { min-height: auto; padding: 24px 0 32px; }
+  .mp-3d-hero-grid { grid-template-columns: 1fr; gap: 24px; }
+  .mp-crystal-stage-wrap { min-height: 360px; }
+  .mp-lab-panel { grid-template-columns: 1fr; padding: 18px; }
+}
+@media (max-width: 640px) {
+  .mp-hero-eyebrow { font-size: 10.2px; letter-spacing: 0.08em; padding: 5px 12px; }
+  body.mp-portal-3d .mp-hero-ctas > :first-child { grid-column: 1 / -1; }
+  .mp-crystal-dock { grid-template-columns: 1fr 1fr; }
+  .mp-3d-hud { right: 10px; bottom: 10px; padding: 6px 10px; font-size: 10px; }
+  .mp-3d-hud .mp-hud-sector,
+  .mp-3d-hud #mp-hud-fps { display: none; }
+}
