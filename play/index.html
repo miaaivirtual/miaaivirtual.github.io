@@ -4,21 +4,22 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="robots" content="index,follow" />
-  <title>AETHER-9: Robot Frontier — Playable 3D Sci-Fi Survival Browser Game · MIA FUTURE</title>
-  <meta name="description" content="Play AETHER-9: Robot Frontier free in your browser — 3D Sci-Fi Survival Sandbox with 4 alien biomes, base turrets, laser puzzles, a driveable Hover-Car, Titan Boss & free Google Cloud Save." />
+  <title>AETHER-9: Robot Frontier V2 — Playable 3D Sci-Fi Survival Sandbox · MIA FUTURE</title>
+  <meta name="description" content="Play AETHER-9: Robot Frontier free in your browser — 3D Sci-Fi Survival Sandbox with sculpted Draco 3D models, planar reflective water, HDR Bloom, weapons, mining beam, timed base building, living alien fauna, Titan Boss & free Google Cloud Save." />
   <link rel="canonical" href="https://miafuture.com/play/" />
-  <meta property="og:title" content="AETHER-9: Robot Frontier — Free 3D Sci-Fi Survival Sandbox in Your Browser" />
-  <meta property="og:description" content="Explore 4 alien biomes, harvest crystals, build auto-turrets & a Hover-Car, solve 3 laser puzzles and battle the Obsidian Titan Boss — 60 FPS WebGL with Google Cloud Save." />
+  <meta property="og:title" content="AETHER-9: Robot Frontier V2 — Playable 3D Sci-Fi Survival Sandbox" />
+  <meta property="og:description" content="Explore 4 alien biomes with real planar reflective water, wind grass, living fauna, 3 sci-fi weapons, timed holographic base building, driveable Hover-Car, 3 laser puzzles, 3-phase Titan Boss & $0 Google Cloud Save." />
   <meta property="og:image" content="https://miafuture.com/assets/visuals/lab_aether9_hero.jpg" />
   <link rel="icon" type="image/jpeg" href="/assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v2" />
+  <link rel="stylesheet" href="/play/style.css?v=20261227v3" />
   <script type="importmap">
     {
       "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
       }
     }
   </script>
@@ -26,36 +27,49 @@
 </head>
 <body>
   <canvas id="game-canvas" aria-label="AETHER-9 3D Sci-Fi Survival Game Canvas"></canvas>
-  <div id="reticle" aria-hidden="true"></div>
+
+  <!-- World-Space Floating Bars, Damage Numbers & Loot Popups -->
+  <div id="world-hud" aria-hidden="true"></div>
+
+  <!-- Dynamic Crosshair + Hit-Marker -->
+  <div id="reticle" aria-hidden="true">
+    <span class="hit-x" id="hit-marker"></span>
+  </div>
+  <div id="build-status-pill" aria-live="polite"></div>
   <div id="toast-box" aria-live="polite"></div>
 
   <!-- TOP HUD -->
-  <header class="hud-top">
+  <header class="hud-top hidden-in-menu" id="hud-top">
     <div class="hud-brand-pill">
       <a href="/">&larr; MIA FUTURE</a>
-      <span class="sub">AETHER-9 · LAB GAME #02</span>
+      <span class="sub">AETHER-9 V2 · <strong id="hud-lvl">LVL 1</strong></span>
     </div>
 
     <div class="hud-center-status">
       <div class="hud-clock">
         <span class="biome" id="hud-biome">CRASH BEACH</span>
         <span>·</span>
-        <span class="phase" id="hud-phase">🌅 DAY 1</span>
+        <span class="phase" id="hud-phase">DAY 1</span>
         <span>·</span>
         <span class="puzzles" id="hud-puzzles">LASERS 0/3</span>
+        <span>·</span>
+        <span class="fps" id="hud-fps">60 FPS</span>
       </div>
       <div id="boss-bar-wrap">
-        <div class="boss-title"><span>⚠️ OBSIDIAN TITAN WARDEN</span><span id="boss-hp-txt">600 / 600</span></div>
+        <div class="boss-title">
+          <span id="boss-name">OBSIDIAN TITAN WARDEN · PHASE I</span>
+          <span id="boss-hp-txt">750 / 750</span>
+        </div>
         <div class="boss-track"><div id="boss-fill"></div></div>
       </div>
     </div>
 
     <div class="hud-right-col">
       <div class="hud-top-btns">
-        <button type="button" class="hud-btn" id="btn-lock" title="Lock mouse for FPS/TPS camera orbit">🎯 Aim Lock</button>
-        <button type="button" class="hud-btn" id="btn-mute">🔊 SFX</button>
-        <button type="button" class="hud-btn" id="btn-save">💾 Save</button>
-        <button type="button" class="hud-btn gold" id="btn-cloud">☁️ Google Cloud Save</button>
+        <button type="button" class="hud-btn" id="btn-lock" title="Lock mouse for crisp FPS/TPS aiming">Aim Lock</button>
+        <button type="button" class="hud-btn" id="btn-menu" title="Pause & Settings (ESC)">Menu</button>
+        <button type="button" class="hud-btn" id="btn-save">Save</button>
+        <button type="button" class="hud-btn gold" id="btn-cloud">Google Cloud Save</button>
       </div>
       <div class="radar-wrap" title="Tactical Exoplanet Radar">
         <span class="radar-n">N</span>
@@ -65,7 +79,7 @@
   </header>
 
   <!-- BOTTOM HUD -->
-  <footer class="hud-bottom">
+  <footer class="hud-bottom hidden-in-menu" id="hud-bottom">
     <div class="vitals-panel">
       <div class="bar-row">
         <div class="bar-lbl"><span>HULL HP</span><span id="txt-hp">100</span></div>
@@ -79,68 +93,145 @@
         <div class="bar-lbl"><span>JETPACK / ENERGY</span><span id="txt-en">100</span></div>
         <div class="bar-track"><div class="bar-fill en" id="bar-en" style="width:100%"></div></div>
       </div>
+      <div class="bar-row">
+        <div class="bar-lbl"><span>XP PROGRESS</span><span id="txt-xp">0 / 100</span></div>
+        <div class="bar-track"><div class="bar-fill xp" id="bar-xp" style="width:0%"></div></div>
+      </div>
       <div class="res-strip">
-        <div class="res-chip"><strong id="res-alloy">20</strong><span>Alloy</span></div>
-        <div class="res-chip"><strong id="res-crystal">12</strong><span>Crystal</span></div>
-        <div class="res-chip"><strong id="res-bio">5</strong><span>Bio-Gel</span></div>
+        <div class="res-chip"><strong id="res-alloy">0</strong><span>Alloy</span></div>
+        <div class="res-chip"><strong id="res-crystal">0</strong><span>Crystal</span></div>
+        <div class="res-chip"><strong id="res-bio">0</strong><span>Bio-Gel</span></div>
       </div>
     </div>
 
     <div class="hotbar-wrap">
       <div id="interact-prompt"></div>
-      <div class="hotbar" role="toolbar" aria-label="Tools & Base Building">
-        <button type="button" class="slot active" data-tool="blaster">
-          <span class="k">1</span><span class="ic">⚡</span><span class="nm">Blaster</span><span class="cost">Harvest/Fire</span>
+      <div class="hotbar" role="toolbar" aria-label="Weapons & Base Building">
+        <button type="button" class="slot active" data-tool="miner">
+          <span class="k">1</span><span class="ic">⛏️</span><span class="nm">Mining Beam</span><span class="cost">Hold L-Click</span>
         </button>
+        <button type="button" class="slot" data-tool="rifle">
+          <span class="k">2</span><span class="ic">🔫</span><span class="nm">Plasma Rifle</span><span class="cost">Rapid Fire</span>
+        </button>
+        <button type="button" class="slot locked" data-tool="rail" id="slot-rail">
+          <span class="k">3</span><span class="ic">⚡</span><span class="nm">Rail-Cannon</span><span class="cost" id="rail-cost">Quest #2</span>
+        </button>
+        <div class="hotbar-sep"></div>
         <button type="button" class="slot" data-tool="beacon">
-          <span class="k">2</span><span class="ic">🔆</span><span class="nm">Beacon</span><span class="cost">10A · 5C</span>
+          <span class="k">4</span><span class="ic">🔆</span><span class="nm">Beacon</span><span class="cost">12A · 6C</span>
         </button>
         <button type="button" class="slot" data-tool="turret">
-          <span class="k">3</span><span class="ic">🔫</span><span class="nm">Turret</span><span class="cost">15A · 10C</span>
+          <span class="k">5</span><span class="ic">🛡️</span><span class="nm">Auto-Turret</span><span class="cost">18A · 12C</span>
         </button>
         <button type="button" class="slot" data-tool="wall">
-          <span class="k">4</span><span class="ic">🛡️</span><span class="nm">Wall</span><span class="cost">8A · 4C</span>
+          <span class="k">6</span><span class="ic">🧱</span><span class="nm">Energy Wall</span><span class="cost">10A · 5C</span>
         </button>
         <button type="button" class="slot" data-tool="garage">
-          <span class="k">5</span><span class="ic">🏎️</span><span class="nm">Hover Car</span><span class="cost">25A·15C·5B</span>
+          <span class="k">7</span><span class="ic">🏎️</span><span class="nm">Hover-Car</span><span class="cost">30A·18C·8B</span>
         </button>
       </div>
     </div>
 
-    <aside class="mission-box" aria-label="Mission Objectives">
-      <h4>Mission Protocol</h4>
-      <div class="mission-item" id="m-harvest">⛏️ Harvest Alloy &amp; Crystals</div>
-      <div class="mission-item" id="m-build">🔫 Build Beacon or Auto-Turret</div>
-      <div class="mission-item" id="m-car">🏎️ Craft Valkyrie-X Hover-Car [5]</div>
-      <div class="mission-item" id="m-puzzles">⚡ Align 3 North Laser Relays [E]</div>
-      <div class="mission-item" id="m-boss">🏆 Defeat Obsidian Titan Boss</div>
+    <aside class="mission-box" aria-label="Story Quests & Mini-Quests">
+      <div class="quest-head">
+        <h4>MAIN STORY PROTOCOL</h4>
+        <span class="q-badge" id="q-step-badge">CH 1/6</span>
+      </div>
+      <div class="main-quest-card">
+        <div class="mq-title" id="mq-title">First Light: Farm Resources</div>
+        <div class="mq-desc" id="mq-desc">Equip [1] Mining Beam &amp; hold Left-Click on Golden Ore &amp; Crystals.</div>
+        <div class="mq-track"><div id="mq-fill" style="width:0%"></div></div>
+        <div class="mq-stat" id="mq-stat">0 / 12 Alloy · 0 / 6 Crystal</div>
+      </div>
+
+      <h4 class="side-h4">SIDE MINI-QUESTS</h4>
+      <div class="mission-item" id="sq-fauna"><span>Scan 3 Living Fauna [E]</span><em id="sq-fauna-c">0/3</em></div>
+      <div class="mission-item" id="sq-cores"><span>Recover 3 Data Cores [E]</span><em id="sq-cores-c">0/3</em></div>
+      <div class="mission-item" id="sq-drones"><span>Destroy 3 Rogue Robots</span><em id="sq-drones-c">0/3</em></div>
     </aside>
   </footer>
 
-  <!-- START TITLE OVERLAY -->
-  <div id="overlay">
-    <div class="overlay-card">
-      <span class="ov-tag">MIA FUTURE AI LAB · PROJECT #02 · 100% BROWSER 3D</span>
-      <h1>AETHER-9: ROBOT FRONTIER</h1>
-      <p class="lead">Stranded on an alien exoplanet, pilot Unit <strong>M1A-09</strong> across 4 biomes: mine glowing crystals, build automated plasma turrets, craft a driveable <strong>Hover-Car</strong>, align 3 ancient Laser Relays and defeat the <strong>Obsidian Titan Boss</strong>.</p>
+  <!-- AAA MAIN MENU / PAUSE OVERLAY -->
+  <div id="main-menu">
+    <div class="menu-shell">
+      <div class="menu-left">
+        <span class="ov-tag">MIA FUTURE 3D LAB · PROJECT #02 · STUDIO BUILD V2</span>
+        <h1>AETHER-9:<br /><em>ROBOT FRONTIER</em></h1>
+        <p class="lead">Crash-landed on a living alien exoplanet with <strong>zero resources</strong>. Mine glowing ore with your plasma beam, build fortified bases with real timers, scan living wildlife, craft the sculpted <strong>Valkyrie-X Hover-Car</strong>, unlock the <strong>Rail-Cannon</strong>, and challenge the 3-phase <strong>Obsidian Titan Warden</strong>.</p>
 
-      <div class="ctrl-grid">
-        <div class="ctrl-row"><kbd>W A S D</kbd><span>Move · <kbd>SHIFT</kbd> Sprint / Turbo</span></div>
-        <div class="ctrl-row"><kbd>SPACE</kbd><span>Jump &amp; Hold for <strong>Jetpack Boost</strong></span></div>
-        <div class="ctrl-row"><kbd>L-CLICK</kbd><span>Harvest · Fire Plasma · Place Build</span></div>
-        <div class="ctrl-row"><kbd>R-DRAG</kbd><span>Orbit Camera (or 🎯 Aim Lock)</span></div>
-        <div class="ctrl-row"><kbd>1 – 5</kbd><span>Blaster · Beacon · Turret · Hover-Car</span></div>
-        <div class="ctrl-row"><kbd>E</kbd><span>Rotate Laser Relay · <kbd>F</kbd> Drive Car</span></div>
+        <div id="load-progress-wrap">
+          <div class="lp-lbl"><span id="load-txt">Loading 16 Sculpted Draco 3D Models...</span><span id="load-pct">0%</span></div>
+          <div class="lp-track"><div id="load-bar" style="width:8%"></div></div>
+        </div>
+
+        <div class="menu-btns">
+          <button type="button" class="play-cta hidden" id="btn-continue">
+            <span>▶ CONTINUE EXPEDITION</span>
+            <small id="continue-meta">Day 1 · 0/6 Quests</small>
+          </button>
+          <button type="button" class="play-cta" id="btn-new-game" disabled>
+            <span>🚀 LAUNCH NEW EXPEDITION</span>
+            <small>Start at 0 Resources · Full Survival</small>
+          </button>
+          <button type="button" class="hud-btn gold big-btn" id="btn-ov-cloud">☁️ Sign in with Google (Free Cloud Save)</button>
+        </div>
+
+        <div class="ov-foot">Auto-saves locally every 18s · Free Google Cloud Save syncs PC &amp; Mobile on miafuture.com</div>
       </div>
 
-      <div class="ov-actions">
-        <button type="button" class="play-cta" id="btn-play">🚀 LAUNCH ON AETHER-9</button>
-        <button type="button" class="hud-btn gold" id="btn-ov-cloud">☁️ Sign in with Google (Cloud Save)</button>
+      <div class="menu-right">
+        <div class="menu-tabs">
+          <button type="button" class="mtab active" data-tab="controls">Controls</button>
+          <button type="button" class="mtab" data-tab="settings">Graphics &amp; Settings</button>
+          <button type="button" class="mtab" data-tab="codex">World Codex</button>
+        </div>
+
+        <div class="mtab-pane active" id="pane-controls">
+          <div class="ctrl-list">
+            <div class="ctrl-row"><kbd>W A S D</kbd><span>Move · <kbd>SHIFT</kbd> Sprint / Hover Turbo</span></div>
+            <div class="ctrl-row"><kbd>SPACE</kbd><span>Jump &amp; Hold for <strong>Jetpack Boost</strong></span></div>
+            <div class="ctrl-row"><kbd>L-CLICK</kbd><span>Hold Mine [1] · Shoot [2/3] · Place Build [4–7]</span></div>
+            <div class="ctrl-row"><kbd>R-DRAG</kbd><span>Orbit Camera (or click <strong>Aim Lock</strong>)</span></div>
+            <div class="ctrl-row"><kbd>1 – 3</kbd><span>Mining Beam · Plasma Rifle · Rail-Cannon</span></div>
+            <div class="ctrl-row"><kbd>4 – 7</kbd><span>Beacon · Auto-Turret · Wall · Hover-Car</span></div>
+            <div class="ctrl-row"><kbd>E</kbd><span>Scan Fauna · Grab Data Core · Rotate Laser · Heal</span></div>
+            <div class="ctrl-row"><kbd>F</kbd><span>Enter / Exit Valkyrie-X · <kbd>ESC</kbd> Pause Menu</span></div>
+          </div>
+        </div>
+
+        <div class="mtab-pane" id="pane-settings">
+          <div class="set-group">
+            <label>Graphics Quality Preset</label>
+            <div class="preset-row">
+              <button type="button" class="preset-btn active" data-quality="ultra">ULTRA<small>Bloom + Mirror Water</small></button>
+              <button type="button" class="preset-btn" data-quality="balanced">BALANCED<small>Bloom + Fast Water</small></button>
+              <button type="button" class="preset-btn" data-quality="eco">ECO<small>Max 60 FPS Mobile</small></button>
+            </div>
+          </div>
+          <div class="set-group">
+            <label>Master Audio Volume <strong id="val-vol">80%</strong></label>
+            <input type="range" id="set-vol" min="0" max="100" value="80" />
+          </div>
+          <div class="set-group">
+            <label>Camera Sensitivity <strong id="val-sens">1.0x</strong></label>
+            <input type="range" id="set-sens" min="40" max="200" value="100" />
+          </div>
+          <div class="set-group">
+            <label>Field of View (FOV) <strong id="val-fov">60°</strong></label>
+            <input type="range" id="set-fov" min="52" max="76" value="60" />
+          </div>
+        </div>
+
+        <div class="mtab-pane" id="pane-codex">
+          <div class="codex-item"><strong>4 Seamless Alien Biomes</strong><span>Crash Beach, Neon Crystal Valley, Mech Graveyard &amp; Obsidian Spire with real solid terrain &amp; obstacle collisions.</span></div>
+          <div class="codex-item"><strong>16 Sculpted Draco 3D Models</strong><span>Rounded Blender 5.2 SubSurf &amp; Bevel hard-surface assets compressed under 360 KB total for instant loading.</span></div>
+          <div class="codex-item"><strong>Living Ecosystem &amp; Water</strong><span>Planar mirror-reflective ocean, cascading lagoon waterfall, 12,000 wind-swaying grass blades, Sky-Mantas &amp; Lumina Deer.</span></div>
+          <div class="codex-item"><strong>Timed Holographic Building</strong><span>Anti-overlap build validator + 3s–6s holographic construction timers with welding sparks &amp; resource farming from zero.</span></div>
+        </div>
       </div>
-      <div class="ov-foot">Auto-saves locally every 18s · Free Google Cloud Save syncs across devices on miafuture.com</div>
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v2"></script>
+  <script type="module" src="/play/main.js?v=20261227v3"></script>
 </body>
 </html>
