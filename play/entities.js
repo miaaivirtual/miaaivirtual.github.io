@@ -98,11 +98,11 @@ export function createHeroRobot(assets) {
   const rifle = new THREE.Group();
 
   const weaponDefs = {
-    carbine: { key: 'weapon_carbine', scale: 1.05, pos: [0.00, -0.14, 0.24], rot: [0, 0, 0],     muzzleZ: 0.68, col: 0x38bdf8 },
-    shotgun: { key: 'weapon_shotgun', scale: 1.12, pos: [0.00, -0.13, 0.22], rot: [0, 0, 0],     muzzleZ: 0.66, col: 0xc084fc },
-    harpoon: { key: 'weapon_harpoon', scale: 1.10, pos: [0.00, -0.10, 0.30], rot: [0, 0, 0],     muzzleZ: 0.88, col: 0x22d3ee },
-    blade:   { key: 'weapon_blade',   scale: 1.18, pos: [0.04, -0.08, 0.36], rot: [-0.28, 0.14, -0.22], muzzleZ: 0.92, col: 0xf472b6 },
-    rail:    { key: 'weapon_railgun', scale: 1.08, pos: [0.00, -0.15, 0.26], rot: [0, 0, 0],     muzzleZ: 0.86, col: 0xeab965 },
+    carbine: { key: 'weapon_carbine', scale: 1.05, pos: [0.00, -0.14, 0.24], rot: [0, 0, 0],            muzzleZ: 0.68, col: 0x38bdf8 },
+    shotgun: { key: 'weapon_shotgun', scale: 1.08, pos: [0.00, -0.12, 0.22], rot: [0, 0, 0],            muzzleZ: 0.62, col: 0xc084fc },
+    harpoon: { key: 'weapon_harpoon', scale: 0.92, pos: [0.00, -0.10, 0.30], rot: [0, 0, 0],            muzzleZ: 0.88, col: 0x22d3ee },
+    blade:   { key: 'weapon_blade',   scale: 1.00, pos: [0.02, -0.12, 0.22], rot: [0.16, 0.06, -0.12],  muzzleZ: 0.86, col: 0x38bdf8 },
+    rail:    { key: 'weapon_railgun', scale: 1.05, pos: [0.00, -0.15, 0.26], rot: [0, 0, 0],            muzzleZ: 0.86, col: 0xeab965 },
   };
   const weaponMeshes = {};
   for (const [wid, wd] of Object.entries(weaponDefs)) {
@@ -485,14 +485,14 @@ export function createFaunaSystem(scene, assets) {
   const critters = [];
   const fish = [];
 
-  for (let i = 0; i < 6; i++) {
-    const m = assets.clone('sky_manta', 1.4 + (i % 3) * 0.28);
-    const orbitR = 36 + i * 11;
-    const alt = 22 + (i % 3) * 7.5;
-    const ang = (i / 6) * Math.PI * 2;
+  for (let i = 0; i < 4; i++) {
+    const m = assets.clone('sky_manta', 1.15 + (i % 2) * 0.22);
+    const orbitR = 54 + i * 14;
+    const alt = 38 + (i % 3) * 8.5;
+    const ang = (i / 4) * Math.PI * 2;
     m.position.set(Math.cos(ang) * orbitR, alt, Math.sin(ang) * orbitR);
     scene.add(m);
-    mantas.push({ mesh: m, orbitR, alt, ang, spd: 0.17 + (i % 3) * 0.04, phase: i * 1.3 });
+    mantas.push({ mesh: m, orbitR, alt, ang, spd: 0.14 + (i % 2) * 0.04, phase: i * 1.5 });
   }
 
   const critterSpots = [
@@ -533,9 +533,8 @@ export function createFaunaSystem(scene, assets) {
     for (const m of mantas) {
       m.ang += m.spd * dt;
       m.mesh.position.set(Math.cos(m.ang) * m.orbitR, m.alt + Math.sin(t * 1.3 + m.phase) * 2.2, Math.sin(m.ang) * m.orbitR);
-      m.mesh.rotation.y = Math.atan2(-Math.sin(m.ang), Math.cos(m.ang));
-      m.mesh.rotation.z = -0.22 + Math.sin(t * 2.4 + m.phase) * 0.12;
-      m.mesh.rotation.x = Math.cos(t * 1.3 + m.phase) * 0.08;
+      m.mesh.rotation.order = 'YXZ';
+      m.mesh.rotation.set(Math.cos(t * 1.3 + m.phase) * 0.08, Math.atan2(-Math.sin(m.ang), Math.cos(m.ang)), -0.20 + Math.sin(t * 2.4 + m.phase) * 0.10);
     }
 
     for (const c of critters) {
@@ -578,8 +577,9 @@ export function createFaunaSystem(scene, assets) {
 
     for (const f of fish) {
       f.ang += f.spd * dt;
-      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, (f.baseDepth ?? (WATER_LEVEL - 0.45)) + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
-      f.mesh.rotation.y = Math.atan2(-Math.sin(f.ang), Math.cos(f.ang));
+      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, (f.baseDepth ?? (WATER_LEVEL - 0.55)) + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
+      f.mesh.rotation.order = 'YXZ';
+      f.mesh.rotation.set(0, Math.atan2(-Math.sin(f.ang), Math.cos(f.ang)) + Math.sin(t * 6.5 + f.phase) * 0.10, 0);
     }
   }
 

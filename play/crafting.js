@@ -49,57 +49,41 @@ export class CraftingSystem {
       // Back-Right inside Dome: Pre-Installed Survival Plasma Forge (Cook Meat/Fish!)
       { id: 'dome_forge', lx:  2.35, lz: -2.45, rotOff: -Math.PI * 0.78, scale: 0.82, color: 0xfb923c, label: 'LIFEPOD NANO-FORGE', kind: 'forge', model: 'nano_forge' },
       // Back-Center inside Dome: Emergency Med-Bay & Cryo-Recharge Console (100% Full Restore!)
-      { id: 'medbay',     lx:  0.00, lz: -3.45, rotOff:  0.0,            scale: 1.0,  color: 0x34d399, label: 'LIFEPOD MED-BAY', kind: 'medbay' },
+      { id: 'medbay',     lx:  0.00, lz: -3.40, rotOff:  0.0,            scale: 0.92, color: 0x34d399, label: 'LIFEPOD MED-BAY', kind: 'medbay', model: 'medbay_pod' },
       // Back-Left inside Dome: Helios-9 Signal & Mission Terminal (Opens Signal Board [J]!)
-      { id: 'signal_term',lx: -2.35, lz: -2.45, rotOff:  Math.PI * 0.78, scale: 1.0,  color: 0xc084fc, label: 'SIGNAL TERMINAL', kind: 'signal' },
+      { id: 'signal_term',lx: -2.40, lz: -2.35, rotOff:  Math.PI * 0.72, scale: 0.92, color: 0xc084fc, label: 'SIGNAL TERMINAL', kind: 'signal', model: 'signal_console' },
     ];
     for (const d of defs) {
       const wp = podLocalToWorld(d.lx, floorY, d.lz, podY);
       const g = new THREE.Group();
-      if (d.kind === 'bench' || d.kind === 'forge') {
-        const modelKey = d.model || this.spec?.benches?.[d.id]?.model || (d.id === 'fabricator' ? 'bench_fabricator' : 'bench_armory');
-        g.add(this.assets.clone(modelKey, d.scale || 0.9));
-      } else if (d.kind === 'medbay') {
-        // Futuristic Cryo-Med Recharge Capsule Console
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.82, roughness: 0.28 });
-        const trimMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, metalness: 0.65, roughness: 0.30 });
-        const emMat   = new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.78, toneMapped: false });
-        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.0, 0.32, 16), bodyMat); base.position.y = 0.16;
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 2.25, 18), emMat); tube.position.y = 1.40;
-        const cap  = new THREE.Mesh(new THREE.CylinderGeometry(0.78, 0.85, 0.32, 16), trimMat); cap.position.y = 2.62;
-        const crossH = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.14, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
-        crossH.position.set(0, 1.55, 0.58);
-        const crossV = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.46, 0.08), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }));
-        crossV.position.set(0, 1.55, 0.58);
-        g.add(base, tube, cap, crossH, crossV);
-      } else if (d.kind === 'signal') {
-        // Holographic Emergency Signal Console
-        const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.85, roughness: 0.25 });
-        const scrMat  = new THREE.MeshBasicMaterial({ color: 0xc084fc, transparent: true, opacity: 0.86, side: THREE.DoubleSide, toneMapped: false });
-        const ped = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.25, 0.62), bodyMat); ped.position.y = 0.62;
-        const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.76), scrMat); scr.position.set(0, 1.72, 0.05);
-        g.add(ped, scr);
-      }
+      const modelKey = d.model || this.spec?.benches?.[d.id]?.model || (d.id === 'fabricator' ? 'bench_fabricator' : 'bench_armory');
+      g.add(this.assets.clone(modelKey, d.scale || 0.9));
 
-      const holo = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.18, 0),
-        new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.85, toneMapped: false })
-      );
-      holo.position.y = 2.95;
+      // Subtle recessed floor pad ring (ZERO floating arcade diamonds!)
       const ring = new THREE.Mesh(
-        new THREE.RingGeometry(0.82, 0.98, 24),
-        new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.34, side: THREE.DoubleSide, toneMapped: false })
+        new THREE.RingGeometry(0.88, 1.00, 28),
+        new THREE.MeshBasicMaterial({ color: d.color, transparent: true, opacity: 0.24, side: THREE.DoubleSide, toneMapped: false })
       );
       ring.rotation.x = -Math.PI / 2;
-      ring.position.y = 0.04;
-      g.add(holo, ring);
+      ring.position.y = 0.03;
+      g.add(ring);
 
       g.position.copy(wp);
       g.rotation.y = POD_YAW + d.rotOff;
       this.group.add(g);
 
+      // Solid collider around every interior machine so hero NEVER clips inside consoles!
+      if (this.worldColliders) {
+        this.worldColliders.push({
+          id: `dome_station_${d.id}`, kind: 'cyl', active: true,
+          cx: wp.x, cz: wp.z, x: wp.x, z: wp.z,
+          r: d.kind === 'bench' ? 1.02 : 0.92,
+          yMin: wp.y - 0.3, yMax: wp.y + 2.6, walkableTop: false,
+        });
+      }
+
       this.starterBenches.push({
-        id: d.id, kind: d.kind, label: d.label, mesh: g, holo, ring,
+        id: d.id, kind: d.kind, label: d.label, mesh: g, ring,
         pos: wp.clone(),
       });
     }
@@ -209,9 +193,7 @@ export class CraftingSystem {
     if (hideAll) return;
     for (let i = 0; i < this.starterBenches.length; i++) {
       const b = this.starterBenches[i];
-      b.holo.rotation.y = t * 1.8 + i;
-      b.holo.position.y = 3.15 + Math.sin(t * 2.5 + i) * 0.16;
-      b.ring.material.opacity = 0.28 + Math.sin(t * 3.0 + i) * 0.12;
+      if (b.ring) b.ring.material.opacity = 0.20 + Math.sin(t * 2.6 + i) * 0.08;
     }
   }
 

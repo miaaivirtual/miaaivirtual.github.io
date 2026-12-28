@@ -100,6 +100,7 @@ export class OceanExplorationSystem {
     this.sonarAge = -1;
 
     this.kelpMat = null;
+    this.seagrassMat = null;
     this.plankton = null;
     this.ventBubbles = [];
     this.diverBubbles = [];
@@ -119,6 +120,7 @@ export class OceanExplorationSystem {
     this.alienInteriorY = this.spec.alienBase?.interiorY ?? -185.0;
     this.buildSunbeams();
     this.buildKelpForest();
+    this.buildSeagrassAndReefRocks();
     this.buildCaveTunnels();
     this.buildWrecks();
     this.buildAlienUnderwaterBase();
@@ -178,13 +180,79 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 1) GIANT SWAYING KELP FOREST (INSTANCEDMESH 60 FPS!) -------------------- */
+  /* -------------------- 1) SCULPTED SUBNAUTICA MULTI-FROND KELP FOREST (INSTANCEDMESH 60 FPS!) -------------------- */
   buildKelpForest() {
     const total = (this.spec.kelpGroves || []).reduce((s, g) => s + g.count, 0);
     if (!total) return;
 
-    const stalkGeo = new THREE.CylinderGeometry(0.10, 0.22, 1.0, 6, 6);
-    stalkGeo.translate(0, 0.5, 0);
+    // Build a single rich organic Kelp Vine + 12 arched leafy fronds geometry (ZERO flat sticks!)
+    const posA = [], normA = [], uvA = [], idxA = [];
+    let vBase = 0;
+    const addQuad = (p0, p1, p2, p3, u0, v0, u1, v1) => {
+      const e1 = new THREE.Vector3().subVectors(p1, p0);
+      const e2 = new THREE.Vector3().subVectors(p2, p0);
+      const n = new THREE.Vector3().crossVectors(e1, e2).normalize();
+      if (n.lengthSq() < 0.01) n.set(0, 1, 0);
+      for (const [pt, u, v] of [[p0, u0, v0], [p1, u1, v0], [p2, u1, v1], [p3, u0, v1]]) {
+        posA.push(pt.x, pt.y, pt.z);
+        normA.push(n.x, n.y, n.z);
+        uvA.push(u, v);
+      }
+      idxA.push(vBase, vBase + 1, vBase + 2, vBase, vBase + 2, vBase + 3);
+      vBase += 4;
+    };
+
+    // Slender curving central stem (6 segments, 5 radial sides)
+    const segY = 7, radN = 5;
+    const stemRings = [];
+    for (let s = 0; s <= segY; s++) {
+      const f = s / segY;
+      const r = 0.065 * (1.0 - f * 0.58);
+      const cx = Math.sin(f * Math.PI * 2.2) * 0.06;
+      const cz = Math.cos(f * Math.PI * 1.8) * 0.06;
+      const ring = [];
+      for (let k = 0; k < radN; k++) {
+        const a = (k / radN) * Math.PI * 2;
+        ring.push(new THREE.Vector3(cx + Math.cos(a) * r, f, cz + Math.sin(a) * r));
+      }
+      stemRings.push(ring);
+    }
+    for (let s = 0; s < segY; s++) {
+      for (let k = 0; k < radN; k++) {
+        const kn = (k + 1) % radN;
+        addQuad(stemRings[s][k], stemRings[s][kn], stemRings[s + 1][kn], stemRings[s + 1][k], 0.0, s / segY, 0.2, (s + 1) / segY);
+      }
+    }
+
+    // 14 graceful tapering translucent kelp leaf fronds spiraling along the stem!
+    for (let f = 0; f < 14; f++) {
+      const h0 = 0.14 + (f / 14) * 0.80;
+      const ang = f * 2.39996; // Golden angle spiral!
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const len = (0.28 + Math.sin((f / 14) * Math.PI) * 0.24);
+      const maxW = 0.085 + (1.0 - h0) * 0.04;
+      const cx = Math.sin(h0 * Math.PI * 2.2) * 0.05;
+      const cz = Math.cos(h0 * Math.PI * 1.8) * 0.05;
+      let prevL = null, prevR = null;
+      for (let s = 0; s <= 3; s++) {
+        const t = s / 3;
+        const d = 0.03 + t * len;
+        const w = maxW * Math.sin(t * Math.PI * 0.88 + 0.12) * (1.0 - t * 0.35);
+        const ly = h0 + t * 0.08 - t * t * 0.05;
+        const pL = new THREE.Vector3(cx + ca * d - sa * w, ly, cz + sa * d + ca * w);
+        const pR = new THREE.Vector3(cx + ca * d + sa * w, ly, cz + sa * d - ca * w);
+        if (prevL) addQuad(prevL, prevR, pR, pL, 0.3, h0, 1.0, Math.min(1, h0 + 0.05));
+        prevL = pL; prevR = pR;
+      }
+    }
+
+    const stalkGeo = new THREE.BufferGeometry();
+    stalkGeo.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3));
+    stalkGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normA, 3));
+    stalkGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uvA, 2));
+    stalkGeo.setIndex(idxA);
+    stalkGeo.computeVertexNormals();
+
     const kelpUniforms = {
       uTime: { value: 0 },
       uFogColor: { value: new THREE.Color(0x084152) },
@@ -192,19 +260,22 @@ export class OceanExplorationSystem {
     };
     this.kelpMat = new THREE.ShaderMaterial({
       uniforms: kelpUniforms,
+      side: THREE.DoubleSide,
       vertexShader: /* glsl */`
         uniform float uTime;
         varying float vY;
+        varying float vLeaf;
         varying float vCamDist;
         varying float vShade;
         void main() {
-          vY = position.y;
+          vY = clamp(position.y, 0.0, 1.0);
+          vLeaf = uv.x;
           vec4 wp = instanceMatrix * vec4(position, 1.0);
-          float sway = sin(uTime * 1.45 + wp.x * 0.16 + wp.z * 0.14 + vY * 2.4) * 0.72 * vY * vY;
+          float sway = sin(uTime * 1.35 + wp.x * 0.14 + wp.z * 0.12 + vY * 2.8) * 0.78 * vY * vY;
           wp.x += sway;
-          wp.z += cos(uTime * 1.15 - wp.z * 0.12) * 0.45 * vY * vY;
+          wp.z += cos(uTime * 1.05 - wp.z * 0.12 + vY * 2.0) * 0.48 * vY * vY;
           vCamDist = length(cameraPosition - wp.xyz);
-          vShade = 0.65 + 0.35 * clamp(normal.y * 0.5 + 0.5, 0.0, 1.0);
+          vShade = 0.62 + 0.38 * abs(normal.y);
           gl_Position = projectionMatrix * viewMatrix * wp;
         }
       `,
@@ -212,12 +283,15 @@ export class OceanExplorationSystem {
         uniform vec3 uFogColor;
         uniform float uFogDensity;
         varying float vY;
+        varying float vLeaf;
         varying float vCamDist;
         varying float vShade;
         void main() {
-          vec3 rootCol = vec3(0.03, 0.16, 0.13);
-          vec3 tipCol  = vec3(0.10, 0.48, 0.34);
-          vec3 col = mix(rootCol, tipCol, pow(clamp(vY, 0.0, 1.0), 0.82)) * vShade;
+          vec3 stemCol = vec3(0.03, 0.18, 0.13);
+          vec3 leafCol = mix(vec3(0.06, 0.34, 0.24), vec3(0.18, 0.56, 0.34), pow(vY, 0.78));
+          vec3 col = mix(stemCol, leafCol, smoothstep(0.18, 0.42, vLeaf)) * vShade;
+          float sss = smoothstep(0.55, 1.0, vLeaf) * smoothstep(0.35, 1.0, vY) * 0.16;
+          col += vec3(0.16, 0.44, 0.26) * sss;
           float fogF = 1.0 - exp(-pow(vCamDist * uFogDensity * 1.12, 2.0));
           col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
           gl_FragColor = vec4(col, 1.0);
@@ -225,9 +299,11 @@ export class OceanExplorationSystem {
       `,
     });
     const inst = new THREE.InstancedMesh(stalkGeo, this.kelpMat, total);
-    const bulbGeo = new THREE.SphereGeometry(0.13, 8, 8);
+
+    // Subtle organic clustered golden kelp seed pods nestled directly along upper fronds (ZERO oversized cartoon balls!)
+    const bulbGeo = new THREE.IcosahedronGeometry(0.075, 1);
     const bulbMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.55, roughness: 0.30, metalness: 0.1,
+      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.35, roughness: 0.28, metalness: 0.08,
     });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, total);
 
@@ -245,12 +321,12 @@ export class OceanExplorationSystem {
 
         dummy.position.set(kx, ky - 0.15, kz);
         dummy.rotation.set(0, hash2(idx, 1.9) * Math.PI * 2, 0);
-        dummy.scale.set(1.0, h, 1.0);
+        dummy.scale.set(2.4, h, 2.4);
         dummy.updateMatrix();
         inst.setMatrixAt(idx, dummy.matrix);
 
-        dummy.position.set(kx, ky + h * 0.86, kz);
-        dummy.scale.setScalar(0.8 + hash2(idx, 9.2) * 0.55);
+        dummy.position.set(kx, ky + h * 0.72, kz);
+        dummy.scale.setScalar(0.75 + hash2(idx, 9.2) * 0.45);
         dummy.updateMatrix();
         bulbs.setMatrixAt(idx, dummy.matrix);
         idx++;
@@ -259,6 +335,129 @@ export class OceanExplorationSystem {
     inst.instanceMatrix.needsUpdate = true;
     bulbs.instanceMatrix.needsUpdate = true;
     this.group.add(inst, bulbs);
+  }
+
+  /* -------------------- 1B) SUBNAUTICA SHALLOW SEAGRASS MEADOWS (4,200 BLADES) + 58 TEXTURED VOLCANIC REEF ROCKS! -------------------- */
+  buildSeagrassAndReefRocks() {
+    // 1) Swaying Underwater Seagrass Carpeting Sunlit Coral Shallows (-0.6m .. -12m)
+    const sgPos = [], sgUv = [], sgIdx = [];
+    let vi = 0;
+    for (let b = 0; b < 3; b++) {
+      const ang = b * 2.094 + 0.3;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const ox = (b - 1) * 0.08, oz = (b % 2 - 0.5) * 0.08;
+      const bh = 0.72 + (b === 1 ? 0.28 : 0.0);
+      for (let s = 0; s <= 3; s++) {
+        const f = s / 3, w = 0.055 * (1.0 - f * 0.85), y = f * bh, bend = f * f * 0.22;
+        sgPos.push(ox + ca * bend - sa * w, y, oz + sa * bend + ca * w, ox + ca * bend + sa * w, y, oz + sa * bend - ca * w);
+        sgUv.push(0, f, 1, f);
+      }
+      for (let s = 0; s < 3; s++) {
+        const r0 = vi + s * 2;
+        sgIdx.push(r0, r0 + 1, r0 + 2, r0 + 1, r0 + 3, r0 + 2);
+      }
+      vi += 8;
+    }
+    const sgGeo = new THREE.BufferGeometry();
+    sgGeo.setAttribute('position', new THREE.Float32BufferAttribute(sgPos, 3));
+    sgGeo.setAttribute('uv', new THREE.Float32BufferAttribute(sgUv, 2));
+    sgGeo.setIndex(sgIdx);
+
+    this.seagrassMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 }, uFogColor: { value: new THREE.Color(0x0d748d) }, uFogDensity: { value: 0.015 } },
+      side: THREE.DoubleSide,
+      vertexShader: `
+        uniform float uTime; varying float vH; varying float vDist;
+        void main() {
+          vH = uv.y;
+          vec4 wp = instanceMatrix * vec4(position, 1.0);
+          wp.x += sin(uTime * 1.9 + wp.x * 0.25 + wp.z * 0.20) * 0.24 * vH * vH;
+          wp.z += cos(uTime * 1.5 - wp.z * 0.22) * 0.16 * vH * vH;
+          vDist = length(cameraPosition - wp.xyz);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }`,
+      fragmentShader: `
+        uniform vec3 uFogColor; uniform float uFogDensity; varying float vH; varying float vDist;
+        void main() {
+          vec3 col = mix(vec3(0.03, 0.22, 0.20), vec3(0.10, 0.56, 0.44), pow(vH, 0.8));
+          float f = 1.0 - exp(-pow(vDist * uFogDensity * 1.15, 2.0));
+          gl_FragColor = vec4(mix(col, uFogColor, clamp(f, 0.0, 1.0)), 1.0);
+        }`,
+    });
+    const MAX_SG = 4200;
+    const sgInst = new THREE.InstancedMesh(sgGeo, this.seagrassMat, MAX_SG);
+    const dummy = new THREE.Object3D();
+    let placed = 0;
+    for (let i = 0; i < MAX_SG * 3 && placed < MAX_SG; i++) {
+      const nearLagoon = i < 4500;
+      const a = hash2(i + 811, 2.3) * Math.PI * 2;
+      let gx, gz;
+      if (nearLagoon) {
+        const rad = 4.0 + Math.sqrt(hash2(i + 811, 6.7)) * 42.0;
+        gx = 14 + Math.cos(a) * rad;
+        gz = 84 + Math.sin(a) * rad;
+      } else {
+        const rad = 74.0 + hash2(i + 811, 9.1) * 46.0;
+        gx = Math.cos(a) * rad;
+        gz = Math.sin(a) * rad;
+      }
+      const gy = this.heightAt(gx, gz);
+      if (gy > -0.75 || gy < -13.5) continue;
+      dummy.position.set(gx, gy - 0.05, gz);
+      dummy.rotation.set(0, hash2(i, 4.1) * Math.PI * 2, 0);
+      const sc = 0.72 + hash2(i, 7.3) * 0.85;
+      dummy.scale.set(sc, sc * (0.8 + hash2(i, 1.8) * 0.6), sc);
+      dummy.updateMatrix();
+      sgInst.setMatrixAt(placed++, dummy.matrix);
+    }
+    sgInst.count = placed;
+    sgInst.instanceMatrix.needsUpdate = true;
+    this.group.add(sgInst);
+
+    // 2) 58 Textured Volcanic Reef Rock Outcrops & Coral Bommies (real PBR rock_albedo + rock_normal!)
+    const tl = new THREE.TextureLoader();
+    const tRA = tl.load('/play/textures/rock_albedo.jpg?v=3.0'); tRA.wrapS = tRA.wrapT = THREE.RepeatWrapping; tRA.colorSpace = THREE.SRGBColorSpace;
+    const tRN = tl.load('/play/textures/rock_normal.jpg?v=3.0'); tRN.wrapS = tRN.wrapT = THREE.RepeatWrapping;
+    const reefRockMat = new THREE.MeshStandardMaterial({
+      map: tRA, normalMap: tRN, normalScale: new THREE.Vector2(1.3, 1.3),
+      color: 0x6b8896, roughness: 0.84, metalness: 0.08,
+    });
+    const rockGeo = new THREE.IcosahedronGeometry(1.0, 2);
+    const rPos = rockGeo.attributes.position;
+    for (let i = 0; i < rPos.count; i++) {
+      const vx = rPos.getX(i), vy = rPos.getY(i), vz = rPos.getZ(i);
+      const disp = 0.84 + 0.28 * Math.sin(vx * 3.1 + vy * 2.4) * Math.cos(vz * 2.9 - vx * 1.7);
+      rPos.setXYZ(i, vx * disp, vy * disp * 0.68, vz * disp);
+    }
+    rockGeo.computeVertexNormals();
+    const rockInst = new THREE.InstancedMesh(rockGeo, reefRockMat, 64);
+    let rPlaced = 0;
+    for (let i = 0; i < 160 && rPlaced < 58; i++) {
+      const nearLagoon = i < 70;
+      const a = hash2(i + 403, 5.1) * Math.PI * 2;
+      const rx = nearLagoon ? (14 + Math.cos(a) * (8 + hash2(i, 3.3) * 34)) : Math.cos(a) * (78 + hash2(i, 7.9) * 38);
+      const rz = nearLagoon ? (85 + Math.sin(a) * (7 + hash2(i, 8.2) * 28)) : Math.sin(a) * (78 + hash2(i, 7.9) * 38);
+      if (Math.hypot(rx - 12, rz - 78) < 9.5) continue; // Keep pier & submersible lane clear!
+      const ry = this.heightAt(rx, rz);
+      if (ry > -1.2 || ry < -26.0) continue;
+      const sx = 1.6 + hash2(i, 1.4) * 2.8;
+      const sy = 1.0 + hash2(i, 2.6) * 2.1;
+      const sz = 1.5 + hash2(i, 4.9) * 2.6;
+      dummy.position.set(rx, ry + sy * 0.18, rz);
+      dummy.rotation.set((hash2(i, 6.1) - 0.5) * 0.25, hash2(i, 9.4) * Math.PI * 2, (hash2(i, 3.8) - 0.5) * 0.25);
+      dummy.scale.set(sx, sy, sz);
+      dummy.updateMatrix();
+      rockInst.setMatrixAt(rPlaced++, dummy.matrix);
+      if (sx > 2.6) {
+        this.colliders.push({
+          id: `reef_rock_${rPlaced}`, kind: 'cyl', active: true,
+          cx: rx, cz: rz, x: rx, z: rz, r: Math.min(sx, sz) * 0.72, yMin: ry - 0.5, yMax: ry + sy * 0.85,
+        });
+      }
+    }
+    rockInst.count = rPlaced;
+    rockInst.instanceMatrix.needsUpdate = true;
+    this.group.add(rockInst);
   }
 
   /* -------------------- 2) REAL NAVIGABLE HOLLOW UNDERWATER CAVE TUNNELS! -------------------- */
@@ -303,14 +502,9 @@ export class OceanExplorationSystem {
       this.group.add(mesh);
 
       const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, toneMapped: false });
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 8), beaconMat);
-      beacon.position.set(w.x, wy + 5.8, w.z);
-      const beam = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.08, 0.20, 12, 8, 1, true),
-        new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
-      );
-      beam.position.set(w.x, wy + 11.5, w.z);
-      this.group.add(beacon, beam);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), beaconMat);
+      beacon.position.set(w.x, wy + 5.2, w.z);
+      this.group.add(beacon);
 
       this.colliders.push({
         id: `wreck_${w.id}`, kind: 'obb', active: true,
@@ -577,11 +771,11 @@ export class OceanExplorationSystem {
       this.group.add(mesh);
 
       const beamMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8, transparent: true, opacity: 0.36,
+        color: 0x38bdf8, transparent: true, opacity: 0.22,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
       });
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 10.5, 8, 1, true), beamMat);
-      beam.position.set(ch.x, cy + 5.4, ch.z);
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.14, 2.8, 8, 1, true), beamMat);
+      beam.position.set(ch.x, cy + 1.9, ch.z);
       this.group.add(beam);
 
       this.chests.push({ ...ch, pos: new THREE.Vector3(ch.x, cy + 0.8, ch.z), mesh, beam, beamMat, opened: false });
@@ -869,6 +1063,13 @@ export class OceanExplorationSystem {
         this.kelpMat.uniforms.uFogDensity.value = this.scene.fog.density || 0.022;
       }
     }
+    if (this.seagrassMat) {
+      this.seagrassMat.uniforms.uTime.value = t;
+      if (this.scene.fog) {
+        this.seagrassMat.uniforms.uFogColor.value.copy(this.scene.fog.color);
+        this.seagrassMat.uniforms.uFogDensity.value = this.scene.fog.density || 0.015;
+      }
+    }
     if (this.alienBase) {
       this.alienBase.ring.rotation.z = t * 0.75;
       this.alienBase.spireMat.opacity = 0.16 + Math.sin(t * 2.1) * 0.08;
@@ -980,15 +1181,15 @@ export class OceanExplorationSystem {
       this.oxygen = Math.min(this.maxOxygen, this.oxygen + 44 * dt);
     }
 
-    // Helmet Dive Lamp + Plankton
+    // Forward-Projected Helmet Dive Lamp + Gentle Forward Reef Fill (NEVER bleaches Hero's back white!)
     if (this.isUnderwater && this.lampOn) {
       const boosted = this.hasBlueprint('abyss_sonar');
-      this.helmetLight.intensity = boosted ? 62 : 38;
-      this.helmetLight.distance = boosted ? 64 : 38;
-      this.helmetLight.position.copy(playerPos).add(new THREE.Vector3(0, 1.5, 0));
-      this.helmetTarget.position.copy(this.helmetLight.position).addScaledVector(camFwd, 16);
-      this.diverFill.intensity = Math.max(10, 24 - this.depth * 0.32);
-      this.diverFill.position.copy(playerPos).add(new THREE.Vector3(0, 2.2, 0));
+      this.helmetLight.intensity = boosted ? 44 : 26;
+      this.helmetLight.distance = boosted ? 62 : 40;
+      this.helmetLight.position.copy(playerPos).add(new THREE.Vector3(0, 1.45, 0)).addScaledVector(camFwd, 1.35);
+      this.helmetTarget.position.copy(this.helmetLight.position).addScaledVector(camFwd, 18);
+      this.diverFill.intensity = Math.max(2.5, 6.2 - this.depth * 0.12);
+      this.diverFill.position.copy(playerPos).add(new THREE.Vector3(0, 1.8, 0)).addScaledVector(camFwd, 3.6);
     } else {
       this.helmetLight.intensity = 0;
       this.diverFill.intensity = 0;
@@ -1025,12 +1226,13 @@ export class OceanExplorationSystem {
       }
       gd.ang += dt * 0.72;
       const dP = gd.pos.distanceTo(playerPos);
+      gd.mesh.rotation.order = 'YXZ';
       if (this.isUnderwater && dP < 26) {
         const toP = playerPos.clone().sub(gd.pos);
         if (toP.length() > 3.2) {
           toP.normalize();
           gd.pos.addScaledVector(toP, 5.2 * dt);
-          gd.mesh.lookAt(playerPos.x, playerPos.y + 1.0, playerPos.z);
+          gd.mesh.rotation.set(-Math.asin(Math.max(-0.5, Math.min(0.5, toP.y))), Math.atan2(toP.x, toP.z), 0);
         }
         gd.attackCd -= dt;
         if (dP < 4.2 && gd.attackCd <= 0 && onDamage) {
@@ -1041,7 +1243,7 @@ export class OceanExplorationSystem {
         gd.pos.x = gd.home.x + Math.cos(gd.ang) * gd.patrolR;
         gd.pos.z = gd.home.z + Math.sin(gd.ang) * gd.patrolR;
         gd.pos.y = gd.home.y + Math.sin(t * 1.6 + gd.ang) * 0.95;
-        gd.mesh.rotation.y = Math.atan2(-Math.sin(gd.ang), Math.cos(gd.ang));
+        gd.mesh.rotation.set(0, Math.atan2(-Math.sin(gd.ang), Math.cos(gd.ang)), 0);
       }
       gd.mesh.position.copy(gd.pos);
       if (gd.kraken) {

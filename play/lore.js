@@ -11,11 +11,12 @@
 import * as THREE from 'three';
 
 export class LoreStorySystem {
-  constructor(scene, heightAtFn, dungeonArchive, assets = null) {
+  constructor(scene, heightAtFn, dungeonArchive, assets = null, worldColliders = null) {
     this.scene = scene;
     this.heightAt = heightAtFn;
     this.dungeonArchive = dungeonArchive;
     this.assets = assets;
+    this.worldColliders = worldColliders;
     this.spec = null;
 
     this.cylinders = [];       // { def, pos, group, core, beam, ring, collected, floorId }
@@ -52,8 +53,8 @@ export class LoreStorySystem {
     const capMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.28 });
     const baseGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.24, 12);
     const tubeGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.95, 12);
-    const ringGeo = new THREE.TorusGeometry(0.46, 0.04, 8, 22);
-    const beamGeo = new THREE.CylinderGeometry(0.06, 0.14, 9.5, 8, 1, true);
+    const ringGeo = new THREE.TorusGeometry(0.42, 0.035, 8, 22);
+    const beamGeo = new THREE.CylinderGeometry(0.03, 0.09, 2.2, 8, 1, true);
 
     for (const def of this.spec.logs) {
       let pos = new THREE.Vector3();
@@ -91,11 +92,11 @@ export class LoreStorySystem {
       ring.position.y = 0.78;
 
       const beamMat = new THREE.MeshBasicMaterial({
-        color: col, transparent: true, opacity: 0.24,
+        color: col, transparent: true, opacity: 0.14,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
       });
       const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.position.y = 4.9;
+      beam.position.y = 1.65;
 
       g.add(base, top, core, ring, beam);
       parentGroup.add(g);
@@ -181,6 +182,21 @@ export class LoreStorySystem {
     beaconOrb.position.set(1.45, 2.95, -1.45);
     shGroup.add(post, beaconOrb);
     this.scene.add(shGroup);
+
+    // Solid colliders on the M1A-08 Outpost Ruin walls, Stasis Beds & Tally Monolith (zero walk-through!)
+    if (this.worldColliders) {
+      const cA = Math.cos(-0.45), sA = Math.sin(-0.45);
+      const localW = (lx, lz) => [sx + lx * cA + lz * sA, sz - lx * sA + lz * cA];
+      const [w1x, w1z] = localW(0, -1.75);
+      const [w2x, w2z] = localW(-1.75, 0);
+      this.worldColliders.push(
+        { id: 'm1a08_found', kind: 'obb', active: true, cx: sx, cy: sy + 0.35, cz: sz, x: sx, z: sz, r: 2.5, hx: 2.4, hy: 0.38, hz: 2.4, yaw: -0.45 },
+        { id: 'm1a08_wall1', kind: 'obb', active: true, cx: w1x, cy: sy + 2.0, cz: w1z, x: w1x, z: w1z, r: 2.0, hx: 2.35, hy: 1.65, hz: 0.36, yaw: -0.45 },
+        { id: 'm1a08_wall2', kind: 'obb', active: true, cx: w2x, cy: sy + 1.9, cz: w2z, x: w2x, z: w2z, r: 2.0, hx: 0.36, hy: 1.55, hz: 2.25, yaw: -0.45 },
+        { id: 'lore_beds',   kind: 'obb', active: true, cx: bx, cy: by + 0.5, cz: bz, x: bx, z: bz, r: 3.0, hx: 3.1, hy: 0.55, hz: 2.6, yaw: 0.42 },
+        { id: 'lore_tally',  kind: 'obb', active: true, cx: tx, cy: ty + 1.2, cz: tz, x: tx, z: tz, r: 1.4, hx: 1.35, hy: 1.25, hz: 0.40, yaw: 0.65 }
+      );
+    }
   }
 
   /* -------------------- ENDING VISUAL EFFECTS (SKYFORGE BEAM & HELIOS-10 ORBITAL SIGNAL) -------------------- */

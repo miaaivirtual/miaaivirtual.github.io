@@ -9,70 +9,72 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 export const ASSET_MANIFEST = {
-  // Tripo H3.5 + 4K PBR Curated Community Pack (Draco-optimized in Blender/Meshopt!)
+  // Tripo H3.5 + 4K PBR Curated Community Pack (Blender 4.5 Draco, 100% +Z Forward Verified!)
   hero_robot:       { url: '/play/models/hero_robot.glb',       targetH: 2.05, rotY: -Math.PI / 2 },
-  starship:         { url: '/play/models/starship.glb',         targetH: 2.80, rotY: 0 },
+  starship:         { url: '/play/models/starship.glb',         targetH: 2.95, rotY: 0, pbrMetal: 0.52, pbrRough: 0.34 },
   drone_enemy:      { url: '/play/models/drone_enemy.glb',      targetH: 1.55, rotY: -Math.PI / 2 },
-  stalker_enemy:    { url: '/play/models/stalker_enemy.glb',    targetH: 2.65, rotY: -Math.PI / 2 },
+  stalker_enemy:    { url: '/play/models/stalker_enemy.glb',    targetH: 2.55, rotY: Math.PI / 2, pbrMetal: 0.45, pbrRough: 0.38 },
   titan_boss:       { url: '/play/models/titan_boss.glb',       targetH: 7.40, rotY: -Math.PI / 2 },
-  lumina_critter:   { url: '/play/models/lumina_critter.glb',   targetH: 2.15, rotY: -Math.PI / 2 },
-  alien_tree_a:     { url: '/play/models/alien_tree_a.glb',     targetH: 9.60, rotY: 0 },
-  drop_pod:         { url: '/play/models/drop_pod.glb',         targetH: 8.60, rotY: -Math.PI / 2 },
+  lumina_critter:   { url: '/play/models/lumina_critter.glb',   targetH: 2.05, rotY: -Math.PI / 2 },
+  alien_tree_a:     { url: '/play/models/alien_tree_a.glb',     targetH: 9.40, rotY: 0 },
+  drop_pod:         { url: '/play/models/drop_pod.glb',         targetH: 8.60, rotY: 0 },
+  medbay_pod:       { url: '/play/models/medbay_pod.glb',       targetH: 2.75, rotY: 0 },
+  signal_console:   { url: '/play/models/signal_console.glb',   targetH: 2.25, rotY: 0 },
 
   // Upgraded Landmarks, Enemies & Ships (4K PBR Tripo + Sculpted Blender Molds!)
-  mothership_wreck: { url: '/play/models/mothership_wreck.glb', targetH: 10.8, rotY: 0 },
-  ocean_cruiser_vtol: { url: '/play/models/ocean_cruiser_vtol.glb', targetH: 5.60, rotY: 0 },
+  mothership_wreck: { url: '/play/models/mothership_wreck.glb', targetH: 7.40, rotY: 0 },
+  ocean_cruiser_vtol: { url: '/play/models/ocean_cruiser_vtol.glb', targetH: 5.40, rotY: 0 },
   ancient_ruins:    { url: '/play/models/ancient_ruins.glb',    targetH: 8.80, rotY: 0 },
-  alien_beast:      { url: '/play/models/alien_beast.glb',      targetH: 2.65, rotY: 0 },
-  alien_spider:     { url: '/play/models/alien_spider.glb',     targetH: 1.55, rotY: 0 },
-  sky_interceptor:  { url: '/play/models/sky_interceptor.glb',  targetH: 2.45, rotY: -Math.PI / 2 },
+  alien_beast:      { url: '/play/models/alien_beast.glb',      targetH: 2.60, rotY: 0 },
+  alien_spider:     { url: '/play/models/alien_spider.glb',     targetH: 1.50, rotY: 0 },
+  sky_interceptor:  { url: '/play/models/sky_interceptor.glb',  targetH: 2.45, rotY: Math.PI / 2 },
   sky_platform:     { url: '/play/models/sky_platform.glb',     targetH: 9.60, rotY: 0, alignTop: true },
   base_foundation:  { url: '/play/models/base_foundation.glb',  targetH: 0.72, rotY: 0 },
   base_wall:        { url: '/play/models/base_wall.glb',        targetH: 3.10, rotY: 0 },
-  nano_forge:       { url: '/play/models/nano_forge.glb',       targetH: 2.25, rotY: 0 },
-  reef_coral:       { url: '/play/models/reef_coral.glb',       targetH: 2.45, rotY: 0 },
-  coral_sponge:     { url: '/play/models/coral_sponge.glb',     targetH: 2.15, rotY: 0 },
+  nano_forge:       { url: '/play/models/nano_forge.glb',       targetH: 2.15, rotY: 0 },
+  reef_coral:       { url: '/play/models/reef_coral.glb',       targetH: 1.25, rotY: 0 },
+  coral_sponge:     { url: '/play/models/coral_sponge.glb',     targetH: 1.05, rotY: 0, pbrMetal: 0.04, pbrRough: 0.68 },
   fishing_pier:     { url: '/play/models/fishing_pier.glb',     targetH: 3.60, rotY: 0 },
 
   // Upgraded Hard-Surface Base, Turrets, Workbenches & Mining Rig
-  plasma_turret:    { url: '/play/models/plasma_turret.glb',    targetH: 2.45, rotY: -Math.PI / 2 },
+  plasma_turret:    { url: '/play/models/plasma_turret.glb',    targetH: 2.35, rotY: Math.PI / 2 },
   solar_beacon:     { url: '/play/models/solar_beacon.glb',     targetH: 4.20, rotY: 0 },
   hover_garage:     { url: '/play/models/hover_garage.glb',     targetH: 3.40, rotY: 0 },
   hover_car:        { url: '/play/models/hover_car.glb',        targetH: 1.65, rotY: 0 },
-  crystal_cluster:  { url: '/play/models/crystal_cluster.glb',  targetH: 2.45, rotY: 0 },
-  sky_manta:        { url: '/play/models/sky_manta.glb',        targetH: 1.40, rotY: 0 },
-  bench_fabricator: { url: '/play/models/bench_fabricator.glb', targetH: 2.55, rotY: 0 },
+  crystal_cluster:  { url: '/play/models/crystal_cluster.glb',  targetH: 1.95, rotY: 0 },
+  sky_manta:        { url: '/play/models/sky_manta.glb',        targetH: 1.35, rotY: 0 },
+  bench_fabricator: { url: '/play/models/bench_fabricator.glb', targetH: 2.35, rotY: 0, pbrMetal: 0.50, pbrRough: 0.36 },
   bench_armory:     { url: '/play/models/bench_armory.glb',     targetH: 2.35, rotY: 0 },
-  auto_miner:       { url: '/play/models/auto_miner.glb',       targetH: 4.10, rotY: 0 },
+  auto_miner:       { url: '/play/models/auto_miner.glb',       targetH: 3.95, rotY: 0 },
   drone_companion:  { url: '/play/models/drone_companion.glb',  targetH: 1.05, rotY: 0 },
 
-  // 5 Distinct 3D Weapons (Tripo 4K PBR + Blender Plasma Blade & Shock Harpoon!)
-  weapon_carbine:   { url: '/play/models/weapon_carbine.glb',   targetH: 0.34, rotY: -Math.PI / 2 },
-  weapon_shotgun:   { url: '/play/models/weapon_shotgun.glb',   targetH: 0.30, rotY: -Math.PI / 2 },
-  weapon_harpoon:   { url: '/play/models/weapon_harpoon.glb',   targetH: 0.28, rotY: 0 },
-  weapon_blade:     { url: '/play/models/weapon_blade.glb',     targetH: 0.22, rotY: 0 },
-  weapon_railgun:   { url: '/play/models/weapon_railgun.glb',   targetH: 0.38, rotY: -Math.PI / 2 },
+  // 5 Distinct 3D Weapons (100% +Z Barrel-Forward Verified!)
+  weapon_carbine:   { url: '/play/models/weapon_carbine.glb',   targetH: 0.32, rotY: Math.PI / 2 },
+  weapon_shotgun:   { url: '/play/models/weapon_shotgun.glb',   targetH: 0.28, rotY: Math.PI / 2 },
+  weapon_harpoon:   { url: '/play/models/weapon_harpoon.glb',   targetH: 0.24, rotY: 0 },
+  weapon_blade:     { url: '/play/models/weapon_blade.glb',     targetH: 0.115, rotY: 0 },
+  weapon_railgun:   { url: '/play/models/weapon_railgun.glb',   targetH: 0.34, rotY: Math.PI / 2 },
 
   // Ocean Frontier Stage A — Deep Underwater Landmarks + Subnautica Submarine Dock!
   sunken_wreck:          { url: '/play/models/sunken_wreck.glb',          targetH: 6.20, rotY: 0 },
   alien_underwater_base: { url: '/play/models/alien_underwater_base.glb', targetH: 15.5, rotY: 0 },
-  treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.45, rotY: 0 },
-  hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.20, rotY: 0 },
-  submarine_deep_scout:  { url: '/play/models/submarine_deep_scout.glb',  targetH: 2.80, rotY: 0 },
+  treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.35, rotY: 0 },
+  hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.00, rotY: 0 },
+  submarine_deep_scout:  { url: '/play/models/submarine_deep_scout.glb',  targetH: 3.35, rotY: 0 },
 
-  // Ocean Frontier Stage B/v6.3 — Photorealistic 4K PBR Marine Fauna & Mechanical Abyss Kraken!
-  abyss_whale:            { url: '/play/models/abyss_whale.glb',            targetH: 4.20, rotY: Math.PI / 2 },
-  reef_shark:             { url: '/play/models/reef_shark.glb',             targetH: 1.75, rotY: -Math.PI / 2 },
-  sea_turtle:             { url: '/play/models/sea_turtle.glb',             targetH: 1.25, rotY: Math.PI / 2 },
-  glow_jellyfish:         { url: '/play/models/glow_jellyfish.glb',         targetH: 2.45, rotY: 0 },
-  reef_fish:              { url: '/play/models/reef_fish.glb',              targetH: 0.56, rotY: -Math.PI / 2 },
-  abyss_kraken:           { url: '/play/models/abyss_kraken.glb',           targetH: 3.30, rotY: -Math.PI / 2 },
+  // Ocean Frontier v6.4 — 100% Nose-Forward (+Z) Verified PBR Marine Fauna!
+  abyss_whale:            { url: '/play/models/abyss_whale.glb',            targetH: 4.30, rotY: -Math.PI / 2 },
+  reef_shark:             { url: '/play/models/reef_shark.glb',             targetH: 1.55, rotY: Math.PI / 2 },
+  sea_turtle:             { url: '/play/models/sea_turtle.glb',             targetH: 1.00, rotY: -Math.PI / 2 },
+  glow_jellyfish:         { url: '/play/models/glow_jellyfish.glb',         targetH: 2.15, rotY: 0 },
+  reef_fish:              { url: '/play/models/reef_fish.glb',              targetH: 0.44, rotY: Math.PI / 2 },
+  abyss_kraken:           { url: '/play/models/abyss_kraken.glb',           targetH: 3.10, rotY: -Math.PI / 2 },
   abyss_leviathan:        { url: '/play/models/abyss_leviathan.glb',        targetH: 3.60, rotY: 0 },
 
-  // Ocean Frontier v6.3 — ARK Coconut Palms, Underwater Cave Tunnels & Oceanic Manta Rays
-  palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 9.20, rotY: 0 },
+  // Ocean Frontier v6.4 — ARK Coconut Palms, Underwater Cave Tunnels & Oceanic Manta Rays
+  palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 9.00, rotY: 0, pbrMetal: 0.02, pbrRough: 0.72 },
   underwater_cave_tunnel: { url: '/play/models/underwater_cave_tunnel.glb', targetH: 8.20, rotY: 0 },
-  reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.95, rotY: 0 },
+  reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.72, rotY: Math.PI },
 };
 
 function normalizeModelRoot(rawScene, cfg) {
@@ -169,9 +171,18 @@ function normalizeModelRoot(rawScene, cfg) {
           if (typeof out.roughness === 'number') out.roughness = Math.max(0.18, out.roughness);
           if (typeof out.metalness === 'number') out.metalness = Math.min(0.95, Math.max(0.0, out.metalness));
         }
-        out.envMapIntensity = 1.42;
+        // Calibrate Tripo models missing metallicRoughness maps so hulls/tech gleam instead of matte chalk!
+        if (!out.roughnessMap && !out.metalnessMap) {
+          if (typeof cfg.pbrMetal === 'number') out.metalness = cfg.pbrMetal;
+          if (typeof cfg.pbrRough === 'number') out.roughness = cfg.pbrRough;
+        }
+        // Razor-sharp anisotropic filtering on ALL embedded PBR maps!
+        for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
+          if (tx) tx.anisotropy = 8;
+        }
+        out.envMapIntensity = 1.48;
         if (out.emissiveIntensity && out.emissiveIntensity > 1.25) {
-          out.emissiveIntensity = Math.min(3.0, out.emissiveIntensity);
+          out.emissiveIntensity = Math.min(2.8, out.emissiveIntensity);
           out.toneMapped = false;
         }
         return out;
@@ -197,7 +208,7 @@ export async function loadAllDracoAssets(onProgress) {
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=6.3`;
+  const cacheBust = `?v=6.4b`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
     const cfg = { ...ASSET_MANIFEST[key], _key: key };
     loader.load(

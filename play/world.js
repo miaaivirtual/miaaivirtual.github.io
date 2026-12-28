@@ -73,12 +73,17 @@ export function heightAt(x, z) {
   const spawnFlat = Math.exp(-((x * x + (z - 42) * (z - 42)) / 320.0));
   const padFlat   = Math.exp(-(((x + 14) * (x + 14) + (z - 38) * (z - 38)) / 120.0));
   const ruinsFlat = Math.exp(-(((x - 38) * (x - 38) + (z + 18) * (z + 18)) / 180.0));
+  const wreckFlat = Math.exp(-(((x + 38) * (x + 38) + (z + 30) * (z + 30)) / 360.0));
+  const arenaFlat = Math.exp(-(((x * x) + ((z + 58) * (z + 58))) / 420.0));
   const northRidge = Math.exp(-(((x * x) / 960.0) + (((z + 58) * (z + 58)) / 440.0))) * 10.8;
   const eastHill = Math.exp(-((((x - 44) * (x - 44)) / 580.0) + (((z - 12) * (z - 12)) / 580.0))) * 6.8;
   const westDip = Math.exp(-((((x + 48) * (x + 48)) / 500.0) + (((z - 4) * (z - 4)) / 500.0))) * -1.4;
   const base = (fbm(x * 0.026 + 10.0, z * 0.026 + 10.0) * 6.8 + 0.85) * islandMask;
   const flatMix = Math.min(1.0, spawnFlat * 0.72 + padFlat * 0.85 + ruinsFlat * 0.65);
   let h = (base + northRidge + eastHill + westDip) * (1.0 - flatMix) + flatMix * 1.52;
+  // Level a clean crash-crater plateau under Helios-9 Wreck (zero floating hull!) & flat Obsidian Summit under Boss Caldera!
+  if (wreckFlat > 0.02) h = THREE.MathUtils.lerp(h, 2.35, Math.min(0.92, wreckFlat * 1.05));
+  if (arenaFlat > 0.02) h = THREE.MathUtils.lerp(h, 11.4, Math.min(0.95, arenaFlat * 1.10));
   if (r > 72) {
     // Ocean Frontier Stage A: Realistic sculpted seabed (0m -> -36m) preserving Island 1 (r<=72) 100% intact!
     const dOut = r - 72;
@@ -630,14 +635,21 @@ export function buildExoplanetWorld(scene, assets) {
   worldGroup.add(water);
 
   /* 4) V4 NEW EXPLORABLE LANDMARKS (MOTHERSHIP WRECK + PRECURSOR RUINS + FISHING PIER + CORAL REEF + 54m SKY-FORTRESS!) */
-  // 4A) Floating Aerial Sky-Fortress Platform (54m high — solid walkable deck + parked Ocean Cruiser VTOL!)
+  // 4A) Floating Aerial Sky-Fortress Platform (54m high — solid walkable deck + parked Ocean Cruiser VTOL on East Bay!)
   const skyFortress = assets.clone('sky_platform', 1.0);
   skyFortress.position.copy(SKY_PLATFORM_POS);
   worldGroup.add(skyFortress);
-  const cruiserVtol = assets.clone('ocean_cruiser_vtol', 0.92);
-  cruiserVtol.position.set(SKY_PLATFORM_POS.x - 10.5, SKY_PLATFORM_POS.y + 0.05, SKY_PLATFORM_POS.z - 9.2);
-  cruiserVtol.rotation.y = 0.65;
+  const cruiserVtol = assets.clone('ocean_cruiser_vtol', 0.90);
+  const vtolX = SKY_PLATFORM_POS.x + 10.6, vtolZ = SKY_PLATFORM_POS.z - 8.4;
+  cruiserVtol.position.set(vtolX, SKY_PLATFORM_POS.y + 0.05, vtolZ);
+  cruiserVtol.rotation.y = -0.68;
   worldGroup.add(cruiserVtol);
+  // Solid OBB collider around parked Ocean Cruiser VTOL so hero NEVER walks inside hull!
+  colliders.push({
+    id: 'sky_cruiser_vtol', kind: 'obb', active: true,
+    cx: vtolX, cy: SKY_PLATFORM_POS.y + 2.4, cz: vtolZ, x: vtolX, z: vtolZ, r: 6.5,
+    hx: 4.5, hy: 2.6, hz: 6.4, yaw: -0.68,
+  });
   colliders.push({
     id: 'sky_fortress_deck', kind: 'cyl',
     cx: SKY_PLATFORM_POS.x, cz: SKY_PLATFORM_POS.z, x: SKY_PLATFORM_POS.x, z: SKY_PLATFORM_POS.z,
@@ -650,25 +662,33 @@ export function buildExoplanetWorld(scene, assets) {
     cx: padX, cz: padZ, x: padX, z: padZ,
     r: 8.75, yMin: padY - 1.5, yMax: padY + 0.46, walkableTop: true,
   });
-  // Shimmering vertical Skyforge Anchor Beam guiding pilots up to the Sky-Fortress!
+  // Subtle high-altitude Skyforge Tether (starts above clouds at y=30m so it NEVER cuts awkwardly across the island!)
   const skyBeamMat = new THREE.MeshBasicMaterial({
-    color: 0x38bdf8, transparent: true, opacity: 0.16,
+    color: 0x38bdf8, transparent: true, opacity: 0.10,
     blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
   });
-  const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.6, 52, 16, 1, true), skyBeamMat);
-  skyBeam.position.set(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.y - 28, SKY_PLATFORM_POS.z);
+  const skyBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.8, 22, 16, 1, true), skyBeamMat);
+  skyBeam.position.set(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.y - 12, SKY_PLATFORM_POS.z);
   worldGroup.add(skyBeam);
 
-  // 4B) Crashed Colony Mothership Wreck (USV HELIOS-9) + Exact Solid OBB Hull Colliders!
-  const wreck = assets.clone('mothership_wreck', 1.25);
-  const wy = Math.max(0.2, heightAt(WRECK_POS.x, WRECK_POS.z) - 0.6);
-  wreck.position.set(WRECK_POS.x, wy, WRECK_POS.z);
-  wreck.rotation.y = 0.55;
+  // 4B) Crashed Colony Mothership Wreck (USV HELIOS-9) — Properly Grounded in Crash Crater + Tight Multi-OBB Colliders!
+  const wreck = assets.clone('mothership_wreck', 1.0);
+  const wy = heightAt(WRECK_POS.x, WRECK_POS.z);
+  wreck.position.set(WRECK_POS.x, wy - 1.15, WRECK_POS.z);
+  wreck.rotation.order = 'YXZ';
+  wreck.rotation.set(0.06, 0.55, -0.09);
   worldGroup.add(wreck);
-  colliders.push(
-    { id: 'helios_hull_main', kind: 'obb', cx: WRECK_POS.x, cy: wy + 3.4, cz: WRECK_POS.z, x: WRECK_POS.x, z: WRECK_POS.z, r: 7.5, hx: 8.8, hy: 3.6, hz: 3.4, yaw: 0.55 },
-    { id: 'helios_hull_stern', kind: 'obb', cx: WRECK_POS.x - 8.2, cy: wy + 2.4, cz: WRECK_POS.z + 5.6, x: WRECK_POS.x - 8.2, z: WRECK_POS.z + 5.6, r: 4.5, hx: 4.2, hy: 2.6, hz: 2.9, yaw: 0.15 }
-  );
+  // 3 Solid Hull OBBs aligned precisely along the 26.5m cruiser fuselage (ZERO walking through or under!)
+  const wCos = Math.cos(0.55), wSin = Math.sin(0.55);
+  for (const [lz, hx, hy, hz, tag] of [[0, 4.3, 3.2, 5.2, 'mid'], [8.6, 3.2, 2.8, 4.4, 'bow'], [-8.6, 4.0, 3.1, 4.4, 'stern']]) {
+    const wxC = WRECK_POS.x + lz * wSin;
+    const wzC = WRECK_POS.z + lz * wCos;
+    colliders.push({
+      id: `helios_hull_${tag}`, kind: 'obb', active: true,
+      cx: wxC, cy: wy + hy - 0.8, cz: wzC, x: wxC, z: wzC, r: Math.max(hx, hz),
+      hx, hy, hz, yaw: 0.55,
+    });
+  }
 
   // 4C) Ancient Precursor Monolith Ruins + Solid Stepped Dais + 6 Solid Stone Columns + Portal Frame!
   const ruins = assets.clone('ancient_ruins', 1.15);
@@ -740,67 +760,80 @@ export function buildExoplanetWorld(scene, assets) {
     hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
   });
 
-  // Moored Subnautica Deep-Scout Submersible beside the Fishing Pier dock (Stage C Vehicle Dock Showcase!)
-  const dockedSub = assets.clone('submarine_deep_scout', 1.05);
-  dockedSub.position.set(PIER_POS.x - 6.8, -2.25, PIER_POS.z + 4.8);
+  // Moored Subnautica Deep-Scout Submersible beside the Fishing Pier dock (Heroic Scale + Solid Hull Collider!)
+  const dockedSub = assets.clone('submarine_deep_scout', 1.12);
+  const subX = PIER_POS.x - 7.4, subZ = PIER_POS.z + 4.8;
+  dockedSub.position.set(subX, -2.45, subZ);
   dockedSub.rotation.y = 0.42;
   const subRing = new THREE.Mesh(
-    new THREE.TorusGeometry(2.1, 0.07, 8, 28),
-    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, toneMapped: false })
+    new THREE.TorusGeometry(2.4, 0.06, 8, 28),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.38, toneMapped: false })
   );
   subRing.rotation.x = Math.PI / 2;
-  subRing.position.y = 0.15;
+  subRing.position.y = 0.12;
   dockedSub.add(subRing);
   worldGroup.add(dockedSub);
+  colliders.push({
+    id: 'docked_submersible_hull', kind: 'obb', active: true,
+    cx: subX, cy: -0.75, cz: subZ, x: subX, z: subZ, r: 3.8,
+    hx: 2.05, hy: 1.95, hz: 3.95, yaw: 0.42,
+  });
 
-  // 48 Vivid Subnautica Bioluminescent Reef Corals & Red Coral Sponges solidly rooted onto the sunlit lagoon & perimeter!
-  for (let i = 0; i < 48; i++) {
-    const nearPier = i < 28;
-    const a = nearPier ? (-Math.PI * 0.25 + (i / 28) * Math.PI * 1.5) : ((i / 20) * Math.PI * 2);
-    const cx = nearPier ? (PIER_POS.x + Math.cos(a) * (3.8 + (i % 5) * 4.4)) : Math.cos(a) * (74 + (i % 4) * 4.5);
-    const cz = nearPier ? (PIER_POS.z + 4.5 + Math.sin(a) * (3.8 + (i % 4) * 3.8)) : Math.sin(a) * (74 + (i % 4) * 4.5);
+  // 52 Natural Subnautica Reef Corals & Red Coral Sponges (Realistic 0.85m-1.5m Coral Garden Scale!)
+  for (let i = 0; i < 52; i++) {
+    const nearPier = i < 32;
+    const a = nearPier ? (-Math.PI * 0.25 + (i / 32) * Math.PI * 1.5) : ((i / 20) * Math.PI * 2);
+    const cx = nearPier ? (PIER_POS.x + Math.cos(a) * (4.2 + (i % 5) * 4.6)) : Math.cos(a) * (74 + (i % 4) * 4.8);
+    const cz = nearPier ? (PIER_POS.z + 5.0 + Math.sin(a) * (4.2 + (i % 4) * 4.0)) : Math.sin(a) * (74 + (i % 4) * 4.8);
+    if (Math.hypot(cx - subX, cz - subZ) < 4.5) continue;
     const cy = heightAt(cx, cz);
-    if (cy > -0.25 || cy < -14.0) continue;
+    if (cy > -0.55 || cy < -14.0) continue;
     const coralKey = (i % 2 === 0) ? 'reef_coral' : 'coral_sponge';
-    const coral = assets.clone(coralKey, nearPier ? (0.95 + (i % 3) * 0.34) : (0.82 + (i % 3) * 0.28));
-    coral.position.set(cx, cy - 0.14, cz);
+    const coral = assets.clone(coralKey, 0.72 + (i % 4) * 0.16);
+    coral.position.set(cx, cy - 0.12, cz);
     coral.rotation.y = i * 1.4;
     worldGroup.add(coral);
   }
 
-  /* 5) 2x WALKABLE SURVIVAL HABITAT DOME (HOLLOW LIFEPOD BASE W/ PRE-INSTALLED MACHINES!) + MECH GRAVEYARD + OBSIDIAN VAULT */
+  /* 5) 2x WALKABLE SURVIVAL HABITAT DOME (HOLLOW LIFEPOD BASE W/ PRE-INSTALLED MACHINES + TIGHT SOLID COLLIDERS!) */
   const pod = assets.clone('drop_pod', 1.0);
   const podY = heightAt(POD_POS.x, POD_POS.z);
-  pod.position.set(POD_POS.x, podY - 0.55, POD_POS.z);
+  pod.position.set(POD_POS.x, podY - 0.05, POD_POS.z);
   pod.rotation.set(0, POD_YAW, 0);
   worldGroup.add(pod);
 
-  // Warm sci-fi interior ceiling light inside the Survival Habitat Dome (1 static light, zero runtime cost!)
-  const domeLight = new THREE.PointLight(0xbae6fd, 18, 16, 1.3);
-  domeLight.position.copy(podLocalToWorld(0, 4.4, 0, podY));
+  // Soft warm sci-fi interior ceiling illumination inside Survival Habitat Dome (balanced, zero white blowout!)
+  const domeLight = new THREE.PointLight(0xdbeafe, 10, 14, 1.4);
+  domeLight.position.copy(podLocalToWorld(0, 4.6, 0, podY));
   worldGroup.add(domeLight);
 
-  // 7 Solid Octagonal Exterior Wall OBBs leaving side 0 (front +Z doorway, 3.8m wide!) 100% OPEN to walk inside!
+  // 7 Thick Solid Octagonal Wall OBBs aligned 1:1 with the new Blender drop_pod shell (wall_r=4.92..6.15m, doorway +Z OPEN!)
   for (let i = 1; i < 8; i++) {
     const a = i * (Math.PI / 4);
-    const lx = Math.sin(a) * 5.25;
-    const lz = Math.cos(a) * 5.25;
-    const wp = podLocalToWorld(lx, 3.1, lz, podY);
+    const lx = Math.sin(a) * 5.48;
+    const lz = Math.cos(a) * 5.48;
+    const wp = podLocalToWorld(lx, 3.2, lz, podY);
     colliders.push({
       id: `pod_wall_${i}`, kind: 'obb', active: true,
-      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 2.3,
-      hx: 2.35, hy: 3.3, hz: 0.65, yaw: POD_YAW + a,
+      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 2.6,
+      hx: 2.75, hy: 3.4, hz: 1.05, yaw: POD_YAW + a,
     });
   }
-  // Left & right doorway cheek piers on side 0 (leaving center 3.6m open!)
-  for (const sx of [-2.85, 2.85]) {
-    const wp = podLocalToWorld(sx, 2.6, 5.15, podY);
+  // Thick left & right airlock doorway cheek walls on side 0 (leaving exact 3.35m center portal clean & solid on edges!)
+  for (const sx of [-3.05, 3.05]) {
+    const wp = podLocalToWorld(sx, 2.7, 5.15, podY);
     colliders.push({
       id: `pod_jamb_${sx > 0 ? 'R' : 'L'}`, kind: 'obb', active: true,
-      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 1.0,
-      hx: 0.95, hy: 2.8, hz: 0.85, yaw: POD_YAW,
+      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 1.4,
+      hx: 1.38, hy: 2.9, hz: 1.25, yaw: POD_YAW,
     });
   }
+  // Solid dome roof ceiling slab so jetpacking inside NEVER clips out through the skylight roof!
+  colliders.push({
+    id: 'pod_ceiling', kind: 'cyl', active: true,
+    cx: POD_POS.x, cz: POD_POS.z, x: POD_POS.x, z: POD_POS.z,
+    r: 6.1, yMin: podY + 5.15, yMax: podY + 8.6, walkableTop: true, solidCeiling: true, topOnly: true,
+  });
 
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4b5870, metalness: 0.86, roughness: 0.28 });
   for (let i = 0; i < 6; i++) {
@@ -817,9 +850,10 @@ export function buildExoplanetWorld(scene, assets) {
   const vault = new THREE.Group();
   const vy = heightAt(0, -58);
   vault.position.set(0, vy, -58);
-  const vaultMat = new THREE.MeshStandardMaterial({ map: tPadA, normalMap: tPadN, color: 0x8295b5, metalness: 0.80, roughness: 0.28 });
-  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 15.6, 9.2, 24), vaultMat);
-  plaza.position.y = -4.1; plaza.receiveShadow = true;
+  const vaultMat = new THREE.MeshStandardMaterial({ map: tPadA, normalMap: tPadN, color: 0x6b7c96, metalness: 0.72, roughness: 0.36 });
+  // Low-profile flush-seated armored caldera dais (NEVER sticks out like a 4m black cylinder!)
+  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 13.8, 1.35, 24), vaultMat);
+  plaza.position.y = -0.18; plaza.receiveShadow = true;
   const plazaRing = new THREE.Mesh(new THREE.TorusGeometry(11.1, 0.20, 10, 40), new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false }));
   plazaRing.rotation.x = Math.PI / 2; plazaRing.position.y = 0.52;
   const pillarL = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.80, 11.8, 12), vaultMat);
@@ -844,9 +878,9 @@ export function buildExoplanetWorld(scene, assets) {
   /* 6) 68 HARVESTABLE TRIPO ALIEN CANOPY TREES (CHOP FOR WOOD!) */
   const resources = [];
   const clearZones = [
-    [0, 42, 16.0], [padX, padZ, 14.5], [POD_POS.x, POD_POS.z, 13.5], [0, -54, 19.5],
-    [WRECK_POS.x, WRECK_POS.z, 19.5], [-24, -18, 9.5], [RUINS_POS.x, RUINS_POS.z, 12.5], [PIER_POS.x, PIER_POS.z, 14.0],
-    [-24, -26, 9.5], [0, -28, 10.5], [24, -26, 9.5], [0, -39, 10.5],
+    [0, 42, 18.0], [padX, padZ, 16.0], [POD_POS.x, POD_POS.z, 15.5], [0, -58, 27.0],
+    [WRECK_POS.x, WRECK_POS.z, 21.5], [-24, -18, 9.5], [RUINS_POS.x, RUINS_POS.z, 13.5], [PIER_POS.x, PIER_POS.z, 15.0],
+    [-24, -26, 9.5], [0, -28, 11.5], [24, -26, 9.5], [0, -37, 11.0],
   ];
   let treesPlaced = 0;
   for (let i = 0; i < 360 && treesPlaced < 68; i++) {
@@ -1062,51 +1096,59 @@ export function buildExoplanetWorld(scene, assets) {
   if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
   worldGroup.add(flowerInst);
 
-  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-PODS! */
-  const stoneMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.4, 1.4), color: 0xcbd5e1, roughness: 0.85, metalness: 0.08 });
-  const oreRockMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.3, 1.3), color: 0xe6edf7, roughness: 0.68, metalness: 0.22 });
-  const oreGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 1.05, metalness: 0.90, roughness: 0.16, toneMapped: false });
-  const bioMat = new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x10b981, emissiveIntensity: 1.4, roughness: 0.22, metalness: 0.15, toneMapped: false });
+  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-FLORA PODS! */
+  const stoneMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.5, 1.5), color: 0xaab4c4, roughness: 0.84, metalness: 0.06 });
+  const oreRockMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.4, 1.4), color: 0xcbd5e1, roughness: 0.72, metalness: 0.18 });
+  const oreGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.95, metalness: 0.88, roughness: 0.18, toneMapped: false });
+  const bioLeafMat = new THREE.MeshStandardMaterial({ map: tGrass, color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.55, roughness: 0.42, metalness: 0.10 });
+  const bioCoreMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x14b8a6, emissiveIntensity: 1.35, roughness: 0.22, metalness: 0.12, toneMapped: false });
 
   function spawnResource(kind, x, z) {
     const y = heightAt(x, z);
-    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 14.2 || Math.hypot(x - POD_POS.x, z - POD_POS.z) < 11.2) return;
-    if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < 2.8)) return;
+    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 15.5 || Math.hypot(x - POD_POS.x, z - POD_POS.z) < 13.8) return;
+    if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < 3.2)) return;
     let mesh, rad = 1.2;
     if (kind === 'stone') {
       mesh = new THREE.Group();
-      const b1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.08, 1), stoneMat);
-      b1.scale.set(1.28, 0.78, 1.08); b1.position.y = 0.56; b1.castShadow = true; b1.receiveShadow = true;
-      const b2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.62, 1), stoneMat);
-      b2.position.set(-0.68, 0.36, 0.42); b2.rotation.set(0.4, 1.1, 0.2);
-      mesh.add(b1, b2);
+      const b1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 1), stoneMat);
+      b1.scale.set(1.25, 0.74, 1.05); b1.position.y = 0.50; b1.rotation.set(0.2, 0.7, 0.15); b1.castShadow = true; b1.receiveShadow = true;
+      const b2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), stoneMat);
+      b2.position.set(-0.68, 0.34, 0.42); b2.rotation.set(0.5, 1.1, 0.3);
+      const b3 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 1), stoneMat);
+      b3.position.set(0.66, 0.26, -0.32); b3.rotation.set(0.2, 2.2, 0.4);
+      mesh.add(b1, b2, b3);
       rad = 1.25;
     } else if (kind === 'alloy') {
       mesh = new THREE.Group();
-      const mainB = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), oreRockMat);
-      mainB.scale.set(1.22, 0.82, 1.02); mainB.position.y = 0.62; mainB.castShadow = true; mainB.receiveShadow = true;
+      const mainB = new THREE.Mesh(new THREE.IcosahedronGeometry(0.98, 1), oreRockMat);
+      mainB.scale.set(1.18, 0.78, 1.00); mainB.position.y = 0.56; mainB.castShadow = true; mainB.receiveShadow = true;
       mesh.add(mainB);
       for (let v = 0; v < 5; v++) {
         const va = (v / 5) * Math.PI * 2 + 0.3;
-        const vein = new THREE.Mesh(new THREE.OctahedronGeometry(0.40, 0), oreGoldMat);
-        vein.scale.set(0.65, 1.65, 0.65);
-        vein.position.set(Math.cos(va) * 0.72, 0.82 + (v % 2) * 0.28, Math.sin(va) * 0.62);
+        const vein = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), oreGoldMat);
+        vein.scale.set(0.58, 1.55, 0.58);
+        vein.position.set(Math.cos(va) * 0.68, 0.78 + (v % 2) * 0.24, Math.sin(va) * 0.58);
         vein.rotation.set(Math.sin(va) * 0.45, va, Math.cos(va) * 0.45);
         mesh.add(vein);
       }
       rad = 1.25;
     } else if (kind === 'crystal') {
-      mesh = assets.clone('crystal_cluster', 0.95);
+      mesh = assets.clone('crystal_cluster', 0.86);
       rad = 1.05;
     } else {
+      // Sculpted Alien Aloe Bio-Pod Rosette (ZERO flat plastic cyan balls!)
       mesh = new THREE.Group();
-      for (let k = 0; k < 3; k++) {
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.42 - k * 0.06, 14, 10), bioMat);
-        bulb.scale.set(1.0, 1.35, 1.0);
-        bulb.position.set((k - 1) * 0.42, 0.55 + (k === 1 ? 0.18 : 0), (k % 2 - 0.5) * 0.35);
-        mesh.add(bulb);
+      for (let k = 0; k < 6; k++) {
+        const ka = (k / 6) * Math.PI * 2;
+        const petal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.92, 5), bioLeafMat);
+        petal.position.set(Math.cos(ka) * 0.34, 0.42, Math.sin(ka) * 0.34);
+        petal.rotation.set(Math.sin(ka) * 0.48, -ka, -Math.cos(ka) * 0.48);
+        mesh.add(petal);
       }
-      rad = 0.95;
+      const bud = new THREE.Mesh(new THREE.OctahedronGeometry(0.30, 1), bioCoreMat);
+      bud.scale.set(0.85, 1.35, 0.85); bud.position.y = 0.52;
+      mesh.add(bud);
+      rad = 0.90;
     }
     mesh.position.set(x, y - 0.05, z);
     mesh.rotation.y = hash2(x, z) * Math.PI * 2;
@@ -1152,18 +1194,18 @@ export function buildExoplanetWorld(scene, assets) {
     g.position.set(c.x, cy + 1.5, c.z);
     const orb = new THREE.Mesh(coreGeo, coreMat);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.06, 8, 24), ringMat);
-    // Tall slender pickup pillar beacon (0 GPU cost, visible from across the island!)
+    // Subtle localized energy halo (3.2m — ZERO giant 18m arcade laser poles!)
     const pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.10, 0.22, 18, 8, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xeab965, transparent: true, opacity: 0.22, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+      new THREE.CylinderGeometry(0.06, 0.16, 3.2, 8, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xeab965, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
     );
-    pillar.position.y = 8.5;
+    pillar.position.y = 1.6;
     g.add(orb, ring, pillar);
     worldGroup.add(g);
     dataCores.push({ idx, name: c.name, loc: c.loc, pos: new THREE.Vector3(c.x, cy + 1.5, c.z), mesh: g, orb, ring, collected: false });
   });
 
-  /* 10) 6 GLOWING ORBITAL SKY-RINGS (AERIAL FLIGHT MISSION LEADING TO THE 54m SKY-FORTRESS!) */
+  /* 10) 6 GLOWING ORBITAL SKY-RINGS (HIDDEN UNTIL STARSHIP IS REPAIRED — CLEAN STARTER SKY!) */
   const skyRings = [];
   const ringSpots = [
     { x: -18, y: 24, z:  16, yaw:  0.4 },
@@ -1179,6 +1221,7 @@ export function buildExoplanetWorld(scene, assets) {
     const mesh = new THREE.Mesh(skyRingGeo, mat);
     mesh.position.set(rs.x, rs.y, rs.z);
     mesh.rotation.y = rs.yaw;
+    mesh.visible = false; // Revealed cleanly once Starship repair hits 3/3!
     worldGroup.add(mesh);
     skyRings.push({ idx, pos: new THREE.Vector3(rs.x, rs.y, rs.z), mesh, mat, cleared: false });
   });

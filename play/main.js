@@ -1411,6 +1411,9 @@ function updateShipDamageVisual() {
   if (!starship) return;
   const fixed = state.shipRepair >= 3;
   starship.dmgCore.visible = !fixed;
+  if (world && world.skyRings) {
+    for (const sr of world.skyRings) sr.mesh.visible = fixed;
+  }
   ui.shipStat.textContent = fixed ? `SHIP OK · ${state.ringsCleared}/6` : `SHIP ${state.shipRepair}/3`;
 }
 
@@ -1511,15 +1514,15 @@ function spawnLootOrbs(origin, kind, count) {
 
 // Physical Glowing Loot Crates dropped by defeated Enemies & Monsters (with rarity light beam!)
 const crateGeo = new THREE.BoxGeometry(0.68, 0.52, 0.68);
-const crateBeamGeo = new THREE.CylinderGeometry(0.06, 0.14, 7.5, 8, 1, true);
+const crateBeamGeo = new THREE.CylinderGeometry(0.04, 0.10, 2.2, 8, 1, true);
 function spawnLootCrate(pos, drops, rarityHex = 0xeab965) {
   const g = new THREE.Group();
   const floorY = pos.y > 46 ? SKY_PLATFORM_POS.y : (pos.y < -60 ? DUNGEON_ORIGIN.y : Math.max(WATER_LEVEL + 0.3, heightAt(pos.x, pos.z)));
   g.position.set(pos.x, floorY + 0.35, pos.z);
   const box = new THREE.Mesh(crateGeo, new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.25 }));
   const trim = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.10, 0.72), getFxMat(rarityHex));
-  const beam = new THREE.Mesh(crateBeamGeo, new THREE.MeshBasicMaterial({ color: rarityHex, transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
-  beam.position.y = 3.8;
+  const beam = new THREE.Mesh(crateBeamGeo, new THREE.MeshBasicMaterial({ color: rarityHex, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  beam.position.y = 1.25;
   g.add(box, trim, beam);
   scene.add(g);
   lootCrates.push({ mesh: g, pos: g.position.clone(), drops, age: 0 });
@@ -2889,14 +2892,16 @@ function updateDayNight(dt, t) {
     scene.fog.density = 0.015;
     scene.background = new THREE.Color('#041618');
   } else if (subAtm) {
-    // Subnautica-Style Depth Lighting: Bright Crystal Turquoise Shallows -> Eerie Dark Abyss!
-    const depthFade = Math.max(0.10, 1.0 - (oceanSystem.depth / 34.0));
-    sunLight.intensity = 1.45 * depthFade;
-    hemiLight.intensity = 0.78 * depthFade + 0.16;
+    // Subnautica-Style Depth Lighting: Bright Crystal Turquoise Shallows -> Eerie Dark Abyss (zero white suit blowout!)
+    const depthFade = Math.max(0.12, 1.0 - (oceanSystem.depth / 34.0));
+    sunLight.intensity = 1.25 * depthFade;
+    hemiLight.intensity = 0.68 * depthFade + 0.14;
+    bloomPass.threshold = 1.12;
     scene.fog.color.set(subAtm.fogColor);
     scene.fog.density = subAtm.fogDensity;
     scene.background = new THREE.Color(subAtm.bgColor);
   } else {
+    bloomPass.threshold = 0.94;
     sunLight.intensity = Math.max(0.45, 2.45 * (1.0 - night * 0.76));
     hemiLight.intensity = 0.96 - night * 0.36;
     scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x3b2c3d);
@@ -3027,10 +3032,10 @@ function updatePlayer(dt, t) {
     const onPierNow = Math.abs(state.pos.x - PIER_POS.x) < 2.35 && state.pos.z > 70.5 && state.pos.z < 85.5 && state.pos.y > 0.6;
     const inAlienNow = !!oceanSystem?.inAlienBase;
     const bedHere = heightAt(state.pos.x, state.pos.z);
-    // Bulletproof swim-to-land transition: NEVER stay in swim mode once bed rises to shallow surf (bedHere >= -0.82)!
-    const inSwimWater = !state.inDungeon && !inAlienNow && !onPierNow && bedHere < WATER_LEVEL - 0.82 && (
-      state.pos.y < WATER_LEVEL - 0.35 ||
-      (bedHere < WATER_LEVEL - 1.15 && state.pos.y < WATER_LEVEL + 0.25)
+    // Bulletproof swim-to-land transition: engages smooth scuba swimming in reef/lagoon (bed < -0.58m), walks cleanly onto beach sand!
+    const inSwimWater = !state.inDungeon && !inAlienNow && !onPierNow && bedHere < WATER_LEVEL - 0.58 && (
+      state.pos.y < WATER_LEVEL - 0.18 ||
+      (bedHere < WATER_LEVEL - 1.05 && state.pos.y < WATER_LEVEL + 0.25)
     );
     let boosting = false;
     let jetThrust = 0;
@@ -3061,11 +3066,12 @@ function updatePlayer(dt, t) {
       if (swimActiveMoving) swimVec.normalize().multiplyScalar(swimSpd);
 
       const wantSurfaceHop = !!keys.Space && state.pos.y > WATER_LEVEL - 0.85;
+      const allSwimCols = [...(world ? world.colliders : []), ...(oceanSystem ? oceanSystem.colliders : [])];
       stepHeroSwimPhysics(state.pos, state.vel, swimVec, dt, {
         terrainHeightFn: heightAt,
         oceanBounds: 192,
         waterLevel: WATER_LEVEL,
-        oceanColliders: oceanSystem ? oceanSystem.colliders : [],
+        oceanColliders: allSwimCols,
         surfaceBoost: wantSurfaceHop,
       });
       state.onGround = false;
@@ -3088,7 +3094,7 @@ function updatePlayer(dt, t) {
         }
       }
 
-      // Unified Sub-Stepped Solid Capsule Physics + Pressurized Alien Sanctuary Indoor Physics!
+      // Unified Sub-Stepped Solid Capsule Physics + Solid Landed Vehicles (Starship & Hover-Car!)
       const applianceCols = [];
       for (const s of structures) {
         if (s.type === 'foundation' || s.type === 'garage') continue;
@@ -3096,6 +3102,20 @@ function updatePlayer(dt, t) {
           id: `app_${s.type}`, kind: 'cyl',
           cx: s.pos.x, cz: s.pos.z, r: s.radius * 0.65,
           yMin: s.pos.y, yMax: s.pos.y + 2.4, walkableTop: false,
+        });
+      }
+      if (starship && !state.inShip) {
+        applianceCols.push({
+          id: 'landed_starship_hull', kind: 'obb', active: true,
+          cx: shipPos.x, cy: shipPos.y + 1.35, cz: shipPos.z,
+          hx: 2.85, hy: 1.45, hz: 3.35, yaw: shipYaw,
+        });
+      }
+      if (hoverCar && !state.inCar) {
+        applianceCols.push({
+          id: 'parked_hovercar_hull', kind: 'obb', active: true,
+          cx: hoverCarPos.x, cy: hoverCarPos.y + 0.75, cz: hoverCarPos.z,
+          hx: 1.55, hy: 0.90, hz: 2.45, yaw: hoverCarYaw,
         });
       }
       const snapCols = (state.inDungeon || inAlienNow) ? [] : (snapBuild ? snapBuild.getAllColliders() : []);
@@ -3579,7 +3599,8 @@ function updateWorldEntities(dt, t) {
     }
 
     if (e.barEl) {
-      if (inZone && (e.hp < e.maxHp || distP < (e.type === 'interceptor' ? 75 : 32))) {
+      const inDomeNow = !state.inDungeon && !state.inShip && Math.hypot(state.pos.x - POD_POS.x, state.pos.z - POD_POS.z) < 6.4;
+      if (inZone && !inDomeNow && (e.hp < e.maxHp || distP < (e.type === 'interceptor' ? 58 : 22))) {
         const scr = projectToScreen(e.pos.clone().add(new THREE.Vector3(0, 2.6, 0)));
         if (scr) { e.barEl.style.display = 'block'; e.barEl.style.left = `${scr.x}px`; e.barEl.style.top = `${scr.y}px`; e.barEl.querySelector('.wf').style.width = `${Math.max(0, (e.hp / e.maxHp) * 100)}%`; }
         else e.barEl.style.display = 'none';
@@ -3916,7 +3937,7 @@ async function boot() {
   await dungeonArchive.init();
   dungeonArchive.onAudioTone = (freq, dur) => audio.playTone(freq, dur);
   dungeonArchive.onSpawnPenaltyDrone = (x, z, oy) => spawnEnemy('drone', x + 1.5, z + 1.5, oy, dungeonArchive.activeFloorId);
-  loreSystem = new LoreStorySystem(scene, heightAt, dungeonArchive, assets);
+  loreSystem = new LoreStorySystem(scene, heightAt, dungeonArchive, assets, world.colliders);
   await loreSystem.init();
   loreSystem.onTone = (freq, dur) => audio.playTone(freq, dur);
   loreSystem.onTransmission = (kind, speaker, text) => showLoreComm(kind, speaker, text, 7800);
@@ -4044,16 +4065,16 @@ async function boot() {
   fauna = createFaunaSystem(scene, assets);
   puzzles = createLaserPuzzles(scene, world.vault.pos, world.colliders);
 
-  // Diverse Ground Monsters, Venom Spiders, Nexus-9 Stalkers & Hostile Aerial Sky-Interceptors!
-  spawnEnemy('drone', 18, 20);
-  spawnEnemy('drone', -26, 14);
-  spawnEnemy('stalker', -34, -8);
+  // Diverse Ground Monsters, Venom Spiders, Nexus-9 Stalkers & Hostile Aerial Sky-Interceptors (kept inland off Starter Beach!)
+  spawnEnemy('drone', 24, 6);
+  spawnEnemy('drone', -28, 6);
+  spawnEnemy('stalker', -34, -10);
   spawnEnemy('beast', 30, -8);    // Chitin Ravager guarding Precursor Ruins!
   spawnEnemy('beast', -28, -22);  // Chitin Ravager stalking Helios-9 Wreck!
-  spawnEnemy('spider', 22, 16);   // Venom Alien Spider prowling Emerald Valley!
+  spawnEnemy('spider', 24, 8);    // Venom Alien Spider prowling Emerald Valley!
   spawnEnemy('spider', -16, -24); // Venom Alien Spider hunting North Meadow!
-  spawnEnemy('interceptor', -24, -10, 40);
-  spawnEnemy('interceptor',  26,  10, 48);
+  spawnEnemy('interceptor', -28, -14, 48);
+  spawnEnemy('interceptor',  30,   6, 52);
 
   const saved = cloudSave.loadLocal();
   if (saved && (saved.v === 4 || saved.v === 5)) { hydrateSave(saved); refreshContinueButton(saved); }
@@ -4241,7 +4262,7 @@ async function boot() {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.shipRepair = 3; updateShipDamageVisual();
       state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
-      shipPos.set(-7, SKY_PLATFORM_POS.y + 0.45, SKY_PLATFORM_POS.z - 2);
+      shipPos.set(-9.5, SKY_PLATFORM_POS.y + 0.45, SKY_PLATFORM_POS.z + 2.5);
       starship.root.position.copy(shipPos); starship.root.rotation.set(0, 0.9, 0);
       starship.plumeMat.opacity = 0;
       if (starship.plumeCoreMat) starship.plumeCoreMat.opacity = 0;

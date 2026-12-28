@@ -175,16 +175,18 @@ body.underwater-tint #game-canvas { filter: saturate(1.10) contrast(1.04); }
 .mq-stat { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--gold); white-space: nowrap; }
 
 .tracked-mini {
-  padding: 5px 7px; border-radius: 8px;
+  display: none; padding: 5px 7px; border-radius: 8px;
   background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.26);
 }
+.obj-tracker:hover .tracked-mini, .tracked-mini.ready { display: block; }
 .tracked-mini.elite { background: rgba(234,185,101,0.12); border-color: var(--gold); }
 .tracked-mini.ready { border-color: var(--green); }
 .tm-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10px; font-weight: 800; color: #e2e8f0; }
 .tm-prog { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--gold); white-space: nowrap; }
 .tm-sub { display: flex; justify-content: space-between; gap: 4px; font-size: 9.5px; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-.side-pills { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.side-pills { display: none; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.obj-tracker:hover .side-pills { display: grid; }
 .sp-chip {
   padding: 2px 4px; border-radius: 6px; text-align: center;
   background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);

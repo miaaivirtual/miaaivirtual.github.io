@@ -357,7 +357,7 @@ export class MarineFaunaSystem {
     this.group.visible = true;
     const now = performance.now();
 
-    // 1) Peaceful Migrating Whales
+    // 1) Peaceful Migrating Whales (Explicit YXZ Euler -> 100% upright & nose-first, NEVER flips upside-down!)
     this.whaleSongCd -= dt;
     for (const w of this.whales) {
       w.ang += w.speed * dt;
@@ -366,42 +366,43 @@ export class MarineFaunaSystem {
       const ny = w.depth + Math.sin(t * 0.45 + w.ang) * 1.4;
       const bed = this.heightAt(nx, nz);
       const safeY = Math.min(-5.5, Math.max(bed + 4.5, ny));
-      const lookX = w.cx + Math.cos(w.ang + 0.08) * w.radius;
-      const lookZ = w.cz + Math.sin(w.ang + 0.08) * w.radius;
+      const dx = -Math.sin(w.ang), dz = Math.cos(w.ang);
       w.pos.set(nx, safeY, nz);
       w.mesh.position.copy(w.pos);
-      w.mesh.lookAt(lookX, safeY, lookZ);
-      w.mesh.rotation.z = Math.sin(t * 1.1 + w.ang) * 0.06;
+      w.mesh.rotation.order = 'YXZ';
+      w.mesh.rotation.set(Math.cos(t * 0.45 + w.ang) * -0.06, Math.atan2(dx, dz), Math.sin(t * 1.1 + w.ang) * 0.05);
       if (isUnderwater && this.whaleSongCd <= 0 && w.pos.distanceTo(playerPos) < 95) {
         this.whaleSongCd = 18 + Math.random() * 12;
         if (this.onWhaleSong) this.onWhaleSong();
       }
     }
 
-    // 2) Vibrant Sunlit Emerald Reef Turtles (right off Starport Beach & Pier!)
+    // 2) Vibrant Sunlit Emerald Reef Turtles (100% Shell-UP & Nose-First via YXZ Euler!)
     for (const tr of this.turtles) {
       tr.ang += 0.26 * dt;
       const nx = tr.cx + Math.cos(tr.ang) * tr.radius;
       const nz = tr.cz + Math.sin(tr.ang) * tr.radius;
       const bed = this.heightAt(nx, nz);
-      const ny = Math.min(-1.25, Math.max(bed + 0.85, tr.depth + Math.sin(t * 1.4 + tr.phase) * 0.45));
+      const ny = Math.min(-1.35, Math.max(bed + 0.90, tr.depth + Math.sin(t * 1.4 + tr.phase) * 0.40));
+      const dx = -Math.sin(tr.ang), dz = Math.cos(tr.ang);
       tr.pos.set(nx, ny, nz);
       tr.mesh.position.copy(tr.pos);
-      tr.mesh.lookAt(tr.cx + Math.cos(tr.ang + 0.16) * tr.radius, ny, tr.cz + Math.sin(tr.ang + 0.16) * tr.radius);
-      tr.mesh.rotation.z = Math.sin(t * 2.6 + tr.phase) * 0.14;
+      tr.mesh.rotation.order = 'YXZ';
+      tr.mesh.rotation.set(Math.cos(t * 1.4 + tr.phase) * -0.10, Math.atan2(dx, dz), Math.sin(t * 2.4 + tr.phase) * 0.10);
     }
 
-    // 3) Graceful Oceanic Reef Mantas (banking smoothly over coral gardens!)
+    // 3) Graceful Oceanic Reef Mantas (100% Upright Banking Glides via YXZ Euler!)
     for (const mt of this.mantas) {
       mt.ang += 0.22 * dt;
       const nx = mt.cx + Math.cos(mt.ang) * mt.radius;
       const nz = mt.cz + Math.sin(mt.ang) * mt.radius;
       const bed = this.heightAt(nx, nz);
-      const ny = Math.min(-1.8, Math.max(bed + 1.4, mt.depth + Math.sin(t * 1.1 + mt.phase) * 0.85));
+      const ny = Math.min(-1.8, Math.max(bed + 1.4, mt.depth + Math.sin(t * 1.1 + mt.phase) * 0.80));
+      const dx = -Math.sin(mt.ang), dz = Math.cos(mt.ang);
       mt.pos.set(nx, ny, nz);
       mt.mesh.position.copy(mt.pos);
-      mt.mesh.lookAt(mt.cx + Math.cos(mt.ang + 0.16) * mt.radius, ny, mt.cz + Math.sin(mt.ang + 0.16) * mt.radius);
-      mt.mesh.rotation.z = -0.18 + Math.sin(t * 2.4 + mt.phase) * 0.14;
+      mt.mesh.rotation.order = 'YXZ';
+      mt.mesh.rotation.set(Math.cos(t * 1.1 + mt.phase) * -0.12, Math.atan2(dx, dz), -0.16 + Math.sin(t * 2.2 + mt.phase) * 0.12);
     }
 
     // 4) Bioluminescent Alien Medusae
@@ -441,7 +442,10 @@ export class MarineFaunaSystem {
           b.scatter.multiplyScalar(Math.max(0, 1 - dt * 2.5));
         }
         sc.dummy.position.set(fx + b.scatter.x, Math.min(-0.9, fy + b.scatter.y), fz + b.scatter.z);
-        sc.dummy.rotation.set(0, -sc.ang + Math.sin(t * 7 + b.phase) * 0.22, 0);
+        // True nose-first heading along tangent (-sin(ang), +cos(ang)) with lively swim wiggle!
+        const swimYaw = Math.atan2(-Math.sin(sc.ang), Math.cos(sc.ang));
+        sc.dummy.rotation.order = 'YXZ';
+        sc.dummy.rotation.set(0, swimYaw + Math.sin(t * 7.5 + b.phase) * 0.16, Math.sin(t * 5.0 + b.phase) * 0.08);
         sc.dummy.updateMatrix();
         sc.inst.setMatrixAt(i, sc.dummy.matrix);
       }
@@ -471,13 +475,16 @@ export class MarineFaunaSystem {
         continue;
       }
       const dP = sh.pos.distanceTo(playerPos);
+      let sYaw = Math.atan2(-Math.sin(sh.ang), Math.cos(sh.ang));
+      let sPitch = 0;
       if (isUnderwater && sh.fleeT <= 0 && dP < sharkAggroR) {
         const toP = playerPos.clone().sub(sh.pos);
         if (toP.length() > 2.4) {
           toP.normalize();
           sh.pos.addScaledVector(toP, 7.4 * dt);
           sh.pos.y = Math.min(-1.8, Math.max(this.heightAt(sh.pos.x, sh.pos.z) + 1.4, sh.pos.y));
-          sh.mesh.lookAt(playerPos.x, playerPos.y + 0.8, playerPos.z);
+          sYaw = Math.atan2(toP.x, toP.z);
+          sPitch = -Math.asin(Math.max(-0.6, Math.min(0.6, toP.y)));
         }
         if (dP < 3.4 && sh.attackCd <= 0 && onDamage) {
           sh.attackCd = 2.4;
@@ -490,10 +497,11 @@ export class MarineFaunaSystem {
         const tz = sh.home.z + Math.sin(sh.ang) * sh.radius;
         const ty = Math.min(-3.0, Math.max(this.heightAt(tx, tz) + 2.2, sh.home.y + Math.sin(t * 1.4 + sh.ang) * 1.1));
         sh.pos.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 2.5));
-        sh.mesh.lookAt(sh.home.x + Math.cos(sh.ang + 0.2) * sh.radius, ty, sh.home.z + Math.sin(sh.ang + 0.2) * sh.radius);
+        sYaw = Math.atan2(-Math.sin(sh.ang), Math.cos(sh.ang));
       }
       sh.mesh.position.copy(sh.pos);
-      sh.mesh.rotation.z = Math.sin(t * 5.2 + sh.ang) * 0.14;
+      sh.mesh.rotation.order = 'YXZ';
+      sh.mesh.rotation.set(sPitch, sYaw, Math.sin(t * 5.2 + sh.ang) * 0.12);
     }
 
     // 7) Fightable 26m Apex Abyssal Serpent Leviathan
