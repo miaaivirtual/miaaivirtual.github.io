@@ -1474,24 +1474,31 @@ float subCaustic(vec2 uv, float t) {
     { x: WRECK_POS.x + 8, z: WRECK_POS.z + 6, name: 'Thruster Turbine Core',  loc: 'Helios-9 Crash Wreck' },
     { x: PIER_POS.x,      z: PIER_POS.z + 4.5, name: 'Reef Flux Capacitor',  loc: 'Coral Fishing Pier' },
   ];
-  const coreGeo = new THREE.OctahedronGeometry(0.62, 1);
-  const coreMat = new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false });
-  const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
+  const coreGeo = new THREE.OctahedronGeometry(0.42, 1);
+  const coreMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, roughnessMap: rMetal,
+    color: 0xf5d07a, emissive: 0xd97706, emissiveIntensity: 1.15, metalness: 0.85, roughness: 0.18,
+  });
+  const ringMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal,
+    color: 0x67e8f9, emissive: 0x0284c7, emissiveIntensity: 1.1, metalness: 0.72, roughness: 0.22,
+  });
+  const cradleMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, roughnessMap: rMetal, aoMap: aoMetal,
+    color: 0x64748b, metalness: 0.84, roughness: 0.34,
+  });
   coreCoords.forEach((c, idx) => {
     const cy = Math.max(1.38, heightAt(c.x, c.z));
     const g = new THREE.Group();
-    g.position.set(c.x, cy + 1.5, c.z);
+    g.position.set(c.x, cy + 1.15, c.z);
+    const cradle = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.64, 0.24, 8), cradleMat);
+    cradle.position.y = -1.02; cradle.castShadow = true; cradle.receiveShadow = true;
     const orb = new THREE.Mesh(coreGeo, coreMat);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, 0.06, 8, 24), ringMat);
-    // Subtle localized energy halo (3.2m — ZERO giant 18m arcade laser poles!)
-    const pillar = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.06, 0.16, 3.2, 8, 1, true),
-      new THREE.MeshBasicMaterial({ color: 0xeab965, transparent: true, opacity: 0.18, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
-    );
-    pillar.position.y = 1.6;
-    g.add(orb, ring, pillar);
+    orb.scale.set(0.85, 1.35, 0.85);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.042, 8, 24), ringMat);
+    g.add(cradle, orb, ring);
     worldGroup.add(g);
-    dataCores.push({ idx, name: c.name, loc: c.loc, pos: new THREE.Vector3(c.x, cy + 1.5, c.z), mesh: g, orb, ring, collected: false });
+    dataCores.push({ idx, name: c.name, loc: c.loc, pos: new THREE.Vector3(c.x, cy + 1.15, c.z), mesh: g, orb, ring, collected: false });
   });
 
   /* 10) 6 GLOWING ORBITAL SKY-RINGS (HIDDEN UNTIL STARSHIP IS REPAIRED — CLEAN STARTER SKY!) */

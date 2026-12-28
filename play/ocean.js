@@ -834,17 +834,12 @@ export class OceanExplorationSystem {
       const g = new THREE.Group();
       const kraken = this.assets.clone('abyss_kraken', 1.18);
       kraken.position.y = -1.65;
-      const eyeGlow = new THREE.Mesh(
-        new THREE.SphereGeometry(0.28, 10, 8),
-        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, toneMapped: false })
-      );
-      eyeGlow.position.set(0, 0.25, 1.35);
-      g.add(kraken, eyeGlow);
+      g.add(kraken);
       g.position.set(gd.x, gy, gd.z);
       this.deepGroup.add(g);
 
       this.guardians.push({
-        ...gd, maxHp: Math.max(240, gd.hp || 240), hp: Math.max(240, gd.hp || 240), mesh: g, kraken, eyeGlow,
+        ...gd, maxHp: Math.max(240, gd.hp || 240), hp: Math.max(240, gd.hp || 240), mesh: g, kraken,
         home: new THREE.Vector3(gd.x, gy, gd.z),
         pos: new THREE.Vector3(gd.x, gy, gd.z),
         ang: Math.random() * Math.PI * 2, attackCd: 1.5, stunTimer: 0, alive: true, respawnAt: 0, hitFlashT: 0,
@@ -877,7 +872,16 @@ export class OceanExplorationSystem {
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
-    const mat = new THREE.PointsMaterial({ color: 0x67e8f9, size: 0.14, transparent: true, opacity: 0.55, depthWrite: false });
+    // Soft radial bokeh sprite so underwater marine snow NEVER looks like raw square pixels!
+    const pC = document.createElement('canvas'); pC.width = 32; pC.height = 32;
+    const pCtx = pC.getContext('2d');
+    const grd = pCtx.createRadialGradient(16, 16, 1, 16, 16, 15);
+    grd.addColorStop(0, 'rgba(200,250,255,1)');
+    grd.addColorStop(0.5, 'rgba(103,232,249,0.55)');
+    grd.addColorStop(1, 'rgba(103,232,249,0)');
+    pCtx.fillStyle = grd; pCtx.fillRect(0, 0, 32, 32);
+    const pTex = new THREE.CanvasTexture(pC);
+    const mat = new THREE.PointsMaterial({ color: 0xa5f3fc, map: pTex, size: 0.22, transparent: true, opacity: 0.62, depthWrite: false, blending: THREE.AdditiveBlending });
     this.plankton = new THREE.Points(geo, mat);
     this.plankton.visible = false;
     this.scene.add(this.plankton);

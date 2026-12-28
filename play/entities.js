@@ -44,17 +44,19 @@ export function createAnimController(modelRoot, clips) {
 
   let currentName = 'idle';
   let currentAct = map.idle;
+  let smoothScale = 1.0;
   currentAct.reset().play();
 
   return {
     hasRig: true,
     get current() { return currentName; },
-    play(stateName, speedScale = 1.0) {
+    play(stateName, speedScale = 1.0, fadeDur = 0.22) {
       const next = map[stateName] || map.idle;
-      if (next) next.setEffectiveTimeScale(speedScale);
+      smoothScale += (speedScale - smoothScale) * 0.25;
+      if (next) next.setEffectiveTimeScale(smoothScale);
       if (next === currentAct) return;
       next.reset().setEffectiveWeight(1.0).play();
-      if (currentAct) currentAct.crossFadeTo(next, 0.16, true);
+      if (currentAct) currentAct.crossFadeTo(next, fadeDur, true);
       currentAct = next;
       currentName = stateName;
     },
@@ -387,22 +389,10 @@ export function createEnemyMesh(assets, type) {
   if (type === 'drone') {
     const m = assets.clone('drone_enemy', 1.0);
     g.add(m);
-    const eyeGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.22, 10, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, toneMapped: false })
-    );
-    eyeGlow.position.set(0, 0.72, 0.58);
-    g.add(eyeGlow);
     g.userData.core = m;
   } else if (type === 'stalker') {
     const m = assets.clone('stalker_enemy', 1.0);
     g.add(m);
-    const visor = new THREE.Mesh(
-      new THREE.BoxGeometry(0.32, 0.08, 0.14),
-      new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false })
-    );
-    visor.position.set(0, 2.25, 0.28);
-    g.add(visor);
     anim = createAnimController(m, assets.getClips('stalker_enemy'));
     g.userData.body = m;
   } else if (type === 'beast') {
@@ -413,12 +403,6 @@ export function createEnemyMesh(assets, type) {
   } else if (type === 'spider') {
     const m = assets.clone('alien_spider', 1.15);
     g.add(m);
-    const venomGlow = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 8, 6),
-      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.82, toneMapped: false })
-    );
-    venomGlow.position.set(0, 0.72, 0.78);
-    g.add(venomGlow);
     anim = createAnimController(m, assets.getClips('alien_spider'));
     g.userData.body = m;
   } else if (type === 'interceptor') {

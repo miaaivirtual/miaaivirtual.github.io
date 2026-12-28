@@ -37,6 +37,7 @@ import { MarineFaunaSystem } from './marine_fauna.js';
 import { WorldMapSystem } from './world_map.js';
 import { CraftingSystem } from './crafting.js';
 import { ObsidianBossArena, ARENA_CENTER } from './boss_arena.js';
+import { StudioParticleSystem } from './particles.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -199,6 +200,7 @@ sunLight.castShadow = false;
 scene.add(sunLight);
 
 const audio = new GameAudio();
+const particles = new StudioParticleSystem(scene);
 const raycaster = new THREE.Raycaster();
 const centerNDC = new THREE.Vector2(0, 0);
 
@@ -1593,8 +1595,7 @@ function selectTool(toolName) {
   }
 }
 
-/* -------------------- POOLED ZERO-ALLOCATION FX & PHYSICAL ENEMY LOOT CRATES! -------------------- */
-const sparkGeo = new THREE.OctahedronGeometry(0.15, 0);
+/* -------------------- ZERO-ALLOCATION GPU POOLED FX & PHYSICAL ENEMY LOOT CRATES! -------------------- */
 const fxMatCache = new Map();
 function getFxMat(colorHex) {
   let m = fxMatCache.get(colorHex);
@@ -1602,11 +1603,7 @@ function getFxMat(colorHex) {
   return m;
 }
 function emitSparks(pos, colorHex, count = 10) {
-  const mat = getFxMat(colorHex);
-  for (let i = 0; i < count; i++) {
-    const m = new THREE.Mesh(sparkGeo, mat); m.position.copy(pos); scene.add(m);
-    sparks.push({ mesh: m, vel: new THREE.Vector3((Math.random() - 0.5) * 10.5, 2.5 + Math.random() * 6.0, (Math.random() - 0.5) * 10.5), life: 0.42 + Math.random() * 0.25 });
-  }
+  particles.emitSparks(pos, colorHex, count);
 }
 
 const boltGeo = new THREE.CylinderGeometry(0.09, 0.09, 1.55, 8);
@@ -1853,6 +1850,7 @@ function applyQualityPreset(q) {
   smaaPass.enabled = shadowsOn;
   if (world) world.setQuality(valid);
   if (oceanSystem && typeof oceanSystem.setQuality === 'function') oceanSystem.setQuality(valid);
+  particles.setQuality(valid);
   document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b.dataset.quality === valid));
 }
 
@@ -3307,14 +3305,17 @@ function updatePlayer(dt, t) {
       });
 
       if (state.onGround) {
-        if (!prevOnGround && prevAirTime > 0.35 && (state.peakFallSpd || 0) > 4.2) {
-          emitSparks(state.pos.clone().add(new THREE.Vector3(0, 0.12, 0)), 0xd4b996, 4);
+        if (!prevOnGround && prevAirTime > 0.30 && (state.peakFallSpd || 0) > 3.8) {
+          particles.emitLandingDust(state.pos, Math.min(1.6, (state.peakFallSpd || 5) / 7.5));
         }
         state.airTime = 0;
         state.peakFallSpd = 0;
       } else {
         state.airTime = prevAirTime + dt;
       }
+    }
+    if (inSwimWater && !hero.wasSwimming) {
+      particles.emitWaterSplash(new THREE.Vector3(state.pos.x, WATER_LEVEL + 0.05, state.pos.z), 1.15);
     }
 
     // Subtle dynamic FOV widen during jetpack thrust!
@@ -3329,17 +3330,18 @@ function updatePlayer(dt, t) {
 
     // Require real airtime (> 0.16s) or active jetpack boost so downhill terrain never flickers flight pose!
     const airborne = !inSwimWater && !state.onGround && (boosting || state.airTime > 0.16);
+    const curHorizSpd = Math.hypot(state.vel.x, state.vel.z);
     if (hero.anim.hasRig) {
       if (inSwimWater || airborne) {
-        hero.anim.play('idle', 0.20);
+        hero.anim.play('idle', 0.22, 0.24);
       } else if (mouseLeftDown && !moving) {
-        hero.anim.play('idle', 1.0);
+        hero.anim.play('idle', 1.0, 0.20);
       } else if (moving && sprint) {
-        hero.anim.play('run', 1.18);
+        hero.anim.play('run', 1.05 + Math.min(0.32, curHorizSpd * 0.018), 0.18);
       } else if (moving) {
-        hero.anim.play('run', 0.74);
+        hero.anim.play('run', 0.68 + Math.min(0.24, curHorizSpd * 0.016), 0.22);
       } else {
-        hero.anim.play('idle', 1.0);
+        hero.anim.play('idle', 1.0, 0.26);
       }
       hero.anim.update(dt);
       const hFwd = new THREE.Vector3(Math.sin(state.yaw), 0, Math.cos(state.yaw));
@@ -3355,7 +3357,14 @@ function updatePlayer(dt, t) {
       }
       hero.root.position.copy(state.pos);
     }
-    if (moving && state.onGround) audio.footstep(sprint);
+    if (moving && state.onGround) {
+      audio.footstep(sprint);
+      state._dustAcc = (state._dustAcc || 0) + dt;
+      if (state._dustAcc > (sprint ? 0.24 : 0.42)) {
+        state._dustAcc = 0;
+        particles.emitFootstepDust(state.pos, state.pos.z > 28, sprint);
+      }
+    }
 
     hero.root.rotation.y = state.yaw;
     hero.recoil = Math.max(0, hero.recoil - dt * 1.6);
@@ -3390,6 +3399,13 @@ function updatePlayer(dt, t) {
     const jScale = boosting ? (0.95 + Math.random() * 0.45) : 0.45;
     hero.flameL.scale.set(1, jScale, 1);
     hero.flameR.scale.set(1, jScale, 1);
+    if (jetOn) {
+      const nozL = new THREE.Vector3(), nozR = new THREE.Vector3();
+      hero.flameL.getWorldPosition(nozL); hero.flameR.getWorldPosition(nozR);
+      const exhaustDir = new THREE.Vector3(-Math.sin(state.yaw) * 0.45, -0.88, -Math.cos(state.yaw) * 0.45).normalize();
+      particles.emitJetpackExhaust(nozL, exhaustDir, boosting, dt);
+      particles.emitJetpackExhaust(nozR, exhaustDir, boosting, dt * 0.5);
+    }
     if (questBoard) questBoard.tick(dt, state.pos, isNightNow, boosting);
 
     fireCooldown = Math.max(0, fireCooldown - dt);
@@ -3669,7 +3685,9 @@ function updateWorldEntities(dt, t) {
         }
       }
     } else if (inZone) {
-      const aggroR = e.type === 'titan' ? 68 : (e.isDungeon ? 24 : 38);
+      // Keep Starter Beach Sanctuary safe from wandering inland mobs unless player attacks them first!
+      const playerInSafeBeach = !e.isDungeon && e.type !== 'titan' && state.pos.z > 29.5 && Math.abs(state.pos.x) < 25.0 && e.hp >= e.maxHp;
+      const aggroR = playerInSafeBeach ? 0 : (e.type === 'titan' ? 68 : (e.isDungeon ? 24 : 34));
       if (!isBossStunned && e.stunTimer <= 0 && distP < aggroR && state.started && !state.paused && !state.dead) {
         const toP = state.pos.clone().sub(e.pos); toP.y = 0;
         const dFlat = toP.length();
@@ -3881,11 +3899,7 @@ function updateWorldEntities(dt, t) {
     const bm = beams[i]; bm.life -= dt; bm.mat.opacity = Math.max(0, bm.life / bm.maxLife);
     if (bm.life <= 0) { scene.remove(bm.mesh); bm.mat.dispose(); beams.splice(i, 1); }
   }
-  for (let i = sparks.length - 1; i >= 0; i--) {
-    const sp = sparks[i]; sp.life -= dt; sp.vel.y -= 16 * dt; sp.mesh.position.addScaledVector(sp.vel, dt);
-    sp.mesh.scale.setScalar(Math.max(0.01, sp.life * 2.1));
-    if (sp.life <= 0) { scene.remove(sp.mesh); sparks.splice(i, 1); }
-  }
+  particles.update(dt, state.pos, !!oceanSystem?.isUnderwater);
   if (state.inDungeon && dungeonArchive) {
     dungeonArchive.update(dt, t, state.pos, questBoard?.hasUnlock('oxygen_module'), (dmg, label) => {
       state.hp = Math.max(0, state.hp - dmg);
@@ -4275,7 +4289,7 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    renderer, scene, camera, composer, csm, gtaoPass, gradePass, smaaPass, sunLight, hemiLight, bloomPass, settings, applyQualityPreset, applyCSMToObject,
+    renderer, scene, camera, composer, csm, gtaoPass, gradePass, smaaPass, particles, sunLight, hemiLight, bloomPass, settings, applyQualityPreset, applyCSMToObject,
     getPerfStats() {
       const sz = new THREE.Vector2();
       renderer.getDrawingBufferSize(sz);
