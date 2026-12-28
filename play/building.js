@@ -68,7 +68,7 @@ export class SnapBuildingSystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/pieces.json?v=5.1');
+    const res = await fetch('/play/data/pieces.json?v=6.2');
     this.spec = await res.json();
     this.pieceOrder = this.spec.pieces.map((p) => p.id);
     this.spec.pieces.forEach((p) => this.pieceMap.set(p.id, p));

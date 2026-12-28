@@ -83,6 +83,18 @@ export function heightAt(x, z) {
     const kelpD2 = (x - 100) * (x - 100) + (z - 12) * (z - 12);
     const kelpLift = Math.exp(-kelpD2 / 1400.0) * 3.2;
     h = Math.max(-38.0, h + shelf + seaNoise + trenchDip + caveDip + kelpLift);
+  } else if (z > -22 && z < 66) {
+    // ARK-Style Winding Crystal Lagoon Stream flowing from North Meadow (14,-12) -> SE Palm Cove (30,58)!
+    // Keeps Spawn (0,42), Pad (-14,38), Drop-Pod (11.5,42.5) & Ruins (38,-18) 100% untouched!
+    const riverX = 20.5 + Math.sin(z * 0.075 - 0.4) * 5.2 + Math.max(0, z - 24) * 0.28;
+    const dRiver = Math.abs(x - riverX);
+    const endFade = THREE.MathUtils.smoothstep(z, -20, -6) * (1.0 - THREE.MathUtils.smoothstep(z, 54, 66));
+    const safeFade = THREE.MathUtils.smoothstep(Math.hypot(x - 11.5, z - 42.5), 7.5, 13.0)
+                   * THREE.MathUtils.smoothstep(Math.hypot(x - 38.0, z + 18.0), 11.0, 16.5);
+    const carve = Math.exp(-(dRiver * dRiver) / 14.5) * endFade * safeFade;
+    if (carve > 0.01) {
+      h = THREE.MathUtils.lerp(h, -0.58, Math.min(1.0, carve * 0.94));
+    }
   }
   return h;
 }
@@ -156,29 +168,161 @@ function loadTileTex(loader, path, isColor = true) {
   return t;
 }
 
+/* 100% Seamless Cinema Golden-Hour Sunset Sky Dome (Mia Prompt #3 Rayleigh/Mie + Backlit Clouds + Exoplanet Moon!) */
 export function setupExoplanetSkyAndEnv(renderer, scene) {
-  const loader = new THREE.TextureLoader();
-  const pmrem = new THREE.PMREMGenerator(renderer);
-  pmrem.compileEquirectangularShader();
+  const skyUniforms = {
+    uTime:   { value: 0.0 },
+    uSunDir: { value: new THREE.Vector3(0.45, 0.24, -0.86).normalize() },
+    uNight:  { value: 0.0 },
+  };
+  const skyMat = new THREE.ShaderMaterial({
+    uniforms: skyUniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: /* glsl */`
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */`
+      uniform float uTime;
+      uniform vec3 uSunDir;
+      uniform float uNight;
+      varying vec3 vDir;
 
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color('#2d2546');
-  const fallbackRT = pmrem.fromScene(envScene, 0.04);
-  scene.environment = fallbackRT.texture;
-  scene.environmentIntensity = 1.15;
+      float hash21(vec2 p) {
+        p = fract(p * vec2(234.34, 435.345));
+        p += dot(p, p + 34.23);
+        return fract(p.x * p.y);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+          u.y
+        );
+      }
+      float fbmCloud(vec2 p) {
+        float v = 0.0;
+        float a = 0.54;
+        mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
+        for (int i = 0; i < 3; i++) {
+          v += a * vnoise(p);
+          p = rot * p * 2.06 + vec2(13.7, -7.3);
+          a *= 0.48;
+        }
+        return v;
+      }
 
-  loader.load('/play/textures/sky_equirect.jpg?v=4.0', (skyTex) => {
-    skyTex.mapping = THREE.EquirectangularReflectionMapping;
-    skyTex.colorSpace = THREE.SRGBColorSpace;
-    scene.userData.skyTexture = skyTex;
-    scene.background = skyTex;
-    scene.backgroundIntensity = 1.0;
-    const rt = pmrem.fromEquirectangular(skyTex);
-    scene.environment = rt.texture;
-    scene.environmentIntensity = 1.32;
-    fallbackRT.dispose();
-    pmrem.dispose();
+      void main() {
+        vec3 d = normalize(vDir);
+        vec3 sunD = normalize(uSunDir);
+        float y = clamp(d.y, -0.25, 1.0);
+        float up = clamp(d.y, 0.0, 1.0);
+        float sunDot = max(dot(d, sunD), 0.0);
+
+        // Mia Prompt #3 Golden-Hour Atmospheric Gradient (ACES-safe, zero blowout!)
+        vec3 dayZenith   = vec3(0.07, 0.24, 0.52);
+        vec3 dayMid      = vec3(0.24, 0.44, 0.68);
+        vec3 dayHoriz    = vec3(0.95, 0.60, 0.42);
+        vec3 sunsetZen   = vec3(0.08, 0.14, 0.36);
+        vec3 sunsetMid   = vec3(0.46, 0.27, 0.42);
+        vec3 sunsetHoriz = vec3(0.98, 0.50, 0.28);
+        vec3 nightZen    = vec3(0.015, 0.03, 0.09);
+        vec3 nightHoriz  = vec3(0.05, 0.10, 0.22);
+
+        float golden = clamp(1.0 - abs(sunD.y - 0.16) * 2.2, 0.0, 1.0) * (1.0 - uNight);
+        vec3 zenCol = mix(mix(dayZenith, sunsetZen, golden), nightZen, uNight);
+        vec3 midCol = mix(mix(dayMid, sunsetMid, golden), nightHoriz * 0.7, uNight);
+        vec3 horCol = mix(mix(dayHoriz, sunsetHoriz, golden), nightHoriz, uNight);
+
+        vec3 sky = mix(horCol, midCol, smoothstep(0.0, 0.24, up));
+        sky = mix(sky, zenCol, smoothstep(0.18, 0.76, up));
+
+        // Warm atmospheric horizon Mie scattering band toward sun azimuth
+        float horizonGlow = pow(1.0 - up, 5.0) * pow(sunDot, 2.4) * (1.0 - uNight * 0.85);
+        sky += vec3(0.95, 0.52, 0.24) * horizonGlow * 0.65;
+
+        // Exact Mia Prompt #3 Telephoto Solar Disc (0.99945..0.99985) + Focused Mie Corona (pow 26)!
+        float sunHalo = pow(sunDot, 26.0) * 0.75 + pow(sunDot, 180.0) * 1.15;
+        float sunOrb  = smoothstep(0.99938, 0.99980, sunDot) * 2.6;
+        vec3 sunCol   = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.64, 0.32), golden);
+        sky += sunCol * (sunHalo + sunOrb) * (1.0 - uNight * 0.95) * smoothstep(-0.04, 0.05, d.y);
+
+        // Distant Subnautica-style Gas Giant Exoplanet Crescent Moon in upper sky!
+        vec3 moonDir = normalize(vec3(-0.56, 0.42, -0.71));
+        float mDot = dot(d, moonDir);
+        if (mDot > 0.9945 && d.y > 0.05) {
+          float mEdge = smoothstep(0.9945, 0.9954, mDot);
+          vec3 mRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
+          vec3 mUp    = cross(moonDir, mRight);
+          vec2 mUV    = vec2(dot(d - moonDir, mRight), dot(d - moonDir, mUp)) * 10.0;
+          float lit   = smoothstep(-0.25, 0.45, dot(normalize(vec3(mUV, 0.65)), sunD));
+          float band  = 0.85 + 0.15 * sin(mUV.y * 12.0 + vnoise(mUV * 3.0) * 2.5);
+          vec3 moonC  = mix(vec3(0.18, 0.26, 0.42), vec3(0.96, 0.76, 0.58), lit) * band;
+          sky = mix(sky, moonC, mEdge * (0.48 + 0.44 * uNight));
+        }
+
+        // Layered Sculpted Volumetric-Style Backlit Sunset Clouds (fast 1-pass FBM + ridge accent!)
+        if (d.y > 0.015) {
+          vec2 cuv = d.xz / (d.y + 0.16) * 1.35 + vec2(uTime * 0.0085, -uTime * 0.0045);
+          float c1 = fbmCloud(cuv);
+          float c2 = vnoise(cuv * 2.45 + vec2(4.2, -2.8));
+          float density = smoothstep(0.44, 0.76, c1 * 0.78 + c2 * 0.26);
+          float fadeHor = smoothstep(0.015, 0.14, d.y) * (1.0 - smoothstep(0.68, 0.96, d.y) * 0.35);
+          float cloudA = density * fadeHor * 0.88;
+
+          // Silver-lining backlit illumination along cloud rims facing the sun!
+          float rim = clamp((1.0 - density) * 1.6, 0.0, 1.0) * pow(sunDot, 4.0);
+          vec3 cloudDark  = mix(vec3(0.32, 0.34, 0.48), vec3(0.05, 0.08, 0.16), uNight);
+          vec3 cloudLit   = mix(vec3(1.0, 0.80, 0.62), vec3(0.24, 0.32, 0.50), uNight);
+          vec3 cloudFinal = mix(cloudDark, cloudLit, clamp(c2 * 0.82 + pow(sunDot, 2.0) * 0.55, 0.0, 1.0));
+          cloudFinal += vec3(1.0, 0.76, 0.45) * rim * 1.15 * (1.0 - uNight * 0.9);
+          sky = mix(sky, cloudFinal, cloudA);
+        }
+
+        // Crisp Starfield emerging smoothly at dusk & night
+        if (uNight > 0.12 && d.y > 0.06) {
+          vec2 sg = floor((d.xz / (d.y + 0.45)) * 180.0);
+          float st = hash21(sg);
+          if (st > 0.992) {
+            float tw = 0.65 + 0.35 * sin(uTime * 2.6 + st * 90.0);
+            sky += vec3(0.85, 0.92, 1.0) * tw * smoothstep(0.12, 0.75, uNight) * smoothstep(0.06, 0.30, d.y);
+          }
+        }
+
+        // Lower hemisphere reflects horizon softly for seamless PMREM & ocean reflections
+        if (y < 0.0) {
+          sky = mix(horCol * 0.72, vec3(0.02, 0.14, 0.24), smoothstep(0.0, -0.22, y));
+        }
+        gl_FragColor = vec4(sky, 1.0);
+      }
+    `,
   });
+
+  const skyDome = new THREE.Mesh(new THREE.SphereGeometry(620, 48, 32), skyMat);
+  skyDome.frustumCulled = false;
+  skyDome.renderOrder = -100;
+  scene.add(skyDome);
+  scene.userData.skyDome = skyDome;
+  scene.userData.skyUniforms = skyUniforms;
+  scene.background = new THREE.Color('#18243d');
+
+  // Bake crisp golden-hour PMREM environment directly from the seamless procedural sunset dome!
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envScene = new THREE.Scene();
+  const envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 18), skyMat);
+  envScene.add(envDome);
+  const envRT = pmrem.fromScene(envScene, 0.02);
+  scene.environment = envRT.texture;
+  scene.environmentIntensity = 1.38;
+  pmrem.dispose();
 }
 
 export function buildExoplanetWorld(scene, assets) {
@@ -233,6 +377,10 @@ export function buildExoplanetWorld(scene, assets) {
   tGeo.setAttribute('aSplat', new THREE.BufferAttribute(splat, 4));
   tGeo.computeVertexNormals();
 
+  const terrainUniforms = {
+    uTime:  { value: 0 },
+    uNight: { value: 0 },
+  };
   const terrainMat = new THREE.MeshStandardMaterial({
     color: 0xffffff, normalMap: nGrass, normalScale: new THREE.Vector2(0.85, 0.85),
     roughness: 0.86, metalness: 0.04,
@@ -242,26 +390,35 @@ export function buildExoplanetWorld(scene, assets) {
     shader.uniforms.uTexGrass = { value: tGrass };
     shader.uniforms.uTexDirt  = { value: tDirt };
     shader.uniforms.uTexRock  = { value: tRock };
+    shader.uniforms.uTime     = terrainUniforms.uTime;
+    shader.uniforms.uNight    = terrainUniforms.uNight;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 aSplat;\nvarying vec4 vSplat;\nvarying vec3 vWPos;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSplat = aSplat;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D uTexSand;\nuniform sampler2D uTexGrass;\nuniform sampler2D uTexDirt;\nuniform sampler2D uTexRock;\nvarying vec4 vSplat;\nvarying vec3 vWPos;`)
+      .replace('#include <common>', `#include <common>\nuniform sampler2D uTexSand;\nuniform sampler2D uTexGrass;\nuniform sampler2D uTexDirt;\nuniform sampler2D uTexRock;\nuniform float uTime;\nuniform float uNight;\nvarying vec4 vSplat;\nvarying vec3 vWPos;\nfloat subCaustic(vec2 uv, float t) {\n  vec2 p1 = uv * 0.44 + vec2(t * 0.32, -t * 0.24);\n  vec2 p2 = uv * 0.62 + vec2(-t * 0.27, t * 0.36);\n  float w1 = abs(sin(p1.x + sin(p1.y * 1.3 + t * 0.6)) + cos(p1.y + cos(p1.x * 1.2 - t * 0.5)));\n  float w2 = abs(sin(p2.x - cos(p2.y * 1.4 - t * 0.7)) + cos(p2.y + sin(p2.x * 1.1 + t * 0.4)));\n  float c = pow(clamp(1.0 - min(w1, w2) * 0.62, 0.0, 1.0), 3.4);\n  return c;\n}`)
       .replace('#include <map_fragment>', `
         vec3 cSand  = texture2D(uTexSand,  vWPos.xz * 0.14).rgb;
         vec3 cGrass = texture2D(uTexGrass, vWPos.xz * 0.16).rgb;
         vec3 cDirt  = texture2D(uTexDirt,  vWPos.xz * 0.15).rgb;
         vec3 cRock  = texture2D(uTexRock,  vWPos.xz * 0.11).rgb;
         float wet = 1.0 - smoothstep(0.0, 1.05, vWPos.y);
-        cSand *= mix(1.0, 0.62, wet);
+        cSand *= mix(1.0, 0.68, wet);
         vec3 blended = cSand * vSplat.x + cGrass * vSplat.y + cDirt * vSplat.z + cRock * vSplat.w;
         float eastTint = smoothstep(14.0, 48.0, vWPos.x) * 0.14;
         blended = mix(blended, blended * vec3(0.75, 1.12, 1.18), eastTint);
-        // Deep Seabed Shading (Reef Sand -> Kelp Moss -> Dark Abyssal Basalt!)
-        float subMask = smoothstep(-0.4, -3.5, vWPos.y);
+        // Subnautica Seabed Shading + Dancing Animated Solar Caustics (-0.1m .. -18m)!
+        float subMask = smoothstep(-0.12, -2.4, vWPos.y);
         float abyssMask = smoothstep(-14.0, -28.0, vWPos.y);
-        vec3 seabedCol = mix(cSand * vec3(0.76, 0.92, 0.96), cRock * vec3(0.32, 0.44, 0.52), abyssMask);
+        vec3 reefBed = cSand * vec3(0.84, 1.02, 1.04);
+        vec3 deepBed = cRock * vec3(0.32, 0.44, 0.52);
+        vec3 seabedCol = mix(reefBed, deepBed, abyssMask);
         blended = mix(blended, seabedCol, subMask);
+        if (vWPos.y < -0.06) {
+          float cDepthFade = (1.0 - smoothstep(0.0, 18.0, -vWPos.y)) * smoothstep(-0.06, -0.45, vWPos.y);
+          float caus = subCaustic(vWPos.xz, uTime) * cDepthFade * (1.0 - uNight * 0.72);
+          blended += vec3(0.28, 0.84, 0.90) * caus * 0.78;
+        }
         diffuseColor.rgb *= blended;
       `);
   };
@@ -307,8 +464,8 @@ export function buildExoplanetWorld(scene, assets) {
   }
   worldGroup.add(padGroup);
 
-  /* 3) CRYSTAL TURQUOISE DEPTH-ABSORPTION OCEAN SHADER (Double-Sided for Scuba Underside View!) */
-  const waterGeo = new THREE.PlaneGeometry(1100, 1100, 150, 150);
+  /* 3) CINEMA MIA PROMPT #3 x SUBNAUTICA PHYSICAL OCEAN SHADER (4-Octave Gerstner + Analytic Capillary Normals + Sunset Glitter!) */
+  const waterGeo = new THREE.PlaneGeometry(1100, 1100, 128, 128);
   waterGeo.rotateX(-Math.PI / 2);
   const wPos = waterGeo.attributes.position;
   const wDepth = new Float32Array(wPos.count);
@@ -319,10 +476,10 @@ export function buildExoplanetWorld(scene, assets) {
 
   const waterUniforms = {
     uTime: { value: 0 },
-    uSunDir: { value: new THREE.Vector3(0.45, 0.26, -0.84).normalize() },
+    uSunDir: { value: new THREE.Vector3(0.45, 0.24, -0.86).normalize() },
     uNight: { value: 0.0 },
-    uSubFogCol: { value: new THREE.Color(0x043d52) },
-    uSubFogDen: { value: 0.020 },
+    uSubFogCol: { value: new THREE.Color(0x0c5a72) },
+    uSubFogDen: { value: 0.016 },
   };
   const waterMat = new THREE.ShaderMaterial({
     uniforms: waterUniforms, transparent: true, depthWrite: false, side: THREE.DoubleSide,
@@ -331,13 +488,21 @@ export function buildExoplanetWorld(scene, assets) {
       attribute float aDepth;
       varying vec3 vWorldPos;
       varying float vDepth;
+      varying float vCrest;
       void main() {
         vec3 p = position;
-        float distFade = 1.0 - smoothstep(65.0, 210.0, length(p.xz));
-        float dFactor = clamp(aDepth * 0.45, 0.12, 1.0) * distFade;
-        float w1 = sin(p.x * 0.11 + uTime * 1.45 + p.z * 0.07) * 0.16;
-        float w2 = cos(p.x * 0.19 - uTime * 1.15 - p.z * 0.15) * 0.10;
-        p.y += (w1 + w2) * dFactor;
+        float distFade = 1.0 - smoothstep(75.0, 235.0, length(p.xz));
+        float dFactor = clamp(aDepth * 0.48, 0.06, 1.0) * distFade;
+        // 4-directional Gerstner chop octaves (Mia Prompt #3 fine spatial frequency — zero rubbery blobs!)
+        float ph1 = dot(p.xz, vec2(0.14,  0.09)) + uTime * 1.65;
+        float ph2 = dot(p.xz, vec2(-0.21, 0.16)) + uTime * 1.38;
+        float ph3 = dot(p.xz, vec2(0.08, -0.29)) + uTime * 2.10;
+        float ph4 = dot(p.xz, vec2(-0.34,-0.19)) + uTime * 2.55;
+        float wy = (sin(ph1) * 0.17 + sin(ph2) * 0.11 + cos(ph3) * 0.075 + sin(ph4) * 0.045) * dFactor;
+        p.x += (cos(ph1) * 0.09 - cos(ph2) * 0.06) * dFactor;
+        p.z += (cos(ph1) * 0.06 + sin(ph3) * 0.05) * dFactor;
+        p.y += wy;
+        vCrest = clamp((wy / max(0.08, dFactor * 0.34)) * 0.5 + 0.5, 0.0, 1.0);
         vDepth = aDepth;
         vec4 wp = modelMatrix * vec4(p, 1.0);
         vWorldPos = wp.xyz;
@@ -352,52 +517,90 @@ export function buildExoplanetWorld(scene, assets) {
       uniform float uSubFogDen;
       varying vec3 vWorldPos;
       varying float vDepth;
-      float waveNoise(vec2 p) {
-        return sin(p.x * 0.9 + uTime * 1.7) * cos(p.y * 0.85 - uTime * 1.3) * 0.5
-             + sin(p.x * 2.3 - p.y * 1.9 + uTime * 2.6) * 0.28
-             + cos(p.x * 4.7 + p.y * 4.1 - uTime * 3.4) * 0.14;
+      varying float vCrest;
+
+      // Fast Single-Pass Analytic Capillary Wave Height + Gradient (3x faster than finite-diff!)
+      vec3 capillaryGrad(vec2 p) {
+        float ph1 = p.x * 1.25 + p.y * 0.75 + uTime * 1.95;
+        float ph2 = p.x * 2.65 - p.y * 2.30 + uTime * 2.85;
+        float ph3 = -p.x * 5.10 + p.y * 4.70 - uTime * 3.70;
+        float h   = sin(ph1) * 0.46 + sin(ph2) * 0.28 + sin(ph3) * 0.14;
+        float c1 = cos(ph1) * 0.46, c2 = cos(ph2) * 0.28, c3 = cos(ph3) * 0.14;
+        float dx = c1 * 1.25 + c2 * 2.65 - c3 * 5.10;
+        float dz = c1 * 0.75 - c2 * 2.30 + c3 * 4.70;
+        return vec3(h, dx, dz);
       }
       void main() {
         float dist = length(cameraPosition - vWorldPos);
-        float detailFade = 1.0 - smoothstep(20.0, 115.0, dist);
-        vec2 p = vWorldPos.xz * 0.36;
-        float e = 0.15;
-        float hC = waveNoise(p);
-        vec3 N = normalize(vec3((hC - waveNoise(p + vec2(e,0.0))) * 0.85 * detailFade, 1.0, (hC - waveNoise(p + vec2(0.0,e))) * 0.85 * detailFade));
+        float detailFade = 1.0 - smoothstep(24.0, 155.0, dist);
+        vec2 p = vWorldPos.xz * 0.42;
+        vec3 cg = capillaryGrad(p);
+        float hC = cg.x;
+        float nScale = 0.26 * (0.30 + 0.70 * detailFade);
+        vec3 N = normalize(vec3(-cg.y * nScale, 1.0, -cg.z * nScale));
         vec3 V = normalize(cameraPosition - vWorldPos);
         vec3 L = normalize(uSunDir);
         vec3 H = normalize(L + V);
-        float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-        float depthT = clamp(vDepth / 5.4, 0.0, 1.0);
-        vec3 shallowCol = mix(vec3(0.06, 0.72, 0.78), vec3(0.03, 0.22, 0.36), uNight);
-        vec3 deepCol    = mix(vec3(0.02, 0.19, 0.40), vec3(0.01, 0.05, 0.14), uNight);
-        vec3 baseCol    = mix(shallowCol, deepCol, pow(depthT, 0.68));
-        vec3 skyRefl    = mix(vec3(0.68, 0.44, 0.48), vec3(0.14, 0.24, 0.48), uNight);
-        vec3 col = mix(baseCol, skyRefl, clamp(fresnel * 0.42, 0.04, 0.46));
-        float spec = pow(max(dot(N, H), 0.0), 140.0) * 1.25 * (0.25 + 0.75 * detailFade) + pow(max(dot(N, H), 0.0), 26.0) * 0.16;
-        col += mix(vec3(1.0, 0.80, 0.50), vec3(0.50, 0.75, 1.0), uNight) * spec * (1.0 - uNight * 0.55);
-        float shoreBand = (1.0 - smoothstep(0.0, 1.35, vDepth)) * (1.0 - smoothstep(95.0, 180.0, dist));
-        float surfWave = sin(vDepth * 8.5 - uTime * 3.2 + hC * 2.5) * 0.5 + 0.5;
-        float foam = shoreBand * smoothstep(0.48, 0.88, surfWave) * 0.82 + (1.0 - smoothstep(0.0, 0.20, vDepth)) * 0.68;
-        col = mix(col, vec3(0.92, 0.98, 1.0), clamp(foam, 0.0, 0.88));
+
+        // Physical Schlick Fresnel (F0 = 0.02)
+        float ndv = max(dot(N, V), 0.0);
+        float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 4.6);
+
+        // Subnautica Crystal-Turquoise Shallows -> Tropical Teal -> Deep Abyssal Sapphire
+        float depthT = clamp(vDepth / 9.5, 0.0, 1.0);
+        vec3 shallowCol = mix(vec3(0.06, 0.80, 0.84), vec3(0.03, 0.24, 0.36), uNight);
+        vec3 midCol     = mix(vec3(0.03, 0.42, 0.56), vec3(0.02, 0.12, 0.24), uNight);
+        vec3 deepCol    = mix(vec3(0.015, 0.14, 0.32), vec3(0.008, 0.04, 0.11), uNight);
+        vec3 baseCol    = mix(shallowCol, midCol, smoothstep(0.0, 0.42, depthT));
+        baseCol         = mix(baseCol, deepCol, smoothstep(0.32, 1.0, depthT));
+
+        // Subsurface turquoise sunlight scatter glowing through wave crests!
+        float sss = pow(clamp(dot(-V, L) * 0.5 + 0.5, 0.0, 1.0), 3.0) * vCrest * (1.0 - uNight * 0.85);
+        baseCol += vec3(0.04, 0.42, 0.44) * sss * 0.42;
+
+        // Golden-Hour Sunset Sky Reflection + Blazing Sun Specular Glitter Path!
+        vec3 R = reflect(-V, N);
+        float rSun = max(dot(R, L), 0.0);
+        vec3 skyZenRef = mix(vec3(0.14, 0.30, 0.58), vec3(0.03, 0.07, 0.18), uNight);
+        vec3 skyHorRef = mix(vec3(0.96, 0.56, 0.38), vec3(0.08, 0.16, 0.32), uNight);
+        vec3 skyRefl   = mix(skyHorRef, skyZenRef, smoothstep(0.0, 0.55, max(R.y, 0.0)));
+        skyRefl       += vec3(1.0, 0.72, 0.36) * pow(rSun, 14.0) * 0.85 * (1.0 - uNight * 0.88);
+
+        vec3 col = mix(baseCol, skyRefl, clamp(fresnel * 0.76, 0.05, 0.78));
+
+        // Tight twinkling sun-sparkle path across capillary ripples!
+        float glitter = pow(max(dot(N, H), 0.0), 220.0) * 2.4 * (0.35 + 0.65 * detailFade)
+                      + pow(max(dot(N, H), 0.0), 32.0) * 0.28;
+        col += mix(vec3(1.0, 0.82, 0.52), vec3(0.55, 0.78, 1.0), uNight) * glitter * (1.0 - uNight * 0.62);
+
+        // Creamy Shoreline Surf Foam + Sunlit Wave Whitecaps!
+        float shoreBand = (1.0 - smoothstep(0.0, 1.55, vDepth)) * (1.0 - smoothstep(95.0, 210.0, dist));
+        float surfWave  = sin(vDepth * 9.0 - uTime * 3.4 + hC * 3.0) * 0.5 + 0.5;
+        float whitecap  = smoothstep(0.76, 0.96, vCrest + hC * 0.22) * smoothstep(2.0, 8.0, vDepth) * 0.36 * detailFade;
+        float foam = shoreBand * smoothstep(0.42, 0.86, surfWave) * 0.85
+                   + (1.0 - smoothstep(0.0, 0.22, vDepth)) * 0.72 + whitecap;
+        vec3 foamCol = mix(vec3(0.98, 0.95, 0.90), vec3(0.45, 0.58, 0.72), uNight);
+        col = mix(col, foamCol, clamp(foam, 0.0, 0.90));
+
         if (!gl_FrontFacing) {
-          // Looking UP from underwater: organic sunlit Snell's window + depth/distance fog (NO Moire, fades cleanly into Abyss!)
+          // Looking UP from underwater: Subnautica Sunlit Snell's Window + Depth Fog (ZERO Moire!)
           float camDepth = max(0.0, -cameraPosition.y);
-          float depthAtten = 1.0 - smoothstep(5.0, 21.0, camDepth);
-          float snell = pow(clamp(-V.y, 0.0, 1.0), 1.45);
-          float softWave = waveNoise(vWorldPos.xz * 0.12) * 0.08 * (1.0 - smoothstep(14.0, 65.0, dist));
-          vec3 litCol = mix(vec3(0.06, 0.38, 0.52), vec3(0.24, 0.84, 0.92), snell);
-          vec3 upCol = mix(litCol, vec3(0.03, 0.14, 0.24), uNight) + vec3(softWave * snell);
-          float subFog = 1.0 - exp(-pow(dist * max(uSubFogDen, 0.018) * 1.15, 2.0));
+          float depthAtten = 1.0 - smoothstep(7.0, 24.0, camDepth);
+          float snell = pow(clamp(-V.y, 0.0, 1.0), 1.35);
+          float ripple = sin(vWorldPos.x * 0.22 + uTime * 1.8) * cos(vWorldPos.z * 0.20 - uTime * 1.5) * 0.10 * (1.0 - smoothstep(14.0, 68.0, dist));
+          vec3 litCol = mix(vec3(0.08, 0.48, 0.62), vec3(0.32, 0.92, 0.96), snell);
+          litCol += vec3(1.0, 0.88, 0.65) * pow(max(dot(normalize(-V), L), 0.0), 18.0) * 0.65 * (1.0 - uNight * 0.9);
+          vec3 upCol = mix(litCol, vec3(0.03, 0.14, 0.24), uNight) + vec3(ripple * snell);
+          float subFog = 1.0 - exp(-pow(dist * max(uSubFogDen, 0.015) * 1.12, 2.0));
           upCol = mix(upCol, uSubFogCol, clamp(subFog, 0.0, 1.0));
-          float upAlpha = (0.14 + 0.44 * snell) * depthAtten * (1.0 - subFog * 0.92);
+          float upAlpha = (0.18 + 0.52 * snell) * depthAtten * (1.0 - subFog * 0.90);
           if (upAlpha < 0.01) discard;
           gl_FragColor = vec4(upCol, upAlpha);
           return;
         }
-        float alpha = clamp(0.42 + depthT * 0.50 + foam * 0.42, 0.0, 0.96);
-        float fogF = 1.0 - exp(-pow(dist * 0.0020, 2.0));
-        col = mix(col, mix(vec3(0.56, 0.36, 0.44), vec3(0.05, 0.07, 0.14), uNight), clamp(fogF, 0.0, 0.78));
+        float alpha = clamp(0.36 + depthT * 0.54 + fresnel * 0.28 + foam * 0.42, 0.0, 0.97);
+        float fogF = 1.0 - exp(-pow(dist * 0.0018, 2.0));
+        col = mix(col, mix(vec3(0.84, 0.52, 0.42), vec3(0.04, 0.07, 0.15), uNight), clamp(fogF, 0.0, 0.72));
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -513,15 +716,15 @@ export function buildExoplanetWorld(scene, assets) {
     hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
   });
 
-  // 28 Vivid Bioluminescent Reef Corals solidly rooted onto the sculpted seabed (ZERO floating corals!)
-  for (let i = 0; i < 28; i++) {
-    const nearPier = i < 16;
-    const a = nearPier ? (-Math.PI * 0.15 + (i / 16) * Math.PI * 1.3) : ((i / 12) * Math.PI * 2);
-    const cx = nearPier ? (PIER_POS.x + Math.cos(a) * (4.2 + (i % 4) * 2.8)) : Math.cos(a) * (76 + (i % 3) * 4);
-    const cz = nearPier ? (PIER_POS.z + 6.5 + Math.sin(a) * (3.6 + (i % 3) * 2.4)) : Math.sin(a) * (76 + (i % 3) * 4);
+  // 48 Vivid Subnautica Bioluminescent Reef Corals solidly rooted onto the sunlit lagoon & perimeter!
+  for (let i = 0; i < 48; i++) {
+    const nearPier = i < 28;
+    const a = nearPier ? (-Math.PI * 0.25 + (i / 28) * Math.PI * 1.5) : ((i / 20) * Math.PI * 2);
+    const cx = nearPier ? (PIER_POS.x + Math.cos(a) * (3.8 + (i % 5) * 4.4)) : Math.cos(a) * (74 + (i % 4) * 4.5);
+    const cz = nearPier ? (PIER_POS.z + 4.5 + Math.sin(a) * (3.8 + (i % 4) * 3.8)) : Math.sin(a) * (74 + (i % 4) * 4.5);
     const cy = heightAt(cx, cz);
     if (cy > -0.25 || cy < -14.0) continue;
-    const coral = assets.clone('reef_coral', nearPier ? (0.85 + (i % 3) * 0.28) : (0.78 + (i % 3) * 0.25));
+    const coral = assets.clone('reef_coral', nearPier ? (0.95 + (i % 3) * 0.34) : (0.82 + (i % 3) * 0.28));
     coral.position.set(cx, cy - 0.14, cz);
     coral.rotation.y = i * 1.4;
     worldGroup.add(coral);
@@ -605,6 +808,42 @@ export function buildExoplanetWorld(scene, assets) {
       hitH: 1.8, hitR: 1.9, hp: 100, maxHp: 100, alive: true, respawnAt: 0, shakeT: 0,
     });
     treesPlaced++;
+  }
+
+  /* 6B) 42 ARK TROPICAL COASTAL PALM TREES (Lining Golden Beaches & Winding River Cove — Harvestable for Wood!) */
+  let palmsPlaced = 0;
+  for (let i = 0; i < 240 && palmsPlaced < 42; i++) {
+    const isBeach = i < 160;
+    let px, pz;
+    if (isBeach) {
+      const ang = hash2(i + 310, 4.1) * Math.PI * 2;
+      const rad = 52 + hash2(i + 310, 8.9) * 19;
+      px = Math.cos(ang) * rad;
+      pz = Math.sin(ang) * rad;
+    } else {
+      // Along the winding inland freshwater stream banks!
+      pz = -14 + hash2(i + 710, 2.7) * 68;
+      const rCx = 20.5 + Math.sin(pz * 0.075 - 0.4) * 5.2 + Math.max(0, pz - 24) * 0.28;
+      px = rCx + (i % 2 === 0 ? 1 : -1) * (5.2 + hash2(i + 710, 6.1) * 4.2);
+    }
+    if (clearZones.some(([cx, cz, cr]) => Math.hypot(px - cx, pz - cz) < cr * 0.85)) continue;
+    const py = heightAt(px, pz);
+    if (py < 0.55 || py > 3.6) continue;
+    if (colliders.some((c) => Math.hypot(c.x - px, c.z - pz) < 4.8)) continue;
+
+    const psc = 0.85 + hash2(i, 12.7) * 0.42;
+    const palm = assets.clone('palm_tree', psc);
+    palm.position.set(px, py - 0.16, pz);
+    palm.rotation.y = Math.atan2(-px, -pz) + (hash2(i, 7.3) - 0.5) * 1.4; // Leaning gracefully toward the ocean!
+    worldGroup.add(palm);
+    const pCol = { id: `palm_${palmsPlaced}`, kind: 'cyl', tag: 'tree', cx: px, cz: pz, x: px, z: pz, r: 0.65 * psc, yMin: py - 0.5, yMax: py + 7.5, active: true };
+    colliders.push(pCol);
+    resources.push({
+      id: resources.length, kind: 'wood', label: 'COASTAL PALM TREE',
+      mesh: palm, collider: pCol, pos: new THREE.Vector3(px, py, pz),
+      hitH: 1.9, hitR: 1.7, hp: 90, maxHp: 90, alive: true, respawnAt: 0, shakeT: 0,
+    });
+    palmsPlaced++;
   }
 
   /* 7) NATURAL EMERALD GRASS TUFTS (14,000) + 5-FROND ARCHED FERNS (1,800) + WILDFLOWERS (420) */
@@ -880,17 +1119,27 @@ export function buildExoplanetWorld(scene, assets) {
     fernInst.count  = q === 'ultra' ? frPlaced : (q === 'balanced' ? Math.min(frPlaced, 900) : Math.min(frPlaced, 350));
   }
 
-  function update(dt, t, sunDir, nightFactor) {
+  function update(dt, t, sunDir, nightFactor, camPos = null, showSkyDome = true) {
+    terrainUniforms.uTime.value = t;
+    terrainUniforms.uNight.value = nightFactor;
     waterUniforms.uTime.value = t;
     waterUniforms.uSunDir.value.copy(sunDir).normalize();
     waterUniforms.uNight.value = nightFactor;
+    if (scene.userData.skyUniforms) {
+      scene.userData.skyUniforms.uTime.value = t;
+      scene.userData.skyUniforms.uSunDir.value.copy(sunDir).normalize();
+      scene.userData.skyUniforms.uNight.value = nightFactor;
+    }
+    if (scene.userData.skyDome) {
+      scene.userData.skyDome.visible = showSkyDome;
+      if (camPos) scene.userData.skyDome.position.copy(camPos);
+    }
     if (scene.fog) {
       waterUniforms.uSubFogCol.value.copy(scene.fog.color);
-      waterUniforms.uSubFogDen.value = scene.fog.density || 0.020;
+      waterUniforms.uSubFogDen.value = scene.fog.density || 0.016;
     }
     grassUniforms.uTime.value = t;
     skyBeamMat.opacity = 0.12 + Math.sin(t * 2.4) * 0.05;
-    scene.backgroundIntensity = Math.max(0.28, 1.0 - nightFactor * 0.65);
 
     for (const dc of dataCores) {
       if (dc.collected) continue;

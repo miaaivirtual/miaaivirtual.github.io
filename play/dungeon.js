@@ -25,10 +25,10 @@ function mulberry32(seed) {
 }
 
 const OB_COLORS = {
-  rubi:      { hex: 0xf43f5e, label: 'RUBI' },
-  ouro:      { hex: 0xeab965, label: 'OURO' },
-  ciano:     { hex: 0x38bdf8, label: 'CIANO' },
-  esmeralda: { hex: 0x34d399, label: 'ESMERALDA' },
+  rubi:      { hex: 0xf43f5e, label: 'RUBY' },
+  ouro:      { hex: 0xeab965, label: 'GOLD' },
+  ciano:     { hex: 0x38bdf8, label: 'CYAN' },
+  esmeralda: { hex: 0x34d399, label: 'EMERALD' },
 };
 
 /* Generate 9x9 Recursive Backtracker Maze + 12% loops + carve handcrafted multi-cell rooms! */
@@ -133,7 +133,7 @@ export class DungeonArchiveSystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/dungeon.json?v=5.4');
+    const res = await fetch('/play/data/dungeon.json?v=6.2');
     this.spec = await res.json();
     for (const fDef of this.spec.floors) {
       this.floors[fDef.id] = this.buildFloor(fDef);

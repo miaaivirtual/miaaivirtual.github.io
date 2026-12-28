@@ -1,20 +1,19 @@
 /* ==========================================================================
- * OCEAN FRONTIER (STAGE A) · PLAY/OCEAN.JS — MODULAR UNDERWATER WORLD ENGINE
- * - 100% Data-Driven from play/data/ocean.json (zero hardcoded coordinates!)
- * - Sculpted Deep Seabed Landmarks:
- *     * Giant Swaying Kelp Forest (InstancedMesh, 60 FPS)
- *     * Bioluminescent Sea Cave Arches + Glowing Crystals
- *     * 2 Sunken Wrecks (sunken_wreck.glb) + Blinking SOS Beacons
- *     * Monumental Underwater Alien Base (alien_underwater_base.glb at -30m Abyss!)
- *     * 4 Hydrothermal Vents (hydrothermal_vent.glb) with O2-refilling bubble plumes
- *     * 4 Blueprint Treasure Chests (Auto-Miner, O2 Tank Mk.II, Pressure Suit Mk.I, Sonar)
- *     * 8 Harvestable Underwater Ore Nodes + 3 Patrolling Deep-Sea Guardians
- *     * Deployable Surface ATLAS Auto-Miner Rigs (passive Metal/Stone/Crystal extraction!)
- * - Subnautica-Style Depth Atmosphere:
- *     * Dynamic depth fog (Turquoise -> Deep Blue -> Claustrophobic Abyssal Black-Emerald)
- *     * Helmet Dive Lamp (1 static SpotLight baked at boot -> ZERO shader recompiles!)
- *     * Portable 3D Sonar Pulse [Q] + Depth/Pressure ATM warning + Deep Abyss Rumble
- * - 100% Backward-Compatible v:5 Cloud Save serialization!
+ * OCEAN FRONTIER (v6.2 POLISH) · PLAY/OCEAN.JS — MODULAR UNDERWATER WORLD
+ * - 100% Data-Driven from play/data/ocean.json?v=6.2
+ * - Volumetric Subnautica Underwater Sunbeams (God-Rays) in Shallow Reefs!
+ * - 2 Real Navigable Hollow Underwater Cave Tunnel Networks (underwater_cave_tunnel.glb)
+ *   with solid rocky side-wall colliders & open glowing crystal swimways!
+ * - ENTERABLE SUBMERGED ALIEN BASE (-30m Trench):
+ *     * Upgraded Beveled Precursor Monolith + Animated GLSL Emerald Forcefield Airlock
+ *     * Full Pressurized Dry Interior Sanctuary (28x28x11m @ y=-185):
+ *       - Rotating 3D Holographic Planet & Ocean Projection Core
+ *       - 2 Interactive Precursor Lore Terminals + 1 Ancient Reliquary Vault
+ *         (Unlocks Precursor Deep-Core Amplifier: +60 Max O2 & +25% Weapon Damage!)
+ *       - Moonpool Airlock Exit returning cleanly to the -30m Abyss with 100% O2!
+ * - Killable Deep-Sea Manta-Sentinels (Guardians) with HP, hit recoil & loot drops!
+ * - 2 Sunken Wrecks, 6 O2 Hydrothermal Vents, 4 Blueprint Chests, 9 Sea Ores,
+ *   Giant Swaying Kelp Forest & Deployable Surface ATLAS Auto-Miners!
  * ========================================================================== */
 import * as THREE from 'three';
 
@@ -32,22 +31,40 @@ export class OceanExplorationSystem {
     this.group = new THREE.Group();
     scene.add(this.group);
 
+    this.interiorGroup = new THREE.Group();
+    this.interiorGroup.visible = false;
+    scene.add(this.interiorGroup);
+
     this.colliders = [];
+    this.interiorColliders = [];
     this.wrecks = [];
     this.vents = [];
     this.chests = [];
     this.seaOres = [];
     this.guardians = [];
-    this.autoMiners = [];     // Surface ATLAS mining drill rigs!
+    this.autoMiners = [];
+    this.caveTunnels = [];
+    this.sunbeams = [];
     this.alienBase = null;
     this.alienBaseDiscovered = false;
+    this.inAlienBase = false;
+    this.alienInteriorY = -185.0;
+    this.readTerminals = new Set();
+    this.reliquaryClaimed = false;
+    this.interiorHolo = null;
+    this.interiorTerminals = [];
+    this.reliquaryMesh = null;
+    this.reliquaryPos = null;
+    this.exitPortalPos = null;
+    this.forcefieldMat = null;
+    this.airlockCooldown = 0;
 
-    this.blueprints = new Set(); // 'auto_miner', 'o2_tank_2', 'pressure_suit_1', 'abyss_sonar'
+    this.blueprints = new Set(); // 'auto_miner', 'o2_tank_2', 'pressure_suit_1', 'abyss_sonar', 'precursor_core'
     this.openedChests = new Set();
 
     // Diver live vitals & atmosphere
     this.isUnderwater = false;
-    this.depth = 0;           // positive meters below waterLevel (0..38)
+    this.depth = 0;
     this.pressureAtm = 1.0;
     this.highPressure = false;
     this.oxygen = 100;
@@ -57,14 +74,18 @@ export class OceanExplorationSystem {
     this.bubbleCd = 0;
     this.minerTickAcc = 0;
 
-    // 1 Static Helmet Dive Lamp + 1 Static Ambient Underwater Fill (baked at boot -> 0 shader freezes!)
-    this.helmetLight = new THREE.SpotLight(0xa5f3fc, 0, 38, Math.PI * 0.28, 0.45, 1.2);
+    // 1 Static Helmet Dive Lamp + 1 Static Diver Fill + 1 Static Interior Sanctuary Light
+    this.helmetLight = new THREE.SpotLight(0xa5f3fc, 0, 42, Math.PI * 0.30, 0.45, 1.15);
     this.helmetTarget = new THREE.Object3D();
     scene.add(this.helmetLight, this.helmetTarget);
     this.helmetLight.target = this.helmetTarget;
 
-    this.diverFill = new THREE.PointLight(0x0ea5e9, 0, 26, 1.4);
+    this.diverFill = new THREE.PointLight(0x0ea5e9, 0, 28, 1.35);
     scene.add(this.diverFill);
+
+    this.sanctuaryLight = new THREE.PointLight(0x34d399, 0, 42, 1.1);
+    this.sanctuaryLight.position.set(0, -177.5, 0);
+    scene.add(this.sanctuaryLight);
 
     // Expanding 3D Sonar Pulse Ring [Q]
     this.sonarMat = new THREE.MeshBasicMaterial({
@@ -80,20 +101,27 @@ export class OceanExplorationSystem {
     this.kelpMat = null;
     this.plankton = null;
     this.ventBubbles = [];
+    this.diverBubbles = [];
+    this.diverBubbleSpawnAcc = 0;
 
     this.onAudioBubble = null;
     this.onAudioRumble = null;
     this.onAudioSonar = null;
     this.onMinerHarvest = null;
+    this.onEnterAlienBase = null;
+    this.onExitAlienBase = null;
   }
 
   async init() {
-    const res = await fetch('/play/data/ocean.json?v=6.0');
+    const res = await fetch('/play/data/ocean.json?v=6.2');
     this.spec = await res.json();
+    this.alienInteriorY = this.spec.alienBase?.interiorY ?? -185.0;
+    this.buildSunbeams();
     this.buildKelpForest();
-    this.buildCaveArches();
+    this.buildCaveTunnels();
     this.buildWrecks();
     this.buildAlienUnderwaterBase();
+    this.buildAlienInteriorSanctuary();
     this.buildHydrothermalVents();
     this.buildBlueprintChests();
     this.buildSeaOres();
@@ -103,7 +131,13 @@ export class OceanExplorationSystem {
   }
 
   get maxOxygen() {
-    return (this.blueprints.has('o2_tank_2') ? (this.spec?.tankMk2O2 || 160) : (this.spec?.baseO2 || 100)) + (this.extraMaxO2 || 0);
+    const base = this.blueprints.has('o2_tank_2') ? (this.spec?.tankMk2O2 || 160) : (this.spec?.baseO2 || 100);
+    const precursor = this.blueprints.has('precursor_core') ? 60 : 0;
+    return base + precursor + (this.extraMaxO2 || 0);
+  }
+
+  get weaponDmgMult() {
+    return this.blueprints.has('precursor_core') ? 1.25 : 1.0;
   }
 
   get safeDepth() {
@@ -112,6 +146,34 @@ export class OceanExplorationSystem {
 
   hasBlueprint(bpId) {
     return this.blueprints.has(bpId);
+  }
+
+  /* -------------------- 0) VOLUMETRIC SUBNAUTICA UNDERWATER SUNBEAMS (GOD-RAYS!) -------------------- */
+  buildSunbeams() {
+    const rayGeo = new THREE.ConeGeometry(2.6, 13.5, 10, 1, true);
+    rayGeo.translate(0, -6.75, 0);
+    const spots = [
+      [-12, 74], [-4, 78], [6, 75], [14, 80], [22, 77], [30, 84], [42, 78],
+      [-24, 82], [0, 88], [18, 92], [-18, 68], [28, 68], [52, 66], [76, 32],
+      [82, 14], [74, -18], [-76, 38], [-82, 18], [10, 98], [-8, 95],
+    ];
+    for (let i = 0; i < spots.length; i++) {
+      const [rx, rz] = spots[i];
+      const bed = this.heightAt(rx, rz);
+      if (bed > -1.2) continue;
+      const mat = new THREE.MeshBasicMaterial({
+        color: i % 3 === 0 ? 0xa5f3fc : 0x67e8f9,
+        transparent: true, opacity: 0.0,
+        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+      });
+      const m = new THREE.Mesh(rayGeo, mat);
+      m.position.set(rx, -0.15, rz);
+      m.rotation.set(0.18, 0, -0.24); // Slanted toward sun azimuth!
+      const sc = 0.72 + (i % 4) * 0.25;
+      m.scale.set(sc, Math.min(1.25, Math.max(0.42, -bed / 10.5)), sc);
+      this.group.add(m);
+      this.sunbeams.push({ mesh: m, mat, phase: i * 1.15, baseOp: 0.095 + (i % 3) * 0.025 });
+    }
   }
 
   /* -------------------- 1) GIANT SWAYING KELP FOREST (INSTANCEDMESH 60 FPS!) -------------------- */
@@ -123,8 +185,8 @@ export class OceanExplorationSystem {
     stalkGeo.translate(0, 0.5, 0);
     const kelpUniforms = {
       uTime: { value: 0 },
-      uFogColor: { value: new THREE.Color(0x043d52) },
-      uFogDensity: { value: 0.024 },
+      uFogColor: { value: new THREE.Color(0x084152) },
+      uFogDensity: { value: 0.022 },
     };
     this.kelpMat = new THREE.ShaderMaterial({
       uniforms: kelpUniforms,
@@ -151,8 +213,8 @@ export class OceanExplorationSystem {
         varying float vCamDist;
         varying float vShade;
         void main() {
-          vec3 rootCol = vec3(0.02, 0.13, 0.11);
-          vec3 tipCol  = vec3(0.08, 0.40, 0.29);
+          vec3 rootCol = vec3(0.03, 0.16, 0.13);
+          vec3 tipCol  = vec3(0.10, 0.48, 0.34);
           vec3 col = mix(rootCol, tipCol, pow(clamp(vY, 0.0, 1.0), 0.82)) * vShade;
           float fogF = 1.0 - exp(-pow(vCamDist * uFogDensity * 1.12, 2.0));
           col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
@@ -161,9 +223,9 @@ export class OceanExplorationSystem {
       `,
     });
     const inst = new THREE.InstancedMesh(stalkGeo, this.kelpMat, total);
-    const bulbGeo = new THREE.SphereGeometry(0.12, 8, 8);
+    const bulbGeo = new THREE.SphereGeometry(0.13, 8, 8);
     const bulbMat = new THREE.MeshStandardMaterial({
-      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.45, roughness: 0.32, metalness: 0.1,
+      color: 0xf59e0b, emissive: 0xd97706, emissiveIntensity: 1.55, roughness: 0.30, metalness: 0.1,
     });
     const bulbs = new THREE.InstancedMesh(bulbGeo, bulbMat, total);
 
@@ -197,41 +259,35 @@ export class OceanExplorationSystem {
     this.group.add(inst, bulbs);
   }
 
-  /* -------------------- 2) BIOLUMINESCENT SEA CAVE ARCHES (WEST) -------------------- */
-  buildCaveArches() {
-    const rockMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88, metalness: 0.12 });
-    const crysMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.35, roughness: 0.22, metalness: 0.15 });
-    const vioMat  = new THREE.MeshStandardMaterial({ color: 0xc084fc, emissive: 0x9333ea, emissiveIntensity: 1.35, roughness: 0.22, metalness: 0.15 });
+  /* -------------------- 2) REAL NAVIGABLE HOLLOW UNDERWATER CAVE TUNNELS! -------------------- */
+  buildCaveTunnels() {
+    for (const ct of this.spec.caveTunnels || []) {
+      const cy = this.heightAt(ct.x, ct.z);
+      const sc = ct.scale || 1.15;
+      const mesh = this.assets.clone('underwater_cave_tunnel', sc);
+      mesh.position.set(ct.x, cy - 0.55, ct.z);
+      mesh.rotation.y = ct.yaw || 0;
+      this.group.add(mesh);
 
-    for (const ca of this.spec.caveArches || []) {
-      const cy = this.heightAt(ca.x, ca.z);
-      const ag = new THREE.Group();
-      ag.position.set(ca.x, cy - 0.8, ca.z);
-      ag.rotation.y = ca.yaw || 0;
-      const sc = ca.scale || 1.3;
-
-      const arch = new THREE.Mesh(new THREE.TorusGeometry(6.8 * sc, 1.65 * sc, 10, 22, Math.PI), rockMat);
-      arch.position.y = 1.2;
-      ag.add(arch);
-
-      // Refined glowing bioluminescent crystal clusters tucked cleanly onto the rock arch!
-      for (let k = 0; k < 7; k++) {
-        const t = 0.16 + (k / 6) * 0.68;
-        const a = t * Math.PI;
-        const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.26 * sc, 0), k % 2 === 0 ? crysMat : vioMat);
-        c.scale.set(0.55, 1.38, 0.55);
-        c.position.set(Math.cos(a) * 6.05 * sc, 1.2 + Math.sin(a) * 6.05 * sc, (k % 2 ? 0.65 : -0.65));
-        c.rotation.z = a - Math.PI / 2;
-        ag.add(c);
-      }
-      this.group.add(ag);
-      // Solid pillar colliders on both sides of the arch (center tunnel open for swimming!)
-      const px = Math.cos(ca.yaw || 0) * 6.8 * sc;
-      const pz = -Math.sin(ca.yaw || 0) * 6.8 * sc;
+      // Solid flanking rocky side-wall OBBs (open 8.8m-wide hollow center swimway!)
+      const yaw = ct.yaw || 0;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      const wallOff = 5.4 * sc;
+      const lenHalf = 7.4 * sc;
+      const hHalf = 3.8 * sc;
       this.colliders.push(
-        { id: `cave_L_${ca.x}`, kind: 'cyl', cx: ca.x - px, cz: ca.z - pz, r: 2.0 * sc, yMin: cy - 2, yMax: cy + 8 * sc },
-        { id: `cave_R_${ca.x}`, kind: 'cyl', cx: ca.x + px, cz: ca.z + pz, r: 2.0 * sc, yMin: cy - 2, yMax: cy + 8 * sc }
+        {
+          id: `tunL_${ct.id}`, kind: 'obb', active: true,
+          cx: ct.x - cosY * wallOff, cy: cy + hHalf, cz: ct.z + sinY * wallOff,
+          hx: 1.35 * sc, hy: hHalf, hz: lenHalf, yaw,
+        },
+        {
+          id: `tunR_${ct.id}`, kind: 'obb', active: true,
+          cx: ct.x + cosY * wallOff, cy: cy + hHalf, cz: ct.z - sinY * wallOff,
+          hx: 1.35 * sc, hy: hHalf, hz: lenHalf, yaw,
+        }
       );
+      this.caveTunnels.push({ ...ct, pos: new THREE.Vector3(ct.x, cy + 2.8, ct.z), mesh });
     }
   }
 
@@ -262,19 +318,44 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 4) MONUMENTAL UNDERWATER ALIEN BASE (-30m ABYSS!) -------------------- */
+  /* -------------------- 4A) EXTERIOR SUBMERGED ALIEN BASE + ANIMATED GLSL FORCEFIELD AIRLOCK! -------------------- */
   buildAlienUnderwaterBase() {
     const ab = this.spec.alienBase;
     if (!ab) return;
     const ay = this.heightAt(ab.x, ab.z);
-    const mesh = this.assets.clone('alien_underwater_base', ab.scale || 1.35);
+    const mesh = this.assets.clone('alien_underwater_base', ab.scale || 1.38);
     mesh.position.set(ab.x, ay - 0.4, ab.z);
     mesh.rotation.y = ab.yaw || 0;
     this.group.add(mesh);
 
-    // Tall haunting emerald vertical energy spire beam rising halfway up the dark abyss!
+    // Animated GLSL Shimmering Emerald Forcefield Curtain inside the open moonpool arch!
+    this.forcefieldMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+      fragmentShader: `
+        uniform float uTime;
+        varying vec2 vUv;
+        void main() {
+          float hex = sin(vUv.x * 28.0 + uTime * 2.2) * sin(vUv.y * 24.0 - uTime * 3.1);
+          float scan = sin(vUv.y * 42.0 - uTime * 5.0) * 0.5 + 0.5;
+          float edge = smoothstep(0.0, 0.14, vUv.x) * smoothstep(1.0, 0.86, vUv.x) * smoothstep(0.0, 0.14, vUv.y) * smoothstep(1.0, 0.86, vUv.y);
+          vec3 col = mix(vec3(0.08, 0.88, 0.62), vec3(0.45, 1.0, 0.92), scan * 0.5 + max(0.0, hex) * 0.5);
+          float alpha = (0.34 + 0.24 * scan + (1.0 - edge) * 0.45);
+          gl_FragColor = vec4(col, alpha);
+        }
+      `,
+    });
+    // Blender +Y exports to -Z in glTF, so rotate base PI to face South (+Z toward Eden Island!)
+    mesh.rotation.y = (ab.yaw || 0) + Math.PI;
+    const portalCurtain = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.2), this.forcefieldMat);
+    portalCurtain.position.set(ab.x, ay + 4.3, ab.z + 5.8);
+    this.group.add(portalCurtain);
+
+    // Haunting emerald vertical spire beacon rising partway through the abyssal trench!
     const spireMat = new THREE.MeshBasicMaterial({
-      color: 0x34d399, transparent: true, opacity: 0.22,
+      color: 0x34d399, transparent: true, opacity: 0.24,
       blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
     });
     const spire = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.95, 22, 12, 1, true), spireMat);
@@ -284,25 +365,186 @@ export class OceanExplorationSystem {
       new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false })
     );
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(ab.x, ay + 12.2, ab.z);
+    ring.position.set(ab.x, ay + 13.8, ab.z);
     this.group.add(spire, ring);
 
-    this.colliders.push({
-      id: 'alien_underwater_base', kind: 'cyl', active: true,
-      cx: ab.x, cz: ab.z, r: 7.2, yMin: ay - 1, yMax: ay + 14,
-    });
+    // Solid side/back colliders leaving the front South moonpool archway (z = ab.z + 4..+8) OPEN to swim inside!
+    this.colliders.push(
+      { id: 'alien_back', kind: 'obb', active: true, cx: ab.x, cy: ay + 7.5, cz: ab.z - 4.2, hx: 8.8, hy: 8.0, hz: 4.5, yaw: 0 },
+      { id: 'alien_L',    kind: 'obb', active: true, cx: ab.x - 6.4, cy: ay + 5.5, cz: ab.z + 2.8, hx: 2.4, hy: 6.0, hz: 4.2, yaw: 0 },
+      { id: 'alien_R',    kind: 'obb', active: true, cx: ab.x + 6.4, cy: ay + 5.5, cz: ab.z + 2.8, hx: 2.4, hy: 6.0, hz: 4.2, yaw: 0 }
+    );
+
     this.alienBase = {
       ...ab,
       pos: new THREE.Vector3(ab.x, ay + 2.5, ab.z),
-      portalPos: new THREE.Vector3(ab.x, ay + 3.2, ab.z + 8.6),
-      mesh, ring, spireMat,
+      portalPos: new THREE.Vector3(ab.x, ay + 3.6, ab.z + 6.0),
+      exitOceanPos: new THREE.Vector3(ab.x, ay + 3.2, ab.z + 11.2),
+      mesh, ring, spireMat, portalCurtain,
     };
   }
 
-  /* -------------------- 5) 4 HYDROTHERMAL VENTS (O2 REFILL + RISING BUBBLES!) -------------------- */
+  /* -------------------- 4B) PRESSURIZED DRY ALIEN FACILITY INTERIOR SANCTUARY (y = -185m!) -------------------- */
+  buildAlienInteriorSanctuary() {
+    const oy = this.alienInteriorY;
+    const W = 28, H = 11.5;
+    const half = W * 0.5;
+    this.interiorGroup.position.set(0, oy, 0);
+
+    const floorMat  = new THREE.MeshStandardMaterial({ color: 0x101c22, metalness: 0.72, roughness: 0.34 });
+    const wallMat   = new THREE.MeshStandardMaterial({ color: 0x0b151a, metalness: 0.80, roughness: 0.30 });
+    const bronzeMat = new THREE.MeshStandardMaterial({ color: 0x5c4d34, metalness: 0.88, roughness: 0.28 });
+    const emMat     = new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false });
+    const cyanMat   = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
+
+    // Walkable Floor & Vaulted Ceiling
+    const floor = new THREE.Mesh(new THREE.BoxGeometry(W, 0.8, W), floorMat);
+    floor.position.set(0, -0.4, 0); floor.receiveShadow = true;
+    const ceil = new THREE.Mesh(new THREE.BoxGeometry(W, 0.8, W), wallMat);
+    ceil.position.set(0, H + 0.4, 0);
+    this.interiorGroup.add(floor, ceil);
+
+    // 4 Solid Chamber Walls + Glowing Emerald Circuit Striping
+    const wallSpecs = [
+      [0, H * 0.5, -half, W, H, 0.8],
+      [0, H * 0.5,  half, W, H, 0.8],
+      [-half, H * 0.5, 0, 0.8, H, W],
+      [ half, H * 0.5, 0, 0.8, H, W],
+    ];
+    for (const [wx, wy, wz, sx, sy, sz] of wallSpecs) {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(sx, sy, sz), wallMat);
+      m.position.set(wx, wy, wz);
+      this.interiorGroup.add(m);
+    }
+
+    // Glowing Emerald Floor Grid Lines leading from Moonpool Entrance (+Z) to Reliquary Vault (-Z)
+    for (const gx of [-3.4, 0, 3.4]) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.04, W - 3.0), emMat);
+      strip.position.set(gx, 0.02, 0);
+      this.interiorGroup.add(strip);
+    }
+
+    // 6 Tall Precursor Obelisk Pillars flanking the central chamber (with solid colliders!)
+    for (const px of [-9.2, 9.2]) {
+      for (const pz of [-8.0, 0.0, 8.0]) {
+        const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 1.05, H, 6), bronzeMat);
+        pil.position.set(px, H * 0.5, pz);
+        const band = new THREE.Mesh(new THREE.TorusGeometry(0.96, 0.08, 8, 24), emMat);
+        band.rotation.x = Math.PI / 2; band.position.set(px, 4.5, pz);
+        const band2 = band.clone(); band2.position.y = 8.0;
+        this.interiorGroup.add(pil, band, band2);
+        this.interiorColliders.push({
+          id: `ab_pil_${px}_${pz}`, kind: 'cyl', cx: px, cz: pz, r: 1.1, yMin: oy, yMax: oy + H,
+        });
+      }
+    }
+
+    // Centerpiece: Raised Circular Dais + Rotating 3D Holographic Planet & Ocean Projection!
+    const dais = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.9, 0.55, 24), bronzeMat);
+    dais.position.set(0, 0.275, -1.5);
+    const daisRing = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.09, 8, 40), emMat);
+    daisRing.rotation.x = Math.PI / 2; daisRing.position.set(0, 0.58, -1.5);
+    this.interiorGroup.add(dais, daisRing);
+    this.interiorColliders.push({
+      id: 'ab_dais', kind: 'cyl', cx: 0, cz: -1.5, r: 4.3, yMin: oy - 1, yMax: oy + 0.55, walkableTop: true,
+    });
+
+    const holo = new THREE.Group();
+    holo.position.set(0, 4.3, -1.5);
+    const planet = new THREE.Mesh(
+      new THREE.IcosahedronGeometry(1.75, 2),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, wireframe: true, transparent: true, opacity: 0.72, toneMapped: false })
+    );
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(1.18, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.35, toneMapped: false })
+    );
+    const orbit1 = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.045, 8, 40), emMat);
+    orbit1.rotation.x = 1.15;
+    const orbit2 = new THREE.Mesh(new THREE.TorusGeometry(3.05, 0.04, 8, 40), cyanMat);
+    orbit2.rotation.y = 0.85; orbit2.rotation.x = 0.55;
+    const beam = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.18, 1.4, 9.5, 12, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+    );
+    beam.position.y = 0.8;
+    holo.add(planet, core, orbit1, orbit2, beam);
+    this.interiorGroup.add(holo);
+    this.interiorHolo = holo;
+
+    // 2 Interactive Precursor Data Terminals (Left & Right of Hologram)
+    this.interiorTerminals = [];
+    for (const td of this.spec.alienBase?.terminals || []) {
+      const tg = new THREE.Group();
+      tg.position.set(td.x, 0, td.z);
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.68, 1.45, 6), bronzeMat);
+      ped.position.y = 0.72;
+      const scrMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85, side: THREE.DoubleSide, toneMapped: false });
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(1.35, 0.85), scrMat);
+      scr.position.set(0, 1.95, 0);
+      scr.rotation.y = td.x < 0 ? Math.PI * 0.35 : -Math.PI * 0.35;
+      tg.add(ped, scr);
+      this.interiorGroup.add(tg);
+      this.interiorTerminals.push({ ...td, pos: new THREE.Vector3(td.x, oy + 1.2, td.z), scrMat });
+    }
+
+    // Ancient Precursor Reliquary Vault at North End (z = -10.5)
+    const relG = new THREE.Group();
+    relG.position.set(0, 0, -10.5);
+    const relPed = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 0.9, 8), bronzeMat);
+    relPed.position.y = 0.45;
+    const relCrystal = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.68, 0),
+      new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false })
+    );
+    relCrystal.scale.set(0.72, 1.65, 0.72);
+    relCrystal.position.y = 2.05;
+    const relRing = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.06, 8, 28), emMat);
+    relRing.position.y = 2.05;
+    relG.add(relPed, relCrystal, relRing);
+    this.interiorGroup.add(relG);
+    this.reliquaryMesh = relCrystal;
+    this.reliquaryPos = new THREE.Vector3(0, oy + 1.4, -10.5);
+
+    // South Moonpool Airlock Water Exit Portal (z = +12.6)
+    const exitCurtain = new THREE.Mesh(new THREE.PlaneGeometry(6.0, 5.2), this.forcefieldMat);
+    exitCurtain.position.set(0, 2.8, half - 0.55);
+    const exitFrame = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.16, 8, 28), emMat);
+    exitFrame.position.set(0, 2.8, half - 0.6);
+    this.interiorGroup.add(exitCurtain, exitFrame);
+    this.exitPortalPos = new THREE.Vector3(0, oy + 1.4, half - 1.4);
+  }
+
+  enterAlienInterior() {
+    this.inAlienBase = true;
+    this.alienBaseDiscovered = true;
+    this.airlockCooldown = 2.0;
+    this.group.visible = false;
+    this.interiorGroup.visible = true;
+    this.sanctuaryLight.intensity = 28;
+    this.oxygen = this.maxOxygen;
+    this.isUnderwater = false;
+    return new THREE.Vector3(0, this.alienInteriorY + 0.15, 9.2);
+  }
+
+  exitAlienInterior() {
+    this.inAlienBase = false;
+    this.airlockCooldown = 2.4;
+    this.interiorGroup.visible = false;
+    this.group.visible = true;
+    this.sanctuaryLight.intensity = 0;
+    this.oxygen = this.maxOxygen;
+    return this.alienBase ? this.alienBase.exitOceanPos.clone() : new THREE.Vector3(28, -26, -126);
+  }
+
+  getInteriorColliders() {
+    return this.interiorColliders;
+  }
+
+  /* -------------------- 5) 6 HYDROTHERMAL VENTS (O2 REFILL + RISING BUBBLES!) -------------------- */
   buildHydrothermalVents() {
     const bubGeo = new THREE.SphereGeometry(0.24, 6, 6);
-    const bubMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.52, toneMapped: false });
+    const bubMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.55, toneMapped: false });
 
     for (const v of this.spec.vents || []) {
       const vy = this.heightAt(v.x, v.z);
@@ -313,13 +555,13 @@ export class OceanExplorationSystem {
       const bubbles = [];
       for (let i = 0; i < 6; i++) {
         const b = new THREE.Mesh(bubGeo, bubMat);
-        b.position.set(v.x + (hash2(i, v.x) - 0.5) * 0.9, vy + 3.8 + i * 1.4, v.z + (hash2(v.z, i) - 0.5) * 0.9);
+        b.position.set(v.x + (hash2(i, v.x) - 0.5) * 0.9, vy + 3.4 + i * 1.3, v.z + (hash2(v.z, i) - 0.5) * 0.9);
         this.group.add(b);
-        bubbles.push({ mesh: b, baseY: vy + 3.6, phase: i * 1.4 });
+        bubbles.push({ mesh: b, baseY: vy + 3.2, phase: i * 1.4 });
       }
       this.ventBubbles.push(...bubbles);
-      this.colliders.push({ id: `vent_${v.x}`, kind: 'cyl', cx: v.x, cz: v.z, r: 1.65, yMin: vy - 1, yMax: vy + 4.4 });
-      this.vents.push({ pos: new THREE.Vector3(v.x, vy + 3.0, v.z) });
+      this.colliders.push({ id: `vent_${v.x}_${v.z}`, kind: 'cyl', cx: v.x, cz: v.z, r: 1.55, yMin: vy - 1, yMax: vy + 4.0 });
+      this.vents.push({ pos: new THREE.Vector3(v.x, vy + 2.8, v.z) });
     }
   }
 
@@ -333,7 +575,7 @@ export class OceanExplorationSystem {
       this.group.add(mesh);
 
       const beamMat = new THREE.MeshBasicMaterial({
-        color: 0x38bdf8, transparent: true, opacity: 0.34,
+        color: 0x38bdf8, transparent: true, opacity: 0.36,
         blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
       });
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.22, 10.5, 8, 1, true), beamMat);
@@ -344,7 +586,7 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 7) 8 HARVESTABLE UNDERWATER ORE NODES -------------------- */
+  /* -------------------- 7) 9 HARVESTABLE UNDERWATER ORE NODES -------------------- */
   buildSeaOres() {
     const alloyMat = new THREE.MeshStandardMaterial({ color: 0xeab965, emissive: 0xb45309, emissiveIntensity: 0.85, metalness: 0.85, roughness: 0.24 });
     const crysMat  = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.05, metalness: 0.35, roughness: 0.16 });
@@ -364,14 +606,14 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 8) 3 DEEP-SEA GUARDIANS (UNDERWATER THREAT!) -------------------- */
+  /* -------------------- 8) 3 FIGHTABLE & KILLABLE DEEP-SEA MANTA-SENTINELS (GUARDIANS!) -------------------- */
   buildGuardians() {
     for (const gd of this.spec.guardians || []) {
       const gy = this.heightAt(gd.x, gd.z) + 3.2;
       const g = new THREE.Group();
-      const shellMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.82, roughness: 0.25 });
+      const shellMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.84, roughness: 0.24 });
       const eyeMat   = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
-      const finMat   = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.75, side: THREE.DoubleSide, toneMapped: false });
+      const finMat   = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, side: THREE.DoubleSide, toneMapped: false });
 
       const body = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 1), shellMat);
       body.scale.set(1.0, 0.72, 1.45);
@@ -387,15 +629,28 @@ export class OceanExplorationSystem {
       this.group.add(g);
 
       this.guardians.push({
-        ...gd, mesh: g, finL, finR, tail,
+        ...gd, maxHp: gd.hp || 100, mesh: g, finL, finR, tail,
         home: new THREE.Vector3(gd.x, gy, gd.z),
         pos: new THREE.Vector3(gd.x, gy, gd.z),
-        ang: Math.random() * Math.PI * 2, attackCd: 1.5, alive: true,
+        ang: Math.random() * Math.PI * 2, attackCd: 1.5, alive: true, respawnAt: 0, hitFlashT: 0,
       });
     }
   }
 
-  /* -------------------- 9) ATMOSPHERIC UNDERWATER PLANKTON SPECKS -------------------- */
+  damageGuardian(gd, dmg) {
+    if (!gd || !gd.alive) return null;
+    gd.hp -= dmg;
+    gd.hitFlashT = 0.16;
+    if (gd.hp <= 0) {
+      gd.alive = false;
+      gd.mesh.visible = false;
+      gd.respawnAt = performance.now() + 90000;
+      return { killed: true, label: gd.label, drops: { alloy: 8, crystal: 5, bio: 2 }, xp: 95, pos: gd.pos.clone() };
+    }
+    return { killed: false, label: gd.label, hp: gd.hp, maxHp: gd.maxHp };
+  }
+
+  /* -------------------- 9) ATMOSPHERIC UNDERWATER PLANKTON SPECKS + SWIMMER BUBBLE TRAIL -------------------- */
   buildPlankton() {
     const count = 260;
     const arr = new Float32Array(count * 3);
@@ -410,9 +665,19 @@ export class OceanExplorationSystem {
     this.plankton = new THREE.Points(geo, mat);
     this.plankton.visible = false;
     this.scene.add(this.plankton);
+
+    // Pooled 18 scuba diver swim bubbles!
+    const bGeo = new THREE.SphereGeometry(0.085, 6, 6);
+    const bMat = new THREE.MeshBasicMaterial({ color: 0xcffafe, transparent: true, opacity: 0.62, toneMapped: false });
+    for (let i = 0; i < 18; i++) {
+      const bm = new THREE.Mesh(bGeo, bMat);
+      bm.visible = false;
+      this.scene.add(bm);
+      this.diverBubbles.push({ mesh: bm, life: 0, vel: new THREE.Vector3() });
+    }
   }
 
-  /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS (UNLOCKED BY BLUEPRINT!) -------------------- */
+  /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS -------------------- */
   placeAutoMiner(x, y, z) {
     if (this.autoMiners.length >= 6) return { ok: false, reason: 'MAXIMUM OF 6 AUTO-MINERS REACHED!' };
     const mg = new THREE.Group();
@@ -450,38 +715,47 @@ export class OceanExplorationSystem {
     this.sonarAge = 0;
     if (this.onAudioSonar) this.onAudioSonar();
 
-    // Find closest unopened chest OR Alien Base to ping distance & direction!
     let bestName = null, bestD = 999, bestPos = null;
     for (const ch of this.chests) {
       if (ch.opened) continue;
       const d = playerPos.distanceTo(ch.pos);
       if (d < bestD) { bestD = d; bestName = ch.name; bestPos = ch.pos; }
     }
-    if (this.alienBase && !this.alienBaseDiscovered) {
-      const d = playerPos.distanceTo(this.alienBase.pos);
-      if (d < bestD) { bestD = d; bestName = this.alienBase.name; bestPos = this.alienBase.pos; }
+    if (this.alienBase && !this.reliquaryClaimed) {
+      const d = playerPos.distanceTo(this.alienBase.portalPos);
+      if (d < bestD) { bestD = d; bestName = this.alienBase.name; bestPos = this.alienBase.portalPos; }
     }
-    if (!bestName) return { found: false, msg: '📡 SONAR [Q]: All Blueprints & Submerged Alien Base already discovered!' };
+    if (!bestName) return { found: false, msg: '📡 SONAR [Q]: All Blueprints & Submerged Alien Sanctuary cleared!' };
     const dx = bestPos.x - playerPos.x, dz = bestPos.z - playerPos.z;
     const dir = (dz < -12 ? 'N' : (dz > 12 ? 'S' : '')) + (dx > 12 ? 'E' : (dx < -12 ? 'W' : ''));
     return { found: true, dist: Math.round(bestD), dir: dir || 'NEARBY', name: bestName, msg: `📡 SONAR [Q]: ${bestName} — ${Math.round(bestD)}m (${dir || 'NEARBY'})!` };
   }
 
-  /* -------------------- INTERACT [E] UNDERWATER (CHESTS, ORES, ALIEN BASE!) -------------------- */
+  /* -------------------- INTERACT [E] (OCEAN + PRESSURIZED ALIEN SANCTUARY INTERIOR!) -------------------- */
   getPrompt(playerPos) {
-    // 1) Blueprint Treasure Chests
+    if (this.inAlienBase) {
+      if (this.exitPortalPos && playerPos.distanceTo(this.exitPortalPos) < 4.5) {
+        return '🌊 [E] EXIT MOONPOOL AIRLOCK TO -30m ABYSSAL TRENCH (100% O2)';
+      }
+      if (!this.reliquaryClaimed && this.reliquaryPos && playerPos.distanceTo(this.reliquaryPos) < 4.8) {
+        return '💎 [E] CLAIM PRECURSOR DEEP-CORE AMPLIFIER (+60 Max O2 · +25% Weapon DMG!)';
+      }
+      for (const tm of this.interiorTerminals) {
+        if (playerPos.distanceTo(tm.pos) < 4.2) {
+          return `🖥️ [E] ACCESS ${tm.title}`;
+        }
+      }
+      return '';
+    }
+
     for (const ch of this.chests) {
       if (!ch.opened && playerPos.distanceTo(ch.pos) < 5.0) {
         return `💎 [E] OPEN SUNKEN CHEST · ${ch.name}`;
       }
     }
-    // 2) Monumental Underwater Alien Base!
-    if (this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 12.0) {
-      return this.alienBaseDiscovered
-        ? '🏛️ [E] INSPECT SUBMERGED ALIEN BASE PORTAL (DISCOVERED)'
-        : '🏛️ [E] INVESTIGATE SUBMERGED ALIEN BASE (-30m ABYSS)!';
+    if (this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 11.5) {
+      return '🏛️ [E] SWIM THROUGH MOONPOOL FORCEFIELD — ENTER ALIEN BASE SANCTUARY!';
     }
-    // 3) Underwater Ore Nodes
     for (const o of this.seaOres) {
       if (o.alive && playerPos.distanceTo(o.pos) < 4.8) {
         return `⛏️ [E] HARVEST ${o.label.toUpperCase()}`;
@@ -491,6 +765,32 @@ export class OceanExplorationSystem {
   }
 
   handleInteract(playerPos) {
+    if (this.inAlienBase) {
+      if (this.exitPortalPos && playerPos.distanceTo(this.exitPortalPos) < 4.5) {
+        const spawn = this.exitAlienInterior();
+        return { action: 'exit_alien_base', spawn };
+      }
+      if (!this.reliquaryClaimed && this.reliquaryPos && playerPos.distanceTo(this.reliquaryPos) < 4.8) {
+        this.reliquaryClaimed = true;
+        this.blueprints.add('precursor_core');
+        this.oxygen = this.maxOxygen;
+        if (this.reliquaryMesh) this.reliquaryMesh.visible = false;
+        return {
+          action: 'alien_reliquary',
+          reward: { alloy: 35, crystal: 30, xp: 350 },
+        };
+      }
+      for (const tm of this.interiorTerminals) {
+        if (playerPos.distanceTo(tm.pos) < 4.2) {
+          const isNew = !this.readTerminals.has(tm.id);
+          this.readTerminals.add(tm.id);
+          tm.scrMat.color.setHex(0x34d399);
+          return { action: 'alien_terminal', terminal: tm, isNew };
+        }
+      }
+      return null;
+    }
+
     for (const ch of this.chests) {
       if (!ch.opened && playerPos.distanceTo(ch.pos) < 5.0) {
         ch.opened = true;
@@ -502,10 +802,10 @@ export class OceanExplorationSystem {
         return { action: 'blueprint', chest: ch };
       }
     }
-    if (this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 12.0) {
+    if (this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 11.5) {
       const isFirst = !this.alienBaseDiscovered;
-      this.alienBaseDiscovered = true;
-      return { action: 'alien_base', isFirst, base: this.alienBase };
+      const spawn = this.enterAlienInterior();
+      return { action: 'enter_alien_base', isFirst, base: this.alienBase, spawn };
     }
     for (const o of this.seaOres) {
       if (o.alive && playerPos.distanceTo(o.pos) < 4.8) {
@@ -520,9 +820,9 @@ export class OceanExplorationSystem {
   /* -------------------- DEPTH BIOME & ATMOSPHERE QUERY -------------------- */
   getDepthAtmosphere() {
     const d = this.depth;
-    if (d >= 21) return this.spec.biomes[2]; // Abyssal Trench (claustrophobic dark-emerald!)
-    if (d >= 10) return this.spec.biomes[1]; // Kelp Forest (deep teal)
-    return this.spec.biomes[0];              // Shallow Coral Reef (bright turquoise)
+    if (d >= 21) return this.spec.biomes[2];
+    if (d >= 10) return this.spec.biomes[1];
+    return this.spec.biomes[0];
   }
 
   getRadarMarkers() {
@@ -534,15 +834,50 @@ export class OceanExplorationSystem {
     return out;
   }
 
-  /* -------------------- PER-FRAME UPDATE (O2, PRESSURE, LAMP, GUARDIANS, MINERS!) -------------------- */
-  update(dt, t, playerPos, camPos, camFwd, inDungeon, onDamage = null) {
+  /* -------------------- PER-FRAME UPDATE (GOD-RAYS, FORCEFIELD, SEAMLESS AIRLOCK, GUARDIANS, BUBBLES!) -------------------- */
+  update(dt, t, playerPos, camPos, camFwd, inDungeon, onDamage = null, nightFactor = 0) {
     if (!this.spec) return;
+    this.airlockCooldown = Math.max(0, this.airlockCooldown - dt);
+
+    if (this.forcefieldMat) this.forcefieldMat.uniforms.uTime.value = t;
+    if (this.inAlienBase) {
+      this.isUnderwater = false;
+      this.depth = 0;
+      this.highPressure = false;
+      this.oxygen = Math.min(this.maxOxygen, this.oxygen + 50 * dt);
+      this.helmetLight.intensity = 0;
+      this.diverFill.intensity = 0;
+      if (this.plankton) this.plankton.visible = false;
+      if (this.interiorHolo) {
+        this.interiorHolo.rotation.y = t * 0.42;
+        this.interiorHolo.children[2].rotation.z = t * 0.85;
+        this.interiorHolo.children[3].rotation.z = -t * 0.65;
+      }
+      if (this.reliquaryMesh && !this.reliquaryClaimed) {
+        this.reliquaryMesh.rotation.y = t * 1.8;
+        this.reliquaryMesh.position.y = 2.05 + Math.sin(t * 2.5) * 0.16;
+      }
+      // Seamless walk-through Moonpool Exit when stepping into the south portal curtain!
+      if (this.airlockCooldown <= 0 && this.exitPortalPos && playerPos.distanceTo(this.exitPortalPos) < 2.2) {
+        const spawn = this.exitAlienInterior();
+        if (this.onExitAlienBase) this.onExitAlienBase(spawn);
+      }
+      return;
+    }
+
+    // Seamless swim-through Moonpool Entrance into the Submerged Alien Base!
+    if (!inDungeon && this.airlockCooldown <= 0 && this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 3.6) {
+      const isFirst = !this.alienBaseDiscovered;
+      const spawn = this.enterAlienInterior();
+      if (this.onEnterAlienBase) this.onEnterAlienBase(spawn, isFirst, this.alienBase);
+      return;
+    }
 
     if (this.kelpMat) {
       this.kelpMat.uniforms.uTime.value = t;
       if (this.scene.fog) {
         this.kelpMat.uniforms.uFogColor.value.copy(this.scene.fog.color);
-        this.kelpMat.uniforms.uFogDensity.value = this.scene.fog.density || 0.024;
+        this.kelpMat.uniforms.uFogDensity.value = this.scene.fog.density || 0.022;
       }
     }
     if (this.alienBase) {
@@ -553,17 +888,15 @@ export class OceanExplorationSystem {
       w.beaconMat.color.setHex(Math.sin(t * 4.2) > 0 ? 0xfb923c : 0x7c2d12);
     }
     for (const b of this.ventBubbles) {
-      const rise = ((t * 1.8 + b.phase) % 8.5);
+      const rise = ((t * 1.8 + b.phase) % 8.0);
       b.mesh.position.y = b.baseY + rise;
     }
 
-    // Regenerate harvested underwater ore nodes
     const now = performance.now();
     for (const o of this.seaOres) {
       if (!o.alive && now >= o.respawnAt) { o.alive = true; o.mesh.visible = true; }
     }
 
-    // Animate & harvest surface ATLAS Auto-Miners every 18s!
     if (this.autoMiners.length > 0) {
       for (const m of this.autoMiners) {
         m.auger.rotation.y = t * 6.5;
@@ -577,38 +910,73 @@ export class OceanExplorationSystem {
       }
     }
 
-    // Expanding 3D Sonar Pulse animation
     if (this.sonarAge >= 0) {
       this.sonarAge += dt;
       const frac = this.sonarAge / 2.2;
-      if (frac >= 1.0) {
-        this.sonarAge = -1;
-        this.sonarMesh.visible = false;
-      } else {
+      if (frac >= 1.0) { this.sonarAge = -1; this.sonarMesh.visible = false; }
+      else {
         this.sonarMesh.scale.setScalar(1.0 + frac * 115.0);
         this.sonarMat.opacity = (1.0 - frac) * 0.85;
       }
     }
 
-    // Diver Underwater State (based on Camera/Head depth below waterLevel=0 while NOT in Dungeon!)
+    // Diver Underwater State
     const headY = playerPos.y + 1.45;
     this.isUnderwater = !inDungeon && (headY < this.spec.waterLevel - 0.15 || camPos.y < this.spec.waterLevel - 0.08);
     this.depth = this.isUnderwater ? Math.max(0, -(playerPos.y)) : 0;
     this.pressureAtm = Math.round((1.0 + this.depth / 10.0) * 10) / 10;
     this.highPressure = this.isUnderwater && this.depth > this.safeDepth;
 
+    // Volumetric Underwater Sunbeams (bright & shimmering in shallow reefs, smoothly invisible on land or in pitch abyss!)
+    const sunVis = this.isUnderwater ? Math.max(0, 1.0 - this.depth / 17.0) * (1.0 - nightFactor * 0.82) : 0;
+    for (const sb of this.sunbeams) {
+      if (sunVis <= 0.01) {
+        sb.mesh.visible = false;
+      } else {
+        sb.mesh.visible = true;
+        sb.mat.opacity = sb.baseOp * sunVis * (0.76 + 0.24 * Math.sin(t * 1.4 + sb.phase));
+      }
+    }
+
+    // Diver Swimmer Scuba Bubble Stream!
+    if (this.isUnderwater) {
+      this.diverBubbleSpawnAcc += dt;
+      if (this.diverBubbleSpawnAcc > 0.18) {
+        this.diverBubbleSpawnAcc = 0;
+        const slot = this.diverBubbles.find((b) => b.life <= 0);
+        if (slot) {
+          slot.life = 1.4 + Math.random() * 0.7;
+          slot.mesh.visible = true;
+          slot.mesh.position.set(
+            playerPos.x + (Math.random() - 0.5) * 0.45,
+            playerPos.y + 1.15,
+            playerPos.z + (Math.random() - 0.5) * 0.45
+          );
+          slot.vel.set((Math.random() - 0.5) * 0.35, 1.35 + Math.random() * 0.65, (Math.random() - 0.5) * 0.35);
+        }
+      }
+    }
+    for (const db of this.diverBubbles) {
+      if (db.life <= 0) continue;
+      db.life -= dt;
+      db.mesh.position.addScaledVector(db.vel, dt);
+      if (db.life <= 0 || db.mesh.position.y >= this.spec.waterLevel - 0.1) {
+        db.life = 0;
+        db.mesh.visible = false;
+      }
+    }
+
     // Oxygen Drain / Refill (Surface OR Hydrothermal Vent Bubble Plume refills O2 fast!)
     if (this.isUnderwater) {
       const nearVent = this.vents.some((v) => v.pos.distanceTo(playerPos) < 6.8);
       if (nearVent) {
-        this.oxygen = Math.min(this.maxOxygen, this.oxygen + 36 * dt);
+        this.oxygen = Math.min(this.maxOxygen, this.oxygen + 38 * dt);
       } else {
         const pressureMult = this.highPressure ? 2.15 : 1.0;
-        const drain = (1.9 + this.depth * 0.045) * pressureMult;
+        const drain = (1.85 + this.depth * 0.042) * pressureMult;
         this.oxygen = Math.max(0, this.oxygen - drain * dt);
         if (this.oxygen <= 0 && onDamage) onDamage(6.5 * dt, 'CRITICAL O2!');
       }
-      // Subtle ambient scuba bubbles + haunting abyssal rumble below -18m!
       this.bubbleCd -= dt;
       if (this.bubbleCd <= 0) {
         this.bubbleCd = 4.2 + Math.random() * 3.0;
@@ -620,17 +988,17 @@ export class OceanExplorationSystem {
         if (this.onAudioRumble) this.onAudioRumble();
       }
     } else {
-      this.oxygen = Math.min(this.maxOxygen, this.oxygen + 42 * dt);
+      this.oxygen = Math.min(this.maxOxygen, this.oxygen + 44 * dt);
     }
 
-    // Helmet Dive Lamp + Plankton visibility
+    // Helmet Dive Lamp + Plankton
     if (this.isUnderwater && this.lampOn) {
       const boosted = this.hasBlueprint('abyss_sonar');
-      this.helmetLight.intensity = boosted ? 58 : 34;
-      this.helmetLight.distance = boosted ? 62 : 36;
-      this.helmetLight.position.copy(playerPos).add(new THREE.Vector3(0, 1.6, 0));
+      this.helmetLight.intensity = boosted ? 62 : 38;
+      this.helmetLight.distance = boosted ? 64 : 38;
+      this.helmetLight.position.copy(playerPos).add(new THREE.Vector3(0, 1.5, 0));
       this.helmetTarget.position.copy(this.helmetLight.position).addScaledVector(camFwd, 16);
-      this.diverFill.intensity = Math.max(8, 22 - this.depth * 0.35);
+      this.diverFill.intensity = Math.max(10, 24 - this.depth * 0.32);
       this.diverFill.position.copy(playerPos).add(new THREE.Vector3(0, 2.2, 0));
     } else {
       this.helmetLight.intensity = 0;
@@ -645,9 +1013,20 @@ export class OceanExplorationSystem {
       }
     }
 
-    // Patrolling Deep-Sea Guardians!
+    // Patrolling Killable Deep-Sea Manta-Sentinels!
     for (const gd of this.guardians) {
-      if (!gd.alive) continue;
+      if (!gd.alive) {
+        if (now >= gd.respawnAt) {
+          gd.alive = true; gd.hp = gd.maxHp; gd.pos.copy(gd.home); gd.mesh.visible = true;
+        }
+        continue;
+      }
+      if (gd.hitFlashT > 0) {
+        gd.hitFlashT = Math.max(0, gd.hitFlashT - dt);
+        gd.mesh.scale.setScalar(1.0 + gd.hitFlashT * 0.85);
+      } else {
+        gd.mesh.scale.setScalar(1.0);
+      }
       gd.ang += dt * 0.72;
       const dP = gd.pos.distanceTo(playerPos);
       if (this.isUnderwater && dP < 24) {
@@ -681,6 +1060,8 @@ export class OceanExplorationSystem {
       blueprints: [...this.blueprints],
       openedChests: [...this.openedChests],
       alienBaseDiscovered: this.alienBaseDiscovered,
+      readTerminals: [...this.readTerminals],
+      reliquaryClaimed: this.reliquaryClaimed,
       autoMiners: this.autoMiners.map((m) => ({ x: m.x, y: m.y, z: m.z })),
     };
   }
@@ -690,11 +1071,17 @@ export class OceanExplorationSystem {
     this.blueprints = new Set(data.blueprints || []);
     this.openedChests = new Set(data.openedChests || []);
     this.alienBaseDiscovered = !!data.alienBaseDiscovered;
+    this.readTerminals = new Set(data.readTerminals || []);
+    this.reliquaryClaimed = !!data.reliquaryClaimed;
+    if (this.reliquaryMesh) this.reliquaryMesh.visible = !this.reliquaryClaimed;
+    for (const tm of this.interiorTerminals) {
+      if (this.readTerminals.has(tm.id)) tm.scrMat.color.setHex(0x34d399);
+    }
     this.oxygen = this.maxOxygen;
     for (const ch of this.chests) {
       const op = this.openedChests.has(ch.id);
       ch.opened = op;
-      ch.beamMat.opacity = op ? 0.05 : 0.34;
+      ch.beamMat.opacity = op ? 0.05 : 0.36;
       ch.beamMat.color.setHex(op ? 0x34d399 : 0x38bdf8);
     }
     while (this.autoMiners.length) {

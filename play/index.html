@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261227v14" />
+  <link rel="stylesheet" href="/play/style.css?v=20261228v15" />
   <script type="importmap">
     {
       "imports": {
@@ -118,7 +118,7 @@
             <span class="sp-chip" id="sq-modules">Ship <em id="sq-modules-c">0/3</em></span>
             <span class="sp-chip" id="sq-fish">Food <em id="sq-fish-c">0/3</em></span>
             <span class="sp-chip" id="sq-rings">Rings <em id="sq-rings-c">0/6</em></span>
-            <span class="sp-chip xeno" id="sq-xeno">Bio <em id="sq-xeno-c">0/6</em></span>
+            <span class="sp-chip xeno" id="sq-xeno">Bio <em id="sq-xeno-c">0/7</em></span>
           </div>
         </div>
       </aside>
@@ -158,14 +158,16 @@
       </div>
     </div>
 
-    <!-- TOP RIGHT: Clean Single-Row Utility Strip + Compact Tactical Radar -->
+    <!-- TOP RIGHT: Clean Single-Row ARK Utility Strip + Compact Tactical Radar -->
     <div class="hud-right-col">
       <div class="hud-top-btns">
-        <button type="button" class="hud-btn gold" id="btn-signals" title="Signal Board, Missions &amp; Badges [J]">📡 SIGNALS [J]</button>
-        <button type="button" class="hud-btn" id="btn-journal" title="Codex: Memory Logs &amp; Xenobiology Database [L]">📖 CODEX [L]</button>
-        <button type="button" class="hud-btn icon-only" id="btn-audio" title="Mute / Unmute Audio [M]">🔊</button>
+        <button type="button" class="hud-btn" id="btn-inv" title="Survivor Inventory &amp; Crafting [I]">🎒 [I]</button>
+        <button type="button" class="hud-btn" id="btn-map" title="Progressive Fog-of-War World Map [M]">🗺️ [M]</button>
+        <button type="button" class="hud-btn gold" id="btn-signals" title="Signal Board, Missions &amp; Badges [J]">📡 [J]</button>
+        <button type="button" class="hud-btn" id="btn-journal" title="Codex: Memory Logs &amp; Xenobiology [L]">📖 [L]</button>
+        <button type="button" class="hud-btn icon-only" id="btn-audio" title="Mute / Unmute Audio [K]">🔊</button>
         <button type="button" class="hud-btn" id="btn-menu" title="Pause, Camera &amp; Settings [ESC]">MENU</button>
-        <button type="button" class="hud-btn gold" id="btn-cloud" title="Google Cloud Save">☁️</button>
+        <button type="button" class="hud-btn gold icon-only" id="btn-cloud" title="Google Cloud Save">☁️</button>
       </div>
       <div class="radar-wrap" title="Tactical Exoplanet &amp; Ocean Radar">
         <span class="radar-n">N</span>
@@ -236,27 +238,29 @@
           <span class="snap-hint"><kbd>T</kbd> Cycle Piece · <kbd>X</kbd> Dismantle (75%)</span>
         </div>
       </div>
-      <div class="hotbar" role="toolbar" aria-label="Tools &amp; Surface Base Building">
-        <button type="button" class="slot active" data-tool="rifle"><span class="k">1</span><span class="ic">🔫</span><span class="nm">Plasma</span><span class="cost">Combat</span></button>
-        <button type="button" class="slot" data-tool="miner"><span class="k">2</span><span class="ic">⛏️</span><span class="nm">Harvester</span><span class="cost">Farm</span></button>
+      <div class="hotbar" role="toolbar" aria-label="ARK Quick-Slots 1-0">
+        <button type="button" class="slot active" data-tool="rifle"><span class="k">1</span><span class="ic">🔫</span><span class="nm">Carbine</span><span class="cost">Combat</span></button>
+        <button type="button" class="slot" data-tool="miner"><span class="k">2</span><span class="ic">⛏️</span><span class="nm">Pick/Axe</span><span class="cost">Harvest</span></button>
         <button type="button" class="slot locked" data-tool="rail" id="slot-rail"><span class="k">3</span><span class="ic">⚡</span><span class="nm">Railgun</span><span class="cost" id="rail-cost">Act 2</span></button>
         <div class="hotbar-sep"></div>
         <button type="button" class="slot" data-tool="snap_base"><span class="k">4</span><span class="ic">🏠</span><span class="nm">Base Kit</span><span class="cost">10 [T]</span></button>
-        <button type="button" class="slot" data-tool="snap_wall"><span class="k">5</span><span class="ic">🧱</span><span class="nm">Wall</span><span class="cost">4m Snap</span></button>
-        <button type="button" class="slot" data-tool="forge"><span class="k">6</span><span class="ic">🔥</span><span class="nm">Forge</span><span class="cost">6S·8M</span></button>
-        <button type="button" class="slot" data-tool="turret"><span class="k">7</span><span class="ic">🛡️</span><span class="nm">Turret</span><span class="cost">14M·10C</span></button>
-        <button type="button" class="slot" data-tool="beacon"><span class="k">8</span><span class="ic">🔆</span><span class="nm">Beacon</span><span class="cost">4S·10M</span></button>
-        <button type="button" class="slot" data-tool="garage"><span class="k">9</span><span class="ic">🏎️</span><span class="nm">Garage</span><span class="cost">8W·20M</span></button>
-        <button type="button" class="slot locked" data-tool="auto_miner" id="slot-miner"><span class="k">0</span><span class="ic">⚙️</span><span class="nm">Miner</span><span class="cost" id="miner-cost">Wreck</span></button>
+        <button type="button" class="slot" data-tool="forge"><span class="k">5</span><span class="ic">🔥</span><span class="nm">Forge</span><span class="cost">6S·8M</span></button>
+        <button type="button" class="slot" data-tool="turret"><span class="k">6</span><span class="ic">🛡️</span><span class="nm">Turret</span><span class="cost">14M·10C</span></button>
+        <button type="button" class="slot" data-tool="beacon"><span class="k">7</span><span class="ic">🔆</span><span class="nm">Beacon</span><span class="cost">4S·10M</span></button>
+        <button type="button" class="slot locked" data-tool="auto_miner" id="slot-miner"><span class="k">8</span><span class="ic">⚙️</span><span class="nm">Miner</span><span class="cost" id="miner-cost">Wreck</span></button>
+        <div class="hotbar-sep"></div>
+        <button type="button" class="slot" data-tool="eat_ration" id="slot-ration"><span class="k">9</span><span class="ic">🍖</span><span class="nm">Ration</span><span class="cost" id="hb-rations-c">1 in bag</span></button>
+        <button type="button" class="slot" data-tool="use_medgel" id="slot-medgel"><span class="k">0</span><span class="ic">💊</span><span class="nm">Med/O₂</span><span class="cost" id="hb-medgel-c">1 in bag</span></button>
       </div>
       <div class="ctrl-strip">
+        <span><kbd>I</kbd> Inventory</span>
+        <span><kbd>M</kbd> World Map</span>
         <span><kbd>WASD</kbd> Move/Swim</span>
-        <span><kbd>SPACE</kbd> Jump/Ascend</span>
+        <span><kbd>SPACE</kbd> Ascend</span>
         <span><kbd>CTRL/Z</kbd> Dive</span>
         <span><kbd>Q</kbd> Sonar</span>
         <span><kbd>N</kbd> Lamp</span>
         <span><kbd>E</kbd> Interact/Scan</span>
-        <span><kbd>F</kbd> Ship</span>
       </div>
     </div>
 
@@ -289,13 +293,13 @@
     </div>
   </div>
 
-  <!-- CODEX MODAL [L]: MEMORY LOGS (12) + XENOBIOLOGY DATABASE (6 MARINE SPECIES!) -->
+  <!-- CODEX MODAL [L]: MEMORY LOGS (12) + XENOBIOLOGY DATABASE (7 MARINE SPECIES!) -->
   <div id="journal-modal" class="hidden" role="dialog" aria-label="Aether-9 Codex and Xenobiology Database">
     <div class="sb-shell journal-shell">
       <div class="sb-header">
         <div>
           <span class="sb-tag">EXPLORER CODEX · MEMORY ARCHIVE &amp; XENOBIOLOGY</span>
-          <h2>📖 Codex · Logs (<span id="jr-count">0/12</span>) &amp; Marine Bio (<span id="xeno-count">0/6</span>)</h2>
+          <h2>📖 Codex · Logs (<span id="jr-count">0/12</span>) &amp; Marine Bio (<span id="xeno-count">0/7</span>)</h2>
         </div>
         <div class="sb-stats-pill">
           <span id="jr-ora-status">ORA: Active</span>
@@ -305,7 +309,7 @@
         </div>
       </div>
       <div class="sb-tabs">
-        <button type="button" class="jr-tab active" data-jrtab="xeno">🧬 Xenobiology Database (<span id="xeno-tab-c">0/6</span>)</button>
+        <button type="button" class="jr-tab active" data-jrtab="xeno">🧬 Xenobiology Database (<span id="xeno-tab-c">0/7</span>)</button>
         <button type="button" class="jr-tab" data-jrtab="logs">📖 Memory Logs (<span id="logs-tab-c">0/12</span>)</button>
       </div>
       <div class="jr-pane active" id="jr-pane-xeno">
@@ -345,6 +349,82 @@
         <h3 id="end-ep-title"></h3>
         <p id="end-ep-text"></p>
         <button type="button" class="play-cta" id="btn-end-continue"><span>🚀 CONTINUE ON AETHER-9</span><small id="end-ep-sub">Return to World</small></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARK-STYLE SURVIVOR INVENTORY & FIELD CRAFTING MODAL [I] -->
+  <div id="inventory-modal" class="hidden" role="dialog" aria-label="Survivor Inventory and Crafting">
+    <div class="sb-shell inv-shell">
+      <div class="sb-header">
+        <div>
+          <span class="sb-tag">UNIT M1A-09 · SURVIVOR INVENTORY &amp; FIELD FABRICATOR</span>
+          <h2>🎒 Inventory, Loadout &amp; Crafting</h2>
+        </div>
+        <div class="sb-stats-pill">
+          <span>Level: <strong id="inv-lvl">1</strong></span>
+          <span>·</span>
+          <span>Max O₂: <strong id="inv-max-o2">100</strong></span>
+          <span>·</span>
+          <span>Safe Depth: <strong id="inv-safe-d">-22m</strong></span>
+          <button type="button" class="hud-btn" id="btn-close-inv">✕ CLOSE [I / ESC]</button>
+        </div>
+      </div>
+      <div class="inv-columns">
+        <section class="inv-col">
+          <h3>⚙️ Suit &amp; Tech Upgrades</h3>
+          <div class="inv-gear-list" id="inv-gear-list"></div>
+        </section>
+        <section class="inv-col">
+          <h3>📦 Backpack Resources &amp; Consumables</h3>
+          <div class="inv-grid" id="inv-items-grid"></div>
+        </section>
+        <section class="inv-col">
+          <h3>🔧 Field Crafting &amp; Structures</h3>
+          <div class="inv-craft-list" id="inv-craft-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARK-STYLE PROGRESSIVE FOG-OF-WAR WORLD MAP MODAL [M] -->
+  <div id="map-modal" class="hidden" role="dialog" aria-label="Progressive Fog-of-War World Map">
+    <div class="sb-shell map-shell">
+      <div class="sb-header">
+        <div>
+          <span class="sb-tag">EXOPLANET AETHER-9 · BATHYMETRIC &amp; ISLAND CHART</span>
+          <h2>🗺️ World Map — <span id="map-pct">8%</span> Explored</h2>
+        </div>
+        <div class="sb-stats-pill">
+          <span id="map-coords">POS: 0, 42</span>
+          <span>·</span>
+          <span id="map-depth-lbl">SURFACE</span>
+          <button type="button" class="hud-btn" id="btn-close-map">✕ CLOSE [M / ESC]</button>
+        </div>
+      </div>
+      <div class="map-body">
+        <div class="map-canvas-wrap">
+          <span class="map-cardinal n">N</span>
+          <span class="map-cardinal s">S</span>
+          <span class="map-cardinal w">W</span>
+          <span class="map-cardinal e">E</span>
+          <canvas id="world-map-canvas" width="512" height="512"></canvas>
+        </div>
+        <div class="map-side">
+          <h3>🧭 Chart Legend</h3>
+          <div class="map-legend">
+            <div><span class="ml-dot" style="background:#ffffff;border:2px solid #38bdf8"></span> You (Heading)</div>
+            <div><span class="ml-dot" style="background:#38bdf8"></span> Starship / Blueprints</div>
+            <div><span class="ml-dot" style="background:#fb923c"></span> Helios-9 / Sunken Wrecks</div>
+            <div><span class="ml-dot" style="background:#34d399"></span> Submerged Alien Base / Base</div>
+            <div><span class="ml-dot" style="background:#2dd4bf"></span> Coral Pier &amp; Cave Tunnels</div>
+            <div><span class="ml-dot" style="background:#c084fc"></span> Ancient Archive Ruins</div>
+            <div><span class="ml-dot" style="background:#eab965"></span> ATLAS Auto-Miners</div>
+          </div>
+          <h3>📍 Discovered Sectors</h3>
+          <div class="map-poi-list" id="map-poi-list"></div>
+          <p class="map-tip">Explore Eden Island and dive deeper into the ocean to clear the Fog-of-War permanently (saved in Local &amp; Cloud Save).</p>
+        </div>
       </div>
     </div>
   </div>
@@ -396,8 +476,9 @@
             <div class="ctrl-row"><kbd>SPACE / CTRL</kbd><span>Jetpack / Ascend Underwater · <kbd>CTRL / Z</kbd> Dive Deeper</span></div>
             <div class="ctrl-row"><kbd>Q / N</kbd><span><strong>3D Sonar Pulse</strong> · Toggle <strong>Dive Lamp [N]</strong> (OFF = Stealth vs Leviathan!)</span></div>
             <div class="ctrl-row"><kbd>E</kbd><span><strong>Bio-Scan Fauna · Open Sunken Chests · Fish · Cook · Puzzles</strong></span></div>
-            <div class="ctrl-row"><kbd>4 – 0</kbd><span><strong>Surface Base Kit:</strong> <kbd>T</kbd> Piece · <kbd>R</kbd> Rotate · <kbd>G</kbd> Material · <kbd>X</kbd> Dismantle · <kbd>0</kbd> Auto-Miner</span></div>
-            <div class="ctrl-row"><kbd>J / L</kbd><span><strong>Signal Board &amp; Missions</strong> · <strong>Codex &amp; Xenobiology Database</strong></span></div>
+            <div class="ctrl-row"><kbd>I / M</kbd><span><strong>ARK Inventory &amp; Crafting [I]</strong> · <strong>Fog-of-War World Map [M]</strong></span></div>
+            <div class="ctrl-row"><kbd>1 – 0</kbd><span><strong>Quick-Slots:</strong> Weapons [1-3] · Base/Stations [4-8] · Ration [9] · Med/O₂ [0]</span></div>
+            <div class="ctrl-row"><kbd>J / L / K</kbd><span><strong>Signal Board [J]</strong> · <strong>Codex/Bio [L]</strong> · <strong>Audio Mute [K]</strong></span></div>
             <div class="ctrl-row"><kbd>F / R / V</kbd><span>Launch/Land Starship · Eat Hyper-Ration · 1st/3rd Camera</span></div>
           </div>
         </div>
@@ -435,6 +516,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261227v14"></script>
+  <script type="module" src="/play/main.js?v=20261228v15"></script>
 </body>
 </html>

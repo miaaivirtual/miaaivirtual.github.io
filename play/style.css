@@ -423,11 +423,63 @@ body.underwater-tint #game-canvas { filter: saturate(1.10) contrast(1.04); }
 .toast.green { border-color: var(--green); color: var(--green); }
 @keyframes toastIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
 
-/* ================= MODALS: SIGNAL BOARD, CODEX + XENOBIOLOGY, LORE & MENUS ================= */
-#signal-board-modal, #journal-modal, #eighth-modal, #ending-choice-modal {
+/* ================= MODALS: SIGNAL BOARD, CODEX, INVENTORY [I], MAP [M], LORE & MENUS ================= */
+#signal-board-modal, #journal-modal, #inventory-modal, #map-modal, #eighth-modal, #ending-choice-modal {
   position: fixed; inset: 0; z-index: 64; display: flex; align-items: center; justify-content: center;
   padding: 16px; background: rgba(4, 7, 16, 0.84); backdrop-filter: blur(10px);
 }
+.inv-shell { width: min(1040px, 95vw); }
+.inv-columns { display: grid; grid-template-columns: 0.9fr 1.15fr 1.05fr; gap: 14px; overflow-y: auto; padding-right: 4px; }
+.inv-col { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.10); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 9px; }
+.inv-col h3 { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.08em; color: var(--cyan); text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.inv-gear-list, .inv-craft-list { display: flex; flex-direction: column; gap: 7px; }
+.inv-gear-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border-radius: 9px; background: rgba(255,255,255,0.035); border: 1px solid rgba(255,255,255,0.08); font-size: 11.5px; }
+.inv-gear-row.on { border-color: rgba(52,211,153,0.52); background: rgba(52,211,153,0.08); }
+.inv-gear-row strong { color: #fff; font-size: 11.5px; }
+.inv-gear-row span { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--muted); }
+.inv-gear-row.on span { color: var(--green); font-weight: 800; }
+.inv-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.inv-slot {
+  padding: 10px 7px; border-radius: 11px; text-align: center;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+  display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: default;
+}
+.inv-slot.usable { cursor: pointer; border-color: rgba(234,185,101,0.55); }
+.inv-slot.usable:hover { background: rgba(234,185,101,0.16); transform: translateY(-1px); }
+.inv-slot .i-ic { font-size: 20px; line-height: 1.1; }
+.inv-slot .i-qt { font-family: 'JetBrains Mono', monospace; font-size: 14px; font-weight: 900; color: #fff; }
+.inv-slot .i-nm { font-size: 10px; font-weight: 700; color: #cbd5e1; }
+.inv-slot .i-act { font-family: 'JetBrains Mono', monospace; font-size: 8.5px; color: var(--gold); }
+.inv-craft-card { padding: 9px 10px; border-radius: 10px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10); display: flex; flex-direction: column; gap: 5px; }
+.inv-craft-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 12px; font-weight: 800; color: #fff; }
+.inv-craft-cost { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--gold); }
+.inv-craft-desc { font-size: 10.5px; color: #cbd5e1; line-height: 1.35; }
+
+.map-shell { width: min(920px, 95vw); }
+.map-body { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: start; overflow-y: auto; }
+.map-canvas-wrap {
+  position: relative; width: min(460px, 64vh); height: min(460px, 64vh);
+  border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(56,189,248,0.55);
+  box-shadow: 0 12px 36px rgba(0,0,0,0.65); background: #040912;
+}
+#world-map-canvas { width: 100%; height: 100%; display: block; }
+.map-cardinal {
+  position: absolute; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 900;
+  color: var(--gold); background: rgba(4,9,18,0.75); padding: 1px 5px; border-radius: 4px; pointer-events: none;
+}
+.map-cardinal.n { top: 6px; left: 50%; transform: translateX(-50%); }
+.map-cardinal.s { bottom: 6px; left: 50%; transform: translateX(-50%); }
+.map-cardinal.w { left: 6px; top: 50%; transform: translateY(-50%); }
+.map-cardinal.e { right: 6px; top: 50%; transform: translateY(-50%); }
+.map-side { display: flex; flex-direction: column; gap: 10px; }
+.map-side h3 { margin: 0; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--cyan); text-transform: uppercase; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+.map-legend { display: flex; flex-direction: column; gap: 5px; font-size: 11px; color: #cbd5e1; }
+.map-legend > div { display: flex; align-items: center; gap: 8px; }
+.ml-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+.map-poi-list { display: flex; flex-direction: column; gap: 5px; max-height: 220px; overflow-y: auto; }
+.map-poi-item { padding: 5px 8px; border-radius: 7px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); font-size: 10.5px; color: #e2e8f0; display: flex; justify-content: space-between; gap: 6px; }
+.map-poi-item span { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: var(--cyan); }
+.map-tip { margin: 0; font-size: 10.5px; color: var(--muted); line-height: 1.45; }
 .sb-shell {
   width: min(940px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
   padding: 20px 22px; border-radius: 20px;
@@ -634,7 +686,7 @@ body.ora-hud-glitch .hud-top, body.ora-hud-glitch .hud-bottom { animation: oraFl
 @media (max-width: 960px) {
   .hud-top { grid-template-columns: auto 1fr auto; }
   .obj-tracker, .radar-wrap, .ctrl-strip, .compass-pill, .hud-bot-spacer { display: none; }
-  .menu-shell { grid-template-columns: 1fr; padding: 18px; }
+  .menu-shell, .inv-columns, .map-body { grid-template-columns: 1fr; padding: 14px; }
   .ending-grid, .xeno-milestones { grid-template-columns: 1fr; }
   .hud-bottom { grid-template-columns: 1fr; justify-items: center; gap: 6px; }
   .vitals-panel { width: 220px; }

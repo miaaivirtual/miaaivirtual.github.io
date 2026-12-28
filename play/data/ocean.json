@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "oceanBounds": 192.0,
   "waterLevel": 0.0,
   "safeDepthBase": 22.0,
@@ -12,38 +12,42 @@
       "name": "SHALLOW CORAL REEF",
       "minDepth": 0,
       "maxDepth": 10,
-      "fogColor": "#0c5a72",
-      "fogDensity": 0.018,
-      "bgColor": "#083d52"
+      "fogColor": "#0d748d",
+      "fogDensity": 0.014,
+      "bgColor": "#0b5c74"
     },
     {
       "id": "kelp_forest",
       "name": "GIANT KELP FOREST",
       "minDepth": 10,
       "maxDepth": 21,
-      "fogColor": "#083846",
-      "fogDensity": 0.026,
-      "bgColor": "#04232d"
+      "fogColor": "#084152",
+      "fogDensity": 0.023,
+      "bgColor": "#042834"
     },
     {
       "id": "abyss_trench",
       "name": "ABYSSAL TRENCH",
       "minDepth": 21,
       "maxDepth": 45,
-      "fogColor": "#031018",
-      "fogDensity": 0.044,
-      "bgColor": "#01080e"
+      "fogColor": "#03121c",
+      "fogDensity": 0.040,
+      "bgColor": "#010810"
     }
   ],
   "kelpGroves": [
-    { "cx": 96,  "cz": 18,  "radius": 26, "count": 46 },
-    { "cx": 88,  "cz": -34, "radius": 24, "count": 42 },
-    { "cx": -92, "cz": 44,  "radius": 24, "count": 38 }
+    { "cx": 96,  "cz": 18,  "radius": 26, "count": 48 },
+    { "cx": 88,  "cz": -34, "radius": 24, "count": 44 },
+    { "cx": -92, "cz": 44,  "radius": 24, "count": 40 }
   ],
-  "caveArches": [
-    { "x": -108, "z": -12, "yaw": 0.4,  "scale": 1.35, "label": "BIOLUMINESCENT CAVE (ENTRANCE)" },
-    { "x": -118, "z": -24, "yaw": 0.9,  "scale": 1.55, "label": "BIOLUMINESCENT CAVE (CHAMBER)" },
-    { "x": -126, "z": -38, "yaw": 1.3,  "scale": 1.45, "label": "BIOLUMINESCENT CAVE (CORE)" }
+  "caveTunnels": [
+    { "id": "reef_tun_1", "network": "Coral Reef Grotto Tunnel", "x": 32,   "z": 86,  "yaw": 0.65, "scale": 1.05 },
+    { "id": "reef_tun_2", "network": "Coral Reef Grotto Tunnel", "x": 45,   "z": 77,  "yaw": 0.65, "scale": 1.05 },
+    { "id": "west_tun_1", "network": "West Bioluminescent Tunnel", "x": -88,  "z": 12,  "yaw": 0.62, "scale": 1.18 },
+    { "id": "west_tun_2", "network": "West Bioluminescent Tunnel", "x": -97,  "z": 1,   "yaw": 0.68, "scale": 1.22 },
+    { "id": "west_tun_3", "network": "West Bioluminescent Tunnel", "x": -106, "z": -11, "yaw": 0.72, "scale": 1.26 },
+    { "id": "west_tun_4", "network": "West Bioluminescent Tunnel", "x": -115, "z": -22, "yaw": 0.76, "scale": 1.28 },
+    { "id": "west_tun_5", "network": "West Bioluminescent Tunnel", "x": -124, "z": -34, "yaw": 0.80, "scale": 1.24 }
   ],
   "wrecks": [
     {
@@ -58,37 +62,56 @@
     {
       "id": "wreck_cave",
       "name": "SUNKEN EXPLORER NEREUS-7",
-      "x": -118,
-      "z": -26,
+      "x": -132,
+      "z": -44,
       "yaw": -1.15,
       "scale": 1.25,
-      "hint": "West Coast · Bioluminescent Cave (-21m)"
+      "hint": "West Bioluminescent Tunnel Exit (-22m)"
     }
   ],
   "alienBase": {
     "id": "abyss_alien_base",
-    "name": "SUBMERGED ALIEN BASE · ABYSSAL SECTOR",
+    "name": "SUBMERGED ALIEN BASE · PRECURSOR SANCTUARY",
     "x": 28,
     "z": -138,
-    "yaw": 0.12,
-    "scale": 1.35,
+    "yaw": 0.0,
+    "scale": 1.38,
+    "interiorY": -185.0,
     "hint": "North-Northeast · Abyssal Trench (-30m)",
     "rewardXp": 300,
     "rewardAlloy": 30,
-    "rewardCrystal": 25
+    "rewardCrystal": 25,
+    "terminals": [
+      {
+        "id": "term_bio",
+        "x": -7.5,
+        "z": -1.5,
+        "title": "PRECURSOR LOG · BIOSPHERE STABILIZER",
+        "text": "Hydro-acoustic beacons inside this facility shield Eden Island's coral lagoon from the Abyssal Leviathan. The Skyforge above was NEVER meant to activate while this ocean lives."
+      },
+      {
+        "id": "term_quarantine",
+        "x": 7.5,
+        "z": -1.5,
+        "title": "PRECURSOR LOG · DEEP ARCHIVE PROTOCOL",
+        "text": "Eight explorer units fell before M1A-09. Only Unit M1A-08 found this sanctuary and routed oxygen vents through the West Bioluminescent Tunnels so the ninth could reach the depths alive."
+      }
+    ]
   },
   "vents": [
-    { "x": 14,  "z": -124, "scale": 1.1 },
-    { "x": 44,  "z": -132, "scale": 1.25 },
-    { "x": 20,  "z": -150, "scale": 1.35 },
-    { "x": -96, "z": -48,  "scale": 1.0 }
+    { "x": 14,   "z": -124, "scale": 1.1 },
+    { "x": 44,   "z": -132, "scale": 1.25 },
+    { "x": 20,   "z": -150, "scale": 1.35 },
+    { "x": -97,  "z": 1,    "scale": 0.95 },
+    { "x": -115, "z": -22,  "scale": 1.05 },
+    { "x": 38,   "z": 82,   "scale": 0.90 }
   ],
   "chests": [
     {
       "id": "bp_auto_miner",
       "blueprint": "auto_miner",
       "name": "BLUEPRINT: ATLAS AUTO-MINER RIG",
-      "desc": "Deploy automated surface mining drills [0] to passively extract Metal, Stone, and Crystal every 18s!",
+      "desc": "Deploy automated surface mining drills [8] to passively extract Metal, Stone, and Crystal every 18s!",
       "x": 108,
       "z": 20,
       "reward": { "alloy": 12, "crystal": 6, "xp": 90 }
@@ -106,9 +129,9 @@
       "id": "bp_pressure_suit",
       "blueprint": "pressure_suit_1",
       "name": "BLUEPRINT: PRESSURE SUIT MK.I (-42m)",
-      "desc": "Eliminates crushing pressure drain below -22m — required to explore the Abyssal Trench & Alien Base!",
-      "x": -122,
-      "z": -28,
+      "desc": "Eliminates crushing pressure drain below -22m — required to enter the Submerged Alien Base!",
+      "x": -118,
+      "z": -26,
       "reward": { "alloy": 14, "crystal": 10, "xp": 120 }
     },
     {
@@ -117,23 +140,24 @@
       "name": "BLUEPRINT: ABYSSAL LAMP & 3D SONAR [Q]",
       "desc": "Doubles helmet dive-lamp reach in the black trench and activates 3D Sonar Pulse [Q] to ping chests & anomalies!",
       "x": 28,
-      "z": -130,
+      "z": -128,
       "reward": { "alloy": 18, "crystal": 16, "xp": 150 }
     }
   ],
   "seaOres": [
+    { "x": 35,  "z": 84,   "kind": "crystal", "label": "Reef Tunnel Crystal" },
     { "x": 98,  "z": 12,   "kind": "alloy",   "label": "Submarine Iron Vein" },
     { "x": 102, "z": 32,   "kind": "crystal", "label": "Marine Quartz" },
     { "x": 86,  "z": -28,  "kind": "alloy",   "label": "Shallow Titanium Ore" },
-    { "x": -102,"z": -16,  "kind": "crystal", "label": "Bioluminescent Crystal" },
-    { "x": -115,"z": -32,  "kind": "alloy",   "label": "Wreckage Alloy" },
+    { "x": -94, "z": 4,    "kind": "crystal", "label": "Tunnel Bio-Crystal" },
+    { "x": -112,"z": -18,  "kind": "alloy",   "label": "Cave Titanium Vein" },
     { "x": 18,  "z": -120, "kind": "crystal", "label": "Abyssal Crystal" },
     { "x": 38,  "z": -126, "kind": "alloy",   "label": "Hydrothermal Ore" },
-    { "x": 26,  "z": -148, "kind": "crystal", "label": "Precursor Core" }
+    { "x": 26,  "z": -148, "kind": "crystal", "label": "Precursor Core Ore" }
   ],
   "guardians": [
-    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 90,  "label": "ABYSSAL SENTINEL" },
-    { "type": "stalker_sea", "x": -114, "z": -22,  "patrolR": 10.0, "hp": 110, "label": "CAVE STALKER" },
-    { "type": "stalker_sea", "x": 28,   "z": -132, "patrolR": 12.0, "hp": 150, "label": "ALIEN BASE GUARDIAN" }
+    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 95,  "label": "ABYSSAL MANTA-SENTINEL" },
+    { "type": "stalker_sea", "x": -108, "z": -14,  "patrolR": 8.0,  "hp": 115, "label": "CAVE MANTA-STALKER" },
+    { "type": "stalker_sea", "x": 28,   "z": -124, "patrolR": 11.0, "hp": 150, "label": "ALIEN BASE SENTINEL" }
   ]
 }

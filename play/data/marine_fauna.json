@@ -1,9 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "milestones": [
     { "scansNeeded": 2, "unlockId": "bio_fins",       "name": "Bio-Insulated Swim Fins", "desc": "+30% underwater swim speed derived from marine propulsion telemetry!" },
     { "scansNeeded": 4, "unlockId": "acoustic_cloak", "name": "Acoustic Stealth Cloak",  "desc": "-35% Abyssal Leviathan & Reef Shark detection range!" },
-    { "scansNeeded": 6, "unlockId": "abyss_master",   "name": "Xenobiology Mastery",     "desc": "+40 Max O2 reserves & +250 XP for cataloging all 6 marine species!" }
+    { "scansNeeded": 7, "unlockId": "abyss_master",   "name": "Xenobiology Mastery",     "desc": "+40 Max O2 reserves & +250 XP for cataloging all 7 marine species!" }
   ],
   "species": [
     {
@@ -23,10 +23,21 @@
       "sciName": "Chelonia aetheris",
       "category": "Coastal Fauna",
       "threat": "PEACEFUL",
-      "biome": "Shallow Coral Reef & Pier Lagoon (-2m to -7m)",
+      "biome": "Sunlit Coral Lagoon & Pier Shallows (-1.5m to -6m)",
       "scanXp": 60,
-      "summary": "Graceful coastal reptile gliding effortlessly through sunlit reef currents. Curious toward divers who approach slowly without discharging weapons.",
+      "summary": "Graceful emerald-and-gold coastal reptile gliding right off Starport Beach and the Fishing Pier. Peaceful and curious toward divers.",
       "techNote": "Hydrodynamic flipper stroke yields +30% swim-fin efficiency."
+    },
+    {
+      "id": "reef_manta",
+      "name": "Azure Reef Manta",
+      "sciName": "Mobula biolux",
+      "category": "Graceful Ray",
+      "threat": "PEACEFUL",
+      "biome": "Coral Shallows & Kelp Margins (-2m to -10m)",
+      "scanXp": 70,
+      "summary": "Silky oceanic manta ray with bioluminescent cyan wing chevrons gliding effortlessly over coral gardens and tunnel mouths. Completely peaceful.",
+      "techNote": "Swept wing hydrofoils stabilize underwater exploration craft."
     },
     {
       "id": "fish_school",
@@ -34,7 +45,7 @@
       "sciName": "Chromis biolux",
       "category": "Shoaling Fauna",
       "threat": "SHY",
-      "biome": "Coral Shallows & Kelp Margins (-2m to -11m)",
+      "biome": "Coral Shallows & Reef Tunnels (-2m to -10m)",
       "scanXp": 50,
       "summary": "Tightly synchronized shoals of iridescent reef fish that pivot and scatter instantaneously when predators or divers cross their path.",
       "techNote": "Micro-pressure lateral lines calibrate portable 3D sonar arrays."
@@ -45,7 +56,7 @@
       "sciName": "Chrysaora noctis",
       "category": "Bioluminescent Alien",
       "threat": "CAUTION",
-      "biome": "West Bioluminescent Cave & Kelp Depths (-10m to -22m)",
+      "biome": "West Bioluminescent Tunnels & Kelp Depths (-8m to -22m)",
       "scanXp": 75,
       "summary": "Drifting alien cnidarian whose bell pulses with cold cyan-violet luminescence. Harmless from afar, but brushing its trailing tentacles discharges a mild bio-shock.",
       "techNote": "Bioluminescent enzymes power high-efficiency deep-sea optics."
@@ -56,9 +67,9 @@
       "sciName": "Carcharhinus aetheri",
       "category": "Territorial Predator",
       "threat": "HOSTILE",
-      "biome": "Kelp Forest & Outer Drop-Offs (-9m to -20m)",
+      "biome": "Kelp Forest & Outer Drop-Offs (-8m to -20m)",
       "scanXp": 95,
-      "summary": "Fast apex reef hunter patrolling the kelp groves and sunken wrecks. Circles intruders before lunging, but retreats briefly if struck by plasma fire.",
+      "summary": "Fast apex reef hunter patrolling kelp groves and sunken wrecks. Fightable with Plasma Carbine or Railgun — yields Raw Fish, Bio-Gel & Alloy!",
       "techNote": "Dermal denticle micro-ridges inspire stealth acoustic hull coating."
     },
     {
@@ -69,35 +80,42 @@
       "threat": "EXTREME",
       "biome": "North-Northeast Abyssal Trench (-22m to -36m)",
       "scanXp": 200,
-      "summary": "Colossal 26-meter serpentine titan guarding the Submerged Alien Base. Drawn intensely to helmet dive lamps [N] and rapid movement — extinguish your light to slip past in stealth!",
+      "summary": "Colossal 26-meter serpentine titan guarding the Submerged Alien Base. Drawn intensely to helmet dive lamps [N] — extinguish your light to slip past in stealth, or battle it with heavy weapons!",
       "techNote": "Extreme-depth pressure membrane unlocks abyssal survival mastery."
     }
   ],
   "spawns": {
     "whales": [
-      { "cx": 0, "cz": 0, "radius": 146, "depth": -11.5, "angle": 0.4,  "speed": 0.045, "scale": 2.6 },
-      { "cx": 0, "cz": 0, "radius": 154, "depth": -13.5, "angle": 3.55, "speed": 0.038, "scale": 2.9 }
+      { "cx": 0, "cz": 0, "radius": 144, "depth": -11.5, "angle": 0.4,  "speed": 0.045, "scale": 2.7 },
+      { "cx": 0, "cz": 0, "radius": 152, "depth": -13.5, "angle": 3.55, "speed": 0.038, "scale": 3.0 }
     ],
     "turtles": [
-      { "cx": 16,  "cz": 84,  "radius": 11, "depth": -3.2, "scale": 0.85 },
-      { "cx": 28,  "cz": 78,  "radius": 14, "depth": -4.0, "scale": 0.95 },
-      { "cx": -14, "cz": 86,  "radius": 12, "depth": -3.6, "scale": 0.90 },
-      { "cx": 76,  "cz": 36,  "radius": 13, "depth": -4.8, "scale": 0.88 },
-      { "cx": -72, "cz": 52,  "radius": 13, "depth": -4.5, "scale": 0.92 }
+      { "cx": 8,   "cz": 74,  "radius": 6.5, "depth": -2.1, "scale": 1.38 },
+      { "cx": 18,  "cz": 80,  "radius": 7.5, "depth": -2.6, "scale": 1.42 },
+      { "cx": -8,  "cz": 76,  "radius": 7.0, "depth": -2.4, "scale": 1.35 },
+      { "cx": 30,  "cz": 82,  "radius": 8.0, "depth": -3.2, "scale": 1.40 },
+      { "cx": 74,  "cz": 34,  "radius": 10,  "depth": -4.2, "scale": 1.32 },
+      { "cx": -72, "cz": 48,  "radius": 10,  "depth": -4.0, "scale": 1.32 }
+    ],
+    "mantas": [
+      { "cx": 14,  "cz": 90,  "radius": 12, "depth": -3.6, "scale": 1.45 },
+      { "cx": -22, "cz": 84,  "radius": 13, "depth": -4.2, "scale": 1.55 },
+      { "cx": 78,  "cz": 16,  "radius": 14, "depth": -6.5, "scale": 1.60 },
+      { "cx": -80, "cz": 24,  "radius": 14, "depth": -6.8, "scale": 1.50 }
     ],
     "sharks": [
-      { "cx": 96,   "cz": 22,  "radius": 18, "depth": -10.5, "scale": 1.15 },
-      { "cx": 86,   "cz": -34, "radius": 19, "depth": -12.0, "scale": 1.20 },
-      { "cx": -96,  "cz": 40,  "radius": 18, "depth": -11.5, "scale": 1.10 },
-      { "cx": -108, "cz": -16, "radius": 16, "depth": -14.5, "scale": 1.25 }
+      { "cx": 96,   "cz": 22,  "radius": 18, "depth": -10.5, "scale": 1.25, "hp": 110 },
+      { "cx": 86,   "cz": -34, "radius": 19, "depth": -12.0, "scale": 1.30, "hp": 110 },
+      { "cx": -96,  "cz": 40,  "radius": 18, "depth": -11.5, "scale": 1.20, "hp": 110 },
+      { "cx": -108, "cz": -16, "radius": 16, "depth": -14.5, "scale": 1.35, "hp": 125 }
     ],
     "jellyfish": [
-      { "x": -104, "y": -11.5, "z": -10, "scale": 1.15 },
-      { "x": -112, "y": -14.2, "z": -18, "scale": 1.35 },
-      { "x": -120, "y": -16.8, "z": -28, "scale": 1.20 },
-      { "x": -126, "y": -15.0, "z": -36, "scale": 1.45 },
+      { "x": -90,  "y": -9.5,  "z": 10,  "scale": 1.15 },
+      { "x": -98,  "y": -12.5, "z": -1,  "scale": 1.30 },
+      { "x": -108, "y": -14.8, "z": -12, "scale": 1.35 },
+      { "x": -116, "y": -16.8, "z": -24, "scale": 1.25 },
+      { "x": -126, "y": -16.2, "z": -36, "scale": 1.45 },
       { "x": -100, "y": -12.0, "z": -26, "scale": 1.05 },
-      { "x": -116, "y": -18.0, "z": -12, "scale": 1.25 },
       { "x": 90,   "y": -9.5,  "z": 16,  "scale": 1.10 },
       { "x": 100,  "y": -11.8, "z": 28,  "scale": 1.30 },
       { "x": 84,   "y": -12.5, "z": -28, "scale": 1.20 },
@@ -108,9 +126,10 @@
       { "x": 40,   "y": -21.5, "z": -126,"scale": 1.35 }
     ],
     "schools": [
-      { "cx": 18,  "cz": 86, "depth": -3.5, "count": 30, "color": "#38bdf8" },
+      { "cx": 14,  "cz": 78, "depth": -2.8, "count": 32, "color": "#38bdf8" },
+      { "cx": 36,  "cz": 84, "depth": -4.2, "count": 28, "color": "#fbbf24" },
       { "cx": 86,  "cz": 20, "depth": -7.5, "count": 30, "color": "#34d399" },
-      { "cx": -80, "cz": 48, "depth": -6.5, "count": 30, "color": "#eab965" }
+      { "cx": -80, "cz": 48, "depth": -6.5, "count": 30, "color": "#f472b6" }
     ],
     "leviathan": {
       "cx": 28,
@@ -119,6 +138,7 @@
       "depth": -23.5,
       "scale": 1.95,
       "segments": 6,
+      "hp": 1200,
       "detectLit": 46,
       "detectDark": 16,
       "speedPatrol": 7.2,

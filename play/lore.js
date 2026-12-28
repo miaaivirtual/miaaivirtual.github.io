@@ -38,7 +38,7 @@ export class LoreStorySystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/lore.json?v=5.4');
+    const res = await fetch('/play/data/lore.json?v=6.2');
     this.spec = await res.json();
     this.spawnAllCylinders();
     this.spawnWordlessClues();

@@ -31,7 +31,7 @@ export class QuestBoardSystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/quests.json?v=5.2');
+    const res = await fetch('/play/data/quests.json?v=6.2');
     this.spec = await res.json();
     for (const fm of this.spec.fixedMissions) {
       if (this.fixedProgress[fm.id] === undefined) this.fixedProgress[fm.id] = 0;
@@ -354,6 +354,25 @@ export class QuestBoardSystem {
       return;
     }
     this.board = Array.isArray(data.board) ? data.board : [];
+    // Auto-localize any legacy pre-English saved contracts cleanly from current English quests.json!
+    if (this.spec && this.board.length) {
+      for (const c of this.board) {
+        const tpl = this.spec.templates.find((t) => t.id === c.templateId);
+        const zDef = this.spec.zones[c.zoneId];
+        if (tpl && zDef) {
+          const tgt = tpl.targets.find((x) => x.id === c.targetId) || tpl.targets[0];
+          c.zoneName = zDef.name;
+          c.title = c.isElite
+            ? `ELITE CONTRACT · ${tpl.name.toUpperCase()}`
+            : `${tpl.name}: ${zDef.name}`;
+          c.desc = `${tpl.verb} ${c.qty} ${tgt.label} (${zDef.name})`;
+          c.conditions = (c.conditions || []).map((cd) => {
+            const specC = this.spec.conditions.find((sc) => sc.id === cd.id);
+            return specC ? { id: specC.id, label: specC.label, icon: specC.icon } : cd;
+          });
+        }
+      }
+    }
     this.trackedId = data.trackedId || null;
     this.fixedProgress = { ...this.fixedProgress, ...(data.fixedProgress || {}) };
     this.fixedClaimed = { ...(data.fixedClaimed || {}) };

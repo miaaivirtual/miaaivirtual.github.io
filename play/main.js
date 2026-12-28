@@ -19,7 +19,7 @@ import {
   WATER_LEVEL, SKY_PLATFORM_POS, SKY_PLATFORM_RADIUS, PIER_POS, WRECK_POS, RUINS_POS, DUNGEON_ORIGIN, DUNGEON_HALF,
 } from './world.js';
 import {
-  createHeroRobot, updateHeroFlightPose, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
+  createHeroRobot, updateHeroFlightPose, updateHeroSwimPose, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
   createFaunaSystem, createLaserPuzzles, BUILD_COSTS,
 } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
@@ -30,6 +30,7 @@ import { DungeonArchiveSystem } from './dungeon.js';
 import { LoreStorySystem } from './lore.js';
 import { OceanExplorationSystem } from './ocean.js';
 import { MarineFaunaSystem } from './marine_fauna.js';
+import { WorldMapSystem } from './world_map.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -79,7 +80,7 @@ const state = {
   food: 100, maxFood: 100, speedBuffT: 0,
   energy: 100, maxEnergy: 100,
   xp: 0, level: 1,
-  inv: { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, rations: 1, modules: 0, bio: 0 },
+  inv: { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, rations: 1, medgel: 1, modules: 0, bio: 0 },
   totalFarmed: { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, cooked: 0, fish: 0 },
   pos: new THREE.Vector3(0, heightAt(0, 42) + 0.05, 42),
   vel: new THREE.Vector3(),
@@ -95,16 +96,16 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
-let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false;
+let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false, mapRevealAcc = 0;
 
 const structures = [], buildSites = [], enemies = [], bolts = [], beams = [], sparks = [], lootOrbs = [], lootCrates = [];
 let hoverCar = null, hoverCarPos = new THREE.Vector3(0, 0, 0), hoverCarYaw = Math.PI;
 let ghostMesh = null, ghostPos = new THREE.Vector3(), ghostValid = false, ghostReason = '';
 
-const aimState = { point: new THREE.Vector3(), enemy: null, critter: null, resource: null, dist: 80 };
+const aimState = { point: new THREE.Vector3(), enemy: null, marineTarget: null, critter: null, resource: null, dist: 80 };
 
 const mineBeamGeo = new THREE.CylinderGeometry(0.06, 0.08, 1.0, 8);
 mineBeamGeo.rotateX(Math.PI / 2); mineBeamGeo.translate(0, 0, 0.5);
@@ -146,6 +147,15 @@ const ui = {
   xenoCount: document.getElementById('xeno-count'), xenoTabC: document.getElementById('xeno-tab-c'), logsTabC: document.getElementById('logs-tab-c'),
   xenoMilestones: document.getElementById('xeno-milestones'), xenoSpeciesGrid: document.getElementById('xeno-species-grid'),
   o2Lbl: document.getElementById('lbl-o2'), slotMiner: document.getElementById('slot-miner'), minerCost: document.getElementById('miner-cost'),
+  hbRationsC: document.getElementById('hb-rations-c'), hbMedgelC: document.getElementById('hb-medgel-c'),
+  btnInv: document.getElementById('btn-inv'), btnCloseInv: document.getElementById('btn-close-inv'),
+  invModal: document.getElementById('inventory-modal'), invLvl: document.getElementById('inv-lvl'),
+  invMaxO2: document.getElementById('inv-max-o2'), invSafeD: document.getElementById('inv-safe-d'),
+  invGearList: document.getElementById('inv-gear-list'), invItemsGrid: document.getElementById('inv-items-grid'), invCraftList: document.getElementById('inv-craft-list'),
+  btnMap: document.getElementById('btn-map'), btnCloseMap: document.getElementById('btn-close-map'),
+  mapModal: document.getElementById('map-modal'), mapCanvas: document.getElementById('world-map-canvas'),
+  mapPct: document.getElementById('map-pct'), mapCoords: document.getElementById('map-coords'),
+  mapDepthLbl: document.getElementById('map-depth-lbl'), mapPoiList: document.getElementById('map-poi-list'),
   toasts: document.getElementById('toast-box'), interact: document.getElementById('interact-prompt'),
   banner: document.getElementById('cinematic-banner'), cbSub: document.getElementById('cb-sub'),
   cbTitle: document.getElementById('cb-title'), cbReward: document.getElementById('cb-reward'),
@@ -304,7 +314,7 @@ function grantXP(amount) {
 
 function eatHyperRation() {
   if (state.inv.rations <= 0) {
-    toast('🍖 No Cooked Rations! Fish at Pier / Hunt Beasts & Cook at a Plasma Forge [6]!', 'red');
+    toast('🍖 No Cooked Rations! Fish at Pier / Hunt Beasts & Cook at Plasma Forge [5] or Craft in Inventory [I]!', 'red');
     audio.blocked();
     return;
   }
@@ -315,6 +325,20 @@ function eatHyperRation() {
   audio.orbPickup();
   spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), '+55 HP · +60 FOOD!', 'loot');
   toast('🍖 Consumed Hyper-Ration! +55 HP · +60 Nutrition · 25s Speed Boost!', 'green');
+}
+
+function useMedGel() {
+  if ((state.inv.medgel || 0) <= 0) {
+    toast('💊 No Med-Gel/O₂ Capsules! Craft them anytime in Inventory [I] (2 Bio-Gel + 2 Crystal)!', 'red');
+    audio.blocked();
+    return;
+  }
+  state.inv.medgel--;
+  state.hp = Math.min(state.maxHp, state.hp + 45);
+  if (oceanSystem) oceanSystem.oxygen = Math.min(oceanSystem.maxOxygen, oceanSystem.oxygen + 50);
+  audio.orbPickup();
+  spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), '+45 HP · +50 O₂!', 'loot');
+  toast('💊 Injected Med-Gel / O₂ Capsule! +45 Hull · +50 Scuba O₂!', 'green');
 }
 
 function triggerDeathSequence() {
@@ -443,6 +467,7 @@ function serializeSave() {
     lore: loreSystem ? loreSystem.serialize() : null,
     ocean: oceanSystem ? oceanSystem.serialize() : null,
     marineFauna: marineFauna ? marineFauna.serialize() : null,
+    worldMap: worldMap ? worldMap.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -507,6 +532,10 @@ function hydrateSave(data) {
     if (oceanSystem) oceanSystem.extraMaxO2 = marineFauna.bonusMaxO2;
     updateJournalButtonBadge();
   }
+  if (worldMap && data.worldMap) {
+    worldMap.hydrate(data.worldMap);
+  }
+  if (typeof state.inv.medgel !== 'number') state.inv.medgel = 1;
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
   checkVaultUnlock(true); updateRailUnlockUI(); updateShipDamageVisual();
   return true;
@@ -643,7 +672,7 @@ function renderSignalBoardUI() {
     || questBoard.spec.fixedMissions.some((m) => (questBoard.fixedProgress[m.id] || 0) >= m.goal && !questBoard.fixedClaimed[m.id]);
   if (ui.btnSignals) {
     ui.btnSignals.classList.toggle('pulse-ready', anyReady);
-    ui.btnSignals.textContent = anyReady ? '📡 SIGNALS [J] ●' : '📡 SIGNALS [J]';
+    ui.btnSignals.textContent = anyReady ? '📡 [J] ●' : '📡 [J]';
   }
 
   if (ui.sbDoneCount) ui.sbDoneCount.textContent = questBoard.completedInfinite;
@@ -748,9 +777,191 @@ function renderSignalBoardUI() {
 function updateJournalButtonBadge() {
   const nL = loreSystem?.collected?.size || 0;
   const nX = marineFauna?.scanned?.size || 0;
-  if (ui.btnJournal) ui.btnJournal.textContent = `📖 CODEX [L]`;
-  if (ui.sqXenoC) ui.sqXenoC.textContent = `${nX}/6`;
-  if (ui.sqXeno) ui.sqXeno.classList.toggle('done', nX >= 6);
+  const totX = marineFauna?.spec?.species?.length || 7;
+  if (ui.btnJournal) ui.btnJournal.textContent = `📖 [L]`;
+  if (ui.sqXenoC) ui.sqXenoC.textContent = `${nX}/${totX}`;
+  if (ui.sqXeno) ui.sqXeno.classList.toggle('done', nX >= totX);
+}
+
+/* -------------------- ARK-STYLE SURVIVOR INVENTORY & FIELD CRAFTING [I] -------------------- */
+function closeAllModalsExcept(keepId = null) {
+  for (const m of [ui.sbModal, ui.journalModal, ui.invModal, ui.mapModal]) {
+    if (m && m.id !== keepId) m.classList.add('hidden');
+  }
+}
+
+function openInventory(show) {
+  if (!ui.invModal) return;
+  if (show) closeAllModalsExcept('inventory-modal');
+  ui.invModal.classList.toggle('hidden', !show);
+  if (show) {
+    state.paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    renderInventoryUI();
+  } else if (state.started && ui.menu.classList.contains('hidden')) {
+    state.paused = false;
+    requestLockSafe();
+  }
+}
+
+function renderInventoryUI() {
+  if (!ui.invModal) return;
+  if (ui.invLvl) ui.invLvl.textContent = state.level;
+  if (ui.invMaxO2) ui.invMaxO2.textContent = oceanSystem ? oceanSystem.maxOxygen : 100;
+  if (ui.invSafeD) ui.invSafeD.textContent = `-${oceanSystem ? oceanSystem.safeDepth : 22}m`;
+
+  if (ui.invGearList) {
+    const gears = [
+      { name: '🔫 Plasma Carbine [1]', on: true, tag: oceanSystem?.hasBlueprint('precursor_core') ? '+25% DMG' : 'ACTIVE' },
+      { name: '⛏️ Plasma Pick/Axe [2]', on: true, tag: 'ACTIVE' },
+      { name: '⚡ Nova Railgun [3]', on: state.railUnlocked, tag: state.railUnlocked ? 'UNLOCKED' : 'ACT 2' },
+      { name: '🤿 O₂ Tank Mk.II (160)', on: !!oceanSystem?.hasBlueprint('o2_tank_2'), tag: oceanSystem?.hasBlueprint('o2_tank_2') ? 'EQUIPPED' : 'KELP CHEST' },
+      { name: '🛡️ Pressure Suit (-42m)', on: !!oceanSystem?.hasBlueprint('pressure_suit_1'), tag: oceanSystem?.hasBlueprint('pressure_suit_1') ? 'EQUIPPED' : 'WEST TUNNEL' },
+      { name: '📡 Abyssal Lamp & Sonar', on: !!oceanSystem?.hasBlueprint('abyss_sonar'), tag: oceanSystem?.hasBlueprint('abyss_sonar') ? 'ACTIVE [Q]' : 'TRENCH' },
+      { name: '💎 Precursor Core Amp', on: !!oceanSystem?.hasBlueprint('precursor_core'), tag: oceanSystem?.hasBlueprint('precursor_core') ? '+60 O₂/+25%' : 'ALIEN BASE' },
+      { name: '🦶 Bio-Insulated Fins', on: !!marineFauna?.hasUnlock('bio_fins'), tag: marineFauna?.hasUnlock('bio_fins') ? '+30% SWIM' : '2 BIO SCANS' },
+      { name: '🌑 Acoustic Cloak', on: !!marineFauna?.hasUnlock('acoustic_cloak'), tag: marineFauna?.hasUnlock('acoustic_cloak') ? '-35% AGGRO' : '4 BIO SCANS' },
+      { name: '⚙️ ATLAS Auto-Miners', on: !!oceanSystem?.hasBlueprint('auto_miner'), tag: oceanSystem?.hasBlueprint('auto_miner') ? `${oceanSystem.autoMiners.length}/6 ONLINE` : 'KELP WRECK' },
+    ];
+    ui.invGearList.innerHTML = gears.map((g) => `<div class="inv-gear-row${g.on ? ' on' : ''}"><strong>${g.name}</strong><span>${g.tag}</span></div>`).join('');
+  }
+
+  if (ui.invItemsGrid) {
+    const slots = [
+      { ic: '🪵', nm: 'Wood',       qt: state.inv.wood },
+      { ic: '🪨', nm: 'Stone',      qt: state.inv.stone },
+      { ic: '⚙️', nm: 'Metal Alloy',qt: state.inv.alloy },
+      { ic: '💎', nm: 'Crystal',    qt: state.inv.crystal },
+      { ic: '🧪', nm: 'Bio-Gel',    qt: state.inv.bio },
+      { ic: '🐟', nm: 'Raw Meat/Fish', qt: state.inv.raw },
+      { ic: '🍖', nm: 'Hyper-Ration', qt: state.inv.rations, act: 'CLICK TO EAT', fn: () => { eatHyperRation(); renderInventoryUI(); } },
+      { ic: '💊', nm: 'Med-Gel / O₂', qt: state.inv.medgel || 0, act: 'CLICK TO USE', fn: () => { useMedGel(); renderInventoryUI(); } },
+      { ic: '🚀', nm: 'Ship Modules', qt: state.inv.modules },
+    ];
+    ui.invItemsGrid.innerHTML = '';
+    for (const sl of slots) {
+      const el = document.createElement('div');
+      el.className = 'inv-slot' + (sl.fn ? ' usable' : '');
+      el.innerHTML = `<span class="i-ic">${sl.ic}</span><span class="i-qt">${sl.qt}</span><span class="i-nm">${sl.nm}</span>${sl.act ? `<span class="i-act">${sl.act}</span>` : ''}`;
+      if (sl.fn) el.addEventListener('click', sl.fn);
+      ui.invItemsGrid.appendChild(el);
+    }
+  }
+
+  if (ui.invCraftList) {
+    const recipes = [
+      {
+        name: '💊 Med-Gel / O₂ Capsule', costTxt: '2 Bio-Gel · 2 Crystal',
+        desc: 'Instant +45 Hull & +50 Scuba Oxygen underwater (Quick-Slot [0]).',
+        can: state.inv.bio >= 2 && state.inv.crystal >= 2,
+        act: 'CRAFT +1',
+        run: () => {
+          state.inv.bio -= 2; state.inv.crystal -= 2; state.inv.medgel = (state.inv.medgel || 0) + 1;
+          audio.buildComplete(); toast('💊 Crafted +1 Med-Gel / O₂ Capsule! Press [0] anytime.', 'green');
+          triggerSave(true); renderInventoryUI();
+        },
+      },
+      {
+        name: '🍖 Field Hyper-Ration', costTxt: '2 Raw Fish/Meat · 2 Wood',
+        desc: 'Portable cooked meal (+55 HP · +60 Food · 25s Speed Boost, Slot [9]).',
+        can: state.inv.raw >= 2 && state.inv.wood >= 2,
+        act: 'CRAFT +1',
+        run: () => {
+          state.inv.raw -= 2; state.inv.wood -= 2; state.inv.rations++;
+          state.totalFarmed.cooked++; audio.orbPickup();
+          toast('🍖 Crafted +1 Field Hyper-Ration! Press [9] or [R] to eat.', 'gold');
+          triggerSave(true); renderInventoryUI();
+        },
+      },
+      {
+        name: '⚙️ Deploy ATLAS Auto-Miner', costTxt: '12M · 8S · 6C (Blueprint)',
+        desc: 'Automated surface drill extracting Metal, Stone & Crystal every 18s.',
+        can: !!oceanSystem?.hasBlueprint('auto_miner') && state.inv.alloy >= 12 && state.inv.stone >= 8 && state.inv.crystal >= 6,
+        act: 'DEPLOY',
+        run: () => { openInventory(false); tryDeployAutoMiner(); },
+      },
+      {
+        name: '🏎️ Build Hover-Car Garage', costTxt: '8W · 6S · 20M · 12C',
+        desc: 'Builds the Valkyrie-X Hover-Car Pad on dry island ground.',
+        can: state.inv.wood >= 8 && state.inv.stone >= 6 && state.inv.alloy >= 20 && state.inv.crystal >= 12,
+        act: 'EQUIP GHOST',
+        run: () => { openInventory(false); selectTool('garage'); },
+      },
+    ];
+    ui.invCraftList.innerHTML = '';
+    for (const r of recipes) {
+      const card = document.createElement('div');
+      card.className = 'inv-craft-card';
+      card.innerHTML = `
+        <div class="inv-craft-top"><span>${r.name}</span><span class="inv-craft-cost">${r.costTxt}</span></div>
+        <div class="inv-craft-desc">${r.desc}</div>
+        <button type="button" class="sb-btn${r.can ? ' claim' : ' sub'}" ${r.can ? '' : 'disabled'}>${r.can ? `✓ ${r.act}` : `LOCKED / NEED MATS`}</button>
+      `;
+      card.querySelector('button')?.addEventListener('click', r.run);
+      ui.invCraftList.appendChild(card);
+    }
+  }
+}
+
+/* -------------------- ARK-STYLE PROGRESSIVE FOG-OF-WAR WORLD MAP [M] -------------------- */
+function getWorldMapPOIs() {
+  const pois = [
+    { x: -14, z: 38, color: '#38bdf8', label: 'Starport Pad', always: true },
+    { x: WRECK_POS.x, z: WRECK_POS.z, color: '#fb923c', label: 'Helios-9 Wreck' },
+    { x: RUINS_POS.x, z: RUINS_POS.z, color: '#c084fc', label: 'Ancient Ruins / Archive' },
+    { x: PIER_POS.x, z: PIER_POS.z, color: '#2dd4bf', label: 'Coral Fishing Pier' },
+    { x: 38, z: 82, color: '#2dd4bf', label: 'Coral Reef Tunnel' },
+    { x: -106, z: -11, color: '#2dd4bf', label: 'West Bio-Cave Tunnel' },
+    { x: 0, z: -58, color: '#f43f5e', label: 'Obsidian Vault' },
+  ];
+  if (oceanSystem) {
+    for (const w of oceanSystem.wrecks) pois.push({ x: w.x, z: w.z, color: '#fb923c', label: w.name.replace('SUNKEN ', '') });
+    if (oceanSystem.alienBase) pois.push({ x: oceanSystem.alienBase.x, z: oceanSystem.alienBase.z, color: '#34d399', label: 'Submerged Alien Base (-30m)' });
+  }
+  return pois;
+}
+
+function openWorldMap(show) {
+  if (!ui.mapModal || !worldMap) return;
+  if (show) closeAllModalsExcept('map-modal');
+  ui.mapModal.classList.toggle('hidden', !show);
+  if (show) {
+    state.paused = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+    renderWorldMapUI();
+  } else if (state.started && ui.menu.classList.contains('hidden')) {
+    state.paused = false;
+    requestLockSafe();
+  }
+}
+
+function renderWorldMapUI() {
+  if (!worldMap || !ui.mapCanvas) return;
+  const px = state.inShip ? shipPos.x : (state.inCar ? hoverCarPos.x : state.pos.x);
+  const pz = state.inShip ? shipPos.z : (state.inCar ? hoverCarPos.z : state.pos.z);
+  const pois = getWorldMapPOIs();
+  const structPts = [
+    ...structures.map((s) => ({ x: s.pos.x, z: s.pos.z })),
+    ...(snapBuild ? snapBuild.pieces.map((p) => ({ x: p.x, z: p.z })) : []),
+  ];
+  worldMap.render(ui.mapCanvas, new THREE.Vector3(px, state.pos.y, pz), state.camYaw, {
+    pois,
+    structures: structPts,
+    autoMiners: oceanSystem ? oceanSystem.autoMiners : [],
+  });
+  if (ui.mapPct) ui.mapPct.textContent = `${worldMap.exploredPercent}%`;
+  if (ui.mapCoords) ui.mapCoords.textContent = `POS: ${Math.round(px)}, ${Math.round(pz)}`;
+  if (ui.mapDepthLbl) {
+    ui.mapDepthLbl.textContent = oceanSystem?.inAlienBase
+      ? 'ALIEN SANCTUARY'
+      : (oceanSystem?.isUnderwater ? `DEPTH -${Math.round(oceanSystem.depth)}m` : `ALT +${Math.max(0, Math.round(state.pos.y))}m`);
+  }
+  if (ui.mapPoiList) {
+    const discovered = pois.filter((p) => p.always || worldMap.isRevealed(p.x, p.z));
+    ui.mapPoiList.innerHTML = discovered.map((p) =>
+      `<div class="map-poi-item"><strong>${p.label}</strong><span>${Math.round(p.x)}, ${Math.round(p.z)}</span></div>`
+    ).join('') || '<div class="map-poi-item">Explore the island &amp; ocean to chart landmarks.</div>';
+  }
 }
 
 function openJournal(show, tab = null) {
@@ -775,7 +986,7 @@ function renderJournalUI() {
   const logs = loreSystem.spec.logs;
   const n = loreSystem.collected.size;
   const xN = marineFauna?.scanned?.size || 0;
-  const xTot = marineFauna?.spec?.species?.length || 6;
+  const xTot = marineFauna?.spec?.species?.length || 7;
 
   if (ui.jrCount) ui.jrCount.textContent = `${n}/${logs.length}`;
   if (ui.logsTabC) ui.logsTabC.textContent = `${n}/${logs.length}`;
@@ -1042,6 +1253,8 @@ function refreshSnapBarUI() {
 }
 
 function selectTool(toolName) {
+  if (toolName === 'eat_ration') { eatHyperRation(); return; }
+  if (toolName === 'use_medgel') { useMedGel(); return; }
   if (toolName === 'auto_miner') { tryDeployAutoMiner(); return; }
   if (toolName === 'rail' && !state.railUnlocked) {
     toast('⚡ Complete Act 2 (Build Plasma Forge & Cook 1 Ration) to unlock the Nova Railgun!', 'red');
@@ -1317,7 +1530,7 @@ ui.btnNewGame.addEventListener('click', () => {
   cloudSave.clearLocal();
   state.started = true; state.startTimeMs = Date.now(); state.inDungeon = false;
   state.day = 1; state.hp = 100; state.shield = 100; state.food = 100; state.energy = 100;
-  state.inv = { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, rations: 1, modules: 0, bio: 0 };
+  state.inv = { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, rations: 1, medgel: 1, modules: 0, bio: 0 };
   state.totalFarmed = { wood: 0, stone: 0, alloy: 0, crystal: 0, raw: 0, cooked: 0, fish: 0 };
   state.storyChapter = 1; state.railUnlocked = false; state.kills = 0; state.shipRepair = 0; state.ringsCleared = 0; state.skyBaseCount = 0;
   state.pos.set(0, heightAt(0, 42) + 0.05, 42); state.camYaw = 0.20; state.camPitch = 0.14;
@@ -1339,8 +1552,9 @@ ui.btnNewGame.addEventListener('click', () => {
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
   if (dungeonArchive) dungeonArchive.exitArchive();
   if (loreSystem) { loreSystem.hydrate({ collected: [], seenActs: [], nightSignalIdx: 0, oraBetrayed: false, eighthMet: false, eighthScore: 0, eighthAid: 'none', endingChosen: null, infiniteMode: false }); updateJournalButtonBadge(); }
-  if (oceanSystem) { oceanSystem.hydrate({ blueprints: [], openedChests: [], alienBaseDiscovered: false, autoMiners: [] }); oceanSystem.extraMaxO2 = 0; updateMinerSlotUI(); }
+  if (oceanSystem) { oceanSystem.hydrate({ blueprints: [], openedChests: [], alienBaseDiscovered: false, readTerminals: [], reliquaryClaimed: false, autoMiners: [] }); oceanSystem.extraMaxO2 = 0; updateMinerSlotUI(); }
   if (marineFauna) { marineFauna.hydrate({ scanned: [], unlocks: [] }); updateJournalButtonBadge(); }
+  if (worldMap) worldMap.reset();
   updateRailUnlockUI(); updateShipDamageVisual(); selectTool('rifle');
   ui.menu.classList.add('hidden');
   ui.storyIntro.classList.remove('hidden');
@@ -1364,11 +1578,21 @@ document.querySelectorAll('.slot').forEach((s) => s.addEventListener('click', ()
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
+    if (ui.invModal && !ui.invModal.classList.contains('hidden')) { openInventory(false); return; }
+    if (ui.mapModal && !ui.mapModal.classList.contains('hidden')) { openWorldMap(false); return; }
     if (ui.journalModal && !ui.journalModal.classList.contains('hidden')) { openJournal(false); return; }
     if (ui.sbModal && !ui.sbModal.classList.contains('hidden')) { openSignalBoard(false); return; }
     if (!ui.storyIntro.classList.contains('hidden')) { ui.btnStoryGo.click(); return; }
     if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('rifle');
     else openMenu(!state.paused);
+    return;
+  }
+  if (e.code === 'KeyI' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
+    openInventory(ui.invModal.classList.contains('hidden'));
+    return;
+  }
+  if (e.code === 'KeyM' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
+    openWorldMap(ui.mapModal.classList.contains('hidden'));
     return;
   }
   if (e.code === 'KeyJ' && state.started && !state.dead && ui.menu.classList.contains('hidden')) {
@@ -1380,7 +1604,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (!state.started || state.paused || state.dead) return;
-  const toolKeys = { Digit1: 'rifle', Digit2: 'miner', Digit3: 'rail', Digit4: 'snap_base', Digit5: 'snap_wall', Digit6: 'forge', Digit7: 'turret', Digit8: 'beacon', Digit9: 'garage', Digit0: 'auto_miner' };
+  const toolKeys = { Digit1: 'rifle', Digit2: 'miner', Digit3: 'rail', Digit4: 'snap_base', Digit5: 'forge', Digit6: 'turret', Digit7: 'beacon', Digit8: 'auto_miner', Digit9: 'eat_ration', Digit0: 'use_medgel' };
   if (toolKeys[e.code]) selectTool(toolKeys[e.code]);
   else if (e.code === 'KeyQ' && oceanSystem && (oceanSystem.isUnderwater || oceanSystem.hasBlueprint('abyss_sonar'))) {
     const sr = oceanSystem.triggerSonar(state.pos);
@@ -1423,7 +1647,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyF') toggleVehicle();
   else if (e.code === 'KeyV') toggleCameraMode();
   else if (e.code === 'KeyC') toggleTrailerCam();
-  else if (e.code === 'KeyM') toggleAudioMute();
+  else if (e.code === 'KeyK') toggleAudioMute();
 });
 window.addEventListener('keyup', (e) => { keys[e.code] = false; });
 
@@ -1440,7 +1664,7 @@ canvas.addEventListener('mousedown', (e) => {
     else if (BUILD_COSTS[state.tool]) handleBuildClick();
     else {
       if (state.tool === 'rail' && state.railUnlocked) handleWeaponFire('rail');
-      else if (state.tool === 'rifle' || aimState.enemy || aimState.critter) handleWeaponFire('rifle');
+      else if (state.tool === 'rifle' || aimState.enemy || (aimState.marineTarget && aimState.marineTarget.hostile) || aimState.critter) handleWeaponFire('rifle');
     }
   }
 });
@@ -1475,8 +1699,36 @@ function updateCrosshairRaycaster() {
     }
   }
 
+  let bestMarine = null, bestMarineT = 68;
+  if (!bestEnemy && !state.inShip && !state.inDungeon && !oceanSystem?.inAlienBase) {
+    // 1) Hostile Deep-Sea Guardians (killable!)
+    if (oceanSystem) {
+      for (const gd of oceanSystem.guardians) {
+        if (!gd.alive) continue;
+        const toC = gd.pos.clone().sub(origin), proj = toC.dot(dir);
+        if (proj > 1.2 && proj < bestMarineT && (toC.lengthSq() - proj * proj) <= 2.35 * 2.35) {
+          bestMarineT = proj;
+          bestMarine = { kind: 'guardian', ref: gd, hostile: true, label: gd.label, hp: gd.hp, maxHp: gd.maxHp, pos: gd.pos };
+          bestPoint = origin.clone().addScaledVector(dir, proj);
+        }
+      }
+    }
+    // 2) Hybrid Marine Fauna (Hostile Sharks/Leviathan + Passive Turtles/Mantas/Whales!)
+    if (marineFauna) {
+      for (const mt of marineFauna.getTargetableList()) {
+        const toC = mt.pos.clone().sub(origin), proj = toC.dot(dir);
+        const hr = mt.hitR || 2.2;
+        if (proj > 1.2 && proj < bestMarineT && (toC.lengthSq() - proj * proj) <= hr * hr) {
+          bestMarineT = proj;
+          bestMarine = { kind: 'fauna', ref: mt, hostile: !!mt.hostile, label: mt.label, hp: mt.hp, maxHp: mt.maxHp, pos: mt.pos, speciesId: mt.speciesId };
+          bestPoint = origin.clone().addScaledVector(dir, proj);
+        }
+      }
+    }
+  }
+
   let bestCritter = null, bestCritT = 48;
-  if (!bestEnemy && !state.inShip && !state.inDungeon) {
+  if (!bestEnemy && !bestMarine && !state.inShip && !state.inDungeon && !oceanSystem?.inAlienBase) {
     for (const c of fauna.critters) {
       if (!c.alive) continue;
       const center = c.pos.clone().add(new THREE.Vector3(0, 1.1, 0));
@@ -1488,7 +1740,7 @@ function updateCrosshairRaycaster() {
   }
 
   let bestRes = null, bestResT = 16.5;
-  if (!bestEnemy && !bestCritter && !state.inShip && !state.inDungeon) {
+  if (!bestEnemy && !bestMarine && !bestCritter && !state.inShip && !state.inDungeon && !oceanSystem?.inAlienBase) {
     for (const r of world.resources) {
       if (!r.alive) continue;
       const center = r.pos.clone().add(new THREE.Vector3(0, r.hitH || 0.95, 0));
@@ -1500,20 +1752,32 @@ function updateCrosshairRaycaster() {
     }
   }
 
-  if (!bestEnemy && !bestCritter && !bestRes) {
+  if (!bestEnemy && !bestMarine && !bestCritter && !bestRes) {
     for (let d = 6; d <= 90; d += 3) {
       const p = origin.clone().addScaledVector(dir, d);
       if (p.y <= surfaceHeightAt(p.x, p.z, state.pos.y, structures) + 0.15) { bestPoint.copy(p); break; }
     }
   }
 
-  aimState.enemy = bestEnemy; aimState.critter = bestCritter; aimState.resource = bestRes;
+  aimState.enemy = bestEnemy; aimState.marineTarget = bestMarine; aimState.critter = bestCritter; aimState.resource = bestRes;
   aimState.point.copy(bestPoint); aimState.dist = origin.distanceTo(bestPoint);
 
-  ui.reticle.classList.toggle('locked-enemy', !!(bestEnemy || bestCritter));
+  const lockedHostile = !!(bestEnemy || (bestMarine && bestMarine.hostile) || bestCritter);
+  ui.reticle.classList.toggle('locked-enemy', lockedHostile);
   if (bestEnemy) {
     ui.targetLock.textContent = `🎯 ${bestEnemy.label} · ${Math.ceil(bestEnemy.hp)}/${bestEnemy.maxHp} HP`;
     ui.targetLock.className = 'show';
+  } else if (bestMarine) {
+    if (bestMarine.hostile) {
+      ui.targetLock.textContent = `🎯 ${bestMarine.label} · ${Math.ceil(bestMarine.hp)}/${bestMarine.maxHp} HP`;
+      ui.targetLock.className = 'show';
+    } else {
+      const scanned = marineFauna?.scanned?.has(bestMarine.speciesId);
+      ui.targetLock.textContent = scanned
+        ? `🧬 ${bestMarine.label} · PASSIVE (CATALOGED IN CODEX [L])`
+        : `🧬 ${bestMarine.label} · PASSIVE (SWIM CLOSE & PRESS [E] TO BIO-SCAN)`;
+      ui.targetLock.className = 'show ore';
+    }
   } else if (bestCritter) {
     ui.targetLock.textContent = `🦌 ${bestCritter.name.toUpperCase()} (HUNT FOR MEAT OR [E] SCAN) · ${Math.ceil(bestCritter.hp)} HP`;
     ui.targetLock.className = 'show ore';
@@ -1544,7 +1808,12 @@ function snapCameraNow() {
       focus.y + Math.sin(state.camPitch) * camDist,
       focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
     );
-    if (state.inDungeon && dungeonArchive?.activeFloor) {
+    if (oceanSystem?.inAlienBase) {
+      const oy = oceanSystem.alienInteriorY;
+      desired.x = Math.max(-13.2, Math.min(13.2, desired.x));
+      desired.z = Math.max(-13.2, Math.min(13.2, desired.z));
+      desired.y = Math.max(oy + 0.85, Math.min(oy + 9.8, desired.y));
+    } else if (state.inDungeon && dungeonArchive?.activeFloor) {
       const fY = dungeonArchive.activeFloor.originY;
       desired.x = Math.max(-35.0, Math.min(35.0, desired.x));
       desired.z = Math.max(-35.0, Math.min(35.0, desired.z));
@@ -1605,7 +1874,7 @@ function handleInteract(shiftHeld = false) {
     }
   }
 
-  // 0B) Underwater Blueprints, Sea Ores & Monumental Underwater Alien Base!
+  // 0B) Underwater Blueprints, Sea Ores & Enterable Submerged Alien Base Sanctuary!
   if (!state.inDungeon && oceanSystem) {
     const oRes = oceanSystem.handleInteract(state.pos);
     if (oRes) {
@@ -1618,17 +1887,39 @@ function handleInteract(shiftHeld = false) {
         updateMinerSlotUI();
         showCinematicBanner('SUBMERGED TECH RECOVERED!', ch.name, ch.desc);
         triggerSave(true);
-      } else if (oRes.action === 'alien_base') {
-        audio.questDone();
+      } else if (oRes.action === 'enter_alien_base') {
+        state.pos.copy(oRes.spawn);
+        state.camYaw = 0; state.camPitch = 0.08;
+        snapCameraNow();
+        audio.shipLaunch();
         if (oRes.isFirst) {
           state.inv.alloy += oRes.base.rewardAlloy || 30;
           state.inv.crystal += oRes.base.rewardCrystal || 25;
           grantXP(oRes.base.rewardXp || 300);
-          showCinematicBanner('ABYSSAL DISCOVERY (-30m)!', 'SUBMERGED ALIEN BASE FOUND', '"INTACT PRECURSOR FACILITY IN THE TRENCH · +300 XP · +30 METAL · +25 CRYSTAL!"');
+          showCinematicBanner('PRESSURIZED ALIEN SANCTUARY (-30m)!', 'PRECURSOR FACILITY ENTERED', '+300 XP · +30 METAL · +25 CRYSTAL · INSPECT TERMINALS & RELIQUARY [E]!');
           triggerSave(true);
         } else {
-          toast('🏛️ Submerged Alien Base cataloged! Portal energy hums across the abyss...', 'gold', 'ab');
+          toast('🏛️ Entered Submerged Precursor Sanctuary (Pressurized Dry Air · O₂ Full)!', 'green');
         }
+      } else if (oRes.action === 'exit_alien_base') {
+        state.pos.copy(oRes.spawn);
+        state.camYaw = Math.PI; state.camPitch = 0.06;
+        snapCameraNow();
+        audio.shipLaunch();
+        toast('🌊 Exited Alien Moonpool into the -30m Abyssal Trench (100% O₂)!', 'gold');
+      } else if (oRes.action === 'alien_terminal') {
+        audio.scanFauna();
+        if (oRes.isNew) grantXP(65);
+        showLoreComm('sinal08', oRes.terminal.title, oRes.terminal.text, 8500);
+        showCinematicBanner('PRECURSOR DATA DECRYPTED', oRes.terminal.title, oRes.terminal.text);
+        triggerSave(true);
+      } else if (oRes.action === 'alien_reliquary') {
+        state.inv.alloy += oRes.reward.alloy;
+        state.inv.crystal += oRes.reward.crystal;
+        grantXP(oRes.reward.xp);
+        audio.questDone();
+        showCinematicBanner('PRECURSOR ARTIFACT CLAIMED!', 'DEEP-CORE AMPLIFIER INSTALLED', '+60 MAX O₂ · +25% WEAPON DAMAGE · +35 METAL · +30 CRYSTAL · +350 XP!');
+        triggerSave(true);
       } else if (oRes.action === 'sea_ore') {
         const k = oRes.ore.kind;
         state.inv[k] = (state.inv[k] || 0) + 4;
@@ -1929,7 +2220,7 @@ function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
     if (e.type === 'titan') {
       state.bossDefeated = true; state.shake = 0.8;
       spawnLootCrate(e.pos, { alloy: 30, crystal: 25, rations: 3 }, 0xeab965);
-      showLoreComm('sinal08', 'M1A-01 (OBSIDIAN TITAN)', '«M1A-09… obedeci… obedeci… agora escolhe tu.»', 8000);
+      showLoreComm('sinal08', 'M1A-01 (OBSIDIAN TITAN)', '"M1A-09… I obeyed… I obeyed… now you choose."', 8000);
       triggerSave(true);
       setTimeout(() => openEndingChoiceModal(), 900);
     } else if (e.type === 'beast') {
@@ -1945,11 +2236,38 @@ function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
   }
 }
 
+function applyMarineHit(mt, dmg, hitPos, isCrit = false) {
+  if (!mt || !mt.hostile) return;
+  const res = mt.kind === 'guardian'
+    ? oceanSystem?.damageGuardian(mt.ref, dmg)
+    : marineFauna?.damageMarineTarget(mt.ref, dmg);
+  if (!res) return;
+  showHitMarker();
+  emitSparks(hitPos, isCrit ? 0xeab965 : 0x38bdf8, isCrit ? 18 : 10);
+  spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? 'crit' : 'hit');
+  audio.hit(isCrit);
+  if (res.killed) {
+    emitSparks(res.pos, 0xf43f5e, 26);
+    audio.explosion();
+    state.kills++;
+    grantXP(res.xp || 75);
+    const got = [];
+    for (const [k, v] of Object.entries(res.drops || {})) {
+      state.inv[k] = (state.inv[k] || 0) + v;
+      if (k in state.totalFarmed) state.totalFarmed[k] += v;
+      got.push(`+${v} ${k.toUpperCase()}`);
+    }
+    toast(`💥 ${res.label} DEFEATED! Looted ${got.join(' · ')} (+${res.xp} XP)!`, 'gold');
+    triggerSave(true);
+  }
+}
+
 function handleWeaponFire(forcedMode = null) {
   if (fireCooldown > 0) return;
   const mode = forcedMode || state.tool;
   const muzzle = getMuzzleWorldPos();
   const aimDir = aimState.point.clone().sub(muzzle).normalize();
+  const dmgBoost = oceanSystem ? oceanSystem.weaponDmgMult : 1.0;
 
   if (mode === 'rifle') {
     if (state.energy < 2) return;
@@ -1961,7 +2279,13 @@ function handleWeaponFire(forcedMode = null) {
     if (aimState.enemy) {
       const e = aimState.enemy, hitPos = aimState.point.clone();
       fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.065);
-      damageEnemy(e, e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8 ? 64 : 32, hitPos, false);
+      damageEnemy(e, Math.round((e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8 ? 64 : 32) * dmgBoost), hitPos, false);
+    } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
+      const hitPos = aimState.point.clone();
+      fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.075);
+      applyMarineHit(aimState.marineTarget, Math.round(34 * dmgBoost), hitPos, false);
+    } else if (aimState.marineTarget && !aimState.marineTarget.hostile) {
+      toast(`🧬 ${aimState.marineTarget.label} is peaceful! Swim close & press [E] to Bio-Scan it.`, 'green', 'passive');
     } else if (aimState.critter) {
       // Hunt Alien Stag for Raw Meat!
       const c = aimState.critter, hitPos = aimState.point.clone();
@@ -1975,7 +2299,7 @@ function handleWeaponFire(forcedMode = null) {
         toast('🦌 Hunted Lumina Stag! Dropped Orange Meat Crate (+3 Raw Meat)!', 'gold');
       }
     } else {
-      fireBolt(muzzle, aimDir, true, 0x38bdf8, 32);
+      fireBolt(muzzle, aimDir, true, 0x38bdf8, Math.round(32 * dmgBoost));
     }
   } else if (mode === 'rail' && state.railUnlocked) {
     if (state.energy < 16) { toast('⚡ Recharging Railgun Energy...', 'red'); return; }
@@ -1984,11 +2308,13 @@ function handleWeaponFire(forcedMode = null) {
     state.shake = Math.max(state.shake, 0.22); audio.railCannon();
     const hitPos = aimState.point.clone();
     fireInstantBeam(muzzle, hitPos, 0xeab965, 0.22); fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.10);
+    const rMult = (questBoard?.hasUnlock('railgun_2') ? 1.40 : 1.0) * dmgBoost;
     if (aimState.enemy) {
       const e = aimState.enemy;
       const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
-      const rMult = questBoard?.hasUnlock('railgun_2') ? 1.40 : 1.0;
       damageEnemy(e, Math.round((isCrit ? 195 : 115) * rMult), hitPos, isCrit);
+    } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
+      applyMarineHit(aimState.marineTarget, Math.round(135 * rMult), hitPos, true);
     }
   }
 }
@@ -2092,31 +2418,37 @@ function updateDayNight(dt, t) {
   const night = Math.max(0, Math.min(1, (-sunY + 0.08) * 2.5));
   isNightNow = night > 0.52;
   const fDef = (state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.def : null;
-  const subAtm = (!state.inDungeon && oceanSystem?.isUnderwater) ? oceanSystem.getDepthAtmosphere() : null;
+  const inAlienSanctuary = !state.inDungeon && !!oceanSystem?.inAlienBase;
+  const subAtm = (!state.inDungeon && !inAlienSanctuary && oceanSystem?.isUnderwater) ? oceanSystem.getDepthAtmosphere() : null;
   if (fDef) {
     sunLight.intensity = 0.16; hemiLight.intensity = 0.46;
     scene.fog.color.set(fDef.fogColor);
     scene.fog.density = fDef.fogDensity || 0.022;
     scene.background = new THREE.Color(fDef.bgColor);
+  } else if (inAlienSanctuary) {
+    sunLight.intensity = 0.22; hemiLight.intensity = 0.58;
+    scene.fog.color.set('#052022');
+    scene.fog.density = 0.015;
+    scene.background = new THREE.Color('#041618');
   } else if (subAtm) {
-    // Subnautica-Style Depth Lighting: Bright Turquoise Shallows -> Eerie Dark Abyss!
-    const depthFade = Math.max(0.08, 1.0 - (oceanSystem.depth / 34.0));
-    sunLight.intensity = 1.15 * depthFade;
-    hemiLight.intensity = 0.65 * depthFade + 0.14;
+    // Subnautica-Style Depth Lighting: Bright Crystal Turquoise Shallows -> Eerie Dark Abyss!
+    const depthFade = Math.max(0.10, 1.0 - (oceanSystem.depth / 34.0));
+    sunLight.intensity = 1.45 * depthFade;
+    hemiLight.intensity = 0.78 * depthFade + 0.16;
     scene.fog.color.set(subAtm.fogColor);
     scene.fog.density = subAtm.fogDensity;
     scene.background = new THREE.Color(subAtm.bgColor);
   } else {
-    sunLight.intensity = Math.max(0.45, 2.35 * (1.0 - night * 0.76));
-    hemiLight.intensity = 0.92 - night * 0.36;
-    scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x242038);
-    scene.fog.density = 0.00155;
-    if (scene.userData.skyTexture && scene.background !== scene.userData.skyTexture) {
-      scene.background = scene.userData.skyTexture;
-    }
+    sunLight.intensity = Math.max(0.45, 2.45 * (1.0 - night * 0.76));
+    hemiLight.intensity = 0.96 - night * 0.36;
+    scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x3b2c3d);
+    scene.fog.density = 0.00140;
+    scene.background = new THREE.Color(night > 0.55 ? '#070b18' : '#2a2238');
   }
-  ui.phase.textContent = fDef ? `🏛️ ${fDef.shortName}` : (subAtm ? `🤿 -${Math.round(oceanSystem.depth)}m` : (night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`));
-  world.update(dt, t, sunDir, night);
+  ui.phase.textContent = inAlienSanctuary
+    ? '🏛️ SANCTUARY'
+    : (fDef ? `🏛️ ${fDef.shortName}` : (subAtm ? `🤿 -${Math.round(oceanSystem.depth)}m` : (night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`)));
+  world.update(dt, t, sunDir, night, camera.position, !fDef && !subAtm && !inAlienSanctuary);
 }
 
 function updatePlayer(dt, t) {
@@ -2235,16 +2567,22 @@ function updatePlayer(dt, t) {
     else if (!keys.Space) state.energy = Math.min(state.maxEnergy, state.energy + 20 * dt);
 
     const onPierNow = Math.abs(state.pos.x - PIER_POS.x) < 2.35 && state.pos.z > 70.5 && state.pos.z < 85.5 && state.pos.y > 0.6;
-    const inSwimWater = !state.inDungeon && !onPierNow && (
-      state.pos.y < WATER_LEVEL - 0.50 ||
-      (heightAt(state.pos.x, state.pos.z) < WATER_LEVEL - 1.15 && state.pos.y < WATER_LEVEL + 0.15)
+    const inAlienNow = !!oceanSystem?.inAlienBase;
+    const bedHere = heightAt(state.pos.x, state.pos.z);
+    // Bulletproof swim-to-land transition: NEVER stay in swim mode once bed rises to shallow surf (bedHere >= -0.82)!
+    const inSwimWater = !state.inDungeon && !inAlienNow && !onPierNow && bedHere < WATER_LEVEL - 0.82 && (
+      state.pos.y < WATER_LEVEL - 0.35 ||
+      (bedHere < WATER_LEVEL - 1.15 && state.pos.y < WATER_LEVEL + 0.25)
     );
     let boosting = false;
     let jetThrust = 0;
+    let swimActiveMoving = false;
+    let swimFastNow = false;
 
     if (inSwimWater) {
-      // ===== OCEAN FRONTIER STAGE A: SMOOTH 3D SCUBA DIVING & SWIMMING! =====
+      // ===== OCEAN FRONTIER: SMOOTH 3D SCUBA DIVING & SWIMMING! =====
       const fastSwim = (keys.ShiftLeft || keys.ShiftRight) && state.energy > 4;
+      swimFastNow = fastSwim;
       const swimSpd = (fastSwim ? 12.2 : 7.8) * (marineFauna ? marineFauna.swimSpeedMult : 1.0);
       if (fastSwim && moving) state.energy = Math.max(0, state.energy - 11 * dt);
       else state.energy = Math.min(state.maxEnergy, state.energy + 12 * dt);
@@ -2261,7 +2599,8 @@ function updatePlayer(dt, t) {
       if (keys.KeyA || keys.ArrowLeft) swimVec.sub(right);
       if (keys.Space) swimVec.y += 1.15;
       if (keys.ControlLeft || keys.ControlRight || keys.KeyZ) swimVec.y -= 1.15;
-      if (swimVec.lengthSq() > 0.001) swimVec.normalize().multiplyScalar(swimSpd);
+      swimActiveMoving = swimVec.lengthSq() > 0.001;
+      if (swimActiveMoving) swimVec.normalize().multiplyScalar(swimSpd);
 
       const wantSurfaceHop = !!keys.Space && state.pos.y > WATER_LEVEL - 0.85;
       stepHeroSwimPhysics(state.pos, state.vel, swimVec, dt, {
@@ -2272,9 +2611,14 @@ function updatePlayer(dt, t) {
         surfaceBoost: wantSurfaceHop,
       });
       state.onGround = false;
-      state.airTime = 0.25;
-      boosting = fastSwim && moving;
+      state.airTime = 0.0;
+      boosting = fastSwim && swimActiveMoving;
     } else {
+      // Smoothly lift hero above beach sand when transitioning out of ocean water -> ZERO underground clipping!
+      if (!state.inDungeon && !inAlienNow && state.pos.y < bedHere) {
+        state.pos.y = bedHere + 0.04;
+        if (state.vel.y < 0) state.vel.y = 0;
+      }
       const jetDrain = questBoard?.hasUnlock('jetpack_1') ? 20.0 : 26.0;
       if (keys.Space) {
         if (state.onGround) {
@@ -2286,7 +2630,7 @@ function updatePlayer(dt, t) {
         }
       }
 
-      // Unified Sub-Stepped Solid Capsule Physics + Downhill Slope-Stick!
+      // Unified Sub-Stepped Solid Capsule Physics + Pressurized Alien Sanctuary Indoor Physics!
       const applianceCols = [];
       for (const s of structures) {
         if (s.type === 'foundation' || s.type === 'garage') continue;
@@ -2296,9 +2640,10 @@ function updatePlayer(dt, t) {
           yMin: s.pos.y, yMax: s.pos.y + 2.4, walkableTop: false,
         });
       }
-      const snapCols = snapBuild ? snapBuild.getAllColliders() : [];
+      const snapCols = (state.inDungeon || inAlienNow) ? [] : (snapBuild ? snapBuild.getAllColliders() : []);
       const dgCols = (state.inDungeon && dungeonArchive) ? dungeonArchive.getActiveColliders() : [];
-      const ocCols = (!state.inDungeon && oceanSystem) ? oceanSystem.colliders : [];
+      const alienCols = inAlienNow ? oceanSystem.getInteriorColliders() : [];
+      const ocCols = (!state.inDungeon && !inAlienNow && oceanSystem) ? oceanSystem.colliders : [];
       const moveVelXZ = { x: move.x * speed, z: move.z * speed };
       prevOnGround = state.onGround;
       const prevAirTime = state.airTime || 0;
@@ -2306,14 +2651,16 @@ function updatePlayer(dt, t) {
 
       state.onGround = stepHeroPhysics(state.pos, state.vel, moveVelXZ, dt, {
         wasGrounded: prevOnGround,
-        inDungeon: state.inDungeon,
-        dungeonHalf: 35.4,
-        dungeonFloorY: (state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.originY : DUNGEON_ORIGIN.y,
+        inDungeon: state.inDungeon || inAlienNow,
+        dungeonHalf: inAlienNow ? 13.0 : 35.4,
+        dungeonFloorY: inAlienNow
+          ? oceanSystem.alienInteriorY
+          : ((state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.originY : DUNGEON_ORIGIN.y),
         terrainHeightFn: heightAt,
         onPierFn: (px, pz) => Math.abs(px - PIER_POS.x) < 2.35 && pz > 70.5 && pz < 85.5,
-        worldColliders: state.inDungeon ? dgCols : [...world.colliders, ...ocCols],
+        worldColliders: inAlienNow ? alienCols : (state.inDungeon ? dgCols : [...world.colliders, ...ocCols]),
         snapColliders: snapCols,
-        applianceColliders: applianceCols,
+        applianceColliders: (state.inDungeon || inAlienNow) ? [] : applianceCols,
         waterLevel: WATER_LEVEL,
         gravity: 23.0,
         jetThrust,
@@ -2342,11 +2689,10 @@ function updatePlayer(dt, t) {
     state.yaw += Math.atan2(Math.sin(targetYaw - state.yaw), Math.cos(targetYaw - state.yaw)) * Math.min(1, dt * 13);
 
     // Require real airtime (> 0.16s) or active jetpack boost so downhill terrain never flickers flight pose!
-    const airborne = !state.onGround && (boosting || state.airTime > 0.16);
+    const airborne = !inSwimWater && !state.onGround && (boosting || state.airTime > 0.16);
     if (hero.anim.hasRig) {
-      if (airborne) {
-        // Dedicated Jetpack Flight State: ZERO running legs in mid-air!
-        hero.anim.play('idle', 0.25);
+      if (inSwimWater || airborne) {
+        hero.anim.play('idle', 0.20);
       } else if (mouseLeftDown && !moving) {
         hero.anim.play('idle', 1.0);
       } else if (moving && sprint) {
@@ -2361,7 +2707,13 @@ function updatePlayer(dt, t) {
       const hRight = new THREE.Vector3(Math.cos(state.yaw), 0, -Math.sin(state.yaw));
       const fwdSpd = moving ? move.dot(hFwd) * speed : 0;
       const strSpd = moving ? move.dot(hRight) * speed : 0;
-      updateHeroFlightPose(hero, dt, airborne, boosting, fwdSpd, strSpd, t);
+      if (inSwimWater || hero.swimBlend > 0.01) {
+        updateHeroFlightPose(hero, dt, false, false, 0, 0, t);
+        updateHeroSwimPose(hero, dt, inSwimWater, swimActiveMoving, swimFastNow, state.vel.y, strSpd, t);
+      } else {
+        updateHeroSwimPose(hero, dt, false, false, false, 0, 0, t);
+        updateHeroFlightPose(hero, dt, airborne, boosting, fwdSpd, strSpd, t);
+      }
       hero.root.position.copy(state.pos);
     }
     if (moving && state.onGround) audio.footstep(sprint);
@@ -2385,7 +2737,7 @@ function updatePlayer(dt, t) {
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
-    const jetOn = boosting || (airborne && state.vel.y > 0.6);
+    const jetOn = !inSwimWater && (boosting || (airborne && state.vel.y > 0.6));
     hero.flameMat.opacity = boosting ? 0.90 : (jetOn ? 0.48 : 0.0);
     if (hero.flameCoreMat) hero.flameCoreMat.opacity = boosting ? 0.96 : (jetOn ? 0.55 : 0.0);
     const jScale = boosting ? (0.95 + Math.random() * 0.45) : 0.45;
@@ -2433,7 +2785,12 @@ function updatePlayer(dt, t) {
       focus.y + Math.sin(state.camPitch) * camDist,
       focus.z + Math.cos(state.camYaw) * Math.cos(state.camPitch) * camDist
     );
-    if (state.inDungeon && dungeonArchive?.activeFloor) {
+    if (oceanSystem?.inAlienBase) {
+      const oy = oceanSystem.alienInteriorY;
+      desired.x = Math.max(-13.2, Math.min(13.2, desired.x));
+      desired.z = Math.max(-13.2, Math.min(13.2, desired.z));
+      desired.y = Math.max(oy + 0.85, Math.min(oy + 9.8, desired.y));
+    } else if (state.inDungeon && dungeonArchive?.activeFloor) {
       const fY = dungeonArchive.activeFloor.originY;
       desired.x = Math.max(-35.2, Math.min(35.2, desired.x));
       desired.z = Math.max(-35.2, Math.min(35.2, desired.z));
@@ -2716,6 +3073,33 @@ function updateWorldEntities(dt, t) {
         const closest = b.prevPos.clone().addScaledVector(seg, tProj);
         if (closest.distanceTo(center) < hitR) { dead = true; damageEnemy(e, b.dmg, closest, false, !!b.byTurret); break; }
       }
+      // Also hit hostile marine predators (Deep-Sea Guardians, Reef Sharks & Leviathan!)
+      if (!dead && !state.inDungeon && !oceanSystem?.inAlienBase) {
+        if (oceanSystem) {
+          for (const gd of oceanSystem.guardians) {
+            if (!gd.alive) continue;
+            const tProj = Math.max(0, Math.min(1, gd.pos.clone().sub(b.prevPos).dot(seg) / segLenSq));
+            const closest = b.prevPos.clone().addScaledVector(seg, tProj);
+            if (closest.distanceTo(gd.pos) < 2.35) {
+              dead = true;
+              applyMarineHit({ kind: 'guardian', ref: gd, hostile: true }, b.dmg, closest, false);
+              break;
+            }
+          }
+        }
+        if (!dead && marineFauna) {
+          for (const mt of marineFauna.getTargetableList()) {
+            if (!mt.hostile || !mt.alive) continue;
+            const tProj = Math.max(0, Math.min(1, mt.pos.clone().sub(b.prevPos).dot(seg) / segLenSq));
+            const closest = b.prevPos.clone().addScaledVector(seg, tProj);
+            if (closest.distanceTo(mt.pos) < (mt.hitR || 2.3)) {
+              dead = true;
+              applyMarineHit({ kind: 'fauna', ref: mt, hostile: true }, b.dmg, closest, false);
+              break;
+            }
+          }
+        }
+      }
     } else if (!dead && !b.isPlayer && !state.dead) {
       if (b.pos.distanceTo(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0))) < (state.inShip ? 2.8 : 1.35)) {
         dead = true; audio.hit(false); emitSparks(b.pos, 0xf43f5e, 8);
@@ -2761,11 +3145,11 @@ function updateWorldEntities(dt, t) {
         spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), label, 'hurt');
       }
       if (state.hp <= 0) triggerDeathSequence();
-    });
+    }, isNightNow ? 1.0 : 0.0);
   }
   if (marineFauna) {
     const pSpd = Math.hypot(state.vel.x, state.vel.y, state.vel.z);
-    marineFauna.update(dt, t, state.pos, !!oceanSystem?.isUnderwater, !!oceanSystem?.lampOn, pSpd, state.inDungeon, (dmg, label) => {
+    marineFauna.update(dt, t, state.pos, !!oceanSystem?.isUnderwater, !!oceanSystem?.lampOn, pSpd, state.inDungeon || !!oceanSystem?.inAlienBase, (dmg, label) => {
       state.hp = Math.max(0, state.hp - dmg);
       if (label) {
         audio.hit(false);
@@ -2774,6 +3158,15 @@ function updateWorldEntities(dt, t) {
       }
       if (state.hp <= 0) triggerDeathSequence();
     });
+  }
+  if (worldMap && !state.inDungeon && !oceanSystem?.inAlienBase) {
+    mapRevealAcc += dt;
+    if (mapRevealAcc >= 0.35) {
+      mapRevealAcc = 0;
+      const mx = state.inShip ? shipPos.x : (state.inCar ? hoverCarPos.x : state.pos.x);
+      const mz = state.inShip ? shipPos.z : (state.inCar ? hoverCarPos.z : state.pos.z);
+      worldMap.revealAround(mx, mz, state.inShip ? 44 : 30);
+    }
   }
 }
 
@@ -2851,13 +3244,17 @@ function updateHUD() {
   const needXP = state.level * 100;
   ui.xpBar.style.width = `${(state.xp / needXP) * 100}%`; ui.xpTxt.textContent = `${state.xp}/${needXP}`;
   ui.rationsTxt.textContent = `${state.inv.rations} RATION${state.inv.rations === 1 ? '' : 'S'}`;
+  if (ui.hbRationsC) ui.hbRationsC.textContent = `${state.inv.rations} in bag`;
+  if (ui.hbMedgelC) ui.hbMedgelC.textContent = `${state.inv.medgel || 0} in bag`;
   ui.lvlTxt.textContent = `LVL ${state.level}`;
 
   ui.rWood.textContent = state.inv.wood; ui.rStone.textContent = state.inv.stone;
   ui.rAlloy.textContent = state.inv.alloy; ui.rCrystal.textContent = state.inv.crystal; ui.rRaw.textContent = state.inv.raw;
-  ui.biome.textContent = state.inShip
-    ? `AIRSPACE (${Math.round(shipPos.y)}m)`
-    : (showOceanO2 ? oceanSystem.getDepthAtmosphere().name : biomeAt(state.pos.x, state.pos.z, state.pos.y));
+  ui.biome.textContent = oceanSystem?.inAlienBase
+    ? 'SUBMERGED ALIEN SANCTUARY'
+    : (state.inShip
+      ? `AIRSPACE (${Math.round(shipPos.y)}m)`
+      : (showOceanO2 ? oceanSystem.getDepthAtmosphere().name : biomeAt(state.pos.x, state.pos.z, state.pos.y)));
 
   let prompt = '';
   const dg = world.dungeon;
@@ -2958,7 +3355,34 @@ async function boot() {
     state.inv.alloy += yieldObj.alloy; state.inv.stone += yieldObj.stone; state.inv.crystal += yieldObj.crystal;
     toast(`⚙️ ATLAS Auto-Miners (${yieldObj.miners}): +${yieldObj.alloy} Metal · +${yieldObj.stone} Stone · +${yieldObj.crystal} Crystal`, 'green', 'miner');
   };
+  oceanSystem.onEnterAlienBase = (spawn, isFirst, base) => {
+    state.pos.copy(spawn);
+    state.camYaw = 0; state.camPitch = 0.08;
+    snapCameraNow();
+    audio.shipLaunch();
+    if (isFirst) {
+      state.inv.alloy += base.rewardAlloy || 30;
+      state.inv.crystal += base.rewardCrystal || 25;
+      grantXP(base.rewardXp || 300);
+      showCinematicBanner('PRESSURIZED ALIEN SANCTUARY (-30m)!', 'PRECURSOR FACILITY ENTERED', '+300 XP · +30 METAL · +25 CRYSTAL · EXPLORE TERMINALS & RELIQUARY [E]!');
+      triggerSave(true);
+    } else {
+      toast('🏛️ Entered Submerged Precursor Sanctuary (Pressurized Dry Air · O₂ Full)!', 'green');
+    }
+  };
+  oceanSystem.onExitAlienBase = (spawn) => {
+    state.pos.copy(spawn);
+    state.camYaw = Math.PI; state.camPitch = 0.06;
+    snapCameraNow();
+    audio.shipLaunch();
+    toast('🌊 Exited Alien Moonpool into the -30m Abyssal Trench (100% O₂)!', 'gold');
+  };
   updateMinerSlotUI();
+  worldMap = new WorldMapSystem(heightAt);
+  if (ui.btnInv) ui.btnInv.addEventListener('click', () => openInventory(true));
+  if (ui.btnCloseInv) ui.btnCloseInv.addEventListener('click', () => openInventory(false));
+  if (ui.btnMap) ui.btnMap.addEventListener('click', () => openWorldMap(true));
+  if (ui.btnCloseMap) ui.btnCloseMap.addEventListener('click', () => openWorldMap(false));
   marineFauna = new MarineFaunaSystem(scene, assets, heightAt);
   await marineFauna.init();
   marineFauna.onWhaleSong = () => audio.whaleSong();
@@ -3059,8 +3483,35 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, keys,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, worldMap, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner, openInventory, openWorldMap, useMedGel, handleWeaponFire,
+    demoAlienInterior() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      const sp = oceanSystem.enterAlienInterior();
+      state.pos.copy(sp); state.camYaw = 0; state.camPitch = 0.06;
+      snapCameraNow();
+      const camFwd = new THREE.Vector3(); camera.getWorldDirection(camFwd);
+      oceanSystem.update(0.016, clock.elapsedTime, state.pos, camera.position, camFwd, false, null, 0);
+      updateDayNight(0.016, clock.elapsedTime);
+      updateHUD();
+    },
+    demoCaveTunnel(which = 'west') {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      const x = which === 'reef' ? 35 : -106;
+      const z = which === 'reef' ? 84 : -11;
+      const y = heightAt(x, z) + 2.6;
+      state.pos.set(x, y, z);
+      state.camYaw = which === 'reef' ? -0.9 : 0.72;
+      state.camPitch = 0.04;
+      snapCameraNow();
+      const camFwd = new THREE.Vector3(); camera.getWorldDirection(camFwd);
+      oceanSystem.update(0.016, clock.elapsedTime, state.pos, camera.position, camFwd, false, null, 0);
+      updateDayNight(0.016, clock.elapsedTime);
+      updateHUD();
+    },
     demoOceanDive(x = 100, y = -9.5, z = 28, yaw = -0.35, pitch = 0.08) {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');

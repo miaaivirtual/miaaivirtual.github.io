@@ -46,11 +46,16 @@ export const ASSET_MANIFEST = {
   hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.20, rotY: 0 },
 
   // Ocean Frontier Stage B — Hybrid Realistic + Alien Marine Fauna (Blender 5.2 Draco, 0 Tripo credits!)
-  abyss_whale:           { url: '/play/models/abyss_whale.glb',           targetH: 3.40, rotY: 0 },
-  reef_shark:            { url: '/play/models/reef_shark.glb',            targetH: 1.55, rotY: 0 },
-  sea_turtle:            { url: '/play/models/sea_turtle.glb',            targetH: 0.95, rotY: 0 },
-  glow_jellyfish:        { url: '/play/models/glow_jellyfish.glb',        targetH: 2.25, rotY: 0 },
-  abyss_leviathan:       { url: '/play/models/abyss_leviathan.glb',       targetH: 3.60, rotY: 0 },
+  abyss_whale:            { url: '/play/models/abyss_whale.glb',            targetH: 3.40, rotY: 0 },
+  reef_shark:             { url: '/play/models/reef_shark.glb',             targetH: 1.55, rotY: 0 },
+  sea_turtle:             { url: '/play/models/sea_turtle.glb',             targetH: 1.15, rotY: 0 },
+  glow_jellyfish:         { url: '/play/models/glow_jellyfish.glb',         targetH: 2.25, rotY: 0 },
+  abyss_leviathan:        { url: '/play/models/abyss_leviathan.glb',        targetH: 3.60, rotY: 0 },
+
+  // Ocean Frontier v6.2 Vertical Slice Polish — ARK Palms, Underwater Cave Tunnels & Oceanic Manta Rays
+  palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 8.60, rotY: 0 },
+  underwater_cave_tunnel: { url: '/play/models/underwater_cave_tunnel.glb', targetH: 8.20, rotY: 0 },
+  reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.95, rotY: 0 },
 };
 
 function normalizeModelRoot(rawScene, cfg) {
@@ -106,7 +111,7 @@ export async function loadAllDracoAssets(onProgress) {
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=4.0`;
+  const cacheBust = `?v=6.2`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
     const cfg = ASSET_MANIFEST[key];
     loader.load(

@@ -1,20 +1,16 @@
 /* ==========================================================================
- * OCEAN FRONTIER (STAGE B) · PLAY/MARINE_FAUNA.JS
- * HYBRID REALISTIC + ALIEN MARINE ECOSYSTEM & XENOBIOLOGY DATABASE
- * - 100% Data-Driven from play/data/marine_fauna.json
- * - 6 Distinct Behavioral Marine Species (NOT just mindless attackers!):
+ * OCEAN FRONTIER (v6.2 POLISH) · PLAY/MARINE_FAUNA.JS
+ * HYBRID REALISTIC + ALIEN MARINE ECOSYSTEM, XENOBIOLOGY & UNDERWATER COMBAT
+ * - 100% Data-Driven from play/data/marine_fauna.json?v=6.2
+ * - 7 Distinct Behavioral Marine Species:
  *     1) 2 Peaceful Migrating Ocean Whales (18m gentle giants + whale songs!)
- *     2) 5 Graceful Reef Sea Turtles (curious shallow coral lagoon gliders)
- *     3) 3 Living Fish Schools (90 animated InstancedMesh fish that scatter!)
- *     4) 14 Bioluminescent Alien Medusae (pulsing cave/kelp drifters w/ mild shock)
- *     5) 4 Territorial Reef Sharks (circle intruders, lunge if close, flee briefly if hit)
- *     6) 1 APEX ABYSSAL SERPENT LEVIATHAN (26m articulated multi-segment predator!)
- *        -> True Subnautica Stealth AI: Reacts strongly to Helmet Dive Lamp [N] & speed!
- *        -> Turn OFF Lamp [N] to shrink detection from 46m -> 16m & slip past in stealth!
- * - Scientific Bio-Scanner [E] + Xenobiology Research Milestones:
- *     * 2 scans -> Bio-Insulated Swim Fins (+30% underwater swim speed)
- *     * 4 scans -> Acoustic Stealth Cloak (-35% Leviathan & Shark detection range)
- *     * 6 scans -> Xenobiology Mastery (+40 Max O2 & +250 XP)
+ *     2) 6 Vibrant Sunlit Emerald Reef Turtles right off Starport Beach & Pier!
+ *     3) 4 Graceful Oceanic Reef Mantas (silky gull-wing rays w/ cyan chevrons!)
+ *     4) 4 Dynamic Scattering Fish Schools (120 InstancedMesh reef fish!)
+ *     5) 14 Bioluminescent Alien Medusae (pulsing cave/tunnel drifters)
+ *     6) 4 FIGHTABLE & KILLABLE Territorial Reef Sharks (110 HP -> Fish+Bio+Alloy!)
+ *     7) 1 FIGHTABLE 26m APEX ABYSSAL SERPENT LEVIATHAN (1200 HP + Stealth AI!)
+ * - Exposes getTargetableList() for clear Crosshair HUD (HOSTILE HP vs PASSIVE SCAN!)
  * - 100% Backward-Compatible v:5 Local + Google Cloud Save persistence!
  * ========================================================================== */
 import * as THREE from 'three';
@@ -30,16 +26,17 @@ export class MarineFaunaSystem {
 
     this.whales = [];
     this.turtles = [];
+    this.mantas = [];
     this.sharks = [];
     this.jellies = [];
     this.schools = [];
     this.leviathan = null;
 
-    this.scanned = new Set();  // species IDs cataloged in Xenobiology Database
-    this.unlocks = new Set();  // 'bio_fins', 'acoustic_cloak', 'abyss_master'
+    this.scanned = new Set();
+    this.unlocks = new Set();
 
     this.whaleSongCd = 8.0;
-    this.levAlertState = 'patrol'; // 'patrol' | 'stalking' | 'charging'
+    this.levAlertState = 'patrol';
     this.levDist = 999;
 
     this.onWhaleSong = null;
@@ -49,10 +46,11 @@ export class MarineFaunaSystem {
   }
 
   async init() {
-    const res = await fetch('/play/data/marine_fauna.json?v=6.1');
+    const res = await fetch('/play/data/marine_fauna.json?v=6.2');
     this.spec = await res.json();
     this.buildWhales();
     this.buildTurtles();
+    this.buildMantas();
     this.buildSharks();
     this.buildJellyfish();
     this.buildFishSchools();
@@ -65,60 +63,75 @@ export class MarineFaunaSystem {
   get stealthMult()   { return this.unlocks.has('acoustic_cloak') ? 0.65 : 1.0; }
   get bonusMaxO2()    { return this.unlocks.has('abyss_master') ? 40 : 0; }
 
-  /* -------------------- 1) 2 PEACEFUL MIGRATING OCEAN WHALES (18m!) -------------------- */
+  /* -------------------- 1) 2 PEACEFUL MIGRATING OCEAN WHALES -------------------- */
   buildWhales() {
     for (const w of this.spec.spawns.whales || []) {
-      const mesh = this.assets.clone('abyss_whale', w.scale || 2.6);
+      const mesh = this.assets.clone('abyss_whale', w.scale || 2.7);
       const wx = w.cx + Math.cos(w.angle) * w.radius;
       const wz = w.cz + Math.sin(w.angle) * w.radius;
       mesh.position.set(wx, w.depth, wz);
       this.group.add(mesh);
       this.whales.push({
-        ...w, speciesId: 'abyss_whale', mesh,
-        pos: new THREE.Vector3(wx, w.depth, wz),
-        ang: w.angle,
+        ...w, speciesId: 'abyss_whale', label: 'AZURE SONG-WHALE', hostile: false, hitR: 5.5,
+        mesh, pos: new THREE.Vector3(wx, w.depth, wz), ang: w.angle, alive: true,
       });
     }
   }
 
-  /* -------------------- 2) 5 GRACEFUL REEF SEA TURTLES -------------------- */
+  /* -------------------- 2) 6 SUNLIT EMERALD REEF SEA TURTLES -------------------- */
   buildTurtles() {
     for (let i = 0; i < (this.spec.spawns.turtles || []).length; i++) {
       const t = this.spec.spawns.turtles[i];
-      const mesh = this.assets.clone('sea_turtle', t.scale || 0.9);
-      const ang = i * 1.3;
+      const mesh = this.assets.clone('sea_turtle', t.scale || 1.38);
+      const ang = i * 1.15;
       const tx = t.cx + Math.cos(ang) * t.radius;
       const tz = t.cz + Math.sin(ang) * t.radius;
       mesh.position.set(tx, t.depth, tz);
       this.group.add(mesh);
       this.turtles.push({
-        ...t, speciesId: 'sea_turtle', mesh,
-        pos: new THREE.Vector3(tx, t.depth, tz),
-        ang, phase: i * 1.7,
+        ...t, speciesId: 'sea_turtle', label: 'EMERALD REEF TURTLE', hostile: false, hitR: 1.8,
+        mesh, pos: new THREE.Vector3(tx, t.depth, tz), ang, phase: i * 1.7, alive: true,
       });
     }
   }
 
-  /* -------------------- 3) 4 TERRITORIAL REEF SHARKS -------------------- */
+  /* -------------------- 3) 4 GRACEFUL OCEANIC REEF MANTAS -------------------- */
+  buildMantas() {
+    for (let i = 0; i < (this.spec.spawns.mantas || []).length; i++) {
+      const m = this.spec.spawns.mantas[i];
+      const mesh = this.assets.clone('reef_manta', m.scale || 1.5);
+      const ang = i * 1.6;
+      const mx = m.cx + Math.cos(ang) * m.radius;
+      const mz = m.cz + Math.sin(ang) * m.radius;
+      mesh.position.set(mx, m.depth, mz);
+      this.group.add(mesh);
+      this.mantas.push({
+        ...m, speciesId: 'reef_manta', label: 'AZURE REEF MANTA', hostile: false, hitR: 2.8,
+        mesh, pos: new THREE.Vector3(mx, m.depth, mz), ang, phase: i * 1.4, alive: true,
+      });
+    }
+  }
+
+  /* -------------------- 4) 4 FIGHTABLE & KILLABLE TERRITORIAL REEF SHARKS -------------------- */
   buildSharks() {
     for (let i = 0; i < (this.spec.spawns.sharks || []).length; i++) {
       const s = this.spec.spawns.sharks[i];
-      const mesh = this.assets.clone('reef_shark', s.scale || 1.15);
+      const mesh = this.assets.clone('reef_shark', s.scale || 1.25);
       const ang = i * 1.57;
       const sx = s.cx + Math.cos(ang) * s.radius;
       const sz = s.cz + Math.sin(ang) * s.radius;
       mesh.position.set(sx, s.depth, sz);
       this.group.add(mesh);
       this.sharks.push({
-        ...s, speciesId: 'reef_shark', mesh,
-        home: new THREE.Vector3(s.cx, s.depth, s.cz),
-        pos: new THREE.Vector3(sx, s.depth, sz),
-        ang, attackCd: 1.5, fleeT: 0,
+        ...s, speciesId: 'reef_shark', label: 'PELAGIC REEF SHARK', hostile: true, hitR: 2.35,
+        hp: s.hp || 110, maxHp: s.hp || 110, alive: true, respawnAt: 0, hitFlashT: 0,
+        mesh, home: new THREE.Vector3(s.cx, s.depth, s.cz),
+        pos: new THREE.Vector3(sx, s.depth, sz), ang, attackCd: 1.5, fleeT: 0,
       });
     }
   }
 
-  /* -------------------- 4) 14 BIOLUMINESCENT ALIEN MEDUSAE -------------------- */
+  /* -------------------- 5) 14 BIOLUMINESCENT ALIEN MEDUSAE -------------------- */
   buildJellyfish() {
     for (let i = 0; i < (this.spec.spawns.jellyfish || []).length; i++) {
       const j = this.spec.spawns.jellyfish[i];
@@ -133,7 +146,7 @@ export class MarineFaunaSystem {
     }
   }
 
-  /* -------------------- 5) 3 DYNAMIC SCATTERING FISH SCHOOLS (90 FISH!) -------------------- */
+  /* -------------------- 6) 4 DYNAMIC SCATTERING FISH SCHOOLS (120 FISH!) -------------------- */
   buildFishSchools() {
     const fGeo = new THREE.ConeGeometry(0.11, 0.56, 5);
     fGeo.rotateX(Math.PI / 2);
@@ -142,7 +155,7 @@ export class MarineFaunaSystem {
     for (let si = 0; si < (this.spec.spawns.schools || []).length; si++) {
       const sc = this.spec.spawns.schools[si];
       const mat = new THREE.MeshStandardMaterial({
-        color: sc.color, emissive: sc.color, emissiveIntensity: 0.55, roughness: 0.25, metalness: 0.2,
+        color: sc.color, emissive: sc.color, emissiveIntensity: 0.62, roughness: 0.24, metalness: 0.2,
       });
       const inst = new THREE.InstancedMesh(fGeo, mat, sc.count);
       const boids = [];
@@ -165,7 +178,7 @@ export class MarineFaunaSystem {
     }
   }
 
-  /* -------------------- 6) 26m ARTICULATED APEX ABYSSAL SERPENT LEVIATHAN! -------------------- */
+  /* -------------------- 7) FIGHTABLE 26m APEX ABYSSAL SERPENT LEVIATHAN! -------------------- */
   buildAbyssalLeviathan() {
     const lv = this.spec.spawns.leviathan;
     if (!lv) return;
@@ -175,8 +188,7 @@ export class MarineFaunaSystem {
     headMesh.position.set(startX, lv.depth, startZ);
     this.group.add(headMesh);
 
-    // Build 6 trailing undulating articulated dorsal segments + tail fin behind the sculpted head!
-    const segMat = new THREE.MeshStandardMaterial({ color: 0x0a1322, metalness: 0.42, roughness: 0.30 });
+    const segMat   = new THREE.MeshStandardMaterial({ color: 0x0a1322, metalness: 0.42, roughness: 0.30 });
     const spineMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 1.6, roughness: 0.22 });
     const alertMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 2.2, roughness: 0.22 });
 
@@ -193,7 +205,6 @@ export class MarineFaunaSystem {
       fin.rotation.x = -0.35;
       sg.add(body, fin);
       if (i === segCount - 1) {
-        // Swept serpent tail fin
         const tailBlade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 4.4, 5), alertMat);
         tailBlade.scale.set(0.18, 1.0, 1.0);
         tailBlade.rotation.x = -Math.PI * 0.5;
@@ -206,7 +217,8 @@ export class MarineFaunaSystem {
     }
 
     this.leviathan = {
-      ...lv, speciesId: 'abyss_leviathan',
+      ...lv, speciesId: 'abyss_leviathan', label: 'ABYSSAL SERPENT LEVIATHAN', hostile: true, hitR: 4.5,
+      hp: lv.hp || 1200, maxHp: lv.hp || 1200, alive: true, respawnAt: 0, hitFlashT: 0,
       head: headMesh, segments, spineMat, alertMat,
       pos: new THREE.Vector3(startX, lv.depth, startZ),
       vel: new THREE.Vector3(0, 0, -lv.speedPatrol),
@@ -214,7 +226,50 @@ export class MarineFaunaSystem {
     };
   }
 
-  /* -------------------- BIO-SCAN INTERACTION [E] (ALL 6 MARINE SPECIES!) -------------------- */
+  /* -------------------- UNDERWATER COMBAT & TARGETING API -------------------- */
+  getTargetableList() {
+    const out = [];
+    for (const sh of this.sharks) if (sh.alive) out.push(sh);
+    if (this.leviathan && this.leviathan.alive) out.push(this.leviathan);
+    for (const tr of this.turtles) out.push(tr);
+    for (const mt of this.mantas) out.push(mt);
+    for (const w of this.whales) out.push(w);
+    return out;
+  }
+
+  damageMarineTarget(target, dmg) {
+    if (!target || !target.hostile || !target.alive) return null;
+    target.hp -= dmg;
+    target.hitFlashT = 0.16;
+    if (target.speciesId === 'reef_shark') {
+      target.fleeT = 1.6; // briefly darts away when hit!
+      if (target.hp <= 0) {
+        target.alive = false;
+        target.mesh.visible = false;
+        target.respawnAt = performance.now() + 75000;
+        return { killed: true, label: target.label, drops: { raw: 3, bio: 2, alloy: 4 }, xp: 75, pos: target.pos.clone() };
+      }
+      return { killed: false, label: target.label, hp: target.hp, maxHp: target.maxHp };
+    }
+    if (target.speciesId === 'abyss_leviathan') {
+      if (target.roarCd <= 0) {
+        target.roarCd = 6.0;
+        if (this.onLeviathanRoar) this.onLeviathanRoar(true);
+      }
+      if (target.hp <= 0) {
+        target.alive = false;
+        target.head.visible = false;
+        target.segments.forEach((s) => { s.mesh.visible = false; });
+        target.respawnAt = performance.now() + 180000;
+        this.levAlertState = 'patrol';
+        return { killed: true, label: target.label, drops: { alloy: 40, crystal: 35, bio: 12 }, xp: 500, pos: target.pos.clone() };
+      }
+      return { killed: false, label: target.label, hp: target.hp, maxHp: target.maxHp };
+    }
+    return null;
+  }
+
+  /* -------------------- BIO-SCAN INTERACTION [E] (ALL 7 MARINE SPECIES!) -------------------- */
   findNearestScannable(playerPos) {
     let best = null, bestD = 999;
     const check = (speciesId, pos, maxR) => {
@@ -222,11 +277,12 @@ export class MarineFaunaSystem {
       if (d < maxR && d < bestD) { bestD = d; best = { speciesId, pos, dist: d }; }
     };
     for (const w of this.whales)  check('abyss_whale',     w.pos, 24.0);
-    for (const t of this.turtles) check('sea_turtle',      t.pos, 9.5);
+    for (const t of this.turtles) check('sea_turtle',      t.pos, 10.5);
+    for (const m of this.mantas)  check('reef_manta',      m.pos, 12.0);
     for (const j of this.jellies) check('glow_jellyfish',  j.pos, 9.5);
-    for (const s of this.sharks)  check('reef_shark',      s.pos, 12.0);
+    for (const s of this.sharks)  if (s.alive) check('reef_shark', s.pos, 12.5);
     for (const sc of this.schools) check('fish_school',    sc.center, 11.0);
-    if (this.leviathan)           check('abyss_leviathan', this.leviathan.pos, 26.0);
+    if (this.leviathan && this.leviathan.alive) check('abyss_leviathan', this.leviathan.pos, 26.0);
     return best;
   }
 
@@ -235,8 +291,7 @@ export class MarineFaunaSystem {
     const hit = this.findNearestScannable(playerPos);
     if (!hit) return '';
     const sp = this.spec.species.find((x) => x.id === hit.speciesId);
-    if (!sp) return '';
-    if (this.scanned.has(sp.id)) return '';
+    if (!sp || this.scanned.has(sp.id)) return '';
     return `🧬 [E] BIO-SCAN ${sp.name.toUpperCase()} (${sp.threat} · +${sp.scanXp} XP)`;
   }
 
@@ -265,18 +320,21 @@ export class MarineFaunaSystem {
   getRadarMarkers() {
     const out = [];
     for (const w of this.whales) out.push({ x: w.pos.x, z: w.pos.z, col: '#67e8f9', r: 4.5 });
-    for (const s of this.sharks) out.push({ x: s.pos.x, z: s.pos.z, col: '#fb923c', r: 2.6 });
-    if (this.leviathan) out.push({ x: this.leviathan.pos.x, z: this.leviathan.pos.z, col: '#f43f5e', r: 5.5 });
+    for (const t of this.turtles) out.push({ x: t.pos.x, z: t.pos.z, col: '#34d399', r: 2.2 });
+    for (const m of this.mantas) out.push({ x: m.pos.x, z: m.pos.z, col: '#38bdf8', r: 2.5 });
+    for (const s of this.sharks) if (s.alive) out.push({ x: s.pos.x, z: s.pos.z, col: '#fb923c', r: 2.8 });
+    if (this.leviathan && this.leviathan.alive) out.push({ x: this.leviathan.pos.x, z: this.leviathan.pos.z, col: '#f43f5e', r: 5.5 });
     return out;
   }
 
   /* -------------------- PER-FRAME MARINE ECOSYSTEM & STEALTH LEVIATHAN AI -------------------- */
-  update(dt, t, playerPos, isUnderwater, lampOn, playerSpeed, inDungeon, onDamage = null) {
+  update(dt, t, playerPos, isUnderwater, lampOn, playerSpeed, hideAll, onDamage = null) {
     if (!this.spec) return;
-    if (inDungeon) { this.group.visible = false; return; }
+    if (hideAll) { this.group.visible = false; return; }
     this.group.visible = true;
+    const now = performance.now();
 
-    // 1) Peaceful Migrating Whales + Occasional Deep Harmonic Whale Song!
+    // 1) Peaceful Migrating Whales
     this.whaleSongCd -= dt;
     for (const w of this.whales) {
       w.ang += w.speed * dt;
@@ -297,19 +355,33 @@ export class MarineFaunaSystem {
       }
     }
 
-    // 2) Graceful Reef Sea Turtles
+    // 2) Vibrant Sunlit Emerald Reef Turtles (right off Starport Beach & Pier!)
     for (const tr of this.turtles) {
-      tr.ang += 0.24 * dt;
+      tr.ang += 0.26 * dt;
       const nx = tr.cx + Math.cos(tr.ang) * tr.radius;
       const nz = tr.cz + Math.sin(tr.ang) * tr.radius;
-      const ny = Math.min(-1.6, Math.max(this.heightAt(nx, nz) + 1.2, tr.depth + Math.sin(t * 1.2 + tr.phase) * 0.55));
+      const bed = this.heightAt(nx, nz);
+      const ny = Math.min(-1.25, Math.max(bed + 0.85, tr.depth + Math.sin(t * 1.4 + tr.phase) * 0.45));
       tr.pos.set(nx, ny, nz);
       tr.mesh.position.copy(tr.pos);
-      tr.mesh.lookAt(tr.cx + Math.cos(tr.ang + 0.15) * tr.radius, ny, tr.cz + Math.sin(tr.ang + 0.15) * tr.radius);
-      tr.mesh.rotation.z = Math.sin(t * 2.2 + tr.phase) * 0.12;
+      tr.mesh.lookAt(tr.cx + Math.cos(tr.ang + 0.16) * tr.radius, ny, tr.cz + Math.sin(tr.ang + 0.16) * tr.radius);
+      tr.mesh.rotation.z = Math.sin(t * 2.6 + tr.phase) * 0.14;
     }
 
-    // 3) Bioluminescent Alien Medusae (gentle vertical pulsing + mild close-contact shock)
+    // 3) Graceful Oceanic Reef Mantas (banking smoothly over coral gardens!)
+    for (const mt of this.mantas) {
+      mt.ang += 0.22 * dt;
+      const nx = mt.cx + Math.cos(mt.ang) * mt.radius;
+      const nz = mt.cz + Math.sin(mt.ang) * mt.radius;
+      const bed = this.heightAt(nx, nz);
+      const ny = Math.min(-1.8, Math.max(bed + 1.4, mt.depth + Math.sin(t * 1.1 + mt.phase) * 0.85));
+      mt.pos.set(nx, ny, nz);
+      mt.mesh.position.copy(mt.pos);
+      mt.mesh.lookAt(mt.cx + Math.cos(mt.ang + 0.16) * mt.radius, ny, mt.cz + Math.sin(mt.ang + 0.16) * mt.radius);
+      mt.mesh.rotation.z = -0.18 + Math.sin(t * 2.4 + mt.phase) * 0.14;
+    }
+
+    // 4) Bioluminescent Alien Medusae
     for (const j of this.jellies) {
       j.shockCd = Math.max(0, j.shockCd - dt);
       const pulse = Math.sin(t * 1.85 + j.phase);
@@ -324,7 +396,7 @@ export class MarineFaunaSystem {
       }
     }
 
-    // 4) Dynamic Scattering Fish Schools (90 fish InstancedMesh!)
+    // 5) Dynamic Scattering Fish Schools (120 fish!)
     for (const sc of this.schools) {
       sc.ang += 0.18 * dt;
       sc.center.set(
@@ -345,7 +417,7 @@ export class MarineFaunaSystem {
         } else {
           b.scatter.multiplyScalar(Math.max(0, 1 - dt * 2.5));
         }
-        sc.dummy.position.set(fx + b.scatter.x, Math.min(-1.0, fy + b.scatter.y), fz + b.scatter.z);
+        sc.dummy.position.set(fx + b.scatter.x, Math.min(-0.9, fy + b.scatter.y), fz + b.scatter.z);
         sc.dummy.rotation.set(0, -sc.ang + Math.sin(t * 7 + b.phase) * 0.22, 0);
         sc.dummy.updateMatrix();
         sc.inst.setMatrixAt(i, sc.dummy.matrix);
@@ -353,9 +425,21 @@ export class MarineFaunaSystem {
       sc.inst.instanceMatrix.needsUpdate = true;
     }
 
-    // 5) Territorial Reef Sharks
+    // 6) Fightable & Killable Territorial Reef Sharks
     const sharkAggroR = (lampOn ? 24 : 15) * this.stealthMult;
     for (const sh of this.sharks) {
+      if (!sh.alive) {
+        if (now >= sh.respawnAt) {
+          sh.alive = true; sh.hp = sh.maxHp; sh.pos.copy(sh.home); sh.mesh.visible = true;
+        }
+        continue;
+      }
+      if (sh.hitFlashT > 0) {
+        sh.hitFlashT = Math.max(0, sh.hitFlashT - dt);
+        sh.mesh.scale.setScalar((sh.scale || 1.25) * (1.0 + sh.hitFlashT * 0.6));
+      } else {
+        sh.mesh.scale.setScalar(sh.scale || 1.25);
+      }
       sh.attackCd = Math.max(0, sh.attackCd - dt);
       sh.fleeT = Math.max(0, sh.fleeT - dt);
       const dP = sh.pos.distanceTo(playerPos);
@@ -369,7 +453,7 @@ export class MarineFaunaSystem {
         }
         if (dP < 3.4 && sh.attackCd <= 0 && onDamage) {
           sh.attackCd = 2.4;
-          sh.fleeT = 2.0; // circle away briefly after bite!
+          sh.fleeT = 2.0;
           onDamage(14, '🦈 REEF SHARK BITE -14');
         }
       } else {
@@ -384,15 +468,23 @@ export class MarineFaunaSystem {
       sh.mesh.rotation.z = Math.sin(t * 5.2 + sh.ang) * 0.14;
     }
 
-    // 6) APEX ABYSSAL SERPENT LEVIATHAN — Light & Noise Stealth AI!
+    // 7) Fightable 26m Apex Abyssal Serpent Leviathan
     const lv = this.leviathan;
     if (lv) {
+      if (!lv.alive) {
+        this.levDist = 999;
+        this.levAlertState = 'patrol';
+        if (now >= lv.respawnAt) {
+          lv.alive = true; lv.hp = lv.maxHp; lv.head.visible = true;
+          lv.segments.forEach((s) => { s.mesh.visible = true; });
+        }
+        return;
+      }
       lv.roarCd = Math.max(0, lv.roarCd - dt);
       lv.attackCd = Math.max(0, lv.attackCd - dt);
       const dP = lv.pos.distanceTo(playerPos);
       this.levDist = dP;
 
-      // Detection radius shrinks dramatically when Helmet Lamp [N] is OFF & diver moves quietly!
       const noiseBoost = playerSpeed > 5.5 ? 10 : 0;
       const detectR = ((lampOn ? lv.detectLit : lv.detectDark) + noiseBoost) * this.stealthMult;
       const inTrench = isUnderwater && playerPos.y < -12.0;
@@ -427,7 +519,6 @@ export class MarineFaunaSystem {
       this.levAlertState = lv.state;
       lv.head.position.copy(lv.pos);
 
-      // Articulated Follow-the-Leader Serpent Spine (smooth slithering 26m body!)
       const activeSpineMat = lv.state === 'patrol' ? lv.spineMat : lv.alertMat;
       let prevPos = lv.pos;
       for (let i = 0; i < lv.segments.length; i++) {
@@ -438,7 +529,6 @@ export class MarineFaunaSystem {
         const len = Math.max(0.001, diff.length());
         diff.multiplyScalar(spacing / len);
         seg.pos.copy(prevPos).add(diff);
-        // Organic sinusoidal lateral slither
         seg.pos.x += Math.sin(t * (lv.state === 'patrol' ? 2.6 : 5.4) - i * 0.85) * 0.14;
         seg.mesh.position.copy(seg.pos);
         seg.mesh.lookAt(prevPos);
@@ -456,7 +546,7 @@ export class MarineFaunaSystem {
   }
 
   hydrate(data) {
-    if (!data) return;
+    if (!data || typeof data !== 'object') return;
     this.scanned = new Set(data.scanned || []);
     this.unlocks = new Set(data.unlocks || []);
   }

@@ -256,18 +256,15 @@ export function stepHeroSwimPhysics(pos, vel, swimVel3D, dt, opts) {
     pos.y += vel.y * sdt;
     pos.z = clamp(pos.z + vel.z * sdt, -oceanBounds, oceanBounds);
 
-    const floorY = terrainHeightFn(pos.x, pos.z) + 0.35;
-    if (pos.y < floorY) {
-      pos.y = floorY;
-      if (vel.y < 0) vel.y = 0;
-    }
-    const maxY = surfaceBoost ? (waterLevel + 0.65) : (waterLevel - 0.55);
+    // CRITICAL ORDER: clamp ceiling FIRST, then ALWAYS enforce seabed floor LAST
+    // so swimming onto a rising beach NEVER clips underground!
+    const maxY = surfaceBoost ? (waterLevel + 0.72) : (waterLevel - 0.50);
     if (pos.y > maxY) {
       pos.y = maxY;
       if (vel.y > 0) vel.y = 0;
     }
 
-    // Resolve solid underwater wrecks, alien base, vents & cave arches!
+    // Resolve solid underwater wrecks, alien base, vents & cave tunnels!
     const st = { grounded: false };
     for (let i = 0; i < oceanColliders.length; i++) {
       const c = oceanColliders[i];
@@ -275,8 +272,17 @@ export function stepHeroSwimPhysics(pos, vel, swimVel3D, dt, opts) {
       if (c.kind === 'obb') solveOBB(pos, vel, c, st);
       else solveCyl(pos, vel, c, st);
     }
+
+    // Hard seabed floor clamp LAST (guarantees pos.y >= terrain + 0.14 even on steep beaches!)
+    const bedY = terrainHeightFn(pos.x, pos.z);
+    const minFloorY = bedY + (bedY > waterLevel - 1.1 ? 0.05 : 0.35);
+    if (pos.y < minFloorY) {
+      pos.y = minFloorY;
+      if (vel.y < 0) vel.y = 0;
+    }
   }
-  return pos.y < waterLevel - 0.35;
+  const finalBed = terrainHeightFn(pos.x, pos.z);
+  return pos.y < waterLevel - 0.35 && finalBed < waterLevel - 0.85;
 }
 
 /* Unified Surface Query for Camera Anti-Clip, Structure Preview & Drops */

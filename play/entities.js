@@ -159,6 +159,7 @@ export function createHeroRobot(assets) {
     root, model, anim, spineBone, rightShoulderBone, bones, restQuats, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
     flameMat, flameCoreMat, flameL, flameR, recoil: 0, flashT: 0,
     flightBlend: 0, flightPitch: 0, flightBank: 0, wasAirborne: false,
+    swimBlend: 0, swimPitch: 0, swimRoll: 0, wasSwimming: false,
   };
 }
 
@@ -235,6 +236,71 @@ export function updateHeroFlightPose(hero, dt, airborne, boosting, forwardSpeed,
   setBoneFlightPose(B, R, 'rightarm',    -0.16,  0.18 + thrustF * 0.14, -0.12 - hoverWave, b);
   setBoneFlightPose(B, R, 'leftforearm',  0,    -0.12, 0, b);
   setBoneFlightPose(B, R, 'rightforearm', 0,     0.12, 0, b);
+}
+
+/* Dedicated 3D Underwater Scuba Swimming Animation (Horizontal Flutter-Kick + Rhythmic Arm Strokes — ZERO drift!) */
+export function updateHeroSwimPose(hero, dt, swimming, moving, fastSwim, vertVel, strafeSpeed, t) {
+  const targetBlend = swimming ? 1.0 : 0.0;
+  hero.swimBlend += (targetBlend - hero.swimBlend) * Math.min(1, dt * (swimming ? 9.0 : 16.0));
+  if (!swimming && hero.swimBlend < 0.02) hero.swimBlend = 0.0;
+
+  // Pitch torso horizontal (~64 deg forward) while swimming, relaxed upright (~18 deg) while treading water!
+  const diveTilt = Math.max(-0.42, Math.min(0.42, -vertVel * 0.05));
+  const targetPitch = swimming ? ((moving ? 1.12 : 0.34) + diveTilt) : 0.0;
+  const targetRoll  = swimming ? Math.max(-0.28, Math.min(0.28, -strafeSpeed * 0.028 + Math.sin(t * 3.8) * (moving ? 0.08 : 0.02))) : 0.0;
+
+  hero.swimPitch += (targetPitch - hero.swimPitch) * Math.min(1, dt * 8.5);
+  hero.swimRoll  += (targetRoll  - hero.swimRoll)  * Math.min(1, dt * 8.5);
+
+  if (hero.swimBlend > 0.001) {
+    hero.model.rotation.x = hero.swimPitch;
+    hero.model.rotation.z = hero.swimRoll;
+    // Center diver body vertically inside water capsule when horizontal!
+    hero.model.position.y = hero.swimBlend * (moving ? 0.58 : 0.18);
+  } else {
+    hero.model.position.y = 0;
+  }
+
+  const b = hero.swimBlend;
+  if (!hero.bones || !hero.restQuats) return;
+  if (b <= 0.001) {
+    if (hero.wasSwimming) {
+      for (const key of Object.keys(hero.restQuats)) {
+        if (hero.bones[key]) hero.bones[key].quaternion.copy(hero.restQuats[key]);
+      }
+      hero.wasSwimming = false;
+    }
+    return;
+  }
+  hero.wasSwimming = true;
+
+  const freq = fastSwim ? 7.8 : (moving ? 5.2 : 2.5);
+  const kickAmp = moving ? (fastSwim ? 0.44 : 0.34) : 0.14;
+  const strokeAmp = moving ? (fastSwim ? 0.62 : 0.46) : 0.22;
+  const kL = Math.sin(t * freq) * kickAmp;
+  const kR = -kL;
+  const aL = Math.sin(t * freq * 0.65) * strokeAmp;
+  const aR = Math.sin(t * freq * 0.65 + Math.PI) * strokeAmp;
+  const B = hero.bones, R = hero.restQuats;
+
+  // Raise helmet upward so diver looks straight ahead through the ocean!
+  setBoneFlightPose(B, R, 'spine1', 0, 0, -0.18 * (moving ? 1 : 0.3), b);
+  setBoneFlightPose(B, R, 'neck',   0, 0, -0.26 * (moving ? 1 : 0.3), b);
+  setBoneFlightPose(B, R, 'head',   0, 0, -0.34 * (moving ? 1 : 0.25), b);
+
+  // Rhythmic alternating scuba flutter-kick legs + pointed fins!
+  setBoneFlightPose(B, R, 'leftupleg',   0.05, 0, -0.18 + kL, b);
+  setBoneFlightPose(B, R, 'rightupleg', -0.05, 0, -0.18 + kR, b);
+  setBoneFlightPose(B, R, 'leftleg',     0,    0,  0.22 + Math.max(0, -kL) * 0.65, b);
+  setBoneFlightPose(B, R, 'rightleg',    0,    0,  0.22 + Math.max(0, -kR) * 0.65, b);
+  setBoneFlightPose(B, R, 'leftfoot',    0,    0, -0.52 + kL * 0.35, b);
+  setBoneFlightPose(B, R, 'rightfoot',   0,    0, -0.52 + kR * 0.35, b);
+
+  // Smooth alternating breaststroke / freestyle arm propulsion!
+  setBoneFlightPose(B, R, 'leftarm',      0.34 + aL * 0.45, -0.35 + aL,  0.25 + aL * 0.5, b);
+  setBoneFlightPose(B, R, 'rightarm',    -0.34 - aR * 0.45,  0.35 - aR,  0.25 + aR * 0.5, b);
+  setBoneFlightPose(B, R, 'leftforearm',  0, -0.38 - Math.abs(aL) * 0.35, 0.18, b);
+  setBoneFlightPose(B, R, 'rightforearm', 0,  0.38 + Math.abs(aR) * 0.35, 0.18, b);
 }
 
 /* -------------------- 2) AETHER-WING STARSHIP (STARTS DAMAGED -> 3-STAGE REPAIR -> FLYABLE!) -------------------- */
