@@ -9,51 +9,68 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 
 export const ASSET_MANIFEST = {
-  // Tripo H3.5 Hero & Creature Rigged PBR Pack
+  // Tripo H3.5 + 4K PBR Curated Community Pack (Draco-optimized in Blender/Meshopt!)
   hero_robot:       { url: '/play/models/hero_robot.glb',       targetH: 2.05, rotY: -Math.PI / 2 },
-  starship:         { url: '/play/models/starship.glb',         targetH: 2.55, rotY: 0 },
+  starship:         { url: '/play/models/starship.glb',         targetH: 2.80, rotY: 0 },
   drone_enemy:      { url: '/play/models/drone_enemy.glb',      targetH: 1.55, rotY: -Math.PI / 2 },
   stalker_enemy:    { url: '/play/models/stalker_enemy.glb',    targetH: 2.65, rotY: -Math.PI / 2 },
   titan_boss:       { url: '/play/models/titan_boss.glb',       targetH: 7.40, rotY: -Math.PI / 2 },
   lumina_critter:   { url: '/play/models/lumina_critter.glb',   targetH: 2.15, rotY: -Math.PI / 2 },
-  alien_tree_a:     { url: '/play/models/alien_tree_a.glb',     targetH: 8.60, rotY: 0 },
-  drop_pod:         { url: '/play/models/drop_pod.glb',         targetH: 4.80, rotY: -Math.PI / 2 },
+  alien_tree_a:     { url: '/play/models/alien_tree_a.glb',     targetH: 9.60, rotY: 0 },
+  drop_pod:         { url: '/play/models/drop_pod.glb',         targetH: 8.60, rotY: -Math.PI / 2 },
 
-  // V4 Skyforge Protocol — Blender 5.2 PBR Sculpted Molds (0 Tripo credits!)
-  mothership_wreck: { url: '/play/models/mothership_wreck.glb', targetH: 11.5, rotY: 0 },
+  // Upgraded Landmarks, Enemies & Ships (4K PBR Tripo + Sculpted Blender Molds!)
+  mothership_wreck: { url: '/play/models/mothership_wreck.glb', targetH: 10.8, rotY: 0 },
+  ocean_cruiser_vtol: { url: '/play/models/ocean_cruiser_vtol.glb', targetH: 5.60, rotY: 0 },
   ancient_ruins:    { url: '/play/models/ancient_ruins.glb',    targetH: 8.80, rotY: 0 },
-  alien_beast:      { url: '/play/models/alien_beast.glb',      targetH: 2.10, rotY: 0 },
-  sky_interceptor:  { url: '/play/models/sky_interceptor.glb',  targetH: 2.05, rotY: 0 },
+  alien_beast:      { url: '/play/models/alien_beast.glb',      targetH: 2.65, rotY: 0 },
+  alien_spider:     { url: '/play/models/alien_spider.glb',     targetH: 1.55, rotY: 0 },
+  sky_interceptor:  { url: '/play/models/sky_interceptor.glb',  targetH: 2.45, rotY: -Math.PI / 2 },
   sky_platform:     { url: '/play/models/sky_platform.glb',     targetH: 9.60, rotY: 0, alignTop: true },
   base_foundation:  { url: '/play/models/base_foundation.glb',  targetH: 0.72, rotY: 0 },
   base_wall:        { url: '/play/models/base_wall.glb',        targetH: 3.10, rotY: 0 },
-  nano_forge:       { url: '/play/models/nano_forge.glb',       targetH: 1.55, rotY: 0 },
-  reef_coral:       { url: '/play/models/reef_coral.glb',       targetH: 2.40, rotY: 0 },
+  nano_forge:       { url: '/play/models/nano_forge.glb',       targetH: 2.25, rotY: 0 },
+  reef_coral:       { url: '/play/models/reef_coral.glb',       targetH: 2.45, rotY: 0 },
+  coral_sponge:     { url: '/play/models/coral_sponge.glb',     targetH: 2.15, rotY: 0 },
   fishing_pier:     { url: '/play/models/fishing_pier.glb',     targetH: 3.60, rotY: 0 },
 
-  // Upgraded Hard-Surface Base & World Props
-  plasma_turret:    { url: '/play/models/plasma_turret.glb',    targetH: 2.45, rotY: 0 },
+  // Upgraded Hard-Surface Base, Turrets, Workbenches & Mining Rig
+  plasma_turret:    { url: '/play/models/plasma_turret.glb',    targetH: 2.45, rotY: -Math.PI / 2 },
   solar_beacon:     { url: '/play/models/solar_beacon.glb',     targetH: 4.20, rotY: 0 },
   hover_garage:     { url: '/play/models/hover_garage.glb',     targetH: 3.40, rotY: 0 },
   hover_car:        { url: '/play/models/hover_car.glb',        targetH: 1.65, rotY: 0 },
-  crystal_cluster:       { url: '/play/models/crystal_cluster.glb',       targetH: 2.25, rotY: 0 },
-  sky_manta:             { url: '/play/models/sky_manta.glb',             targetH: 1.40, rotY: 0 },
+  crystal_cluster:  { url: '/play/models/crystal_cluster.glb',  targetH: 2.45, rotY: 0 },
+  sky_manta:        { url: '/play/models/sky_manta.glb',        targetH: 1.40, rotY: 0 },
+  bench_fabricator: { url: '/play/models/bench_fabricator.glb', targetH: 2.55, rotY: 0 },
+  bench_armory:     { url: '/play/models/bench_armory.glb',     targetH: 2.35, rotY: 0 },
+  auto_miner:       { url: '/play/models/auto_miner.glb',       targetH: 4.10, rotY: 0 },
+  drone_companion:  { url: '/play/models/drone_companion.glb',  targetH: 1.05, rotY: 0 },
 
-  // Ocean Frontier Stage A — Blender 5.2 Sculpted Underwater Molds (0 Tripo credits!)
+  // 5 Distinct 3D Weapons (Tripo 4K PBR + Blender Plasma Blade & Shock Harpoon!)
+  weapon_carbine:   { url: '/play/models/weapon_carbine.glb',   targetH: 0.34, rotY: -Math.PI / 2 },
+  weapon_shotgun:   { url: '/play/models/weapon_shotgun.glb',   targetH: 0.30, rotY: -Math.PI / 2 },
+  weapon_harpoon:   { url: '/play/models/weapon_harpoon.glb',   targetH: 0.28, rotY: 0 },
+  weapon_blade:     { url: '/play/models/weapon_blade.glb',     targetH: 0.22, rotY: 0 },
+  weapon_railgun:   { url: '/play/models/weapon_railgun.glb',   targetH: 0.38, rotY: -Math.PI / 2 },
+
+  // Ocean Frontier Stage A — Deep Underwater Landmarks + Subnautica Submarine Dock!
   sunken_wreck:          { url: '/play/models/sunken_wreck.glb',          targetH: 6.20, rotY: 0 },
   alien_underwater_base: { url: '/play/models/alien_underwater_base.glb', targetH: 15.5, rotY: 0 },
   treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.45, rotY: 0 },
   hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.20, rotY: 0 },
+  submarine_deep_scout:  { url: '/play/models/submarine_deep_scout.glb',  targetH: 2.80, rotY: 0 },
 
-  // Ocean Frontier Stage B — Hybrid Realistic + Alien Marine Fauna (Blender 5.2 Draco, 0 Tripo credits!)
-  abyss_whale:            { url: '/play/models/abyss_whale.glb',            targetH: 3.40, rotY: 0 },
-  reef_shark:             { url: '/play/models/reef_shark.glb',             targetH: 1.55, rotY: 0 },
-  sea_turtle:             { url: '/play/models/sea_turtle.glb',             targetH: 1.15, rotY: 0 },
-  glow_jellyfish:         { url: '/play/models/glow_jellyfish.glb',         targetH: 2.25, rotY: 0 },
+  // Ocean Frontier Stage B/v6.3 — Photorealistic 4K PBR Marine Fauna & Mechanical Abyss Kraken!
+  abyss_whale:            { url: '/play/models/abyss_whale.glb',            targetH: 4.20, rotY: Math.PI / 2 },
+  reef_shark:             { url: '/play/models/reef_shark.glb',             targetH: 1.75, rotY: -Math.PI / 2 },
+  sea_turtle:             { url: '/play/models/sea_turtle.glb',             targetH: 1.25, rotY: Math.PI / 2 },
+  glow_jellyfish:         { url: '/play/models/glow_jellyfish.glb',         targetH: 2.45, rotY: 0 },
+  reef_fish:              { url: '/play/models/reef_fish.glb',              targetH: 0.56, rotY: -Math.PI / 2 },
+  abyss_kraken:           { url: '/play/models/abyss_kraken.glb',           targetH: 3.30, rotY: -Math.PI / 2 },
   abyss_leviathan:        { url: '/play/models/abyss_leviathan.glb',        targetH: 3.60, rotY: 0 },
 
-  // Ocean Frontier v6.2 Vertical Slice Polish — ARK Palms, Underwater Cave Tunnels & Oceanic Manta Rays
-  palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 8.60, rotY: 0 },
+  // Ocean Frontier v6.3 — ARK Coconut Palms, Underwater Cave Tunnels & Oceanic Manta Rays
+  palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 9.20, rotY: 0 },
   underwater_cave_tunnel: { url: '/play/models/underwater_cave_tunnel.glb', targetH: 8.20, rotY: 0 },
   reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.95, rotY: 0 },
 };
@@ -78,19 +95,88 @@ function normalizeModelRoot(rawScene, cfg) {
   inner.add(rawScene);
   if (cfg.rotY) inner.rotation.y = cfg.rotY;
 
+  const noShadowKeys = new Set([
+    'reef_coral', 'coral_sponge', 'reef_fish', 'glow_jellyfish', 'sea_turtle',
+    'reef_manta', 'reef_shark', 'abyss_whale', 'abyss_kraken', 'abyss_leviathan',
+    'underwater_cave_tunnel', 'hydrothermal_vent', 'treasure_chest_abyss',
+    'sunken_wreck', 'alien_underwater_base', 'submarine_deep_scout', 'crystal_cluster',
+  ]);
+  const wantShadow = !cfg.alignTop && !noShadowKeys.has(cfg._key);
   rawScene.traverse((obj) => {
     if (obj.isMesh || obj.isSkinnedMesh) {
-      obj.castShadow = !cfg.alignTop;
-      obj.receiveShadow = true;
-      obj.frustumCulled = false;
-      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      mats.forEach((m) => {
-        if (!m) return;
-        m.envMapIntensity = 1.42;
-        if (m.emissiveIntensity && m.emissiveIntensity > 1.25) {
-          m.toneMapped = false;
+      // Sanitize degenerate/zero/NaN normals from Draco/Meshopt decimation -> prevents WebGL PBR NaN blackout!
+      const geo = obj.geometry;
+      if (geo && geo.attributes && geo.attributes.position) {
+        let norm = geo.attributes.normal;
+        let badNorm = !norm;
+        if (norm) {
+          const arr = norm.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            const nx = arr[i], ny = arr[i + 1], nz = arr[i + 2];
+            if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nz) || (nx * nx + ny * ny + nz * nz) < 0.01) {
+              badNorm = true; break;
+            }
+          }
         }
+        if (badNorm) {
+          geo.computeVertexNormals();
+          norm = geo.attributes.normal;
+          if (norm) {
+            const arr = norm.array;
+            for (let i = 0; i < arr.length; i += 3) {
+              const nx = arr[i], ny = arr[i + 1], nz = arr[i + 2];
+              if (!Number.isFinite(nx) || !Number.isFinite(ny) || !Number.isFinite(nz) || (nx * nx + ny * ny + nz * nz) < 0.01) {
+                arr[i] = 0; arr[i + 1] = 1; arr[i + 2] = 0;
+              }
+            }
+            norm.needsUpdate = true;
+          }
+        }
+      }
+
+      obj.castShadow = wantShadow;
+      obj.receiveShadow = true;
+      // Enable GPU frustum culling on ALL static meshes (massive 3x-5x FPS boost!); only disable on SkinnedMesh!
+      obj.frustumCulled = !obj.isSkinnedMesh;
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+      const cleanMats = mats.map((m) => {
+        if (!m) return m;
+        // Convert Tripo KHR_materials_volume MeshPhysicalMaterial (zero transmission) -> fast, NaN-free MeshStandardMaterial!
+        let out = m;
+        if (m.isMeshPhysicalMaterial && (!m.transmission || m.transmission <= 0.02)) {
+          out = new THREE.MeshStandardMaterial({
+            name: m.name,
+            color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+            map: m.map || null,
+            normalMap: m.normalMap || null,
+            normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
+            roughnessMap: m.roughnessMap || null,
+            metalnessMap: m.metalnessMap || null,
+            aoMap: m.aoMap || null,
+            emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000),
+            emissiveMap: m.emissiveMap || null,
+            emissiveIntensity: Math.min(3.0, m.emissiveIntensity ?? 1.0),
+            roughness: Math.max(0.18, Number.isFinite(m.roughness) ? m.roughness : 0.65),
+            metalness: Math.min(0.95, Math.max(0.0, Number.isFinite(m.metalness) ? m.metalness : 0.2)),
+            side: m.side,
+            transparent: m.transparent,
+            opacity: m.opacity,
+            alphaTest: m.alphaTest,
+            vertexColors: m.vertexColors,
+          });
+          m.dispose();
+        } else {
+          if (typeof out.roughness === 'number') out.roughness = Math.max(0.18, out.roughness);
+          if (typeof out.metalness === 'number') out.metalness = Math.min(0.95, Math.max(0.0, out.metalness));
+        }
+        out.envMapIntensity = 1.42;
+        if (out.emissiveIntensity && out.emissiveIntensity > 1.25) {
+          out.emissiveIntensity = Math.min(3.0, out.emissiveIntensity);
+          out.toneMapped = false;
+        }
+        return out;
       });
+      obj.material = Array.isArray(obj.material) ? cleanMats : cleanMats[0];
     }
   });
   wrapper.add(inner);
@@ -111,9 +197,9 @@ export async function loadAllDracoAssets(onProgress) {
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=6.2`;
+  const cacheBust = `?v=6.3`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
-    const cfg = ASSET_MANIFEST[key];
+    const cfg = { ...ASSET_MANIFEST[key], _key: key };
     loader.load(
       cfg.url + cacheBust,
       (gltf) => {

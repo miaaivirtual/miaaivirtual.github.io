@@ -16,10 +16,10 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { loadAllDracoAssets } from './assets.js';
 import {
   buildExoplanetWorld, setupExoplanetSkyAndEnv, heightAt, surfaceHeightAt, slopeAt, biomeAt,
-  WATER_LEVEL, SKY_PLATFORM_POS, SKY_PLATFORM_RADIUS, PIER_POS, WRECK_POS, RUINS_POS, DUNGEON_ORIGIN, DUNGEON_HALF,
+  WATER_LEVEL, SKY_PLATFORM_POS, SKY_PLATFORM_RADIUS, PIER_POS, POD_POS, POD_YAW, podLocalToWorld, WRECK_POS, RUINS_POS, DUNGEON_ORIGIN, DUNGEON_HALF,
 } from './world.js';
 import {
-  createHeroRobot, updateHeroFlightPose, updateHeroSwimPose, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
+  createHeroRobot, setHeroWeaponVisual, createCompanionDrone, updateHeroFlightPose, updateHeroSwimPose, createStarship, createEnemyMesh, createStructureMesh, createHoverCar,
   createFaunaSystem, createLaserPuzzles, BUILD_COSTS,
 } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
@@ -31,6 +31,8 @@ import { LoreStorySystem } from './lore.js';
 import { OceanExplorationSystem } from './ocean.js';
 import { MarineFaunaSystem } from './marine_fauna.js';
 import { WorldMapSystem } from './world_map.js';
+import { CraftingSystem } from './crafting.js';
+import { ObsidianBossArena, ARENA_CENTER } from './boss_arena.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -51,6 +53,13 @@ const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerH
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.40, 0.94);
+// Bulletproof GLSL1-compatible HDR NaN/Inf guard inside Bloom High-Pass Filter -> NEVER allows 1 bad pixel to black out the screen!
+if (bloomPass.materialHighPassFilter && bloomPass.materialHighPassFilter.fragmentShader) {
+  bloomPass.materialHighPassFilter.fragmentShader = bloomPass.materialHighPassFilter.fragmentShader.replace(
+    'vec4 texel = texture2D( tDiffuse, vUv );',
+    'vec4 texel = texture2D( tDiffuse, vUv ); vec3 _s = clamp(texel.rgb, vec3(0.0), vec3(12.0)); if (!(_s.r >= 0.0 && _s.r <= 12.0)) _s.r = 0.0; if (!(_s.g >= 0.0 && _s.g <= 12.0)) _s.g = 0.0; if (!(_s.b >= 0.0 && _s.b <= 12.0)) _s.b = 0.0; texel.rgb = _s;'
+  );
+}
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
@@ -90,13 +99,13 @@ const state = {
   shipRepair: 0, // 0..3 stages to unlock flight!
   shipAnim: 'none', // 'none' | 'takeoff' | 'landing'
   shipAnimT: 0, shipLandY: 2.0,
-  tool: 'rifle', railUnlocked: false,
+  tool: 'carbine', railUnlocked: false,
   kills: 0, ringsCleared: 0, skyBaseCount: 0,
   storyChapter: 1, bossSpawned: false, bossDefeated: false,
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null, craftingSystem = null, bossArena = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
 let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false, mapRevealAcc = 0;
@@ -105,7 +114,7 @@ const structures = [], buildSites = [], enemies = [], bolts = [], beams = [], sp
 let hoverCar = null, hoverCarPos = new THREE.Vector3(0, 0, 0), hoverCarYaw = Math.PI;
 let ghostMesh = null, ghostPos = new THREE.Vector3(), ghostValid = false, ghostReason = '';
 
-const aimState = { point: new THREE.Vector3(), enemy: null, marineTarget: null, critter: null, resource: null, dist: 80 };
+const aimState = { point: new THREE.Vector3(), enemy: null, pylon: null, marineTarget: null, critter: null, resource: null, dist: 80 };
 
 const mineBeamGeo = new THREE.CylinderGeometry(0.06, 0.08, 1.0, 8);
 mineBeamGeo.rotateX(Math.PI / 2); mineBeamGeo.translate(0, 0, 0.5);
@@ -176,7 +185,15 @@ const ui = {
   shipStat: document.getElementById('hud-ship-stat'), fps: document.getElementById('hud-fps'),
   bossWrap: document.getElementById('boss-bar-wrap'), bossName: document.getElementById('boss-name'),
   bossFill: document.getElementById('boss-fill'), bossHpTxt: document.getElementById('boss-hp-txt'),
-  radar: document.getElementById('radar-canvas'), slotRail: document.getElementById('slot-rail'), railCost: document.getElementById('rail-cost'),
+  radar: document.getElementById('radar-canvas'),
+  slotCarbine: document.getElementById('slot-carbine'),
+  slotShotgun: document.getElementById('slot-shotgun'), shotgunCost: document.getElementById('shotgun-cost'),
+  slotHarpoon: document.getElementById('slot-harpoon'), harpoonCost: document.getElementById('harpoon-cost'),
+  slotBlade: document.getElementById('slot-blade'), bladeCost: document.getElementById('blade-cost'),
+  slotRail: document.getElementById('slot-rail'), railCost: document.getElementById('rail-cost'),
+  wbModal: document.getElementById('workbench-modal'), wbTag: document.getElementById('wb-tag'),
+  wbTitle: document.getElementById('wb-title'), wbResLine: document.getElementById('wb-res-line'),
+  wbRecipesGrid: document.getElementById('wb-recipes-grid'), btnCloseWb: document.getElementById('btn-close-wb'),
   qBadge: document.getElementById('q-step-badge'), mqTitle: document.getElementById('mq-title'),
   mqDesc: document.getElementById('mq-desc'), mqFill: document.getElementById('mq-fill'), mqStat: document.getElementById('mq-stat'),
   sqMod: document.getElementById('sq-modules'), sqModC: document.getElementById('sq-modules-c'),
@@ -468,6 +485,7 @@ function serializeSave() {
     ocean: oceanSystem ? oceanSystem.serialize() : null,
     marineFauna: marineFauna ? marineFauna.serialize() : null,
     worldMap: worldMap ? worldMap.serialize() : null,
+    crafting: craftingSystem ? craftingSystem.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -534,6 +552,12 @@ function hydrateSave(data) {
   }
   if (worldMap && data.worldMap) {
     worldMap.hydrate(data.worldMap);
+  }
+  if (craftingSystem) {
+    craftingSystem.hydrate(data.crafting || null, !!state.railUnlocked);
+    applyCraftingUpgrades();
+    updateWeaponSlotsUI();
+    if (hero) setHeroWeaponVisual(hero, craftingSystem.activeWeaponId);
   }
   if (typeof state.inv.medgel !== 'number') state.inv.medgel = 1;
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
@@ -612,13 +636,9 @@ function getUnlockedReqs() {
 function applyQuestUnlocks() {
   if (!questBoard) return;
   state.maxEnergy = questBoard.hasUnlock('jetpack_1') ? 135 : 100;
-  if (questBoard.hasUnlock('companion_drone') && !companionMesh) {
-    const cg = new THREE.Group();
-    const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.22, 1), new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false }));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.035, 8, 20), new THREE.MeshBasicMaterial({ color: 0xeab965, toneMapped: false }));
-    cg.add(core, ring);
-    scene.add(cg);
-    companionMesh = cg;
+  if (questBoard.hasUnlock('companion_drone') && !companionMesh && assets) {
+    companionMesh = createCompanionDrone(assets);
+    scene.add(companionMesh);
   }
 }
 
@@ -785,8 +805,134 @@ function updateJournalButtonBadge() {
 
 /* -------------------- ARK-STYLE SURVIVOR INVENTORY & FIELD CRAFTING [I] -------------------- */
 function closeAllModalsExcept(keepId = null) {
-  for (const m of [ui.sbModal, ui.journalModal, ui.invModal, ui.mapModal]) {
+  for (const m of [ui.sbModal, ui.journalModal, ui.invModal, ui.mapModal, ui.wbModal]) {
     if (m && m.id !== keepId) m.classList.add('hidden');
+  }
+}
+
+/* -------------------- PHYSICAL WORKBENCH CRAFTING MODAL (FABRICATOR & ARMORY BENCH [E]) -------------------- */
+function applyCraftingUpgrades() {
+  if (!craftingSystem) return;
+  const baseHp = 100 + (state.level - 1) * 15;
+  const baseSh = 100 + (state.level - 1) * 15;
+  state.maxHp = baseHp + craftingSystem.bonusMaxHp;
+  state.maxShield = baseSh + craftingSystem.bonusMaxShield;
+  state.hp = Math.min(state.maxHp, state.hp);
+  state.shield = Math.min(state.maxShield, state.shield);
+  if (oceanSystem) {
+    oceanSystem.extraMaxO2 = (marineFauna ? marineFauna.bonusMaxO2 : 0) + craftingSystem.bonusMaxO2;
+    oceanSystem.extraSafeDepth = craftingSystem.bonusSafeDepth;
+  }
+  if (craftingSystem.hasWeapon('rail')) state.railUnlocked = true;
+}
+
+function updateWeaponSlotsUI() {
+  if (!craftingSystem) return;
+  const map = [
+    ['shotgun', ui.slotShotgun, ui.shotgunCost, '5-Pellet'],
+    ['harpoon', ui.slotHarpoon, ui.harpoonCost, '2.2x Sea'],
+    ['blade',   ui.slotBlade,   ui.bladeCost,   'Melee'],
+    ['rail',    ui.slotRail,    ui.railCost,    'Piercing'],
+  ];
+  for (const [id, slotEl, costEl, readyTxt] of map) {
+    const owned = craftingSystem.hasWeapon(id) || (id === 'rail' && state.railUnlocked);
+    if (slotEl) slotEl.classList.toggle('locked', !owned);
+    if (costEl) costEl.textContent = owned ? readyTxt : 'Armory';
+  }
+}
+
+function openWorkbench(benchId) {
+  if (!ui.wbModal || !craftingSystem?.spec) return;
+  if (!benchId) {
+    craftingSystem.openBenchId = null;
+    ui.wbModal.classList.add('hidden');
+    if (state.started && ui.menu.classList.contains('hidden')) {
+      state.paused = false;
+      requestLockSafe();
+    }
+    return;
+  }
+  closeAllModalsExcept('workbench-modal');
+  craftingSystem.openBenchId = benchId;
+  ui.wbModal.classList.remove('hidden');
+  state.paused = true;
+  if (document.pointerLockElement) document.exitPointerLock();
+  renderWorkbenchUI();
+}
+
+function renderWorkbenchUI() {
+  const benchId = craftingSystem?.openBenchId;
+  const bench = craftingSystem?.spec?.benches?.[benchId];
+  if (!bench || !ui.wbRecipesGrid) return;
+  if (ui.wbTag) ui.wbTag.textContent = `STARPORT ENGINEERING · ${bench.subtitle.toUpperCase()}`;
+  if (ui.wbTitle) ui.wbTitle.textContent = `${bench.icon} ${bench.name}`;
+  if (ui.wbResLine) {
+    ui.wbResLine.textContent = `W:${state.inv.wood} · S:${state.inv.stone} · M:${state.inv.alloy} · C:${state.inv.crystal} · B:${state.inv.bio}`;
+  }
+  ui.wbRecipesGrid.innerHTML = '';
+  for (const rec of bench.recipes || []) {
+    const isWeaponOwned = rec.type === 'weapon' && (craftingSystem.hasWeapon(rec.weaponId) || (rec.weaponId === 'rail' && state.railUnlocked));
+    const isUpgradeOwned = rec.type === 'upgrade' && craftingSystem.hasUpgrade(rec.upgradeId);
+    const owned = isWeaponOwned || isUpgradeOwned;
+    const canAfford = craftingSystem.canAfford(rec.cost, state.inv);
+    const card = document.createElement('div');
+    card.className = 'wb-card' + (owned ? ' owned' : '');
+    let btnHtml = '';
+    if (isWeaponOwned) {
+      btnHtml = `<button type="button" class="sb-btn claim" data-equip="${rec.weaponId}">✓ EQUIP WEAPON</button>`;
+    } else if (isUpgradeOwned) {
+      btnHtml = `<button type="button" class="sb-btn sub" disabled>✓ INSTALLED</button>`;
+    } else {
+      btnHtml = `<button type="button" class="sb-btn${canAfford ? ' claim' : ' sub'}" data-craft="${rec.id}" ${canAfford ? '' : 'disabled'}>${canAfford ? '⚡ CRAFT NOW' : 'NEED MATERIALS'}</button>`;
+    }
+    card.innerHTML = `
+      <div>
+        <h3>${rec.name}</h3>
+        <p>${rec.desc}</p>
+      </div>
+      <div>
+        <div class="wb-cost">COST: ${craftingSystem.formatCost(rec.cost)}</div>
+        <div class="sb-actions" style="margin-top:7px">${btnHtml}</div>
+      </div>
+    `;
+    card.querySelector('[data-equip]')?.addEventListener('click', () => {
+      openWorkbench(null);
+      selectTool(rec.weaponId);
+    });
+    card.querySelector('[data-craft]')?.addEventListener('click', () => {
+      const res = craftingSystem.craft(benchId, rec.id, state, {
+        onUnlockWeapon: (wid) => {
+          updateWeaponSlotsUI();
+          selectTool(wid);
+          showCinematicBanner('NEW WEAPON FORGED!', rec.name.toUpperCase(), 'EQUIPPED ON YOUR HERO · PRESS [1]-[5] TO SWAP WEAPONS!');
+        },
+        onApplyUpgrades: () => {
+          applyCraftingUpgrades();
+          state.hp = state.maxHp; state.shield = state.maxShield;
+          if (oceanSystem) oceanSystem.oxygen = oceanSystem.maxOxygen;
+          showCinematicBanner('SUIT TECH INSTALLED!', rec.name.toUpperCase(), rec.desc);
+        },
+        onDeployMiner: () => {
+          openWorkbench(null);
+          if (oceanSystem) oceanSystem.blueprints.add('auto_miner');
+          const fwd = new THREE.Vector3(-Math.sin(state.camYaw), 0, -Math.cos(state.camYaw));
+          const mx = state.pos.x + fwd.x * 5.0, mz = state.pos.z + fwd.z * 5.0;
+          const my = Math.max(0.85, heightAt(mx, mz));
+          const placed = oceanSystem?.placeAutoMiner(mx, my, mz);
+          if (placed?.ok) toast(`⚙️ ATLAS Auto-Miner #${placed.count} deployed!`, 'green');
+        },
+      });
+      if (res.ok) {
+        audio.buildComplete(); grantXP(45);
+        toast(`🛠️ ${res.msg}`, 'green');
+        triggerSave(true);
+        renderWorkbenchUI();
+      } else {
+        audio.blocked();
+        toast(`✕ ${res.msg}`, 'red');
+      }
+    });
+    ui.wbRecipesGrid.appendChild(card);
   }
 }
 
@@ -812,16 +958,16 @@ function renderInventoryUI() {
 
   if (ui.invGearList) {
     const gears = [
-      { name: '🔫 Plasma Carbine [1]', on: true, tag: oceanSystem?.hasBlueprint('precursor_core') ? '+25% DMG' : 'ACTIVE' },
-      { name: '⛏️ Plasma Pick/Axe [2]', on: true, tag: 'ACTIVE' },
-      { name: '⚡ Nova Railgun [3]', on: state.railUnlocked, tag: state.railUnlocked ? 'UNLOCKED' : 'ACT 2' },
-      { name: '🤿 O₂ Tank Mk.II (160)', on: !!oceanSystem?.hasBlueprint('o2_tank_2'), tag: oceanSystem?.hasBlueprint('o2_tank_2') ? 'EQUIPPED' : 'KELP CHEST' },
-      { name: '🛡️ Pressure Suit (-42m)', on: !!oceanSystem?.hasBlueprint('pressure_suit_1'), tag: oceanSystem?.hasBlueprint('pressure_suit_1') ? 'EQUIPPED' : 'WEST TUNNEL' },
-      { name: '📡 Abyssal Lamp & Sonar', on: !!oceanSystem?.hasBlueprint('abyss_sonar'), tag: oceanSystem?.hasBlueprint('abyss_sonar') ? 'ACTIVE [Q]' : 'TRENCH' },
+      { name: '🔫 Pulse Carbine [1]', on: true, tag: craftingSystem?.hasUpgrade('weapon_overclock') ? '+30% OVERCLOCK' : 'ACTIVE' },
+      { name: '💥 Nova Scattergun [2]', on: !!craftingSystem?.hasWeapon('shotgun'), tag: craftingSystem?.hasWeapon('shotgun') ? '5-PELLET' : 'ARMORY BENCH' },
+      { name: '🔱 Shock Harpoon [3]', on: !!craftingSystem?.hasWeapon('harpoon'), tag: craftingSystem?.hasWeapon('harpoon') ? '2.2x SEA + STUN' : 'ARMORY BENCH' },
+      { name: '⚔️ Plasma Katana [4]', on: !!craftingSystem?.hasWeapon('blade'), tag: craftingSystem?.hasWeapon('blade') ? 'MELEE + PARRY' : 'ARMORY BENCH' },
+      { name: '⚡ TITAN X Railgun [5]', on: !!(craftingSystem?.hasWeapon('rail') || state.railUnlocked), tag: (craftingSystem?.hasWeapon('rail') || state.railUnlocked) ? 'PIERCING' : 'ARMORY / ACT 2' },
+      { name: '🛡️ Exo-Plating Mk.II', on: !!craftingSystem?.hasUpgrade('armor_mk2'), tag: craftingSystem?.hasUpgrade('armor_mk2') ? '+40HP/+50SH' : 'FABRICATOR' },
+      { name: '🤿 Pressure Suit Mk.II', on: !!craftingSystem?.hasUpgrade('pressure_mk2'), tag: craftingSystem?.hasUpgrade('pressure_mk2') ? '-60m / +45 O₂' : 'FABRICATOR' },
       { name: '💎 Precursor Core Amp', on: !!oceanSystem?.hasBlueprint('precursor_core'), tag: oceanSystem?.hasBlueprint('precursor_core') ? '+60 O₂/+25%' : 'ALIEN BASE' },
       { name: '🦶 Bio-Insulated Fins', on: !!marineFauna?.hasUnlock('bio_fins'), tag: marineFauna?.hasUnlock('bio_fins') ? '+30% SWIM' : '2 BIO SCANS' },
-      { name: '🌑 Acoustic Cloak', on: !!marineFauna?.hasUnlock('acoustic_cloak'), tag: marineFauna?.hasUnlock('acoustic_cloak') ? '-35% AGGRO' : '4 BIO SCANS' },
-      { name: '⚙️ ATLAS Auto-Miners', on: !!oceanSystem?.hasBlueprint('auto_miner'), tag: oceanSystem?.hasBlueprint('auto_miner') ? `${oceanSystem.autoMiners.length}/6 ONLINE` : 'KELP WRECK' },
+      { name: '⚙️ ATLAS Auto-Miners', on: !!oceanSystem?.hasBlueprint('auto_miner'), tag: oceanSystem?.hasBlueprint('auto_miner') ? `${oceanSystem.autoMiners.length}/6 ONLINE` : 'FABRICATOR / WRECK' },
     ];
     ui.invGearList.innerHTML = gears.map((g) => `<div class="inv-gear-row${g.on ? ' on' : ''}"><strong>${g.name}</strong><span>${g.tag}</span></div>`).join('');
   }
@@ -879,6 +1025,34 @@ function renderInventoryUI() {
         can: !!oceanSystem?.hasBlueprint('auto_miner') && state.inv.alloy >= 12 && state.inv.stone >= 8 && state.inv.crystal >= 6,
         act: 'DEPLOY',
         run: () => { openInventory(false); tryDeployAutoMiner(); },
+      },
+      {
+        name: '🔥 Build Plasma Forge', costTxt: '6S · 8M · 4C',
+        desc: 'Cook Raw Meat & Reef Fish into Hyper-Rations (+55 HP · +60 Food).',
+        can: state.inv.stone >= 6 && state.inv.alloy >= 8 && state.inv.crystal >= 4,
+        act: 'EQUIP GHOST',
+        run: () => { openInventory(false); selectTool('forge'); },
+      },
+      {
+        name: '🔆 Build Solar Beacon', costTxt: '4S · 10M · 6C',
+        desc: 'Heals Shield/Hull nearby & opens the Signal Board [E].',
+        can: state.inv.stone >= 4 && state.inv.alloy >= 10 && state.inv.crystal >= 6,
+        act: 'EQUIP GHOST',
+        run: () => { openInventory(false); selectTool('beacon'); },
+      },
+      {
+        name: '🖥️ Build Sci-Fi Fabricator', costTxt: '6S · 12M · 8C',
+        desc: 'Place an extra Suit Tech & Resource Fabricator on any outpost or Sky-Fortress!',
+        can: state.inv.stone >= 6 && state.inv.alloy >= 12 && state.inv.crystal >= 8,
+        act: 'EQUIP GHOST',
+        run: () => { openInventory(false); selectTool('fabricator'); },
+      },
+      {
+        name: '⚔️ Build Armory Workbench', costTxt: '4W · 6S · 14M · 8C',
+        desc: 'Place an extra Heavy Weapons Armory Bench on any base!',
+        can: state.inv.wood >= 4 && state.inv.stone >= 6 && state.inv.alloy >= 14 && state.inv.crystal >= 8,
+        act: 'EQUIP GHOST',
+        run: () => { openInventory(false); selectTool('armory'); },
       },
       {
         name: '🏎️ Build Hover-Car Garage', costTxt: '8W · 6S · 20M · 12C',
@@ -1189,8 +1363,8 @@ function startTimedBuild(type, x, y, z, yaw) {
 }
 
 function updateRailUnlockUI() {
-  ui.slotRail.classList.toggle('locked', !state.railUnlocked);
-  ui.railCost.textContent = state.railUnlocked ? 'Piercing' : 'Act 2';
+  if (state.railUnlocked && craftingSystem) craftingSystem.unlockedWeapons.add('rail');
+  updateWeaponSlotsUI();
 }
 
 function updateMinerSlotUI() {
@@ -1252,15 +1426,27 @@ function refreshSnapBarUI() {
   if (ui.snapRotLbl) ui.snapRotLbl.textContent = `${snapBuild.rotOffset}°`;
 }
 
+const WEAPON_TOOLS = new Set(['carbine', 'shotgun', 'harpoon', 'blade', 'rail']);
+function isWeaponTool(t) { return WEAPON_TOOLS.has(t === 'rifle' ? 'carbine' : t); }
+
 function selectTool(toolName) {
+  if (toolName === 'rifle') toolName = 'carbine';
   if (toolName === 'eat_ration') { eatHyperRation(); return; }
   if (toolName === 'use_medgel') { useMedGel(); return; }
   if (toolName === 'auto_miner') { tryDeployAutoMiner(); return; }
-  if (toolName === 'rail' && !state.railUnlocked) {
-    toast('⚡ Complete Act 2 (Build Plasma Forge & Cook 1 Ration) to unlock the Nova Railgun!', 'red');
-    audio.blocked(); return;
+  if (WEAPON_TOOLS.has(toolName) && toolName !== 'carbine') {
+    const owned = (craftingSystem && craftingSystem.hasWeapon(toolName)) || (toolName === 'rail' && state.railUnlocked);
+    if (!owned) {
+      const wSpec = craftingSystem?.getWeaponSpec(toolName);
+      toast(`⚔️ Craft ${wSpec?.name || toolName} at the Armory Workbench [E] beside your Drop-Pod!`, 'red');
+      audio.blocked(); return;
+    }
   }
   state.tool = toolName;
+  if (WEAPON_TOOLS.has(toolName)) {
+    if (craftingSystem) craftingSystem.activeWeaponId = toolName;
+    if (hero) setHeroWeaponVisual(hero, toolName);
+  }
   document.querySelectorAll('.slot').forEach((s) => s.classList.toggle('active', s.dataset.tool === toolName));
   if (ghostMesh) { scene.remove(ghostMesh); ghostMesh = null; }
   ui.buildPill.classList.remove('show');
@@ -1353,9 +1539,9 @@ function spawnEnemy(type, x, z, customY = null, dungeonFloorId = 0) {
   mesh.position.set(x, baseY, z);
   scene.add(mesh);
 
-  const hpMap = { titan: 750, stalker: 120, beast: 105, interceptor: 110, drone: 65 };
-  const lblMap = { titan: 'OBSIDIAN TITAN', stalker: 'STALKER MECH', beast: 'CHITIN RAVAGER BEAST', interceptor: 'SKY-INTERCEPTOR', drone: 'SENTINEL DRONE' };
-  const spdMap = { titan: 4.4, stalker: 6.0, beast: 8.6, interceptor: 16.5, drone: 8.0 };
+  const hpMap  = { titan: 1050, stalker: 150, beast: 135, spider: 90, interceptor: 120, drone: 75 };
+  const lblMap = { titan: 'OBSIDIAN TITAN', stalker: 'NEXUS-9 STALKER', beast: 'CHITIN RAVAGER', spider: 'VENOM ALIEN SPIDER', interceptor: 'SKY-INTERCEPTOR', drone: 'SENTINEL DRONE' };
+  const spdMap = { titan: 4.8, stalker: 6.6, beast: 9.2, spider: 10.6, interceptor: 17.5, drone: 8.6 };
 
   let barEl = null;
   if (type !== 'titan') {
@@ -1369,23 +1555,29 @@ function spawnEnemy(type, x, z, customY = null, dungeonFloorId = 0) {
   enemies.push({
     type, label: lblMap[type], mesh, barEl, anim: mesh.userData.anim,
     pos: new THREE.Vector3(x, baseY, z), hp: titanHp, maxHp: hpMap[type], phase: 1,
-    speed: spdMap[type], fireCd: 1.2 + Math.random() * 1.4, home: new THREE.Vector3(x, baseY, z),
-    orbitA: Math.random() * Math.PI * 2, isDungeon: dgFloor > 0, dungeonFloorId: dgFloor,
+    speed: spdMap[type], fireCd: 1.0 + Math.random() * 1.1, home: new THREE.Vector3(x, baseY, z),
+    orbitA: Math.random() * Math.PI * 2, strafeDir: Math.random() < 0.5 ? 1 : -1,
+    strafeCd: 2.0 + Math.random() * 2.0, lungeCd: 2.8 + Math.random() * 1.8, lungeT: 0, stunTimer: 0,
+    isDungeon: dgFloor > 0, dungeonFloorId: dgFloor,
   });
+}
+
+function awakenObsidianBoss(silent = false) {
+  if (state.bossSpawned || state.bossDefeated) return;
+  state.bossSpawned = true;
+  if (bossArena) bossArena.resetArena();
+  spawnEnemy('titan', ARENA_CENTER.x, ARENA_CENTER.z + 5.0);
+  if (!silent) {
+    audio.bossRoar(); state.shake = 0.60;
+    showCinematicBanner('OBSIDIAN CALDERA BOSS ARENA', 'OBSIDIAN TITAN WARDEN AWAKENED', 'PHASE I: DODGE SEISMIC SHOCKWAVES · PHASE II: SHATTER ALL 4 SHIELD PYLONS!');
+  }
 }
 
 function checkVaultUnlock(silent = false) {
   const lockedN = puzzles.filter((p) => p.locked).length;
   if (lockedN === 3) {
     world.vault.coreMat.color.setHex(0x38bdf8);
-    if (!state.bossSpawned && !state.bossDefeated) {
-      state.bossSpawned = true;
-      spawnEnemy('titan', 0, -47);
-      if (!silent) {
-        audio.bossRoar(); state.shake = 0.55;
-        showCinematicBanner('WARNING · BOSS AWAKENED', 'OBSIDIAN TITAN WARDEN', 'STRIKE FROM FOOT OR STRAFE FROM YOUR REPAIRED STARSHIP!');
-      }
-    }
+    awakenObsidianBoss(silent);
   } else {
     world.vault.coreMat.color.setHex(0xf43f5e);
   }
@@ -1400,22 +1592,22 @@ function updateQuests() {
   if (ch === 1) {
     const w = Math.min(6, state.totalFarmed.wood), s = Math.min(6, state.totalFarmed.stone);
     title = 'Act 1: Survive Helios-9 Crash';
-    desc = 'Aim at Alien Trees for Wood & Boulders for Stone. Build [4] Base Deck!';
+    desc = 'Aim at Alien Trees for Wood & Boulders for Stone. Build [7] Base Kit!';
     pct = ((w / 6) * 35) + ((s / 6) * 35) + (hasDeck ? 30 : 0);
     stat = `${w}/6 Wood · ${s}/6 Stone · Deck ${hasDeck ? 1 : 0}/1`;
     if (hasDeck) {
       state.storyChapter = 2; grantXP(55); audio.questDone();
-      showCinematicBanner('ACT 1 COMPLETE', 'OUTPOST FOUNDATION LAID', '+55 XP · NEXT: BUILD PLASMA NANO-FORGE [6], FISH & COOK!');
+      showCinematicBanner('ACT 1 COMPLETE', 'OUTPOST FOUNDATION LAID', '+55 XP · NEXT: BUILD PLASMA FORGE ([I] / [7]) & CRAFT WEAPONS AT ARMORY BENCH!');
     }
   } else if (ch === 2) {
     const ck = Math.min(1, state.totalFarmed.cooked);
     title = 'Act 2: Hunt, Fish & Plasma Forge';
-    desc = 'Build [6] Plasma Forge, Fish at South Pier [E] or Hunt Stags, then Cook [E]!';
+    desc = 'Build Plasma Forge ([7] Stations or [I]), Fish at Pier [E] or Hunt Stags, then Cook [E]!';
     pct = (hasForge ? 50 : 0) + ck * 50;
     stat = `Forge ${hasForge ? 1 : 0}/1 · Cooked Rations ${ck}/1`;
     if (hasForge && ck >= 1) {
       state.storyChapter = 3; state.railUnlocked = true; updateRailUnlockUI(); grantXP(85); audio.questDone();
-      showCinematicBanner('ACT 2 COMPLETE', 'NOVA RAILGUN [3] UNLOCKED!', '+85 XP · NEXT: SALVAGE 3 SHIP MODULES (WRECK, PIER & ANCIENT DUNGEON!)');
+      showCinematicBanner('ACT 2 COMPLETE', 'TITAN X RAILGUN [5] UNLOCKED!', '+85 XP · NEXT: SALVAGE 3 SHIP MODULES (WRECK, PIER & ANCIENT DUNGEON!)');
     }
   } else if (ch === 3) {
     const m = Math.min(3, state.inv.modules + state.shipRepair);
@@ -1555,7 +1747,9 @@ ui.btnNewGame.addEventListener('click', () => {
   if (oceanSystem) { oceanSystem.hydrate({ blueprints: [], openedChests: [], alienBaseDiscovered: false, readTerminals: [], reliquaryClaimed: false, autoMiners: [] }); oceanSystem.extraMaxO2 = 0; updateMinerSlotUI(); }
   if (marineFauna) { marineFauna.hydrate({ scanned: [], unlocks: [] }); updateJournalButtonBadge(); }
   if (worldMap) worldMap.reset();
-  updateRailUnlockUI(); updateShipDamageVisual(); selectTool('rifle');
+  if (craftingSystem) { craftingSystem.hydrate(null, false); applyCraftingUpgrades(); updateWeaponSlotsUI(); }
+  if (bossArena) bossArena.resetArena();
+  updateRailUnlockUI(); updateShipDamageVisual(); selectTool('carbine');
   ui.menu.classList.add('hidden');
   ui.storyIntro.classList.remove('hidden');
   state.paused = true;
@@ -1578,12 +1772,13 @@ document.querySelectorAll('.slot').forEach((s) => s.addEventListener('click', ()
 window.addEventListener('keydown', (e) => {
   keys[e.code] = true;
   if (e.code === 'Escape' && state.started) {
+    if (ui.wbModal && !ui.wbModal.classList.contains('hidden')) { openWorkbench(null); return; }
     if (ui.invModal && !ui.invModal.classList.contains('hidden')) { openInventory(false); return; }
     if (ui.mapModal && !ui.mapModal.classList.contains('hidden')) { openWorldMap(false); return; }
     if (ui.journalModal && !ui.journalModal.classList.contains('hidden')) { openJournal(false); return; }
     if (ui.sbModal && !ui.sbModal.classList.contains('hidden')) { openSignalBoard(false); return; }
     if (!ui.storyIntro.classList.contains('hidden')) { ui.btnStoryGo.click(); return; }
-    if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('rifle');
+    if (snapBuild?.active || BUILD_COSTS[state.tool]) selectTool('carbine');
     else openMenu(!state.paused);
     return;
   }
@@ -1604,7 +1799,7 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (!state.started || state.paused || state.dead) return;
-  const toolKeys = { Digit1: 'rifle', Digit2: 'miner', Digit3: 'rail', Digit4: 'snap_base', Digit5: 'forge', Digit6: 'turret', Digit7: 'beacon', Digit8: 'auto_miner', Digit9: 'eat_ration', Digit0: 'use_medgel' };
+  const toolKeys = { Digit1: 'carbine', Digit2: 'shotgun', Digit3: 'harpoon', Digit4: 'blade', Digit5: 'rail', Digit6: 'miner', Digit7: 'snap_base', Digit8: 'turret', Digit9: 'eat_ration', Digit0: 'use_medgel' };
   if (toolKeys[e.code]) selectTool(toolKeys[e.code]);
   else if (e.code === 'KeyQ' && oceanSystem && (oceanSystem.isUnderwater || oceanSystem.hasBlueprint('abyss_sonar'))) {
     const sr = oceanSystem.triggerSonar(state.pos);
@@ -1663,8 +1858,10 @@ canvas.addEventListener('mousedown', (e) => {
     else if (snapBuild?.active) handleSnapBuildClick();
     else if (BUILD_COSTS[state.tool]) handleBuildClick();
     else {
-      if (state.tool === 'rail' && state.railUnlocked) handleWeaponFire('rail');
-      else if (state.tool === 'rifle' || aimState.enemy || (aimState.marineTarget && aimState.marineTarget.hostile) || aimState.critter) handleWeaponFire('rifle');
+      if (isWeaponTool(state.tool)) handleWeaponFire(state.tool);
+      else if (aimState.pylon || aimState.enemy || (aimState.marineTarget && aimState.marineTarget.hostile) || aimState.critter) {
+        handleWeaponFire(craftingSystem?.activeWeaponId || 'carbine');
+      }
     }
   }
 });
@@ -1687,7 +1884,18 @@ function updateCrosshairRaycaster() {
   raycaster.setFromCamera(centerNDC, camera);
   const origin = raycaster.ray.origin, dir = raycaster.ray.direction;
 
-  let bestEnemy = null, bestEnemyT = 135, bestPoint = origin.clone().addScaledVector(dir, 85);
+  let bestPoint = origin.clone().addScaledVector(dir, 85);
+  let bestPylon = null, bestPylonT = 130;
+  if (bossArena && !state.inDungeon && !oceanSystem?.inAlienBase) {
+    for (const py of bossArena.getActivePylons()) {
+      const toC = py.pos.clone().sub(origin), proj = toC.dot(dir);
+      if (proj > 1.2 && proj < bestPylonT && (toC.lengthSq() - proj * proj) <= 2.45 * 2.45) {
+        bestPylonT = proj; bestPylon = py; bestPoint = origin.clone().addScaledVector(dir, proj);
+      }
+    }
+  }
+
+  let bestEnemy = null, bestEnemyT = bestPylon ? bestPylonT : 135;
   for (const e of enemies) {
     if (!isEnemyInActiveZone(e)) continue;
     const hOff = e.type === 'titan' ? 3.8 : (e.type === 'stalker' ? 1.35 : (e.type === 'beast' ? 1.05 : 0.75));
@@ -1695,7 +1903,7 @@ function updateCrosshairRaycaster() {
     const center = e.pos.clone().add(new THREE.Vector3(0, hOff, 0));
     const toC = center.clone().sub(origin), proj = toC.dot(dir);
     if (proj > 1.2 && proj < bestEnemyT && (toC.lengthSq() - proj * proj) <= rad * rad) {
-      bestEnemyT = proj; bestEnemy = e; bestPoint = origin.clone().addScaledVector(dir, proj);
+      bestEnemyT = proj; bestEnemy = e; bestPylon = null; bestPoint = origin.clone().addScaledVector(dir, proj);
     }
   }
 
@@ -1752,19 +1960,22 @@ function updateCrosshairRaycaster() {
     }
   }
 
-  if (!bestEnemy && !bestMarine && !bestCritter && !bestRes) {
+  if (!bestEnemy && !bestPylon && !bestMarine && !bestCritter && !bestRes) {
     for (let d = 6; d <= 90; d += 3) {
       const p = origin.clone().addScaledVector(dir, d);
       if (p.y <= surfaceHeightAt(p.x, p.z, state.pos.y, structures) + 0.15) { bestPoint.copy(p); break; }
     }
   }
 
-  aimState.enemy = bestEnemy; aimState.marineTarget = bestMarine; aimState.critter = bestCritter; aimState.resource = bestRes;
+  aimState.enemy = bestEnemy; aimState.pylon = bestPylon; aimState.marineTarget = bestMarine; aimState.critter = bestCritter; aimState.resource = bestRes;
   aimState.point.copy(bestPoint); aimState.dist = origin.distanceTo(bestPoint);
 
-  const lockedHostile = !!(bestEnemy || (bestMarine && bestMarine.hostile) || bestCritter);
+  const lockedHostile = !!(bestEnemy || bestPylon || (bestMarine && bestMarine.hostile) || bestCritter);
   ui.reticle.classList.toggle('locked-enemy', lockedHostile);
-  if (bestEnemy) {
+  if (bestPylon) {
+    ui.targetLock.textContent = `🛡️ SHIELD PYLON #${bestPylon.index + 1} · ${Math.ceil(bestPylon.hp)}/${bestPylon.maxHp} HP (DESTROY!)`;
+    ui.targetLock.className = 'show';
+  } else if (bestEnemy) {
     ui.targetLock.textContent = `🎯 ${bestEnemy.label} · ${Math.ceil(bestEnemy.hp)}/${bestEnemy.maxHp} HP`;
     ui.targetLock.className = 'show';
   } else if (bestMarine) {
@@ -1837,6 +2048,50 @@ function snapCameraNow() {
 /* -------------------- INTERACT [E]: LORE, DUNGEON, PUZZLES, FISHING, COOKING, SHIP REPAIR, MODULES! -------------------- */
 function handleInteract(shiftHeld = false) {
   const dg = world.dungeon;
+
+  // 00) Survival Habitat Dome Pre-Installed Machines (Fabricator, Armory, Med-Bay, Forge, Signal) & Boss Arena Obelisk!
+  if (!state.inDungeon && !oceanSystem?.inAlienBase) {
+    if (craftingSystem) {
+      const benchHit = craftingSystem.findNearestBench(state.pos, structures);
+      if (benchHit) {
+        if (benchHit.kind === 'medbay') {
+          state.hp = state.maxHp; state.shield = state.maxShield;
+          state.energy = state.maxEnergy; state.food = state.maxFood;
+          if (oceanSystem) oceanSystem.oxygen = oceanSystem.maxOxygen;
+          emitSparks(state.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), 0x34d399, 20);
+          audio.questDone();
+          toast('🏥 Lifepod Med-Bay Complete: 100% Hull · Shield · Energy · Food · O₂ Restored!', 'green', 'medbay');
+          return;
+        }
+        if (benchHit.kind === 'signal') {
+          openSignalBoard(true, 'contracts');
+          return;
+        }
+        if (benchHit.kind === 'forge') {
+          if (state.inv.raw >= 1) {
+            const batch = shiftHeld ? state.inv.raw : 1;
+            const yieldPer = questBoard?.hasUnlock('nano_forge_2') ? 2 : 1;
+            const totalOut = batch * yieldPer;
+            state.inv.raw -= batch; state.inv.rations += totalOut; state.totalFarmed.cooked += batch;
+            if (questBoard) questBoard.onEvent('cook', { amt: batch });
+            emitSparks(benchHit.pos.clone().add(new THREE.Vector3(0, 1.2, 0)), 0xfb923c, 16);
+            audio.orbPickup(); grantXP(25 * Math.min(batch, 5));
+            toast(`🔥 Lifepod Nano-Forge: Cooked +${totalOut} Hyper-Ration(s) · ${state.inv.rations} in bag!`, 'gold', 'cook');
+          } else {
+            toast('🎣 Bring Raw Meat or Reef Fish to cook inside your Survival Dome Nano-Forge!', 'red', 'cook');
+            audio.blocked();
+          }
+          return;
+        }
+        openWorkbench(benchHit.benchId);
+        return;
+      }
+    }
+    if (bossArena && bossArena.getObeliskPrompt(state.pos, state.bossSpawned, state.bossDefeated)) {
+      awakenObsidianBoss(false);
+      return;
+    }
+  }
 
   // 0) Collectible Glowing Lore Cylinders (Surface, Sky-Fortress & Dungeon Floor 3!)
   if (loreSystem) {
@@ -2032,7 +2287,7 @@ function handleInteract(shiftHeld = false) {
     }
   }
 
-  // 4) Cook Raw Meat / Reef Fish at a Plasma Nano-Forge! OR Open Quadro de Sinais at Solar Beacon!
+  // 4) Cook Raw Meat / Reef Fish at a Plasma Nano-Forge! OR Open Signal Board at Solar Beacon!
   for (const s of structures) {
     if (s.type === 'beacon' && s.pos.distanceTo(state.pos) < 6.5) {
       openSignalBoard(true, 'contracts');
@@ -2173,7 +2428,7 @@ function handleBuildClick() {
   const check = validateBuildSpot(state.tool, ghostPos.x, ghostPos.z, state.pos.y);
   if (!check.ok) { audio.blocked(); toast(`✕ ${check.reason}`, 'red'); return; }
   startTimedBuild(state.tool, ghostPos.x, ghostPos.y, ghostPos.z, state.camYaw + Math.PI);
-  selectTool('rifle');
+  selectTool(craftingSystem?.activeWeaponId || 'carbine');
 }
 
 function getMuzzleWorldPos() {
@@ -2204,7 +2459,34 @@ function fireStarshipCannons() {
   }
 }
 
-function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
+function hitBossPylon(pylon, dmg, hitPos) {
+  if (!bossArena || !pylon) return;
+  const res = bossArena.damagePylon(pylon, dmg, () => {
+    audio.explosion();
+    state.shake = Math.max(state.shake, 0.55);
+    showCinematicBanner('AEGIS SHIELD SHATTERED!', 'OBSIDIAN TITAN STUNNED (4.8s)', 'UNLEASH 2x CRITICAL DAMAGE NOW!');
+  });
+  if (!res) return;
+  showHitMarker();
+  emitSparks(hitPos, res.destroyed ? 0xfacc15 : 0x38bdf8, res.destroyed ? 24 : 10);
+  spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.9, 0)), res.destroyed ? 'PYLON SHATTERED!' : `-${dmg}`, res.destroyed ? 'crit' : 'hit');
+  audio.hit(res.destroyed);
+  if (res.destroyed && res.remaining > 0) {
+    toast(`⚡ Shield Pylon Shattered! ${res.remaining} Pylon(s) remaining!`, 'gold');
+  }
+}
+
+function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false, stunSec = 0) {
+  if (e.type === 'titan' && bossArena) {
+    if (bossArena.shieldActive) {
+      dmg = Math.max(1, Math.round(dmg * 0.15));
+      toast('🛡️ AEGIS DOME ACTIVE (85% DR) — SHATTER ALL 4 SHIELD PYLONS!', 'red', 'aegis');
+    } else if (bossArena.stunTimer > 0) {
+      dmg = Math.round(dmg * 2.0);
+      isCrit = true;
+    }
+  }
+  if (stunSec > 0 && e.type !== 'titan') e.stunTimer = Math.max(e.stunTimer || 0, stunSec * 0.6);
   e.hp -= dmg; showHitMarker();
   emitSparks(hitPos, isCrit ? 0xeab965 : 0xfb923c, isCrit ? 18 : 10);
   spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? 'crit' : 'hit');
@@ -2219,32 +2501,33 @@ function damageEnemy(e, dmg, hitPos, isCrit = false, byTurret = false) {
     if (questBoard) questBoard.onEvent('kill', { enemyType: e.type, byTurret, nearBeacon, x: e.pos.x, z: e.pos.z, y: e.pos.y });
     if (e.type === 'titan') {
       state.bossDefeated = true; state.shake = 0.8;
-      spawnLootCrate(e.pos, { alloy: 30, crystal: 25, rations: 3 }, 0xeab965);
+      if (bossArena) bossArena.resetArena();
+      spawnLootCrate(e.pos, { alloy: 35, crystal: 30, rations: 3 }, 0xeab965);
       showLoreComm('sinal08', 'M1A-01 (OBSIDIAN TITAN)', '"M1A-09… I obeyed… I obeyed… now you choose."', 8000);
       triggerSave(true);
       setTimeout(() => openEndingChoiceModal(), 900);
-    } else if (e.type === 'beast') {
-      spawnLootCrate(e.pos, { raw: 3, alloy: 5, crystal: 3 }, 0xa855f7);
-      grantXP(45); toast('💥 CHITIN RAVAGER SLAIN! Grab glowing Purple Loot Crate (+3 Raw Meat + Alloy)!', 'gold');
+    } else if (e.type === 'beast' || e.type === 'spider') {
+      spawnLootCrate(e.pos, { raw: 3, bio: 2, alloy: 5, crystal: 3 }, 0xa855f7);
+      grantXP(50); toast(`💥 ${e.label} SLAIN! Grab glowing Purple Loot Crate (+Meat · Bio · Alloy)!`, 'gold');
     } else if (e.type === 'interceptor') {
       state.inv.alloy += 10; state.inv.crystal += 6; grantXP(60);
       toast('✈️ SKY-INTERCEPTOR SHOT DOWN! (+10 Metal · +6 Crystal · +60 XP)', 'gold');
     } else {
       spawnLootCrate(e.pos, { alloy: 6, crystal: 4, stone: 3 }, 0x38bdf8);
-      grantXP(35); toast(`💥 ${e.label} DESTROYED! Loot Crate dropped! (+35 XP)`);
+      grantXP(40); toast(`💥 ${e.label} DESTROYED! Loot Crate dropped! (+40 XP)`);
     }
   }
 }
 
-function applyMarineHit(mt, dmg, hitPos, isCrit = false) {
+function applyMarineHit(mt, dmg, hitPos, isCrit = false, stunSec = 0) {
   if (!mt || !mt.hostile) return;
   const res = mt.kind === 'guardian'
-    ? oceanSystem?.damageGuardian(mt.ref, dmg)
-    : marineFauna?.damageMarineTarget(mt.ref, dmg);
+    ? oceanSystem?.damageGuardian(mt.ref, dmg, stunSec)
+    : marineFauna?.damageMarineTarget(mt.ref, dmg, stunSec);
   if (!res) return;
   showHitMarker();
-  emitSparks(hitPos, isCrit ? 0xeab965 : 0x38bdf8, isCrit ? 18 : 10);
-  spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), isCrit ? `CRIT -${dmg}!` : `-${dmg}`, isCrit ? 'crit' : 'hit');
+  emitSparks(hitPos, stunSec > 0 ? 0x22d3ee : (isCrit ? 0xeab965 : 0x38bdf8), isCrit ? 18 : 10);
+  spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.8, 0)), stunSec > 0 ? `⚡ STUN -${dmg}!` : (isCrit ? `CRIT -${dmg}!` : `-${dmg}`), isCrit || stunSec > 0 ? 'crit' : 'hit');
   audio.hit(isCrit);
   if (res.killed) {
     emitSparks(res.pos, 0xf43f5e, 26);
@@ -2264,58 +2547,233 @@ function applyMarineHit(mt, dmg, hitPos, isCrit = false) {
 
 function handleWeaponFire(forcedMode = null) {
   if (fireCooldown > 0) return;
-  const mode = forcedMode || state.tool;
+  let mode = forcedMode || state.tool;
+  if (mode === 'rifle') mode = 'carbine';
+  if (!WEAPON_TOOLS.has(mode)) mode = craftingSystem?.activeWeaponId || 'carbine';
+
+  const wSpec = craftingSystem?.getWeaponSpec(mode) || { damage: 34, cooldown: 0.16, energy: 2, hex: 0x38bdf8, underwaterMult: 1.0 };
+  const eCost = Math.round((wSpec.energy || 0) * (craftingSystem ? craftingSystem.energyCostMult : 1.0));
+  if (eCost > 0 && state.energy < eCost) {
+    toast(`⚡ Recharging ${wSpec.name || 'Weapon'} Energy...`, 'red', 'energy');
+    return;
+  }
+
   const muzzle = getMuzzleWorldPos();
   const aimDir = aimState.point.clone().sub(muzzle).normalize();
-  const dmgBoost = oceanSystem ? oceanSystem.weaponDmgMult : 1.0;
+  const inWater = !!oceanSystem?.isUnderwater;
+  const dmgBoost = (oceanSystem ? oceanSystem.weaponDmgMult : 1.0)
+    * (craftingSystem ? craftingSystem.damageMult : 1.0)
+    * (inWater ? (wSpec.underwaterMult || 1.0) : 1.0);
+  const wHex = wSpec.hex || 0x38bdf8;
 
-  if (mode === 'rifle') {
-    if (state.energy < 2) return;
-    fireCooldown = 0.16; state.energy = Math.max(0, state.energy - 2);
-    hero.recoil = 0.20; hero.flashT = 0.08; hero.muzzleLight.color.setHex(0x38bdf8);
-    state.shake = Math.max(state.shake, 0.05);
-    ui.reticle.classList.add('firing'); setTimeout(() => ui.reticle.classList.remove('firing'), 80);
+  fireCooldown = wSpec.cooldown || 0.18;
+  if (eCost > 0) state.energy = Math.max(0, state.energy - eCost);
+  hero.muzzleLight.color.setHex(wHex);
+  ui.reticle.classList.add('firing'); setTimeout(() => ui.reticle.classList.remove('firing'), 90);
+
+  /* ---- 1) PLASMA KATANA [4]: ZERO-ENERGY MELEE CLEAVE + BOLT PARRY + ENERGY RESTORE! ---- */
+  if (mode === 'blade') {
+    hero.meleeSwingT = 0.28; hero.flashT = 0.10;
+    state.shake = Math.max(state.shake, 0.10);
     audio.plasmaShot();
-    if (aimState.enemy) {
-      const e = aimState.enemy, hitPos = aimState.point.clone();
-      fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.065);
-      damageEnemy(e, Math.round((e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8 ? 64 : 32) * dmgBoost), hitPos, false);
+    const slashOrig = state.pos.clone().add(new THREE.Vector3(0, 1.35, 0));
+    const slashEnd  = slashOrig.clone().addScaledVector(aimDir, 4.4);
+    fireInstantBeam(slashOrig.clone().add(new THREE.Vector3(-0.6, 0.2, 0)), slashEnd, wHex, 0.16);
+    emitSparks(slashEnd, wHex, 12);
+
+    const cleaveR = wSpec.cleaveRange || 5.0;
+    const dmg = Math.round((wSpec.damage || 88) * dmgBoost);
+    let landed = false;
+
+    // Deflect incoming enemy bolts within 4.5m!
+    for (const b of bolts) {
+      if (!b.isPlayer && b.pos.distanceTo(slashOrig) < 4.5) {
+        b.isPlayer = true;
+        b.vel.negate().multiplyScalar(2.4);
+        b.dmg = Math.round(b.dmg * 2.5);
+        b.mesh.material = getFxMat(wHex);
+        landed = true;
+        spawnFloatingText(b.pos.clone().add(new THREE.Vector3(0, 0.6, 0)), '⚔️ PARRY!', 'crit');
+      }
+    }
+    for (const e of [...enemies]) {
+      if (!isEnemyInActiveZone(e)) continue;
+      if (e.pos.distanceTo(state.pos) <= cleaveR + (e.type === 'titan' ? 3.5 : 1.2)) {
+        damageEnemy(e, dmg, e.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), true);
+        landed = true;
+      }
+    }
+    if (bossArena) {
+      for (const py of bossArena.getActivePylons()) {
+        if (py.groundPos.distanceTo(state.pos) <= cleaveR + 2.2) {
+          hitBossPylon(py, dmg, py.pos.clone());
+          landed = true;
+        }
+      }
+    }
+    if (oceanSystem) {
+      for (const gd of oceanSystem.guardians) {
+        if (gd.alive && gd.pos.distanceTo(state.pos) <= cleaveR + 1.8) {
+          applyMarineHit({ kind: 'guardian', ref: gd, hostile: true }, dmg, gd.pos.clone(), true);
+          landed = true;
+        }
+      }
+    }
+    if (marineFauna) {
+      for (const mt of marineFauna.getTargetableList()) {
+        if (mt.hostile && mt.alive && mt.pos.distanceTo(state.pos) <= cleaveR + (mt.hitR || 2.0)) {
+          applyMarineHit({ kind: 'fauna', ref: mt, hostile: true }, dmg, mt.pos.clone(), true);
+          landed = true;
+        }
+      }
+    }
+    for (const c of fauna.critters) {
+      if (c.alive && c.pos.distanceTo(state.pos) <= cleaveR + 1.0) {
+        c.hp -= dmg; landed = true; showHitMarker();
+        if (c.hp <= 0) {
+          c.alive = false; c.mesh.visible = false; c.respawnAt = performance.now() + 50000;
+          spawnLootCrate(c.pos, { raw: 3, bio: 2 }, 0xfb923c);
+          audio.orbPickup(); grantXP(25);
+        }
+      }
+    }
+    if (landed) {
+      state.energy = Math.min(state.maxEnergy, state.energy + (wSpec.energyRestore || 14));
+      spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.35, 0)), `+${wSpec.energyRestore || 14} EN`, 'loot');
+    }
+    return;
+  }
+
+  /* ---- 2) NOVA SCATTERGUN [2]: 5-PELLET PLASMA CONE BURST + STAGGER! ---- */
+  if (mode === 'shotgun') {
+    hero.recoil = 0.34; hero.flashT = 0.12;
+    state.shake = Math.max(state.shake, 0.16);
+    audio.railCannon();
+    const pellets = wSpec.pellets || 5;
+    const spread = wSpec.spread || 0.085;
+    const pelletDmg = Math.round((wSpec.damage || 24) * dmgBoost);
+    const closeHit = aimState.dist <= (wSpec.range || 28);
+    let directHits = 0;
+
+    for (let p = 0; p < pellets; p++) {
+      const pDir = aimDir.clone();
+      pDir.x += (Math.random() - 0.5) * spread * 2;
+      pDir.y += (Math.random() - 0.5) * spread * 1.5;
+      pDir.z += (Math.random() - 0.5) * spread * 2;
+      pDir.normalize();
+      if (closeHit && (aimState.pylon || aimState.enemy || (aimState.marineTarget && aimState.marineTarget.hostile) || aimState.critter)) {
+        const hitPt = aimState.point.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.55, (Math.random() - 0.5) * 0.55, (Math.random() - 0.5) * 0.55));
+        fireInstantBeam(muzzle, hitPt, wHex, 0.055);
+        directHits++;
+      } else {
+        fireBolt(muzzle, pDir, true, wHex, pelletDmg);
+      }
+    }
+    if (directHits > 0) {
+      const totalDmg = pelletDmg * directHits;
+      if (aimState.pylon) hitBossPylon(aimState.pylon, totalDmg, aimState.point.clone());
+      else if (aimState.enemy) {
+        const e = aimState.enemy;
+        // Heavy close-range knockback on ground enemies!
+        if (e.type !== 'titan' && e.type !== 'interceptor') {
+          e.pos.addScaledVector(aimDir, 1.8);
+          e.stunTimer = Math.max(e.stunTimer || 0, 0.35);
+        }
+        damageEnemy(e, totalDmg, aimState.point.clone(), aimState.dist < 14);
+      } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
+        applyMarineHit(aimState.marineTarget, totalDmg, aimState.point.clone(), aimState.dist < 14);
+      } else if (aimState.critter) {
+        const c = aimState.critter; c.hp -= totalDmg; showHitMarker(); audio.hit(true);
+        if (c.hp <= 0) {
+          c.alive = false; c.mesh.visible = false; c.respawnAt = performance.now() + 50000;
+          spawnLootCrate(c.pos, { raw: 3, bio: 2 }, 0xfb923c); audio.orbPickup(); grantXP(25);
+        }
+      }
+    }
+    return;
+  }
+
+  /* ---- 3) SHOCK HARPOON [3]: 2.2x UNDERWATER DMG + 1.4s ELECTRICAL STUN! ---- */
+  if (mode === 'harpoon') {
+    hero.recoil = 0.28; hero.flashT = 0.11;
+    state.shake = Math.max(state.shake, 0.12);
+    audio.plasmaShot();
+    const hitPos = aimState.point.clone();
+    const hDmg = Math.round((wSpec.damage || 75) * dmgBoost);
+    const stunS = wSpec.stunSec || 1.4;
+    if (aimState.pylon) {
+      fireInstantBeam(muzzle, hitPos, wHex, 0.11);
+      hitBossPylon(aimState.pylon, hDmg, hitPos);
     } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
-      const hitPos = aimState.point.clone();
-      fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.075);
-      applyMarineHit(aimState.marineTarget, Math.round(34 * dmgBoost), hitPos, false);
-    } else if (aimState.marineTarget && !aimState.marineTarget.hostile) {
-      toast(`🧬 ${aimState.marineTarget.label} is peaceful! Swim close & press [E] to Bio-Scan it.`, 'green', 'passive');
+      fireInstantBeam(muzzle, hitPos, wHex, 0.13);
+      applyMarineHit(aimState.marineTarget, hDmg, hitPos, inWater, stunS);
+    } else if (aimState.enemy) {
+      fireInstantBeam(muzzle, hitPos, wHex, 0.11);
+      damageEnemy(aimState.enemy, hDmg, hitPos, false, false, stunS);
     } else if (aimState.critter) {
-      // Hunt Alien Stag for Raw Meat!
-      const c = aimState.critter, hitPos = aimState.point.clone();
-      fireInstantBeam(muzzle, hitPos, 0xfb923c, 0.065);
-      c.hp -= 25; showHitMarker(); audio.hit(false);
-      spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.6, 0)), '-25', 'hit');
+      fireInstantBeam(muzzle, hitPos, wHex, 0.10);
+      const c = aimState.critter; c.hp -= hDmg; showHitMarker(); audio.hit(true);
       if (c.hp <= 0) {
         c.alive = false; c.mesh.visible = false; c.respawnAt = performance.now() + 50000;
-        spawnLootCrate(c.pos, { raw: 3, bio: 2 }, 0xfb923c);
-        audio.orbPickup(); grantXP(25);
-        toast('🦌 Hunted Lumina Stag! Dropped Orange Meat Crate (+3 Raw Meat)!', 'gold');
+        spawnLootCrate(c.pos, { raw: 3, bio: 2 }, 0xfb923c); audio.orbPickup(); grantXP(25);
       }
     } else {
-      fireBolt(muzzle, aimDir, true, 0x38bdf8, Math.round(32 * dmgBoost));
+      fireBolt(muzzle, aimDir, true, wHex, hDmg);
     }
-  } else if (mode === 'rail' && state.railUnlocked) {
-    if (state.energy < 16) { toast('⚡ Recharging Railgun Energy...', 'red'); return; }
-    fireCooldown = 0.78; state.energy = Math.max(0, state.energy - 16);
-    hero.recoil = 0.40; hero.flashT = 0.16; hero.muzzleLight.color.setHex(0xeab965);
+    return;
+  }
+
+  /* ---- 4) TITAN X PIERCING RAILGUN [5] ---- */
+  if (mode === 'rail') {
+    hero.recoil = 0.40; hero.flashT = 0.16;
     state.shake = Math.max(state.shake, 0.22); audio.railCannon();
     const hitPos = aimState.point.clone();
     fireInstantBeam(muzzle, hitPos, 0xeab965, 0.22); fireInstantBeam(muzzle, hitPos, 0x38bdf8, 0.10);
-    const rMult = (questBoard?.hasUnlock('railgun_2') ? 1.40 : 1.0) * dmgBoost;
-    if (aimState.enemy) {
+    const rMult = (questBoard?.hasUnlock('railgun_2') ? 1.35 : 1.0) * dmgBoost;
+    if (aimState.pylon) {
+      hitBossPylon(aimState.pylon, Math.round(165 * rMult), hitPos);
+    } else if (aimState.enemy) {
       const e = aimState.enemy;
-      const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
-      damageEnemy(e, Math.round((isCrit ? 195 : 115) * rMult), hitPos, isCrit);
+      const isCrit = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 2.1;
+      damageEnemy(e, Math.round((isCrit ? 240 : 145) * rMult), hitPos, isCrit);
     } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
-      applyMarineHit(aimState.marineTarget, Math.round(135 * rMult), hitPos, true);
+      applyMarineHit(aimState.marineTarget, Math.round(160 * rMult), hitPos, true);
     }
+    return;
+  }
+
+  /* ---- 5) PULSE CARBINE [1]: RAPID STANDARD PLASMA ---- */
+  hero.recoil = 0.20; hero.flashT = 0.08;
+  state.shake = Math.max(state.shake, 0.05);
+  audio.plasmaShot();
+  const cDmg = Math.round((wSpec.damage || 34) * dmgBoost);
+  if (aimState.pylon) {
+    fireInstantBeam(muzzle, aimState.point.clone(), wHex, 0.07);
+    hitBossPylon(aimState.pylon, cDmg, aimState.point.clone());
+  } else if (aimState.enemy) {
+    const e = aimState.enemy, hitPos = aimState.point.clone();
+    fireInstantBeam(muzzle, hitPos, wHex, 0.065);
+    const critT = e.type === 'titan' && Math.abs(hitPos.y - (e.pos.y + 4.2)) < 1.8;
+    damageEnemy(e, critT ? Math.round(cDmg * 1.85) : cDmg, hitPos, critT);
+  } else if (aimState.marineTarget && aimState.marineTarget.hostile) {
+    const hitPos = aimState.point.clone();
+    fireInstantBeam(muzzle, hitPos, wHex, 0.075);
+    applyMarineHit(aimState.marineTarget, cDmg, hitPos, false);
+  } else if (aimState.marineTarget && !aimState.marineTarget.hostile) {
+    toast(`🧬 ${aimState.marineTarget.label} is peaceful! Swim close & press [E] to Bio-Scan it.`, 'green', 'passive');
+  } else if (aimState.critter) {
+    const c = aimState.critter, hitPos = aimState.point.clone();
+    fireInstantBeam(muzzle, hitPos, 0xfb923c, 0.065);
+    c.hp -= 25; showHitMarker(); audio.hit(false);
+    spawnFloatingText(hitPos.clone().add(new THREE.Vector3(0, 0.6, 0)), '-25', 'hit');
+    if (c.hp <= 0) {
+      c.alive = false; c.mesh.visible = false; c.respawnAt = performance.now() + 50000;
+      spawnLootCrate(c.pos, { raw: 3, bio: 2 }, 0xfb923c);
+      audio.orbPickup(); grantXP(25);
+      toast('🦌 Hunted Lumina Stag! Dropped Orange Meat Crate (+3 Raw Meat)!', 'gold');
+    }
+  } else {
+    fireBolt(muzzle, aimDir, true, wHex, cDmg);
   }
 }
 
@@ -2325,8 +2783,8 @@ function updateMiningBeam(dt) {
   if (activeOreBar) activeOreBar.style.display = 'none';
 
   const allowMine = mouseLeftDown && !state.inCar && !state.inShip && !state.paused && !snapBuild?.active && !BUILD_COSTS[state.tool]
-    && !aimState.enemy && !aimState.critter && aimState.resource && aimState.dist < 16.5
-    && (state.tool === 'miner' || state.tool === 'rifle');
+    && !aimState.enemy && !aimState.pylon && !aimState.critter && aimState.resource && aimState.dist < 16.5
+    && (state.tool === 'miner' || state.tool === 'carbine');
   if (!allowMine) return;
 
   const best = aimState.resource, muzzle = getMuzzleWorldPos();
@@ -2734,6 +3192,14 @@ function updatePlayer(dt, t) {
       hero.flameR.rotation.x = jetTilt;
     }
     hero.weaponPivot.rotation.x = -hero.recoil * 0.35;
+    if (hero.meleeSwingT > 0) {
+      hero.meleeSwingT = Math.max(0, hero.meleeSwingT - dt);
+      const swP = 1.0 - (hero.meleeSwingT / 0.28);
+      hero.weaponPivot.rotation.y = Math.sin(swP * Math.PI) * 1.45;
+      hero.weaponPivot.rotation.x = -Math.sin(swP * Math.PI) * 0.65;
+    } else {
+      hero.weaponPivot.rotation.y = 0;
+    }
     hero.flashT = Math.max(0, hero.flashT - dt);
     hero.muzzleFlash.material.opacity = hero.flashT > 0 ? 0.95 : 0.0;
     hero.muzzleLight.intensity = hero.flashT > 0 ? 14 : 0;
@@ -2746,9 +3212,9 @@ function updatePlayer(dt, t) {
     if (questBoard) questBoard.tick(dt, state.pos, isNightNow, boosting);
 
     fireCooldown = Math.max(0, fireCooldown - dt);
-    if (mouseLeftDown && !snapBuild?.active && !BUILD_COSTS[state.tool] && (state.tool === 'rifle' || aimState.enemy || aimState.critter)) {
-      if (!(state.tool === 'rifle' && aimState.resource && !aimState.enemy && !aimState.critter && aimState.dist < 15)) {
-        handleWeaponFire('rifle');
+    if (mouseLeftDown && !snapBuild?.active && !BUILD_COSTS[state.tool] && (isWeaponTool(state.tool) || aimState.pylon || aimState.enemy || aimState.critter)) {
+      if (!(state.tool === 'carbine' && aimState.resource && !aimState.enemy && !aimState.pylon && !aimState.critter && aimState.dist < 15)) {
+        handleWeaponFire(isWeaponTool(state.tool) ? state.tool : (craftingSystem?.activeWeaponId || 'carbine'));
       }
     }
     updateMiningBeam(dt);
@@ -2778,7 +3244,9 @@ function updatePlayer(dt, t) {
     camera.position.copy(eye);
     camera.lookAt(eye.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch), -Math.sin(state.camPitch), -Math.cos(state.camYaw) * Math.cos(state.camPitch))));
   } else {
-    const camDist = state.inCar ? 10.6 : (state.inDungeon ? 4.4 : 6.4), shoulder = state.inCar ? 0 : 0.85;
+    const insideDome = !state.inDungeon && !state.inCar && !state.inShip && !oceanSystem?.inAlienBase
+      && Math.hypot(state.pos.x - POD_POS.x, state.pos.z - POD_POS.z) < 6.1 && state.pos.y < heightAt(POD_POS.x, POD_POS.z) + 5.8;
+    const camDist = state.inCar ? 10.6 : (insideDome ? 3.45 : (state.inDungeon ? 4.4 : 6.4)), shoulder = state.inCar ? 0 : (insideDome ? 0.45 : 0.85);
     const focus = (state.inCar ? hoverCarPos : state.pos).clone().add(new THREE.Vector3(0, state.inCar ? 1.8 : 1.75, 0)).addScaledVector(right, shoulder);
     const desired = new THREE.Vector3(
       focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
@@ -2964,12 +3432,12 @@ function updateWorldEntities(dt, t) {
     }
   }
 
-  // Keep ground & sky patrols alive!
-  if (state.started && !state.paused && !state.inDungeon && Math.random() < dt * 0.14) {
+  // Keep ground & sky patrols alive (with Spiders, Chitin Ravagers, Nexus-9 Stalkers, Drones & Sky-Interceptors!)
+  if (state.started && !state.paused && !state.inDungeon && Math.random() < dt * 0.16) {
     const groundN = enemies.filter((x) => !x.isDungeon && x.type !== 'titan' && x.type !== 'interceptor').length;
-    if (groundN < 5) {
+    if (groundN < 6) {
       const a = Math.random() * Math.PI * 2, sx = Math.cos(a) * 38, sz = Math.sin(a) * 34;
-      if (Math.hypot(sx - state.pos.x, sz - state.pos.z) > 26) spawnEnemy(['drone', 'stalker', 'beast'][Math.floor(Math.random() * 3)], sx, sz);
+      if (Math.hypot(sx - state.pos.x, sz - state.pos.z) > 26) spawnEnemy(['drone', 'stalker', 'beast', 'spider'][Math.floor(Math.random() * 4)], sx, sz);
     }
     const skyN = enemies.filter((x) => x.type === 'interceptor').length;
     if (skyN < 2) spawnEnemy('interceptor', (Math.random() - 0.5) * 80, (Math.random() - 0.5) * 80, 42 + Math.random() * 14);
@@ -2983,6 +3451,8 @@ function updateWorldEntities(dt, t) {
     e.mesh.visible = inZone;
     const distP = e.pos.distanceTo(state.pos);
     let isMoving = false;
+    const isBossStunned = e.type === 'titan' && bossArena && bossArena.stunTimer > 0;
+    if (e.stunTimer > 0) e.stunTimer = Math.max(0, e.stunTimer - dt);
 
     if (e.type === 'interceptor') {
       // Hostile Aerial Sky-Interceptor Gunships orbiting safely ABOVE/OUTSIDE the 54m Sky-Fortress deck (NEVER clips deck!)
@@ -2992,7 +3462,6 @@ function updateWorldEntities(dt, t) {
       const desiredY = SKY_PLATFORM_POS.y + 11.5 + Math.sin(t * 1.4 + i) * 5.0;
       const toD = new THREE.Vector3(desiredX - e.pos.x, desiredY - e.pos.y, desiredZ - e.pos.z);
       if (toD.length() > 1) { toD.normalize(); e.pos.addScaledVector(toD, e.speed * dt); e.mesh.lookAt(e.pos.clone().add(toD)); }
-      // Hard anti-clipping envelope above 54m floating fortress!
       if (Math.hypot(e.pos.x - SKY_PLATFORM_POS.x, e.pos.z - SKY_PLATFORM_POS.z) < SKY_PLATFORM_RADIUS + 6.5) {
         e.pos.y = Math.max(e.pos.y, SKY_PLATFORM_POS.y + 10.5);
       }
@@ -3000,46 +3469,112 @@ function updateWorldEntities(dt, t) {
       if (!state.inDungeon && distP < 65 && (state.inShip || state.pos.y > 40)) {
         e.fireCd -= dt;
         if (e.fireCd <= 0) {
-          e.fireCd = 2.1;
-          fireBolt(e.pos.clone(), state.pos.clone().sub(e.pos), false, 0xf43f5e, 10);
+          e.fireCd = 1.9;
+          fireBolt(e.pos.clone(), state.pos.clone().sub(e.pos), false, 0xf43f5e, 11);
         }
       }
     } else if (inZone) {
-      const aggroR = e.type === 'titan' ? 62 : (e.isDungeon ? 24 : 32);
-      if (distP < aggroR && state.started && !state.paused && !state.dead) {
+      const aggroR = e.type === 'titan' ? 68 : (e.isDungeon ? 24 : 38);
+      if (!isBossStunned && e.stunTimer <= 0 && distP < aggroR && state.started && !state.paused && !state.dead) {
         const toP = state.pos.clone().sub(e.pos); toP.y = 0;
-        const stopD = e.type === 'beast' ? 3.2 : (e.type === 'drone' ? 11 : 6.8);
-        if (toP.length() > stopD) {
-          toP.normalize(); e.pos.x += toP.x * e.speed * dt; e.pos.z += toP.z * e.speed * dt; isMoving = true;
+        const dFlat = toP.length();
+        const dirF = dFlat > 0.01 ? toP.clone().divideScalar(dFlat) : new THREE.Vector3(0, 0, 1);
+        const side = new THREE.Vector3(-dirF.z, 0, dirF.x);
+        const stopD = (e.type === 'beast' || e.type === 'spider') ? 2.9 : (e.type === 'drone' ? 12 : (e.type === 'titan' ? 9.5 : 8.5));
+
+        // Tactical Flanking & Lunge-Leap AI!
+        e.strafeCd = (e.strafeCd || 2.0) - dt;
+        if (e.strafeCd <= 0) { e.strafeCd = 2.2 + Math.random() * 1.8; e.strafeDir = -(e.strafeDir || 1); }
+
+        if (e.type === 'beast' || e.type === 'spider') {
+          e.lungeCd = (e.lungeCd || 3.0) - dt;
+          if (e.lungeCd <= 0 && dFlat > 5.0 && dFlat < 16.5) {
+            e.lungeCd = 3.4; e.lungeT = 0.45;
+          }
+          const lungeMult = e.lungeT > 0 ? 1.85 : 1.0;
+          if (e.lungeT > 0) e.lungeT = Math.max(0, e.lungeT - dt);
+          if (dFlat > stopD) {
+            e.pos.x += (dirF.x * e.speed * lungeMult + side.x * e.strafeDir * 1.8) * dt;
+            e.pos.z += (dirF.z * e.speed * lungeMult + side.z * e.strafeDir * 1.8) * dt;
+            isMoving = true;
+          }
+        } else if (e.type === 'stalker' || e.type === 'drone') {
+          const strafeSpd = e.type === 'drone' ? 6.2 : 4.2;
+          if (dFlat > stopD) {
+            e.pos.x += dirF.x * e.speed * dt; e.pos.z += dirF.z * e.speed * dt;
+          }
+          e.pos.x += side.x * e.strafeDir * strafeSpd * dt;
+          e.pos.z += side.z * e.strafeDir * strafeSpd * dt;
+          isMoving = true;
+        } else if (dFlat > stopD) {
+          e.pos.x += dirF.x * e.speed * dt; e.pos.z += dirF.z * e.speed * dt; isMoving = true;
         }
+
+        // Keep Boss inside Obsidian Caldera perimeter cleanly!
+        if (e.type === 'titan') {
+          const dxA = e.pos.x - ARENA_CENTER.x, dzA = e.pos.z - ARENA_CENTER.z;
+          const dA = Math.hypot(dxA, dzA);
+          if (dA > 17.5) { e.pos.x = ARENA_CENTER.x + (dxA / dA) * 17.5; e.pos.z = ARENA_CENTER.z + (dzA / dA) * 17.5; }
+        }
+
         e.mesh.lookAt(state.pos.x, e.pos.y, state.pos.z);
         e.fireCd -= dt;
-        if (e.fireCd <= 0 && distP < (e.type === 'beast' ? 5.5 : 42)) {
-          e.fireCd = e.type === 'beast' ? 1.3 : (e.type === 'titan' ? 1.05 : 1.9);
-          if (e.type === 'beast') {
-            // Melee claw slash from Chitin Ravager!
-            const dmg = 14; const rem = Math.max(0, dmg - state.shield);
+        if (e.fireCd <= 0 && distP < ((e.type === 'beast' || e.type === 'spider') ? 5.0 : 46)) {
+          e.fireCd = (e.type === 'beast' || e.type === 'spider') ? 1.15 : (e.type === 'titan' ? (e.phase === 3 ? 0.95 : 1.35) : (e.type === 'stalker' ? 1.65 : 1.85));
+          if (e.type === 'beast' || e.type === 'spider') {
+            const dmg = e.type === 'spider' ? 15 : 17;
+            const rem = Math.max(0, dmg - state.shield);
             state.shield = Math.max(0, state.shield - dmg); state.hp = Math.max(0, state.hp - rem);
-            audio.hit(false); emitSparks(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), 0xf43f5e, 10);
-            spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), `CLAW -${dmg}`, 'hurt');
+            audio.hit(false); emitSparks(state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)), e.type === 'spider' ? 0x34d399 : 0xf43f5e, 10);
+            spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), e.type === 'spider' ? `VENOM -${dmg}` : `CLAW -${dmg}`, 'hurt');
             if (state.hp <= 0) triggerDeathSequence();
+          } else if (e.type === 'titan') {
+            // Obsidian Titan 3-shot Plasma Spread Volley!
+            const orig = e.pos.clone().add(new THREE.Vector3(0, 3.8, 0));
+            const baseDir = state.pos.clone().add(new THREE.Vector3(0, 1.2, 0)).sub(orig).normalize();
+            const spreads = e.phase === 3 ? [-0.18, 0, 0.18] : [-0.13, 0, 0.13];
+            for (const ang of spreads) {
+              const bDir = baseDir.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), ang);
+              fireBolt(orig, bDir, false, e.phase === 3 ? 0xf97316 : 0xf43f5e, e.phase === 3 ? 20 : 16);
+            }
+          } else if (e.type === 'stalker') {
+            // Nexus-9 Stalker fires 2-round tactical burst!
+            const orig = e.pos.clone().add(new THREE.Vector3(0, 1.45, 0));
+            const aim = state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).sub(orig);
+            fireBolt(orig, aim, false, 0xf43f5e, 11);
+            setTimeout(() => {
+              if (e.hp > 0 && !state.dead && !state.paused) {
+                const o2 = e.pos.clone().add(new THREE.Vector3(0, 1.45, 0));
+                fireBolt(o2, state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).sub(o2), false, 0xf43f5e, 11);
+              }
+            }, 150);
           } else {
-            const orig = e.pos.clone().add(new THREE.Vector3(0, e.type === 'titan' ? 3.5 : 1.2, 0));
-            fireBolt(orig, state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).sub(orig), false, 0xf43f5e, e.type === 'titan' ? 18 : 10);
+            const orig = e.pos.clone().add(new THREE.Vector3(0, 1.2, 0));
+            fireBolt(orig, state.pos.clone().add(new THREE.Vector3(0, 1.3, 0)).sub(orig), false, 0xf43f5e, 10);
           }
         }
-      } else if (!e.isDungeon) {
+      } else if (!e.isDungeon && !isBossStunned && e.stunTimer <= 0) {
         const a = t * 0.52 + i * 2.1;
         e.pos.x = e.home.x + Math.cos(a) * 5.2; e.pos.z = e.home.z + Math.sin(a) * 5.2; isMoving = true;
       }
       const gy = e.isDungeon ? (dungeonArchive?.floors[e.dungeonFloorId]?.originY ?? DUNGEON_ORIGIN.y) : surfaceHeightAt(e.pos.x, e.pos.z, e.pos.y, structures);
-      e.pos.y = e.type === 'drone' ? gy + 2.8 + Math.sin(t * 3.5 + i) * 0.35 : gy;
+      const hopY = (e.lungeT > 0) ? Math.sin((e.lungeT / 0.45) * Math.PI) * 1.35 : 0;
+      const strideBob = (!e.anim?.hasRig && isMoving && e.type !== 'drone') ? Math.abs(Math.sin(t * (e.type === 'spider' ? 14 : 9.5) + i)) * 0.16 : 0;
+      e.pos.y = e.type === 'drone' ? gy + 2.8 + Math.sin(t * 3.5 + i) * 0.35 : (gy + hopY + strideBob);
       e.mesh.position.copy(e.pos);
+      if (isBossStunned || e.stunTimer > 0) {
+        e.mesh.position.x += Math.sin(t * 45) * 0.14;
+      }
       if (e.anim && e.anim.hasRig) {
-        if (distP < 12 && e.type === 'titan') e.anim.play('attack', 1.1);
-        else if (isMoving) e.anim.play('run', distP < aggroR ? 1.02 : 0.72);
+        if (isBossStunned) e.anim.play('idle', 0.25);
+        else if (distP < 12 && e.type === 'titan') e.anim.play('attack', 1.1);
+        else if (isMoving) e.anim.play('run', distP < aggroR ? 1.08 : 0.72);
         else e.anim.play('idle', 1.0);
         e.anim.update(dt);
+      } else if (e.mesh.userData.body && e.type !== 'drone') {
+        // Dynamic locomotion lean & stride-sway for 4K PBR static meshes!
+        e.mesh.userData.body.rotation.x = isMoving ? (e.lungeT > 0 ? 0.24 : 0.10) : 0;
+        e.mesh.userData.body.rotation.z = isMoving ? Math.sin(t * 9.5 + i) * 0.08 : 0;
       }
     }
 
@@ -3052,9 +3587,44 @@ function updateWorldEntities(dt, t) {
     }
   }
 
+  // Step Physical Crafting Workbenches & Dedicated 3-Phase Obsidian Boss Arena!
+  if (craftingSystem) craftingSystem.update(dt, t, state.inDungeon || !!oceanSystem?.inAlienBase);
+  if (bossArena) {
+    bossArena.update(dt, t, activeBoss, state.pos, state.onGround, state.inDungeon || !!oceanSystem?.inAlienBase, {
+      onPhase2: () => {
+        audio.bossRoar(); state.shake = 0.6;
+        spawnEnemy('drone', ARENA_CENTER.x - 10, ARENA_CENTER.z + 6);
+        spawnEnemy('drone', ARENA_CENTER.x + 10, ARENA_CENTER.z + 6);
+        showCinematicBanner('BOSS PHASE II · AEGIS DOME!', 'DESTROY ALL 4 SHIELD PYLONS', 'BREAK THE 4 LASER-TETHERED PYLONS TO STUN THE TITAN FOR 2x CRIT!');
+      },
+      onPhase3: () => {
+        audio.bossRoar(); state.shake = 0.7;
+        showCinematicBanner('BOSS PHASE III · SKYFORGE OVERDRIVE!', 'ORBITAL PLASMA BARRAGE ACTIVE', 'KEEP MOVING & DODGE THE ORANGE STRIKE RINGS + SEISMIC SHOCKWAVES!');
+      },
+      onSlam: (orig) => {
+        audio.explosion(); state.shake = Math.max(state.shake, 0.35);
+        emitSparks(orig.clone().add(new THREE.Vector3(0, 0.5, 0)), 0xf43f5e, 18);
+      },
+      onOrbitalBoom: (pos) => {
+        audio.explosion(); state.shake = Math.max(state.shake, 0.30);
+        emitSparks(pos.clone().add(new THREE.Vector3(0, 1.0, 0)), 0xf97316, 18);
+      },
+      onHazardHit: (dmg, label) => {
+        const rem = Math.max(0, dmg - state.shield);
+        state.shield = Math.max(0, state.shield - dmg); state.hp = Math.max(0, state.hp - rem);
+        audio.hit(true); state.shake = Math.max(state.shake, 0.35);
+        spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.3, 0)), label, 'hurt');
+        if (state.hp <= 0) triggerDeathSequence();
+      },
+    });
+  }
+
   if (activeBoss && !state.inDungeon) {
     ui.bossWrap.classList.add('show');
-    ui.bossName.textContent = `OBSIDIAN TITAN WARDEN · PHASE ${['I', 'II', 'III'][activeBoss.phase - 1]}`;
+    const stTag = bossArena?.shieldActive
+      ? ` · 🛡️ AEGIS (${bossArena.getActivePylons().length}/4)`
+      : (bossArena?.stunTimer > 0 ? ` · ⚡ STUNNED (${bossArena.stunTimer.toFixed(1)}s)` : '');
+    ui.bossName.textContent = `OBSIDIAN TITAN · PHASE ${['I', 'II', 'III'][activeBoss.phase - 1]}${stTag}`;
     ui.bossFill.style.width = `${Math.max(0, (activeBoss.hp / activeBoss.maxHp) * 100)}%`;
     ui.bossHpTxt.textContent = `${Math.max(0, Math.ceil(activeBoss.hp))} / ${activeBoss.maxHp}`;
   } else ui.bossWrap.classList.remove('show');
@@ -3258,7 +3828,11 @@ function updateHUD() {
 
   let prompt = '';
   const dg = world.dungeon;
-  if (loreSystem) {
+  if (!state.inDungeon && !oceanSystem?.inAlienBase) {
+    if (craftingSystem) prompt = craftingSystem.getPrompt(state.pos, structures);
+    if (!prompt && bossArena) prompt = bossArena.getObeliskPrompt(state.pos, state.bossSpawned, state.bossDefeated);
+  }
+  if (!prompt && loreSystem) {
     prompt = loreSystem.getPrompt(state.pos, state.inDungeon, dungeonArchive?.activeFloorId || 0);
   }
   if (!prompt && !state.inDungeon && marineFauna) {
@@ -3342,7 +3916,7 @@ async function boot() {
   await dungeonArchive.init();
   dungeonArchive.onAudioTone = (freq, dur) => audio.playTone(freq, dur);
   dungeonArchive.onSpawnPenaltyDrone = (x, z, oy) => spawnEnemy('drone', x + 1.5, z + 1.5, oy, dungeonArchive.activeFloorId);
-  loreSystem = new LoreStorySystem(scene, heightAt, dungeonArchive);
+  loreSystem = new LoreStorySystem(scene, heightAt, dungeonArchive, assets);
   await loreSystem.init();
   loreSystem.onTone = (freq, dur) => audio.playTone(freq, dur);
   loreSystem.onTransmission = (kind, speaker, text) => showLoreComm(kind, speaker, text, 7800);
@@ -3379,6 +3953,12 @@ async function boot() {
   };
   updateMinerSlotUI();
   worldMap = new WorldMapSystem(heightAt);
+  craftingSystem = new CraftingSystem(scene, assets, heightAt, world.colliders);
+  await craftingSystem.init();
+  craftingSystem.onCraft = () => { applyCraftingUpgrades(); updateWeaponSlotsUI(); };
+  bossArena = new ObsidianBossArena(scene, heightAt, world.colliders, assets);
+  if (ui.btnCloseWb) ui.btnCloseWb.addEventListener('click', () => openWorkbench(null));
+  document.querySelectorAll('.snap-st-btn').forEach((b) => b.addEventListener('click', () => selectTool(b.dataset.st)));
   if (ui.btnInv) ui.btnInv.addEventListener('click', () => openInventory(true));
   if (ui.btnCloseInv) ui.btnCloseInv.addEventListener('click', () => openInventory(false));
   if (ui.btnMap) ui.btnMap.addEventListener('click', () => openWorldMap(true));
@@ -3464,18 +4044,23 @@ async function boot() {
   fauna = createFaunaSystem(scene, assets);
   puzzles = createLaserPuzzles(scene, world.vault.pos, world.colliders);
 
-  // Diverse Ground Monsters, Mechs & Hostile Aerial Sky-Interceptors!
+  // Diverse Ground Monsters, Venom Spiders, Nexus-9 Stalkers & Hostile Aerial Sky-Interceptors!
   spawnEnemy('drone', 18, 20);
   spawnEnemy('drone', -26, 14);
   spawnEnemy('stalker', -34, -8);
-  spawnEnemy('beast', 30, -8);  // Chitin Ravager Beast guarding Precursor Ruins!
-  spawnEnemy('beast', -28, -22); // Chitin Ravager Beast stalking Helios-9 Wreck!
+  spawnEnemy('beast', 30, -8);    // Chitin Ravager guarding Precursor Ruins!
+  spawnEnemy('beast', -28, -22);  // Chitin Ravager stalking Helios-9 Wreck!
+  spawnEnemy('spider', 22, 16);   // Venom Alien Spider prowling Emerald Valley!
+  spawnEnemy('spider', -16, -24); // Venom Alien Spider hunting North Meadow!
   spawnEnemy('interceptor', -24, -10, 40);
   spawnEnemy('interceptor',  26,  10, 48);
 
   const saved = cloudSave.loadLocal();
   if (saved && (saved.v === 4 || saved.v === 5)) { hydrateSave(saved); refreshContinueButton(saved); }
   else { questBoard.fillBoard(state.level, getUnlockedReqs()); }
+  applyCraftingUpgrades();
+  updateWeaponSlotsUI();
+  setHeroWeaponVisual(hero, craftingSystem.activeWeaponId);
   renderSignalBoardUI();
   updateShipDamageVisual();
 
@@ -3483,8 +4068,65 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, worldMap, keys,
-    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner, openInventory, openWorldMap, useMedGel, handleWeaponFire,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, worldMap, craftingSystem, bossArena, keys,
+    openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner, openInventory, openWorldMap, openWorkbench, awakenObsidianBoss, hitBossPylon, useMedGel, handleWeaponFire,
+    demoStarportBenches() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      // Stand right inside the open doorway of the 2x Survival Habitat Dome looking at the pre-installed Fabricator, Med-Bay & Armory Bench!
+      const podY = heightAt(POD_POS.x, POD_POS.z);
+      const wp = podLocalToWorld(0.0, 0.35, 3.6, podY);
+      state.pos.copy(wp);
+      state.yaw = POD_YAW + Math.PI; state.camYaw = POD_YAW; state.camPitch = 0.08;
+      snapCameraNow(); updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
+    demoSurvivalDomeExterior() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      const podY = heightAt(POD_POS.x, POD_POS.z);
+      const wp = podLocalToWorld(-2.5, 0.05, 13.5, podY);
+      wp.y = heightAt(wp.x, wp.z) + 0.05;
+      state.pos.copy(wp);
+      state.yaw = POD_YAW + Math.PI; state.camYaw = POD_YAW - 0.16; state.camPitch = 0.10;
+      snapCameraNow(); updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
+    demoCrystalRiver() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      state.pos.set(17.5, heightAt(17.5, 22.0) + 0.1, 22.0);
+      state.yaw = 0.35; state.camYaw = -2.75; state.camPitch = 0.24;
+      snapCameraNow(); updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
+    demoBossArena() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      state.bossDefeated = false; state.bossSpawned = false;
+      for (let i = enemies.length - 1; i >= 0; i--) {
+        if (enemies[i].type === 'titan') { scene.remove(enemies[i].mesh); enemies.splice(i, 1); }
+      }
+      awakenObsidianBoss(true);
+      state.pos.set(6.5, heightAt(6.5, -39.5) + 0.15, -39.5);
+      state.yaw = Math.PI + 0.25; state.camYaw = 0.28; state.camPitch = 0.08;
+      snapCameraNow(); updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
+    demoUnderwaterKraken() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      const gd = oceanSystem.guardians[0];
+      if (gd) {
+        state.pos.set(gd.pos.x, gd.pos.y - 0.5, gd.pos.z + 9.5);
+        state.yaw = Math.PI; state.camYaw = 0.0; state.camPitch = 0.05;
+      }
+      snapCameraNow();
+      const camFwd = new THREE.Vector3(); camera.getWorldDirection(camFwd);
+      oceanSystem.update(0.016, clock.elapsedTime, state.pos, camera.position, camFwd, false, null, 0);
+      updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
     demoAlienInterior() {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
@@ -3564,7 +4206,7 @@ async function boot() {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
       state.pos.set(-22, heightAt(-22, -16) + 0.05, -16);
-      state.camYaw = 0.72; state.camPitch = 0.08; selectTool('rifle');
+      state.camYaw = 0.72; state.camPitch = 0.08;
       snapCameraNow();
     },
     demoFishingPier() {

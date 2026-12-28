@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261228v15" />
+  <link rel="stylesheet" href="/play/style.css?v=20261228v16" />
   <script type="importmap">
     {
       "imports": {
@@ -232,6 +232,15 @@
       <div id="interact-prompt"></div>
       <div id="snap-build-bar" class="hidden" aria-label="Snap Building Controls">
         <div class="snap-pieces-row" id="snap-pieces-row"></div>
+        <div class="snap-stations-row">
+          <span class="snap-st-lbl">STATIONS:</span>
+          <button type="button" class="snap-st-btn" data-st="forge">🔥 Forge</button>
+          <button type="button" class="snap-st-btn" data-st="turret">🛡️ Turret</button>
+          <button type="button" class="snap-st-btn" data-st="beacon">🔆 Beacon</button>
+          <button type="button" class="snap-st-btn" data-st="fabricator">🖥️ Fabricator</button>
+          <button type="button" class="snap-st-btn" data-st="armory">⚔️ Armory</button>
+          <button type="button" class="snap-st-btn" data-st="auto_miner">⚙️ Auto-Miner</button>
+        </div>
         <div class="snap-meta-row">
           <button type="button" class="snap-chip" id="btn-snap-mat">🧱 Material: <strong id="snap-mat-lbl">Metal</strong> [G]</button>
           <button type="button" class="snap-chip" id="btn-snap-rot">🔄 Rotate: <strong id="snap-rot-lbl">0°</strong> [R]</button>
@@ -239,15 +248,15 @@
         </div>
       </div>
       <div class="hotbar" role="toolbar" aria-label="ARK Quick-Slots 1-0">
-        <button type="button" class="slot active" data-tool="rifle"><span class="k">1</span><span class="ic">🔫</span><span class="nm">Carbine</span><span class="cost">Combat</span></button>
-        <button type="button" class="slot" data-tool="miner"><span class="k">2</span><span class="ic">⛏️</span><span class="nm">Pick/Axe</span><span class="cost">Harvest</span></button>
-        <button type="button" class="slot locked" data-tool="rail" id="slot-rail"><span class="k">3</span><span class="ic">⚡</span><span class="nm">Railgun</span><span class="cost" id="rail-cost">Act 2</span></button>
+        <button type="button" class="slot active" data-tool="carbine" id="slot-carbine"><span class="k">1</span><span class="ic">🔫</span><span class="nm">Carbine</span><span class="cost">Plasma</span></button>
+        <button type="button" class="slot locked" data-tool="shotgun" id="slot-shotgun"><span class="k">2</span><span class="ic">💥</span><span class="nm">Shotgun</span><span class="cost" id="shotgun-cost">Armory</span></button>
+        <button type="button" class="slot locked" data-tool="harpoon" id="slot-harpoon"><span class="k">3</span><span class="ic">🔱</span><span class="nm">Harpoon</span><span class="cost" id="harpoon-cost">Armory</span></button>
+        <button type="button" class="slot locked" data-tool="blade" id="slot-blade"><span class="k">4</span><span class="ic">⚔️</span><span class="nm">Katana</span><span class="cost" id="blade-cost">Armory</span></button>
+        <button type="button" class="slot locked" data-tool="rail" id="slot-rail"><span class="k">5</span><span class="ic">⚡</span><span class="nm">Railgun</span><span class="cost" id="rail-cost">Armory</span></button>
         <div class="hotbar-sep"></div>
-        <button type="button" class="slot" data-tool="snap_base"><span class="k">4</span><span class="ic">🏠</span><span class="nm">Base Kit</span><span class="cost">10 [T]</span></button>
-        <button type="button" class="slot" data-tool="forge"><span class="k">5</span><span class="ic">🔥</span><span class="nm">Forge</span><span class="cost">6S·8M</span></button>
-        <button type="button" class="slot" data-tool="turret"><span class="k">6</span><span class="ic">🛡️</span><span class="nm">Turret</span><span class="cost">14M·10C</span></button>
-        <button type="button" class="slot" data-tool="beacon"><span class="k">7</span><span class="ic">🔆</span><span class="nm">Beacon</span><span class="cost">4S·10M</span></button>
-        <button type="button" class="slot locked" data-tool="auto_miner" id="slot-miner"><span class="k">8</span><span class="ic">⚙️</span><span class="nm">Miner</span><span class="cost" id="miner-cost">Wreck</span></button>
+        <button type="button" class="slot" data-tool="miner"><span class="k">6</span><span class="ic">⛏️</span><span class="nm">Pick/Axe</span><span class="cost">Harvest</span></button>
+        <button type="button" class="slot" data-tool="snap_base"><span class="k">7</span><span class="ic">🏠</span><span class="nm">Base Kit</span><span class="cost">Pieces</span></button>
+        <button type="button" class="slot" data-tool="turret"><span class="k">8</span><span class="ic">🛡️</span><span class="nm">Turret</span><span class="cost">14M·10C</span></button>
         <div class="hotbar-sep"></div>
         <button type="button" class="slot" data-tool="eat_ration" id="slot-ration"><span class="k">9</span><span class="ic">🍖</span><span class="nm">Ration</span><span class="cost" id="hb-rations-c">1 in bag</span></button>
         <button type="button" class="slot" data-tool="use_medgel" id="slot-medgel"><span class="k">0</span><span class="ic">💊</span><span class="nm">Med/O₂</span><span class="cost" id="hb-medgel-c">1 in bag</span></button>
@@ -429,6 +438,23 @@
     </div>
   </div>
 
+  <!-- PHYSICAL WORKBENCH CRAFTING MODAL (FABRICATOR & ARMORY BENCH [E]) -->
+  <div id="workbench-modal" class="hidden" role="dialog" aria-label="Sci-Fi Workbench Crafting">
+    <div class="sb-shell wb-shell">
+      <div class="sb-header">
+        <div>
+          <span class="sb-tag" id="wb-tag">STARPORT ENGINEERING · WORKBENCH</span>
+          <h2 id="wb-title">⚔️ Armory Workbench</h2>
+        </div>
+        <div class="sb-stats-pill">
+          <span id="wb-res-line">W:0 · S:0 · M:0 · C:0 · B:0</span>
+          <button type="button" class="hud-btn" id="btn-close-wb">✕ CLOSE [ESC]</button>
+        </div>
+      </div>
+      <div class="wb-grid" id="wb-recipes-grid"></div>
+    </div>
+  </div>
+
   <!-- AAA MAIN MENU / PAUSE OVERLAY -->
   <div id="main-menu">
     <div class="menu-shell">
@@ -477,7 +503,7 @@
             <div class="ctrl-row"><kbd>Q / N</kbd><span><strong>3D Sonar Pulse</strong> · Toggle <strong>Dive Lamp [N]</strong> (OFF = Stealth vs Leviathan!)</span></div>
             <div class="ctrl-row"><kbd>E</kbd><span><strong>Bio-Scan Fauna · Open Sunken Chests · Fish · Cook · Puzzles</strong></span></div>
             <div class="ctrl-row"><kbd>I / M</kbd><span><strong>ARK Inventory &amp; Crafting [I]</strong> · <strong>Fog-of-War World Map [M]</strong></span></div>
-            <div class="ctrl-row"><kbd>1 – 0</kbd><span><strong>Quick-Slots:</strong> Weapons [1-3] · Base/Stations [4-8] · Ration [9] · Med/O₂ [0]</span></div>
+            <div class="ctrl-row"><kbd>1 – 0</kbd><span><strong>Quick-Slots:</strong> 5 Weapons [1-5] · Pick/Base/Turret [6-8] · Ration [9] · Med/O₂ [0]</span></div>
             <div class="ctrl-row"><kbd>J / L / K</kbd><span><strong>Signal Board [J]</strong> · <strong>Codex/Bio [L]</strong> · <strong>Audio Mute [K]</strong></span></div>
             <div class="ctrl-row"><kbd>F / R / V</kbd><span>Launch/Land Starship · Eat Hyper-Ration · 1st/3rd Camera</span></div>
           </div>
@@ -516,6 +542,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/main.js?v=20261228v15"></script>
+  <script type="module" src="/play/main.js?v=20261228v16"></script>
 </body>
 </html>

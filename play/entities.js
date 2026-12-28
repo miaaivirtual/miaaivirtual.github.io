@@ -8,12 +8,14 @@ import * as THREE from 'three';
 import { heightAt, WATER_LEVEL } from './world.js';
 
 export const BUILD_COSTS = {
-  foundation: { name: 'Base Deck',      wood: 6,  stone: 6, alloy: 0,  crystal: 0,  radius: 2.6, buildTime: 2.2, glb: 'base_foundation', color: 0x94a3b8 },
-  wall:       { name: 'Armored Wall',   wood: 4,  stone: 6, alloy: 4,  crystal: 0,  radius: 2.3, buildTime: 2.5, glb: 'base_wall',       color: 0x34d399 },
-  forge:      { name: 'Plasma Forge',   wood: 0,  stone: 6, alloy: 8,  crystal: 4,  radius: 1.8, buildTime: 3.2, glb: 'nano_forge',      color: 0xfb923c },
-  turret:     { name: 'Rail-Turret',    wood: 0,  stone: 0, alloy: 14, crystal: 10, radius: 1.9, buildTime: 4.0, glb: 'plasma_turret',   color: 0x38bdf8 },
-  beacon:     { name: 'Solar Beacon',   wood: 0,  stone: 4, alloy: 10, crystal: 6,  radius: 1.9, buildTime: 3.2, glb: 'solar_beacon',    color: 0xeab965 },
-  garage:     { name: 'Hover Garage',   wood: 8,  stone: 6, alloy: 20, crystal: 12, radius: 4.0, buildTime: 5.5, glb: 'hover_garage',    color: 0xa78bfa },
+  foundation: { name: 'Base Deck',         wood: 6,  stone: 6, alloy: 0,  crystal: 0,  radius: 2.6, buildTime: 2.2, glb: 'base_foundation',  color: 0x94a3b8 },
+  wall:       { name: 'Armored Wall',      wood: 4,  stone: 6, alloy: 4,  crystal: 0,  radius: 2.3, buildTime: 2.5, glb: 'base_wall',        color: 0x34d399 },
+  forge:      { name: 'Plasma Forge',      wood: 0,  stone: 6, alloy: 8,  crystal: 4,  radius: 1.8, buildTime: 3.2, glb: 'nano_forge',       color: 0xfb923c },
+  turret:     { name: 'Rail-Turret',       wood: 0,  stone: 0, alloy: 14, crystal: 10, radius: 1.9, buildTime: 4.0, glb: 'plasma_turret',    color: 0x38bdf8 },
+  beacon:     { name: 'Solar Beacon',      wood: 0,  stone: 4, alloy: 10, crystal: 6,  radius: 1.9, buildTime: 3.2, glb: 'solar_beacon',     color: 0xeab965 },
+  fabricator: { name: 'Sci-Fi Fabricator', wood: 0,  stone: 6, alloy: 12, crystal: 8,  radius: 1.8, buildTime: 3.5, glb: 'bench_fabricator', color: 0x38bdf8 },
+  armory:     { name: 'Armory Workbench',  wood: 4,  stone: 6, alloy: 14, crystal: 8,  radius: 1.8, buildTime: 3.5, glb: 'bench_armory',     color: 0xf59e0b },
+  garage:     { name: 'Hover Garage',      wood: 8,  stone: 6, alloy: 20, crystal: 12, radius: 4.0, buildTime: 5.5, glb: 'hover_garage',     color: 0xa78bfa },
 };
 
 /* Universal Skeletal Animation Controller */
@@ -90,30 +92,31 @@ export function createHeroRobot(assets) {
     }
   });
 
-  // Ergonomic, compact Shoulder-Mounted Tactical Plasma Carbine (tracks Spine2 torso smoothly — NEVER pokes sideways through wrist!)
+  // 5 Distinct Swappable 3D Weapons Mounted Cleanly onto Hero Shoulder/Arm Pivot (4K PBR Tripo + Sculpted Blender!)
   const weaponPivot = new THREE.Group();
-  weaponPivot.position.set(-0.32, 1.46, 0.22);
+  weaponPivot.position.set(-0.34, 1.46, 0.24);
   const rifle = new THREE.Group();
-  const gunDark = new THREE.MeshStandardMaterial({ color: 0x1e2636, metalness: 0.88, roughness: 0.26 });
-  const gunTrim = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.92, roughness: 0.20 });
-  const gunGlow = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
 
-  // Compact shoulder-pod housing + twin plasma rails + holo sight + muzzle shroud
-  const mountArm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.06, 0.10), gunTrim);
-  mountArm.position.set(0.08, -0.04, -0.10);
-  const body = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.12, 0.44), gunDark);
-  const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.034, 0.42, 10), gunTrim);
-  barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.015, 0.34);
-  const railL = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.022, 0.36), gunGlow);
-  railL.position.set(-0.055, 0.015, 0.14);
-  const railR = railL.clone(); railR.position.x = 0.055;
-  const scope = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.16, 8), gunDark);
-  scope.rotation.x = Math.PI / 2; scope.position.set(0, 0.085, 0.02);
-  rifle.add(mountArm, body, barrel, railL, railR, scope);
+  const weaponDefs = {
+    carbine: { key: 'weapon_carbine', scale: 1.05, pos: [0.00, -0.14, 0.24], rot: [0, 0, 0],     muzzleZ: 0.68, col: 0x38bdf8 },
+    shotgun: { key: 'weapon_shotgun', scale: 1.12, pos: [0.00, -0.13, 0.22], rot: [0, 0, 0],     muzzleZ: 0.66, col: 0xc084fc },
+    harpoon: { key: 'weapon_harpoon', scale: 1.10, pos: [0.00, -0.10, 0.30], rot: [0, 0, 0],     muzzleZ: 0.88, col: 0x22d3ee },
+    blade:   { key: 'weapon_blade',   scale: 1.18, pos: [0.04, -0.08, 0.36], rot: [-0.28, 0.14, -0.22], muzzleZ: 0.92, col: 0xf472b6 },
+    rail:    { key: 'weapon_railgun', scale: 1.08, pos: [0.00, -0.15, 0.26], rot: [0, 0, 0],     muzzleZ: 0.86, col: 0xeab965 },
+  };
+  const weaponMeshes = {};
+  for (const [wid, wd] of Object.entries(weaponDefs)) {
+    const wm = assets.clone(wd.key, wd.scale);
+    wm.position.set(wd.pos[0], wd.pos[1], wd.pos[2]);
+    wm.rotation.set(wd.rot[0], wd.rot[1], wd.rot[2]);
+    wm.visible = (wid === 'carbine');
+    rifle.add(wm);
+    weaponMeshes[wid] = { mesh: wm, muzzleZ: wd.muzzleZ, col: wd.col };
+  }
   weaponPivot.add(rifle);
 
   const muzzlePoint = new THREE.Object3D();
-  muzzlePoint.position.set(0, 0.015, 0.58);
+  muzzlePoint.position.set(0, 0.015, 0.68);
   weaponPivot.add(muzzlePoint);
 
   const muzzleFlash = new THREE.Mesh(
@@ -156,11 +159,43 @@ export function createHeroRobot(assets) {
   root.add(flameL, flameR);
 
   return {
-    root, model, anim, spineBone, rightShoulderBone, bones, restQuats, weaponPivot, rifle, muzzlePoint, muzzleFlash, muzzleLight,
-    flameMat, flameCoreMat, flameL, flameR, recoil: 0, flashT: 0,
+    root, model, anim, spineBone, rightShoulderBone, bones, restQuats, weaponPivot, rifle, weaponMeshes, activeWeaponId: 'carbine',
+    muzzlePoint, muzzleFlash, muzzleLight,
+    flameMat, flameCoreMat, flameL, flameR, recoil: 0, meleeSwingT: 0, flashT: 0,
     flightBlend: 0, flightPitch: 0, flightBank: 0, wasAirborne: false,
     swimBlend: 0, swimPitch: 0, swimRoll: 0, wasSwimming: false,
   };
+}
+
+export function setHeroWeaponVisual(hero, weaponId) {
+  if (!hero || !hero.weaponMeshes) return;
+  const wid = hero.weaponMeshes[weaponId] ? weaponId : 'carbine';
+  hero.activeWeaponId = wid;
+  for (const [k, entry] of Object.entries(hero.weaponMeshes)) {
+    entry.mesh.visible = (k === wid);
+  }
+  const active = hero.weaponMeshes[wid];
+  if (active) {
+    hero.muzzlePoint.position.z = active.muzzleZ;
+    hero.muzzleFlash.position.copy(hero.muzzlePoint.position);
+    hero.muzzleFlash.material.color.setHex(active.col);
+    hero.muzzleLight.position.copy(hero.muzzlePoint.position);
+    hero.muzzleLight.color.setHex(active.col);
+  }
+}
+
+export function createCompanionDrone(assets) {
+  const cg = new THREE.Group();
+  const model = assets.clone('drone_companion', 1.0);
+  cg.add(model);
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.46, 0.032, 8, 24),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.72, toneMapped: false })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.45;
+  cg.add(ring);
+  return cg;
 }
 
 /* Dedicated ARK Tek-Suit Jetpack Flight Pose (Computed strictly from clean restQuats — ZERO frame compounding!) */
@@ -362,12 +397,29 @@ export function createEnemyMesh(assets, type) {
   } else if (type === 'stalker') {
     const m = assets.clone('stalker_enemy', 1.0);
     g.add(m);
+    const visor = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, 0.08, 0.14),
+      new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false })
+    );
+    visor.position.set(0, 2.25, 0.28);
+    g.add(visor);
     anim = createAnimController(m, assets.getClips('stalker_enemy'));
     g.userData.body = m;
   } else if (type === 'beast') {
-    const m = assets.clone('alien_beast', 1.15);
+    const m = assets.clone('alien_beast', 1.08);
     g.add(m);
     anim = createAnimController(m, assets.getClips('alien_beast'));
+    g.userData.body = m;
+  } else if (type === 'spider') {
+    const m = assets.clone('alien_spider', 1.15);
+    g.add(m);
+    const venomGlow = new THREE.Mesh(
+      new THREE.SphereGeometry(0.16, 8, 6),
+      new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.82, toneMapped: false })
+    );
+    venomGlow.position.set(0, 0.72, 0.78);
+    g.add(venomGlow);
+    anim = createAnimController(m, assets.getClips('alien_spider'));
     g.userData.body = m;
   } else if (type === 'interceptor') {
     const m = assets.clone('sky_interceptor', 1.55);
@@ -462,20 +514,18 @@ export function createFaunaSystem(scene, assets) {
     });
   });
 
-  // Rich Subnautica-style Bioluminescent Reef Fish & Marine Rays around the Coastal Pier & Shallows!
-  const fishGeo = new THREE.SphereGeometry(0.24, 10, 8);
-  fishGeo.scale(0.50, 0.68, 2.05);
-  const fishCols = [0x38bdf8, 0x34d399, 0xfbbf24, 0xf472b6];
-  for (let i = 0; i < 36; i++) {
-    const fm = new THREE.Mesh(fishGeo, new THREE.MeshBasicMaterial({ color: fishCols[i % fishCols.length], toneMapped: false }));
-    const nearPier = i < 18;
-    const ang = (i / (nearPier ? 18 : 18)) * Math.PI * 2;
+  // Real 3D Tropical Reef Fish (4K PBR Draco reef_fish.glb) circling the Coastal Pier & Shallows!
+  for (let i = 0; i < 28; i++) {
+    const sc = 0.72 + (i % 4) * 0.18;
+    const fm = assets.clone('reef_fish', sc);
+    const nearPier = i < 16;
+    const ang = (i / (nearPier ? 16 : 12)) * Math.PI * 2;
     const rad = nearPier ? (3.8 + (i % 4) * 2.5) : (76 + (i % 4) * 5.0);
     const cx = nearPier ? 12.0 : 0.0;
     const cz = nearPier ? 85.0 : 0.0;
-    fm.position.set(cx + Math.cos(ang) * rad, WATER_LEVEL - 0.16, cz + Math.sin(ang) * rad);
+    fm.position.set(cx + Math.cos(ang) * rad, WATER_LEVEL - 0.55 - (i % 3) * 0.28, cz + Math.sin(ang) * rad);
     scene.add(fm);
-    fish.push({ mesh: fm, cx, cz, ang, rad, spd: (nearPier ? 0.56 : 0.16) + (i % 3) * 0.05, phase: i });
+    fish.push({ mesh: fm, cx, cz, ang, rad, spd: (nearPier ? 0.52 : 0.16) + (i % 3) * 0.05, phase: i, baseDepth: WATER_LEVEL - 0.55 - (i % 3) * 0.28 });
   }
 
   function update(dt, t, playerPos) {
@@ -528,7 +578,7 @@ export function createFaunaSystem(scene, assets) {
 
     for (const f of fish) {
       f.ang += f.spd * dt;
-      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, WATER_LEVEL - 0.16 + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
+      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, (f.baseDepth ?? (WATER_LEVEL - 0.45)) + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
       f.mesh.rotation.y = Math.atan2(-Math.sin(f.ang), Math.cos(f.ang));
     }
   }

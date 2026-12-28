@@ -1,0 +1,215 @@
+{
+  "version": "6.3",
+  "weapons": [
+    {
+      "id": "carbine",
+      "slot": 1,
+      "name": "Pulse Carbine",
+      "short": "Carbine",
+      "model": "weapon_carbine",
+      "icon": "🔫",
+      "color": "#38bdf8",
+      "hex": 3718648,
+      "unlockedByDefault": true,
+      "damage": 34,
+      "underwaterMult": 1.0,
+      "cooldown": 0.16,
+      "energy": 2,
+      "pellets": 1,
+      "range": 72,
+      "desc": "Rapid-fire standard plasma carbine. Accurate on land and shallow dives."
+    },
+    {
+      "id": "shotgun",
+      "slot": 2,
+      "name": "Nova Scattergun",
+      "short": "Shotgun",
+      "model": "weapon_shotgun",
+      "icon": "💥",
+      "color": "#c084fc",
+      "hex": 12616956,
+      "unlockedByDefault": false,
+      "craftBench": "armory",
+      "cost": { "alloy": 14, "crystal": 8, "stone": 6 },
+      "damage": 24,
+      "underwaterMult": 0.9,
+      "cooldown": 0.68,
+      "energy": 7,
+      "pellets": 5,
+      "spread": 0.085,
+      "range": 28,
+      "desc": "5-pellet plasma scatter-shotgun (120 max close dmg). Shreds Ravagers & Spiders!"
+    },
+    {
+      "id": "harpoon",
+      "slot": 3,
+      "name": "Shock Harpoon",
+      "short": "Harpoon",
+      "model": "weapon_harpoon",
+      "icon": "🔱",
+      "color": "#22d3ee",
+      "hex": 2282478,
+      "unlockedByDefault": false,
+      "craftBench": "armory",
+      "cost": { "alloy": 12, "crystal": 10, "bio": 4 },
+      "damage": 75,
+      "underwaterMult": 2.2,
+      "cooldown": 0.62,
+      "energy": 6,
+      "pellets": 1,
+      "stunSec": 1.4,
+      "range": 54,
+      "desc": "Electrified hydro-spear (2.2x damage + 1.4s stun underwater!). Apex marine hunter."
+    },
+    {
+      "id": "blade",
+      "slot": 4,
+      "name": "Plasma Katana",
+      "short": "Blade",
+      "model": "weapon_blade",
+      "icon": "⚔️",
+      "color": "#f472b6",
+      "hex": 16020150,
+      "unlockedByDefault": false,
+      "craftBench": "armory",
+      "cost": { "alloy": 10, "crystal": 12, "wood": 4 },
+      "damage": 88,
+      "underwaterMult": 1.25,
+      "cooldown": 0.42,
+      "energy": 0,
+      "melee": true,
+      "cleaveRange": 5.0,
+      "energyRestore": 14,
+      "desc": "Zero-energy plasma blade! Wide melee cleave, deflects bolts & restores +14 Energy."
+    },
+    {
+      "id": "rail",
+      "slot": 5,
+      "name": "TITAN X Railgun",
+      "short": "Railgun",
+      "model": "weapon_railgun",
+      "icon": "⚡",
+      "color": "#eab965",
+      "hex": 15382885,
+      "unlockedByDefault": false,
+      "craftBench": "armory",
+      "cost": { "alloy": 20, "crystal": 16, "stone": 8 },
+      "damage": 145,
+      "underwaterMult": 1.15,
+      "cooldown": 0.78,
+      "energy": 15,
+      "pellets": 1,
+      "piercing": true,
+      "range": 115,
+      "desc": "Piercing hyper-velocity railcannon. Crits Boss cores & shatters Arena Shield Pylons!"
+    }
+  ],
+  "benches": {
+    "fabricator": {
+      "id": "fabricator",
+      "name": "Sci-Fi Fabricator",
+      "icon": "🖥️",
+      "subtitle": "Suit Tech, Survival Gear & Resource Synthesis",
+      "model": "bench_fabricator",
+      "recipes": [
+        {
+          "id": "med_pack",
+          "name": "Med-Gel & O₂ Canister (+1)",
+          "desc": "Restores +55 HP & +75 O₂ anytime with [0].",
+          "cost": { "bio": 1, "wood": 2 },
+          "type": "consumable",
+          "give": { "med": 1 }
+        },
+        {
+          "id": "refine_alloy",
+          "name": "Synthesize Titanium Alloy (+12 Metal)",
+          "desc": "Compresses raw Stone & Crystals into high-grade structural alloy.",
+          "cost": { "stone": 10, "crystal": 4 },
+          "type": "resource",
+          "give": { "alloy": 12 }
+        },
+        {
+          "id": "armor_mk2",
+          "name": "Aether Exo-Plating Mk.II",
+          "desc": "Permanent +50 Max Shield & +40 Max HP for Hardcore Boss & Abyss runs!",
+          "cost": { "alloy": 22, "crystal": 12, "stone": 10 },
+          "type": "upgrade",
+          "upgradeId": "armor_mk2"
+        },
+        {
+          "id": "pressure_mk2",
+          "name": "Abyssal Pressure Suit Mk.II",
+          "desc": "Extends safe dive depth to -60m & adds +45 Max O₂.",
+          "cost": { "alloy": 18, "crystal": 14, "bio": 6 },
+          "type": "upgrade",
+          "upgradeId": "pressure_mk2"
+        },
+        {
+          "id": "auto_miner_bp",
+          "name": "Deploy ATLAS Auto-Miner Rig",
+          "desc": "Places a vertical drilling rig that passively extracts Metal, Stone & Crystal.",
+          "cost": { "alloy": 12, "stone": 8, "crystal": 4 },
+          "type": "deploy",
+          "action": "auto_miner"
+        }
+      ]
+    },
+    "armory": {
+      "id": "armory",
+      "name": "Armory Workbench",
+      "icon": "⚔️",
+      "subtitle": "Heavy Weapons Fabrication & Combat Overclocks",
+      "model": "bench_armory",
+      "recipes": [
+        {
+          "id": "craft_shotgun",
+          "name": "Craft Nova Scattergun [2]",
+          "desc": "5-pellet plasma shotgun (120 close-range dmg) with heavy stagger.",
+          "cost": { "alloy": 14, "crystal": 8, "stone": 6 },
+          "type": "weapon",
+          "weaponId": "shotgun"
+        },
+        {
+          "id": "craft_harpoon",
+          "name": "Craft Shock Harpoon [3]",
+          "desc": "2.2x underwater damage + 1.4s electrical stun against Sharks, Kraken & Leviathan!",
+          "cost": { "alloy": 12, "crystal": 10, "bio": 4 },
+          "type": "weapon",
+          "weaponId": "harpoon"
+        },
+        {
+          "id": "craft_blade",
+          "name": "Craft Plasma Katana [4]",
+          "desc": "Zero-energy melee cleave (88 dmg), deflects incoming bolts & restores +14 Energy.",
+          "cost": { "alloy": 10, "crystal": 12, "wood": 4 },
+          "type": "weapon",
+          "weaponId": "blade"
+        },
+        {
+          "id": "craft_rail",
+          "name": "Craft TITAN X Railgun [5]",
+          "desc": "Piercing hyper-velocity railcannon (145 dmg / 240 crit). Breaks Boss Pylons fast!",
+          "cost": { "alloy": 20, "crystal": 16, "stone": 8 },
+          "type": "weapon",
+          "weaponId": "rail"
+        },
+        {
+          "id": "weapon_overclock",
+          "name": "Weapon Core Overclock (+30% Damage)",
+          "desc": "Permanently amplifies all 5 weapons by +30% damage.",
+          "cost": { "alloy": 24, "crystal": 18, "bio": 5 },
+          "type": "upgrade",
+          "upgradeId": "weapon_overclock"
+        },
+        {
+          "id": "thermal_coils",
+          "name": "Thermal Cryo-Coils (-25% Energy Cost)",
+          "desc": "Reduces weapon energy consumption by 25% & boosts recharge rate.",
+          "cost": { "alloy": 16, "crystal": 14 },
+          "type": "upgrade",
+          "upgradeId": "thermal_coils"
+        }
+      ]
+    }
+  }
+}

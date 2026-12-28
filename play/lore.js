@@ -11,10 +11,11 @@
 import * as THREE from 'three';
 
 export class LoreStorySystem {
-  constructor(scene, heightAtFn, dungeonArchive) {
+  constructor(scene, heightAtFn, dungeonArchive, assets = null) {
     this.scene = scene;
     this.heightAt = heightAtFn;
     this.dungeonArchive = dungeonArchive;
+    this.assets = assets;
     this.spec = null;
 
     this.cylinders = [];       // { def, pos, group, core, beam, ring, collected, floorId }
@@ -154,20 +155,31 @@ export class LoreStorySystem {
     }
     this.scene.add(tallyGroup);
 
-    // 3) Old Weathered M1A-08 Shelter in the Meadow built from identical 4m snap foundation + 2 walls!
+    // 3) Abandoned Unit M1A-08 Outpost Ruin in the Meadow (Upgraded PBR Foundation + Weathered Armored Walls + Flickering SOS Beacon!)
     const sx = 12.0, sz = 8.0;
     const sy = Math.max(0.3, this.heightAt(sx, sz));
     const shGroup = new THREE.Group();
-    shGroup.position.set(sx, sy, sz);
+    shGroup.position.set(sx, sy + 0.08, sz);
     shGroup.rotation.y = -0.45;
-    const oldFound = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.65, 4.0), darkMat);
-    oldFound.position.y = 0.32;
-    const oldWall1 = new THREE.Mesh(new THREE.BoxGeometry(4.0, 2.8, 0.32), metalMat);
-    oldWall1.position.set(0, 1.72, -1.85);
-    const oldWall2 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.2, 4.0), metalMat);
-    oldWall2.position.set(-1.85, 1.42, 0);
-    oldWall2.rotation.z = 0.06;
-    shGroup.add(oldFound, oldWall1, oldWall2);
+    if (this.assets) {
+      const fnd = this.assets.clone('base_foundation', 1.15);
+      const w1 = this.assets.clone('base_wall', 0.95);
+      w1.position.set(0, 0.55, -1.75);
+      const w2 = this.assets.clone('base_wall', 0.85);
+      w2.position.set(-1.75, 0.50, 0);
+      w2.rotation.set(0, Math.PI / 2, 0.09); // Slightly damaged/tilted ruin wall!
+      shGroup.add(fnd, w1, w2);
+    } else {
+      const oldFound = new THREE.Mesh(new THREE.BoxGeometry(4.0, 0.65, 4.0), darkMat);
+      oldFound.position.y = 0.32;
+      shGroup.add(oldFound);
+    }
+    // Weathered SOS emergency beacon post + glowing holographic M1A-08 plaque so players recognize it immediately as a Lore Ruin!
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.14, 2.6, 8), metalMat);
+    post.position.set(1.45, 1.55, -1.45);
+    const beaconOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.24, 0), new THREE.MeshBasicMaterial({ color: 0xf59e0b, toneMapped: false }));
+    beaconOrb.position.set(1.45, 2.95, -1.45);
+    shGroup.add(post, beaconOrb);
     this.scene.add(shGroup);
   }
 

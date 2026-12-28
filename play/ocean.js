@@ -69,6 +69,7 @@ export class OceanExplorationSystem {
     this.highPressure = false;
     this.oxygen = 100;
     this.extraMaxO2 = 0;
+    this.extraSafeDepth = 0;
     this.lampOn = true;
     this.rumbleCd = 0;
     this.bubbleCd = 0;
@@ -141,7 +142,8 @@ export class OceanExplorationSystem {
   }
 
   get safeDepth() {
-    return this.blueprints.has('pressure_suit_1') ? (this.spec?.safeDepthSuitMk1 || 42) : (this.spec?.safeDepthBase || 22);
+    const base = this.blueprints.has('pressure_suit_1') ? (this.spec?.safeDepthSuitMk1 || 42) : (this.spec?.safeDepthBase || 22);
+    return Math.max(base, this.extraSafeDepth || 0);
   }
 
   hasBlueprint(bpId) {
@@ -606,46 +608,41 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 8) 3 FIGHTABLE & KILLABLE DEEP-SEA MANTA-SENTINELS (GUARDIANS!) -------------------- */
+  /* -------------------- 8) 3 FIGHTABLE & KILLABLE ABYSSAL KRAKEN SENTINELS (4K PBR TRIPO MECHANICAL SQUID!) -------------------- */
   buildGuardians() {
     for (const gd of this.spec.guardians || []) {
       const gy = this.heightAt(gd.x, gd.z) + 3.2;
       const g = new THREE.Group();
-      const shellMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.84, roughness: 0.24 });
-      const eyeMat   = new THREE.MeshBasicMaterial({ color: 0xf43f5e, toneMapped: false });
-      const finMat   = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, side: THREE.DoubleSide, toneMapped: false });
-
-      const body = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 1), shellMat);
-      body.scale.set(1.0, 0.72, 1.45);
-      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 8), eyeMat);
-      eye.position.set(0, 0.08, 1.15);
-      const finL = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 5), finMat);
-      finL.rotation.z = Math.PI / 2; finL.position.set(-1.55, 0, -0.2);
-      const finR = finL.clone(); finR.rotation.z = -Math.PI / 2; finR.position.x = 1.55;
-      const tail = new THREE.Mesh(new THREE.ConeGeometry(0.52, 2.4, 5), finMat);
-      tail.rotation.x = -Math.PI / 2; tail.position.set(0, 0, -2.2);
-      g.add(body, eye, finL, finR, tail);
+      const kraken = this.assets.clone('abyss_kraken', 1.18);
+      kraken.position.y = -1.65;
+      const eyeGlow = new THREE.Mesh(
+        new THREE.SphereGeometry(0.28, 10, 8),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0.78, toneMapped: false })
+      );
+      eyeGlow.position.set(0, 0.25, 1.35);
+      g.add(kraken, eyeGlow);
       g.position.set(gd.x, gy, gd.z);
       this.group.add(g);
 
       this.guardians.push({
-        ...gd, maxHp: gd.hp || 100, mesh: g, finL, finR, tail,
+        ...gd, maxHp: Math.max(240, gd.hp || 240), hp: Math.max(240, gd.hp || 240), mesh: g, kraken, eyeGlow,
         home: new THREE.Vector3(gd.x, gy, gd.z),
         pos: new THREE.Vector3(gd.x, gy, gd.z),
-        ang: Math.random() * Math.PI * 2, attackCd: 1.5, alive: true, respawnAt: 0, hitFlashT: 0,
+        ang: Math.random() * Math.PI * 2, attackCd: 1.5, stunTimer: 0, alive: true, respawnAt: 0, hitFlashT: 0,
       });
     }
   }
 
-  damageGuardian(gd, dmg) {
+  damageGuardian(gd, dmg, stunSec = 0) {
     if (!gd || !gd.alive) return null;
     gd.hp -= dmg;
     gd.hitFlashT = 0.16;
+    if (stunSec > 0) gd.stunTimer = Math.max(gd.stunTimer || 0, stunSec);
     if (gd.hp <= 0) {
       gd.alive = false;
       gd.mesh.visible = false;
       gd.respawnAt = performance.now() + 90000;
-      return { killed: true, label: gd.label, drops: { alloy: 8, crystal: 5, bio: 2 }, xp: 95, pos: gd.pos.clone() };
+      return { killed: true, label: gd.label, drops: { alloy: 10, crystal: 6, bio: 3 }, xp: 115, pos: gd.pos.clone() };
     }
     return { killed: false, label: gd.label, hp: gd.hp, maxHp: gd.maxHp };
   }
@@ -677,29 +674,21 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS -------------------- */
+  /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS (4K PBR TRIPO DRILLING CRAWLER!) -------------------- */
   placeAutoMiner(x, y, z) {
     if (this.autoMiners.length >= 6) return { ok: false, reason: 'MAXIMUM OF 6 AUTO-MINERS REACHED!' };
     const mg = new THREE.Group();
-    mg.position.set(x, y, z);
-    const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.28 });
-    const goldMat  = new THREE.MeshStandardMaterial({ color: 0xeab965, metalness: 0.90, roughness: 0.20 });
+    mg.position.set(x, y - 0.08, z);
+    const rigModel = this.assets.clone('auto_miner', 1.0);
     const glowMat  = new THREE.MeshBasicMaterial({ color: 0x34d399, toneMapped: false });
-
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.35, 1.65, 0.55, 8), frameMat);
-    base.position.y = 0.28;
-    const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.85, 3.2, 8), frameMat);
-    tower.position.y = 1.95;
-    const auger = new THREE.Mesh(new THREE.ConeGeometry(0.45, 2.2, 6), goldMat);
-    auger.rotation.x = Math.PI; auger.position.y = 1.15;
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 22), glowMat);
-    ring.rotation.x = Math.PI / 2; ring.position.y = 3.25;
-    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), glowMat);
-    beacon.position.y = 3.95;
-    mg.add(base, tower, auger, ring, beacon);
+    const auger = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.08, 8, 22), glowMat);
+    auger.rotation.x = Math.PI / 2; auger.position.y = 0.35;
+    const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.26, 0), glowMat);
+    beacon.position.y = 4.35;
+    mg.add(rigModel, auger, beacon);
     this.scene.add(mg);
 
-    const col = { id: `miner_${this.autoMiners.length}`, kind: 'cyl', cx: x, cz: z, r: 1.55, yMin: y - 0.5, yMax: y + 3.8 };
+    const col = { id: `miner_${this.autoMiners.length}`, kind: 'cyl', cx: x, cz: z, r: 1.65, yMin: y - 0.5, yMax: y + 4.1 };
     this.colliders.push(col);
     const rec = { x, y, z, mesh: mg, auger, beacon };
     this.autoMiners.push(rec);
@@ -1013,7 +1002,7 @@ export class OceanExplorationSystem {
       }
     }
 
-    // Patrolling Killable Deep-Sea Manta-Sentinels!
+    // Patrolling Killable Mechanical Abyssal Kraken Sentinels!
     for (const gd of this.guardians) {
       if (!gd.alive) {
         if (now >= gd.respawnAt) {
@@ -1021,36 +1010,44 @@ export class OceanExplorationSystem {
         }
         continue;
       }
+      if (gd.stunTimer > 0) {
+        gd.stunTimer = Math.max(0, gd.stunTimer - dt);
+        gd.mesh.position.set(gd.pos.x + Math.sin(t * 48) * 0.14, gd.pos.y, gd.pos.z);
+        if (gd.eyeGlow) gd.eyeGlow.material.color.setHex(0x22d3ee);
+        continue;
+      }
+      if (gd.eyeGlow) gd.eyeGlow.material.color.setHex(0xf43f5e);
       if (gd.hitFlashT > 0) {
         gd.hitFlashT = Math.max(0, gd.hitFlashT - dt);
-        gd.mesh.scale.setScalar(1.0 + gd.hitFlashT * 0.85);
+        gd.mesh.scale.setScalar(1.0 + gd.hitFlashT * 0.65);
       } else {
         gd.mesh.scale.setScalar(1.0);
       }
       gd.ang += dt * 0.72;
       const dP = gd.pos.distanceTo(playerPos);
-      if (this.isUnderwater && dP < 24) {
+      if (this.isUnderwater && dP < 26) {
         const toP = playerPos.clone().sub(gd.pos);
-        if (toP.length() > 2.6) {
+        if (toP.length() > 3.2) {
           toP.normalize();
-          gd.pos.addScaledVector(toP, 4.6 * dt);
+          gd.pos.addScaledVector(toP, 5.2 * dt);
           gd.mesh.lookAt(playerPos.x, playerPos.y + 1.0, playerPos.z);
         }
         gd.attackCd -= dt;
-        if (dP < 3.6 && gd.attackCd <= 0 && onDamage) {
-          gd.attackCd = 2.0;
-          onDamage(12, `⚡ ${gd.label} -12`);
+        if (dP < 4.2 && gd.attackCd <= 0 && onDamage) {
+          gd.attackCd = 1.9;
+          onDamage(15, `🦑 ${gd.label} -15`);
         }
       } else {
         gd.pos.x = gd.home.x + Math.cos(gd.ang) * gd.patrolR;
         gd.pos.z = gd.home.z + Math.sin(gd.ang) * gd.patrolR;
-        gd.pos.y = gd.home.y + Math.sin(t * 1.6 + gd.ang) * 0.85;
+        gd.pos.y = gd.home.y + Math.sin(t * 1.6 + gd.ang) * 0.95;
         gd.mesh.rotation.y = Math.atan2(-Math.sin(gd.ang), Math.cos(gd.ang));
       }
       gd.mesh.position.copy(gd.pos);
-      gd.finL.rotation.y = Math.sin(t * 5.2) * 0.35;
-      gd.finR.rotation.y = -Math.sin(t * 5.2) * 0.35;
-      gd.tail.rotation.y = Math.sin(t * 6.5) * 0.42;
+      if (gd.kraken) {
+        gd.kraken.rotation.z = Math.sin(t * 2.8 + gd.ang) * 0.12;
+        gd.kraken.rotation.x = Math.cos(t * 2.2 + gd.ang) * 0.09;
+      }
     }
   }
 

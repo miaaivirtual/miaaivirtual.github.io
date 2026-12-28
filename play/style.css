@@ -683,6 +683,30 @@ body.ora-hud-glitch .hud-top, body.ora-hud-glitch .hud-bottom { animation: oraFl
 .codex-item strong { display: block; font-size: 12px; color: var(--gold); margin-bottom: 2px; }
 .codex-item span   { display: block; font-size: 11px; color: #cbd5e1; line-height: 1.42; }
 
+/* Physical Workbench Modal & Stations Strip (v6.3) */
+#workbench-modal {
+  position: fixed; inset: 0; z-index: 58; display: flex; align-items: center; justify-content: center;
+  padding: 18px; background: rgba(4, 8, 18, 0.78); backdrop-filter: blur(8px);
+}
+#workbench-modal.hidden { display: none; }
+.wb-shell { width: min(860px, 95vw); }
+.wb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 11px; margin-top: 10px; }
+.wb-card {
+  padding: 13px 14px; border-radius: 14px; display: flex; flex-direction: column; justify-content: space-between; gap: 9px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+}
+.wb-card.owned { border-color: rgba(52,211,153,0.52); background: rgba(52,211,153,0.08); }
+.wb-card h3 { margin: 0; font-size: 13.5px; color: #fff; font-weight: 800; }
+.wb-card p  { margin: 4px 0 0; font-size: 11.5px; color: #cbd5e1; line-height: 1.42; }
+.wb-cost { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: var(--gold); font-weight: 700; }
+.snap-stations-row { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; justify-content: center; padding-top: 4px; border-top: 1px solid rgba(255,255,255,0.08); }
+.snap-st-lbl { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 800; color: var(--gold); margin-right: 3px; }
+.snap-st-btn {
+  padding: 3px 8px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.16);
+  background: rgba(255,255,255,0.05); color: #e2e8f0; font-size: 10.5px; font-weight: 700; cursor: pointer;
+}
+.snap-st-btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.18); color: #fff; }
+
 @media (max-width: 960px) {
   .hud-top { grid-template-columns: auto 1fr auto; }
   .obj-tracker, .radar-wrap, .ctrl-strip, .compass-pill, .hud-bot-spacer { display: none; }

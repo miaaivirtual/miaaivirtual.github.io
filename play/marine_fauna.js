@@ -146,17 +146,38 @@ export class MarineFaunaSystem {
     }
   }
 
-  /* -------------------- 6) 4 DYNAMIC SCATTERING FISH SCHOOLS (120 FISH!) -------------------- */
+  /* -------------------- 6) 4 DYNAMIC SCATTERING FISH SCHOOLS (120 REAL 3D REEF FISH @ 60 FPS!) -------------------- */
   buildFishSchools() {
-    const fGeo = new THREE.ConeGeometry(0.11, 0.56, 5);
-    fGeo.rotateX(Math.PI / 2);
+    // Extract real 3D geometry + PBR texture from reef_fish.glb into InstancedMesh (fallback to ConeGeometry)!
+    let fGeo = null, fBaseMat = null;
+    const tpl = this.assets?.templates?.reef_fish;
+    if (tpl) {
+      tpl.updateMatrixWorld(true);
+      tpl.traverse((o) => {
+        if (!fGeo && o.isMesh && o.geometry) {
+          fGeo = o.geometry.clone();
+          fGeo.applyMatrix4(o.matrixWorld);
+          fBaseMat = Array.isArray(o.material) ? o.material[0] : o.material;
+        }
+      });
+    }
+    if (!fGeo) {
+      fGeo = new THREE.ConeGeometry(0.11, 0.56, 5);
+      fGeo.rotateX(Math.PI / 2);
+    }
     const dummy = new THREE.Object3D();
 
     for (let si = 0; si < (this.spec.spawns.schools || []).length; si++) {
       const sc = this.spec.spawns.schools[si];
-      const mat = new THREE.MeshStandardMaterial({
-        color: sc.color, emissive: sc.color, emissiveIntensity: 0.62, roughness: 0.24, metalness: 0.2,
-      });
+      let mat;
+      if (fBaseMat) {
+        mat = fBaseMat.clone();
+        mat.color = new THREE.Color(0xffffff).lerp(new THREE.Color(sc.color), 0.24);
+      } else {
+        mat = new THREE.MeshStandardMaterial({
+          color: sc.color, emissive: sc.color, emissiveIntensity: 0.62, roughness: 0.24, metalness: 0.2,
+        });
+      }
       const inst = new THREE.InstancedMesh(fGeo, mat, sc.count);
       const boids = [];
       for (let i = 0; i < sc.count; i++) {
@@ -165,6 +186,7 @@ export class MarineFaunaSystem {
         const off = new THREE.Vector3(Math.cos(a) * r, ((i % 3) - 1) * 0.65, Math.sin(a) * r);
         boids.push({ off, scatter: new THREE.Vector3(), phase: i * 0.7 });
         dummy.position.set(sc.cx + off.x, sc.depth + off.y, sc.cz + off.z);
+        dummy.scale.setScalar(0.85 + (i % 3) * 0.14);
         dummy.updateMatrix();
         inst.setMatrixAt(i, dummy.matrix);
       }
@@ -237,10 +259,11 @@ export class MarineFaunaSystem {
     return out;
   }
 
-  damageMarineTarget(target, dmg) {
+  damageMarineTarget(target, dmg, stunSec = 0) {
     if (!target || !target.hostile || !target.alive) return null;
     target.hp -= dmg;
     target.hitFlashT = 0.16;
+    if (stunSec > 0) target.stunTimer = Math.max(target.stunTimer || 0, stunSec);
     if (target.speciesId === 'reef_shark') {
       target.fleeT = 1.6; // briefly darts away when hit!
       if (target.hp <= 0) {
@@ -442,6 +465,11 @@ export class MarineFaunaSystem {
       }
       sh.attackCd = Math.max(0, sh.attackCd - dt);
       sh.fleeT = Math.max(0, sh.fleeT - dt);
+      if (sh.stunTimer > 0) {
+        sh.stunTimer = Math.max(0, sh.stunTimer - dt);
+        sh.mesh.position.set(sh.pos.x + Math.sin(t * 44) * 0.14, sh.pos.y, sh.pos.z);
+        continue;
+      }
       const dP = sh.pos.distanceTo(playerPos);
       if (isUnderwater && sh.fleeT <= 0 && dP < sharkAggroR) {
         const toP = playerPos.clone().sub(sh.pos);

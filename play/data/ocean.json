@@ -156,8 +156,8 @@
     { "x": 26,  "z": -148, "kind": "crystal", "label": "Precursor Core Ore" }
   ],
   "guardians": [
-    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 95,  "label": "ABYSSAL MANTA-SENTINEL" },
-    { "type": "stalker_sea", "x": -108, "z": -14,  "patrolR": 8.0,  "hp": 115, "label": "CAVE MANTA-STALKER" },
-    { "type": "stalker_sea", "x": 28,   "z": -124, "patrolR": 11.0, "hp": 150, "label": "ALIEN BASE SENTINEL" }
+    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 240, "label": "ABYSSAL MECH-KRAKEN" },
+    { "type": "stalker_sea", "x": -108, "z": -14,  "patrolR": 8.0,  "hp": 260, "label": "CAVE MECH-KRAKEN" },
+    { "type": "stalker_sea", "x": 28,   "z": -124, "patrolR": 11.0, "hp": 320, "label": "TRENCH MECH-KRAKEN" }
   ]
 }

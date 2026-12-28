@@ -14,7 +14,18 @@ export const WATER_LEVEL = 0.0;
 export const SKY_PLATFORM_POS = new THREE.Vector3(0, 54.0, -14);
 export const SKY_PLATFORM_RADIUS = 22.0;
 export const PIER_POS = new THREE.Vector3(12, 1.38, 78.0);
+export const POD_POS = new THREE.Vector3(13.0, 0, 43.0);
+export const POD_YAW = -0.58;
 export const WRECK_POS = new THREE.Vector3(-38, 0, -30);
+
+export function podLocalToWorld(lx, ly, lz, podGroundY) {
+  const c = Math.cos(POD_YAW), s = Math.sin(POD_YAW);
+  return new THREE.Vector3(
+    POD_POS.x + lx * c + lz * s,
+    podGroundY + ly,
+    POD_POS.z - lx * s + lz * c
+  );
+}
 export const RUINS_POS = new THREE.Vector3(38, 0, -18);
 export const DUNGEON_ORIGIN = new THREE.Vector3(0, -120.0, 0);
 export const DUNGEON_HALF = 16.5;
@@ -83,17 +94,18 @@ export function heightAt(x, z) {
     const kelpD2 = (x - 100) * (x - 100) + (z - 12) * (z - 12);
     const kelpLift = Math.exp(-kelpD2 / 1400.0) * 3.2;
     h = Math.max(-38.0, h + shelf + seaNoise + trenchDip + caveDip + kelpLift);
-  } else if (z > -22 && z < 66) {
-    // ARK-Style Winding Crystal Lagoon Stream flowing from North Meadow (14,-12) -> SE Palm Cove (30,58)!
-    // Keeps Spawn (0,42), Pad (-14,38), Drop-Pod (11.5,42.5) & Ruins (38,-18) 100% untouched!
-    const riverX = 20.5 + Math.sin(z * 0.075 - 0.4) * 5.2 + Math.max(0, z - 24) * 0.28;
+  } else if (z > -20 && z < 70) {
+    // ARK-Style Winding Crystal-Turquoise River flowing from North Meadow Spring (18,-14) -> SE Ocean Bay (32,68)!
+    // Deep enough (-1.45m below WATER_LEVEL=0.0) so real animated GLSL water fills the ENTIRE channel with zero dry spots!
+    const riverX = 22.0 + Math.sin(z * 0.072 - 0.35) * 4.8 + Math.max(0, z - 24) * 0.28;
     const dRiver = Math.abs(x - riverX);
-    const endFade = THREE.MathUtils.smoothstep(z, -20, -6) * (1.0 - THREE.MathUtils.smoothstep(z, 54, 66));
-    const safeFade = THREE.MathUtils.smoothstep(Math.hypot(x - 11.5, z - 42.5), 7.5, 13.0)
-                   * THREE.MathUtils.smoothstep(Math.hypot(x - 38.0, z + 18.0), 11.0, 16.5);
-    const carve = Math.exp(-(dRiver * dRiver) / 14.5) * endFade * safeFade;
-    if (carve > 0.01) {
-      h = THREE.MathUtils.lerp(h, -0.58, Math.min(1.0, carve * 0.94));
+    const endFade = THREE.MathUtils.smoothstep(z, -19, -8);
+    // Keep Starport Spawn, Pad, 2x Survival Habitat Dome (13,43) & Precursor Ruins (38,-18) cleanly dry!
+    const safeFade = THREE.MathUtils.smoothstep(Math.hypot(x - POD_POS.x, z - POD_POS.z), 12.2, 17.5)
+                   * THREE.MathUtils.smoothstep(Math.hypot(x - 38.0, z + 18.0), 11.5, 17.0);
+    const carve = Math.exp(-(dRiver * dRiver) / 26.0) * endFade * safeFade;
+    if (carve > 0.008) {
+      h = THREE.MathUtils.lerp(h, -1.55, Math.min(1.0, carve * 1.12));
     }
   }
   return h;
@@ -139,6 +151,14 @@ export function surfaceHeightAt(x, z, currentY = 0, structures = null) {
   // 4) Coastal Research & Fishing Pier deck (12, z=70.5..85.5 over turquoise reef!)
   if (Math.abs(x - PIER_POS.x) < 2.35 && z > 70.5 && z < 85.5) {
     h = Math.max(h, 1.38);
+  }
+
+  // 4B) Walkable 2x Survival Habitat Dome interior floor deck (13, 43) with smooth front ramp!
+  const podD = Math.hypot(x - POD_POS.x, z - POD_POS.z);
+  if (podD < 6.4) {
+    const podFloor = heightAt(POD_POS.x, POD_POS.z) + 0.32;
+    if (podD < 5.0) h = Math.max(h, podFloor);
+    else h = Math.max(h, THREE.MathUtils.lerp(podFloor, h, (podD - 5.0) / 1.4));
   }
 
   // 5) Player-Built ARK Modular Base Foundations!
@@ -610,10 +630,14 @@ export function buildExoplanetWorld(scene, assets) {
   worldGroup.add(water);
 
   /* 4) V4 NEW EXPLORABLE LANDMARKS (MOTHERSHIP WRECK + PRECURSOR RUINS + FISHING PIER + CORAL REEF + 54m SKY-FORTRESS!) */
-  // 4A) Floating Aerial Sky-Fortress Platform (54m high — solid walkable deck + solid underbelly!)
+  // 4A) Floating Aerial Sky-Fortress Platform (54m high — solid walkable deck + parked Ocean Cruiser VTOL!)
   const skyFortress = assets.clone('sky_platform', 1.0);
   skyFortress.position.copy(SKY_PLATFORM_POS);
   worldGroup.add(skyFortress);
+  const cruiserVtol = assets.clone('ocean_cruiser_vtol', 0.92);
+  cruiserVtol.position.set(SKY_PLATFORM_POS.x - 10.5, SKY_PLATFORM_POS.y + 0.05, SKY_PLATFORM_POS.z - 9.2);
+  cruiserVtol.rotation.y = 0.65;
+  worldGroup.add(cruiserVtol);
   colliders.push({
     id: 'sky_fortress_deck', kind: 'cyl',
     cx: SKY_PLATFORM_POS.x, cz: SKY_PLATFORM_POS.z, x: SKY_PLATFORM_POS.x, z: SKY_PLATFORM_POS.z,
@@ -716,7 +740,20 @@ export function buildExoplanetWorld(scene, assets) {
     hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
   });
 
-  // 48 Vivid Subnautica Bioluminescent Reef Corals solidly rooted onto the sunlit lagoon & perimeter!
+  // Moored Subnautica Deep-Scout Submersible beside the Fishing Pier dock (Stage C Vehicle Dock Showcase!)
+  const dockedSub = assets.clone('submarine_deep_scout', 1.05);
+  dockedSub.position.set(PIER_POS.x - 6.8, -2.25, PIER_POS.z + 4.8);
+  dockedSub.rotation.y = 0.42;
+  const subRing = new THREE.Mesh(
+    new THREE.TorusGeometry(2.1, 0.07, 8, 28),
+    new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.48, toneMapped: false })
+  );
+  subRing.rotation.x = Math.PI / 2;
+  subRing.position.y = 0.15;
+  dockedSub.add(subRing);
+  worldGroup.add(dockedSub);
+
+  // 48 Vivid Subnautica Bioluminescent Reef Corals & Red Coral Sponges solidly rooted onto the sunlit lagoon & perimeter!
   for (let i = 0; i < 48; i++) {
     const nearPier = i < 28;
     const a = nearPier ? (-Math.PI * 0.25 + (i / 28) * Math.PI * 1.5) : ((i / 20) * Math.PI * 2);
@@ -724,19 +761,46 @@ export function buildExoplanetWorld(scene, assets) {
     const cz = nearPier ? (PIER_POS.z + 4.5 + Math.sin(a) * (3.8 + (i % 4) * 3.8)) : Math.sin(a) * (74 + (i % 4) * 4.5);
     const cy = heightAt(cx, cz);
     if (cy > -0.25 || cy < -14.0) continue;
-    const coral = assets.clone('reef_coral', nearPier ? (0.95 + (i % 3) * 0.34) : (0.82 + (i % 3) * 0.28));
+    const coralKey = (i % 2 === 0) ? 'reef_coral' : 'coral_sponge';
+    const coral = assets.clone(coralKey, nearPier ? (0.95 + (i % 3) * 0.34) : (0.82 + (i % 3) * 0.28));
     coral.position.set(cx, cy - 0.14, cz);
     coral.rotation.y = i * 1.4;
     worldGroup.add(coral);
   }
 
-  /* 5) TRIPO ORBITAL DROP-POD BASE + MECH GRAVEYARD + OBSIDIAN VAULT */
-  const pod = assets.clone('drop_pod', 1.05);
-  const podY = heightAt(11.5, 42.5);
-  pod.position.set(11.5, podY - 0.12, 42.5);
-  pod.rotation.set(0, -0.58, 0);
+  /* 5) 2x WALKABLE SURVIVAL HABITAT DOME (HOLLOW LIFEPOD BASE W/ PRE-INSTALLED MACHINES!) + MECH GRAVEYARD + OBSIDIAN VAULT */
+  const pod = assets.clone('drop_pod', 1.0);
+  const podY = heightAt(POD_POS.x, POD_POS.z);
+  pod.position.set(POD_POS.x, podY - 0.55, POD_POS.z);
+  pod.rotation.set(0, POD_YAW, 0);
   worldGroup.add(pod);
-  colliders.push({ id: 'drop_pod', kind: 'cyl', cx: 11.5, cz: 42.5, x: 11.5, z: 42.5, r: 3.1, yMin: podY - 0.5, yMax: podY + 4.8, walkableTop: true });
+
+  // Warm sci-fi interior ceiling light inside the Survival Habitat Dome (1 static light, zero runtime cost!)
+  const domeLight = new THREE.PointLight(0xbae6fd, 18, 16, 1.3);
+  domeLight.position.copy(podLocalToWorld(0, 4.4, 0, podY));
+  worldGroup.add(domeLight);
+
+  // 7 Solid Octagonal Exterior Wall OBBs leaving side 0 (front +Z doorway, 3.8m wide!) 100% OPEN to walk inside!
+  for (let i = 1; i < 8; i++) {
+    const a = i * (Math.PI / 4);
+    const lx = Math.sin(a) * 5.25;
+    const lz = Math.cos(a) * 5.25;
+    const wp = podLocalToWorld(lx, 3.1, lz, podY);
+    colliders.push({
+      id: `pod_wall_${i}`, kind: 'obb', active: true,
+      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 2.3,
+      hx: 2.35, hy: 3.3, hz: 0.65, yaw: POD_YAW + a,
+    });
+  }
+  // Left & right doorway cheek piers on side 0 (leaving center 3.6m open!)
+  for (const sx of [-2.85, 2.85]) {
+    const wp = podLocalToWorld(sx, 2.6, 5.15, podY);
+    colliders.push({
+      id: `pod_jamb_${sx > 0 ? 'R' : 'L'}`, kind: 'obb', active: true,
+      cx: wp.x, cy: wp.y, cz: wp.z, x: wp.x, z: wp.z, r: 1.0,
+      hx: 0.95, hy: 2.8, hz: 0.85, yaw: POD_YAW,
+    });
+  }
 
   const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4b5870, metalness: 0.86, roughness: 0.28 });
   for (let i = 0; i < 6; i++) {
@@ -780,7 +844,7 @@ export function buildExoplanetWorld(scene, assets) {
   /* 6) 68 HARVESTABLE TRIPO ALIEN CANOPY TREES (CHOP FOR WOOD!) */
   const resources = [];
   const clearZones = [
-    [0, 42, 16.0], [padX, padZ, 14.5], [0, -54, 19.5],
+    [0, 42, 16.0], [padX, padZ, 14.5], [POD_POS.x, POD_POS.z, 13.5], [0, -54, 19.5],
     [WRECK_POS.x, WRECK_POS.z, 19.5], [-24, -18, 9.5], [RUINS_POS.x, RUINS_POS.z, 12.5], [PIER_POS.x, PIER_POS.z, 14.0],
     [-24, -26, 9.5], [0, -28, 10.5], [24, -26, 9.5], [0, -39, 10.5],
   ];
@@ -790,8 +854,13 @@ export function buildExoplanetWorld(scene, assets) {
     const rad = 16 + hash2(i, 9.7) * 58;
     const tx = Math.cos(ang) * rad, tz = Math.sin(ang) * rad;
     if (clearZones.some(([cx, cz, cr]) => Math.hypot(tx - cx, tz - cz) < cr)) continue;
+    // Keep steep river channel banks clear so tree roots NEVER float over the water!
+    if (tz > -20 && tz < 70) {
+      const rCx = 22.0 + Math.sin(tz * 0.072 - 0.35) * 4.8 + Math.max(0, tz - 24) * 0.28;
+      if (Math.abs(tx - rCx) < 7.8) continue;
+    }
     const ty = heightAt(tx, tz);
-    if (ty < 2.1 || ty > 8.6 || tz > 31) continue;
+    if (ty < 2.2 || ty > 8.6 || tz > 31 || slopeAt(tx, tz) > 0.34) continue;
     if (colliders.some((c) => c.kind === 'tree' && Math.hypot(c.x - tx, c.z - tz) < 5.6)) continue;
 
     const sc = 0.80 + hash2(i, 19.3) * 0.56;
@@ -1001,7 +1070,7 @@ export function buildExoplanetWorld(scene, assets) {
 
   function spawnResource(kind, x, z) {
     const y = heightAt(x, z);
-    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 14.2) return;
+    if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 14.2 || Math.hypot(x - POD_POS.x, z - POD_POS.z) < 11.2) return;
     if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < 2.8)) return;
     let mesh, rad = 1.2;
     if (kind === 'stone') {
@@ -1149,6 +1218,10 @@ export function buildExoplanetWorld(scene, assets) {
     }
     for (const sr of skyRings) {
       if (!sr.cleared) sr.mesh.rotation.z = t * 0.8 + sr.idx;
+    }
+    if (dockedSub) {
+      dockedSub.position.y = -2.25 + Math.sin(t * 1.35) * 0.22;
+      dockedSub.rotation.z = Math.sin(t * 0.95) * 0.04;
     }
     dRing.rotation.z = t * 1.1;
   }
