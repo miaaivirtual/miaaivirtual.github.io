@@ -238,16 +238,82 @@ export class GameAudio {
     if (!c) return;
     try {
       const now = c.currentTime;
-      const osc = c.createOscillator(), g = c.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(1180, now);
-      osc.frequency.exponentialRampToValueAtTime(920, now + 0.65);
-      g.gain.setValueAtTime(0.001, now);
-      g.gain.linearRampToValueAtTime(0.24, now + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
-      osc.connect(g); g.connect(this.masterGain);
-      osc.start(now); osc.stop(now + 0.75);
+      for (const [f0, f1, peak, delay] of [[1240, 920, 0.24, 0], [1860, 1380, 0.12, 0.04], [620, 460, 0.14, 0.12]]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + delay + 0.78);
+        g.gain.setValueAtTime(0.001, now + delay);
+        g.gain.linearRampToValueAtTime(peak, now + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.88);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now + delay); osc.stop(now + delay + 0.92);
+      }
     } catch {}
+  }
+  thunder() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Filtered low-pass noise rumble + sub-bass thunder crack
+      const len = Math.floor(c.sampleRate * 2.2);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.75));
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(340, now);
+      flt.frequency.exponentialRampToValueAtTime(75, now + 2.0);
+      const g = c.createGain();
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.45, now + 0.06);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 2.15);
+      src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+      src.start(now);
+    } catch {}
+  }
+  beamLaser() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(760, now);
+      osc.frequency.exponentialRampToValueAtTime(340, now + 0.16);
+      const flt = c.createBiquadFilter(); flt.type = 'bandpass'; flt.frequency.value = 1100; flt.Q.value = 2.0;
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.22, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+      osc.connect(flt); flt.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 0.18);
+    } catch {}
+  }
+  slashWhoosh() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const len = Math.floor(c.sampleRate * 0.18);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(1400, now);
+      flt.frequency.exponentialRampToValueAtTime(420, now + 0.16);
+      flt.Q.value = 1.6;
+      const g = c.createGain(); g.gain.value = 0.28;
+      src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+      src.start(now);
+    } catch {}
+  }
+  tameChime() {
+    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playTone(f, 0.34), i * 85));
   }
   abyssRumble() {
     if (this.muted || this.volume <= 0.01) return;

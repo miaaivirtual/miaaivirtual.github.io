@@ -21,12 +21,14 @@ import { initI18n, t, setLang, getLang } from '/play/i18n.js';
 import { ASSET_MANIFEST, CH1_ASSET_MANIFEST, loadAllDracoAssets } from '/play/assets.js';
 import { stepHeroPhysics } from '/play/physics.js';
 import { GameAudio, CloudSaveManager } from '/play/audio-save.js';
-import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL } from '/play/ch1_world.js';
+import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL, VESPER_POS, CAVE_POS, REEF_ARCH_POS } from '/play/ch1_world.js';
 import { IntroSequence } from '/play/ch1_intro.js';
 import { Ch1HarvestSystem } from '/play/ch1_harvest.js';
 import { Ch1SurvivalSystem } from '/play/ch1_survival.js';
 import { Ch1QuestsAndEcho } from '/play/ch1_quests_echo.js';
 import { Ch1Hud } from '/play/ch1_hud.js';
+import { Ch1VfxSystem } from '/play/ch1_vfx.js';
+import { Ch1EventsSystem } from '/play/ch1_events.js';
 
 const V2_SAVE_KEY = 'ocean_frontier_v2_ch1_save';
 
@@ -210,12 +212,15 @@ async function bootOceanFrontierV2() {
   let camYaw = Math.PI; // Camera stands behind player (-Z) looking South (+Z) over beach, ECHO & burning Vésper!
   let camPitch = 0.14;
   let grounded = true;
+  let wasGrounded = true;
   let crouching = false;
   let wasUnderwater = false;
   let hitstopTimer = 0;
   let shakeMag = 0;
   let swingAnim = 0;
   let swingCd = 0;
+  let swingCombo = 0;
+  let rippleTick = 0;
 
   const heroRoot = new THREE.Group();
   const heroModel = assets.clone('hero_robot', 1.0);
@@ -303,11 +308,13 @@ async function bootOceanFrontierV2() {
   }
   setHeroAnim('idle');
 
-  // 7) Gameplay Subsystems (Harvest, Survival, Quests/ECHO, HUD, Intro!)
+  // 7) Gameplay Subsystems (VFX, Harvest, Survival, Quests/ECHO, Dynamic Events, HUD, Intro!)
   let hud = null;
   let quests = null;
+  const vfx = new Ch1VfxSystem(scene);
 
   const harvest = new Ch1HarvestSystem(scene, assets, audio, {
+    vfx,
     onPickup: (itemId, qty) => {
       survival.addItem(itemId, qty);
       hud?.showPickup(itemId, qty);
@@ -320,6 +327,7 @@ async function bootOceanFrontierV2() {
   });
 
   const survival = new Ch1SurvivalSystem(scene, assets, audio, harvest, {
+    vfx,
     onEvent: (type, payload) => {
       if (type === 'slot_change') equipVisualTool(payload.toolId);
       if (type === 'crafted' && payload.id) equipVisualTool(survival.activeToolId);
@@ -335,6 +343,12 @@ async function bootOceanFrontierV2() {
     },
   });
   equipVisualTool('salvage_beam');
+
+  const events = new Ch1EventsSystem(scene, assets, audio, world, harvest, survival, vfx, {
+    onToast: (key, warn) => hud?.showToast(t(key), warn),
+    onShake: (mag) => { shakeMag = Math.max(shakeMag, mag); },
+    onEchoAlert: (lineKey) => hud?.showEchoMessage(quests?.echoRepaired ? 'repaired' : 'damaged', lineKey),
+  });
 
   quests = new Ch1QuestsAndEcho(scene, assets, audio, survival, {
     onQuestComplete: (_idx, titleKey) => {
@@ -476,20 +490,42 @@ async function bootOceanFrontierV2() {
     }
     if (swingCd > 0) return;
     const tool = survival.activeToolId;
-    swingCd = tool === 'stone_spear' ? 0.36 : 0.42;
+    swingCd = tool === 'stone_spear' ? 0.34 : 0.40;
     swingAnim = 1.0;
+    swingCombo = (swingCombo + 1) % 3;
 
     const aim = getForwardXZ();
-    // 1) Try striking land fauna first (hunting / self-defense!)
-    const fHit = survival.tryAttackFauna(playerPos, aim, tool);
+    const handWorld = new THREE.Vector3();
+    handAnchor.getWorldPosition(handWorld);
+
+    // Trigger signature tool VFX & SFX immediately (Salvage Beam cyan plasma vs Glowing Melee Slash Arc!)
+    if (tool === 'salvage_beam') {
+      audio.beamLaser();
+    } else {
+      audio.slashWhoosh();
+      vfx.spawnSlash(playerPos, playerYaw, tool);
+    }
+
+    // 1) Try striking land fauna first (hunting / self-defense, stealth crouch crits!)
+    const fHit = survival.tryAttackFauna(playerPos, aim, tool, crouching);
     if (fHit) {
-      hitstopTimer = 0.045;
-      shakeMag = Math.max(shakeMag, fHit.killed ? 0.25 : 0.14);
+      if (tool === 'salvage_beam' && fHit.hitPos) vfx.spawnBeamLaser(handWorld, fHit.hitPos);
+      hitstopTimer = fHit.isCrit ? 0.065 : 0.045;
+      shakeMag = Math.max(shakeMag, fHit.killed ? 0.28 : (fHit.isCrit ? 0.22 : 0.14));
       return;
     }
     // 2) Try striking physical trees / cracking rocks / fiber bushes!
     const hHit = harvest.tryStrike(playerPos, aim, tool);
-    if (!hHit) audio.play('hit', 0.18, 1.3, 1.5);
+    if (hHit) {
+      if (tool === 'salvage_beam' && hHit.hitPos) vfx.spawnBeamLaser(handWorld, hHit.hitPos);
+    } else {
+      if (tool === 'salvage_beam') {
+        const missTarget = handWorld.clone().addScaledVector(aim, 4.6);
+        vfx.spawnBeamLaser(handWorld, missTarget);
+      } else {
+        audio.play('hit', 0.16, 1.3, 1.5);
+      }
+    }
   }
 
   function getContextInteraction() {
@@ -500,6 +536,14 @@ async function bootOceanFrontierV2() {
         : t('hud.repairEchoPrompt', { have: survival.inventory.echo_shard || 0 });
       return { text: lbl, run: () => quests.interactEcho() };
     }
+    // Emergent World Events: Orbital Supply Pod & Sunken Reef Supply Crates!
+    const evItem = events.getNearestInteractable(playerPos);
+    if (evItem) return { text: t(evItem.key), run: () => { events.interact(evItem, playerPos); hud.renderHotbar(); } };
+
+    // Stealth Wildlife Taming: Crouch [C] near a wild deer with Coconut or Fiber!
+    const tameDeer = survival.getNearestTameableDeer(playerPos, crouching, 4.6);
+    if (tameDeer) return { text: t('interact.tame_deer'), run: () => { survival.tameDeer(tameDeer); hud.renderHotbar(); } };
+
     const carc = survival.getNearestHarvestableCarcass(playerPos, 3.5);
     if (carc) return { text: t('hud.butcherPrompt'), run: () => survival.harvestCarcass(carc) };
 
@@ -593,6 +637,10 @@ async function bootOceanFrontierV2() {
       flashlightOn = !flashlightOn;
       audio.uiClick();
       hud.showToast(t(flashlightOn ? 'hud.flashlightOn' : 'hud.flashlightOff'));
+      return;
+    }
+    if (code === 'KeyQ') {
+      events.triggerSonar(playerPos, quests.echoRepaired);
       return;
     }
     if (code === 'KeyT') {
@@ -829,6 +877,45 @@ async function bootOceanFrontierV2() {
     openModal: (k) => hud.openModal(k),
     openRadial: (k) => hud.openRadial(k),
     closeOverlays: () => { hud.closeModal(); hud.closeRadial(); },
+    setWeather: (mode) => events.setWeather(mode),
+    triggerOrbitalDrop: (instant = false) => events.triggerOrbitalDrop(instant),
+    triggerSonar: () => { events.sonarCooldown = 0; return events.triggerSonar(playerPos, true); },
+    tameNearestDeer: () => {
+      const d = survival.fauna.find(f => f.species === 'deer' && !f.tamed && f.state !== 'dead');
+      if (!d) return false;
+      d.pos.set(playerPos.x + 2.4, ch1HeightAt(playerPos.x + 2.4, playerPos.z + 2.2), playerPos.z + 2.2);
+      d.mesh.position.copy(d.pos);
+      return survival.tameDeer(d, true);
+    },
+    demoCombatVfx: () => {
+      // Position a coastal crab clearly in front of the hero on open beach and unleash a glowing slash arc + shockwave + crit VFX!
+      const fwd = getForwardXZ();
+      const crab = survival.fauna.find(f => f.species === 'shore_crab' && f.state !== 'dead') || survival.fauna.find(f => f.species === 'shore_crab');
+      if (crab) {
+        crab.state = 'chase';
+        crab.harvested = false;
+        crab.mesh.visible = true;
+        const cx = playerPos.x + fwd.x * 2.6, cz = playerPos.z + fwd.z * 2.6;
+        crab.pos.set(cx, ch1HeightAt(cx, cz), cz);
+        crab.mesh.position.copy(crab.pos);
+        crab.hp = crab.maxHp;
+      }
+      survival.hotbar[3].unlocked = true;
+      survival.activeSlot = 3;
+      equipVisualTool('stone_spear');
+      hud.renderHotbar();
+      swingCd = 0;
+      swingAnim = 0.85;
+      playerYaw = Math.atan2(fwd.x, fwd.z);
+      vfx.spawnSlash(playerPos, playerYaw, 'stone_hatchet');
+      vfx.spawnSlash(playerPos, playerYaw, 'stone_spear');
+      const res = survival.tryAttackFauna(playerPos, fwd, 'stone_spear', true);
+      if (res?.hitPos) vfx.spawnImpactRing(res.hitPos, 0xfbbf24, 2.4);
+      return true;
+    },
+    teleportVesper: () => window.__OF2.teleport(VESPER_POS.x + 14.0, null, VESPER_POS.z - 16.0, 2.35, 0.14),
+    teleportCave:   () => window.__OF2.teleport(CAVE_POS.x - 5.5, null, CAVE_POS.z + 3.2, -1.35, 0.08),
+    teleportReef:   () => window.__OF2.teleport(REEF_ARCH_POS.x - 3.0, -3.4, REEF_ARCH_POS.z - 7.5, Math.PI, 0.10),
   };
 
   function animate() {
@@ -926,13 +1013,26 @@ async function bootOceanFrontierV2() {
         });
       }
 
-      // Hero animations: idle / walk / run / jump / 3D swimming pitch!
+      // Dynamic Landing Dust Puff & Shallow Cove Concentric Water Ripples!
+      if (grounded && !wasGrounded && !playerInWater) {
+        vfx.spawnBurst(new THREE.Vector3(playerPos.x, playerPos.y + 0.08, playerPos.z), 'dust', 8);
+      }
+      wasGrounded = grounded;
+
+      rippleTick += dt;
+      const inShallowWater = playerPos.y < WATER_LEVEL + 0.25 && playerPos.y > WATER_LEVEL - 1.35;
+      if ((inShallowWater || playerInWater) && moveIn.lengthSq() > 0 && rippleTick > 0.34) {
+        rippleTick = 0;
+        vfx.spawnWaterRipple(playerPos.x, playerPos.z, sprinting ? 2.8 : 2.0, 0.95);
+        if (sprinting) vfx.spawnBurst(new THREE.Vector3(playerPos.x, WATER_LEVEL + 0.1, playerPos.z), 'splash', 4);
+      }
+
+      // Hero animations: idle / walk / sprint lean / jump / 3D swimming pitch & roll sway!
+      const sprintLean = (sprinting && !playerInWater && grounded) ? 0.14 : 0.0;
+      const swimPitch  = playerInWater ? (0.88 + Math.sin(elapsed * 4.6) * 0.14) : sprintLean;
+      const swimRoll   = playerInWater ? (Math.cos(elapsed * 4.6) * 0.10) : 0.0;
       heroRoot.position.copy(playerPos);
-      heroRoot.rotation.set(
-        playerInWater ? (0.85 + Math.sin(elapsed * 4.5) * 0.12) : 0,
-        playerYaw,
-        0
-      );
+      heroRoot.rotation.set(swimPitch, playerYaw, swimRoll);
       if (crouching) heroRoot.scale.set(1.0, 0.78, 1.0);
       else heroRoot.scale.set(1.0, 1.0, 1.0);
 
@@ -941,9 +1041,12 @@ async function bootOceanFrontierV2() {
       else if (moveIn.lengthSq() > 0) setHeroAnim(sprinting ? 'run' : 'walk');
       else setHeroAnim('idle');
 
-      // Right-hand tool swing & torch flicker (auto-extinguishes underwater!)
+      // Right-hand 3-stage melee combo swing & torch flicker (auto-extinguishes underwater!)
       const swingCurve = Math.sin(swingAnim * Math.PI);
-      handAnchor.rotation.set(-swingCurve * 1.15, swingCurve * 0.28, 0);
+      const comboRoll = swingCombo === 1 ? -0.45 : (swingCombo === 2 ? 0.38 : 0.0);
+      const thrustZ = (survival.activeToolId === 'stone_spear') ? (swingCurve * 0.42) : 0.0;
+      handAnchor.position.set(0.46, 0.96, 0.42 + thrustZ);
+      handAnchor.rotation.set(-swingCurve * 1.25, swingCurve * (swingCombo === 1 ? -0.35 : 0.35), swingCurve * comboRoll);
       const torchLitNow = survival.activeToolId === 'torch' && !playerInWater;
       torchLight.intensity = torchLitNow ? (8.5 + Math.sin(elapsed * 16.0) * 1.8) : 0.0;
       if (equippedToolMesh && survival.activeToolId === 'torch') {
@@ -982,8 +1085,10 @@ async function bootOceanFrontierV2() {
     dayNight.update(dt, elapsed, camera.position, underwater, uwDepth);
     world.update(dt, elapsed, dayNight, playerPos, underwater);
     harvest.update(dt, elapsed, playerPos);
-    survival.update(dt, elapsed, dayNight, playerPos, { underwater: playerInWater, sprinting, flashlightOn });
+    survival.update(dt, elapsed, dayNight, playerPos, { underwater: playerInWater, sprinting, flashlightOn, crouching });
     quests.update(dt, elapsed, dayNight, playerPos, playerYaw);
+    events.update(dt, elapsed, dayNight, playerPos, underwater);
+    vfx.update(dt, camera);
 
     // Update Screen-Space God Rays uniform from live sun projection!
     if (godRaysPass.enabled) {
@@ -995,7 +1100,7 @@ async function bootOceanFrontierV2() {
       sunWorld.project(camera);
       godRaysPass.uniforms.uSunScreen.value.set(sunWorld.x * 0.5 + 0.5, sunWorld.y * 0.5 + 0.5);
       godRaysPass.uniforms.uSunColor.value.copy(dayNight.skyUniforms.uSunColor.value);
-      const dayVisible = underwater ? 0.0 : (1.0 - dayNight.nightFactor);
+      const dayVisible = underwater ? 0.0 : (1.0 - dayNight.nightFactor) * (1.0 - events.stormIntensity * 0.78);
       godRaysPass.uniforms.uIntensity.value = facingSun * facingSun * dayVisible * 0.46;
     }
 
@@ -1007,7 +1112,7 @@ async function bootOceanFrontierV2() {
     if (hudTick > 0.05) {
       hudTick = 0;
       const ctx = gameRunning && !hud.activeModal && !hud.radialOpen ? getContextInteraction() : null;
-      hud.updateFrame(playerPos, camYaw, camera, underwater || playerInWater, ctx ? ctx.text : null, fpsAvg);
+      hud.updateFrame(playerPos, camYaw, camera, underwater || playerInWater, ctx ? ctx.text : null, fpsAvg, events);
     }
   }
   animate();

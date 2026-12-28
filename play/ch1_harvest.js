@@ -36,6 +36,7 @@ export class Ch1HarvestSystem {
     this.onPickup = callbacks.onPickup || (() => {});
     this.onHitstop = callbacks.onHitstop || (() => {});
     this.onShake = callbacks.onShake || (() => {});
+    this.vfx = callbacks.vfx || null;
 
     this.group = new THREE.Group();
     scene.add(this.group);
@@ -57,6 +58,8 @@ export class Ch1HarvestSystem {
 
     this.populateIslandResources();
   }
+
+  setVfx(vfx) { this.vfx = vfx; }
 
   isClearSpot(x, z, minClear = 6.5) {
     if (isFreshwaterRiver(x, z)) return false;
@@ -298,6 +301,8 @@ export class Ch1HarvestSystem {
 
       const hitPos = new THREE.Vector3(tr.x - (awayX / len) * 0.45, tr.y + 1.4, tr.z - (awayZ / len) * 0.45);
       this.spawnChips(hitPos, this.woodChipMat, 9);
+      this.vfx?.spawnBurst?.(new THREE.Vector3(tr.x, tr.y + 4.4, tr.z), 'leaf', 7);
+      if (toolId === 'salvage_beam') this.vfx?.spawnBurst?.(hitPos, 'cyan', 6);
       this.audio?.axeChop?.();
       this.onHitstop(0.045);
       this.onShake(0.14);
@@ -310,6 +315,8 @@ export class Ch1HarvestSystem {
         tr.fallVel = 0.55;
         tr.col.active = false;
         this.audio?.treeFall?.();
+        this.vfx?.spawnBurst?.(new THREE.Vector3(tr.x, tr.y + 3.8, tr.z), 'leaf', 14);
+        this.vfx?.spawnBurst?.(new THREE.Vector3(tr.x, tr.y + 0.4, tr.z), 'dust', 10);
 
         // Place sculpted stump right at the base immediately!
         const stumpKey = tr.kind === 'palm' ? 'ch1_stump_palm' : 'ch1_stump_jungle';
@@ -330,9 +337,9 @@ export class Ch1HarvestSystem {
           this.spawnDrop('coconut', 2, new THREE.Vector3(tr.x + dirX * 4.5, tr.y + 2.2, tr.z + dirZ * 4.5), true);
         }
         this.spawnDrop('fiber', 2, new THREE.Vector3(tr.x + dirX * 3.0, tr.y + 1.2, tr.z + dirZ * 3.0), true);
-        return { kind: 'tree', felled: true };
+        return { kind: 'tree', felled: true, hitPos };
       }
-      return { kind: 'tree', felled: false, hpFrac: Math.max(0, tr.hp / tr.maxHp) };
+      return { kind: 'tree', felled: false, hpFrac: Math.max(0, tr.hp / tr.maxHp), hitPos };
     }
 
     if (best.type === 'rock') {
@@ -340,7 +347,9 @@ export class Ch1HarvestSystem {
       const dmg = toolId === 'stone_pickaxe' ? 38 : (toolId === 'salvage_beam' ? 18 : 14);
       rk.hp -= dmg;
       rk.shake = 0.22;
-      this.spawnChips(new THREE.Vector3(rk.x, rk.y + 1.0, rk.z), this.stoneChipMat, 10);
+      const rockHitPos = new THREE.Vector3(rk.x, rk.y + 1.0, rk.z);
+      this.spawnChips(rockHitPos, this.stoneChipMat, 10);
+      this.vfx?.spawnBurst?.(rockHitPos, toolId === 'salvage_beam' ? 'cyan' : 'spark', 11);
       this.audio?.rockCrack?.();
       this.onHitstop(0.045);
       this.onShake(0.18);
@@ -361,28 +370,32 @@ export class Ch1HarvestSystem {
         rk.col.active = false;
         rk.respawnAt = performance.now() + 240000;
         this.spawnChips(new THREE.Vector3(rk.x, rk.y + 0.9, rk.z), this.stoneChipMat, 18);
+        this.vfx?.spawnBurst?.(rockHitPos, 'spark', 16);
+        this.vfx?.spawnBurst?.(rockHitPos, 'dust', 12);
         this.audio?.rockShatter?.();
         this.onShake(0.32);
         for (let i = 0; i < 3; i++) {
           this.spawnDrop('stone', 2, new THREE.Vector3(rk.x + (Math.random() - 0.5) * 1.4, rk.y + 0.9, rk.z + (Math.random() - 0.5) * 1.4), true);
         }
-        return { kind: 'rock', shattered: true };
+        return { kind: 'rock', shattered: true, hitPos: rockHitPos };
       }
-      return { kind: 'rock', shattered: false, hpFrac: Math.max(0, frac) };
+      return { kind: 'rock', shattered: false, hpFrac: Math.max(0, frac), hitPos: rockHitPos };
     }
 
     if (best.type === 'bush') {
       const bs = best.obj;
       bs.hp -= 35;
       bs.shake = 0.20;
-      this.spawnChips(new THREE.Vector3(bs.x, bs.y + 0.6, bs.z), this.leafChipMat, 8);
+      const bushHitPos = new THREE.Vector3(bs.x, bs.y + 0.6, bs.z);
+      this.spawnChips(bushHitPos, this.leafChipMat, 8);
+      this.vfx?.spawnBurst?.(bushHitPos, 'leaf', 8);
       this.audio?.axeChop?.();
       if (bs.hp <= 0) {
         bs.alive = false;
         bs.mesh.visible = false;
         bs.respawnAt = performance.now() + 180000;
         this.spawnDrop('fiber', 3, new THREE.Vector3(bs.x, bs.y + 0.5, bs.z), true);
-        return { kind: 'bush', cleared: true };
+        return { kind: 'bush', cleared: true, hitPos: bushHitPos };
       }
     }
     return null;

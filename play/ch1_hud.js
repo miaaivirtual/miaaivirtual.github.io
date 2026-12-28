@@ -264,7 +264,7 @@ export class Ch1Hud {
           <h4>${t('panels.tabLogs')} (${this.quests.readLogIds.size}/${this.quests.logs.length})</h4>
           ${logsHtml}
           <h4>${t('menu.controls')}</h4>
-          <div class="ctrl-grid">${Object.keys({ move:1, sprint:1, jump:1, crouch:1, interact:1, hotbar:1, inventory:1, craft:1, build:1, map:1, journal:1, flashlight:1, companion:1 }).map(k => `<span>${t(`controlsList.${k}`)}</span>`).join('')}</div>
+          <div class="ctrl-grid">${Object.keys({ move:1, sprint:1, jump:1, crouch:1, interact:1, hotbar:1, inventory:1, craft:1, build:1, map:1, journal:1, flashlight:1, companion:1, sonar:1 }).map(k => `<span>${t(`controlsList.${k}`)}</span>`).join('')}</div>
         </div>
       `;
     } else if (kind === 'map') {
@@ -333,6 +333,7 @@ export class Ch1Hud {
         btn.addEventListener('click', () => {
           const ord = btn.getAttribute('data-ord');
           this.quests.setEchoOrder(ord);
+          this.survival.setCompanionOrder?.(ord);
           if (ord === 'follow') this.showToast(t('companion.stateFollow'));
           if (ord === 'stay')   this.showToast(t('companion.stateStay'));
           if (ord === 'scan')   this.showToast(t('companion.stateScan'));
@@ -405,7 +406,7 @@ export class Ch1Hud {
   }
 
   /* Per-Frame Lightweight HUD Update (Zero DOM Thrashing!) */
-  updateFrame(playerPos, camYaw, camera, underwater, interactText, fpsVal) {
+  updateFrame(playerPos, camYaw, camera, underwater, interactText, fpsVal, events = null) {
     const now = performance.now();
     if (this.echoHideAt && now > this.echoHideAt && this.elEchoBox) {
       this.elEchoBox.classList.add('hidden');
@@ -416,9 +417,10 @@ export class Ch1Hud {
       this.bannerHideAt = 0;
     }
 
-    // Top clock & FPS
+    // Top clock, dynamic weather status & FPS
     if (this.elClock) {
-      this.elClock.textContent = `${t('hud.day', { n: this.dayNight.dayNumber })} · ${t(`hud.${this.dayNight.phaseKey}`)}`;
+      const stormTag = (events && events.stormIntensity > 0.35) ? ` · ⚡ ${t('hud.weatherStorm')}` : '';
+      this.elClock.textContent = `${t('hud.day', { n: this.dayNight.dayNumber })} · ${t(`hud.${this.dayNight.phaseKey}`)}${stormTag}`;
     }
     if (this.elFps && fpsVal > 0) this.elFps.textContent = `${Math.round(fpsVal)} FPS`;
 

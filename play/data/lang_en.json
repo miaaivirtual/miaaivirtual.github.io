@@ -66,7 +66,23 @@
     "harvestRockPrompt": "Use Pickaxe [3] or Beam [1] to break",
     "nightWarning": "Night is falling. Light a campfire or take shelter!",
     "predatorWarning": "ECHO: \"Hostile movement detected in the dark!\"",
-    "saltWaterWarning": "Salt water! Find coconuts or fresh river water."
+    "saltWaterWarning": "Salt water! Find coconuts or fresh river water.",
+    "weatherStorm": "Storm"
+  },
+  "events": {
+    "storm_incoming": "Tropical squall rolling in — keep campfires under a roof!",
+    "storm_clearing": "The tropical storm is clearing. Skies opening up.",
+    "orbital_incoming": "Orbital supply drop pod entering the atmosphere!",
+    "echo_orbital_alert": "ECHO: \"Vesper supply pod dropping nearby! Follow the cyan beacon!\"",
+    "orbital_looted": "Orbital supply cache recovered!",
+    "crate_opened": "Sunken Vesper cargo crate opened!",
+    "sonar_pulse": "ECHO 3D Sonar Pulse emitted [Q]",
+    "deer_tamed": "Island deer tamed! Press [T] to issue companion orders."
+  },
+  "interact": {
+    "salvage_pod": "[E] Salvage Orbital Supply Pod",
+    "open_crate": "[E] Open Sunken Vesper Crate",
+    "tame_deer": "[E] Tame Island Deer (Offer Food)"
   },
   "items": {
     "salvage_beam": "Emergency Beam",
@@ -217,6 +233,7 @@
     "map": "M — Map",
     "journal": "J — Journal",
     "flashlight": "F — Flashlight",
-    "companion": "T — Companion Orders"
+    "companion": "T — Companion Orders",
+    "sonar": "Q — 3D Sonar Pulse"
   }
 }

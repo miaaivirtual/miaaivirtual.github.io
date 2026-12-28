@@ -79,13 +79,19 @@
 | `ch1_ramp` | `ch1_ramp.glb` | `4×3 m` escada/rampa com 12 degraus, corrimãos e pilares no solo | **PRONTO & VERIFICADO** |
 | `ch1_bedroll` | `ch1_bedroll.glb` | Saco de dormir sobre estrado de madeira + almofada enrolada | **PRONTO & VERIFICADO** |
 
-### 2.6 Landmarks Hero & Fauna Esquelética Animada (4)
+### 2.6 Landmarks Hero, Eventos Dinâmicos & Fauna Esquelética Animada (10)
 | Chave | Ficheiro | Detalhe Técnico | Estado |
 |---|---|---|---|
-| `ch1_coastal_cave` | `coastal_cave.glb` | Gruta costeira orgânica de **2 saídas**, arcos calcários, estalactites e cristais ciano internos | **PRONTO & VERIFICADO** |
+| `ch1_vesper_hero` | `vesper_wreck_hero.glb` | Fuselagem espacial reconstruída em Blender 5.2 (ponte, nervuras blindadas, motores triplos, casco titânio PBR meio submerso a arder) | **PRONTO & VERIFICADO** |
+| `ch1_vesper_debris` | `vesper_debris_shard.glb` | Estilhaços de fuselagem e vigas retorcidas espalhados pela praia/baía | **PRONTO & VERIFICADO** |
+| `ch1_coastal_cave` | `coastal_cave.glb` | Gruta costeira monumental incrustada na falésia (2 saídas, estalactites, cristais hexagonais translúcidos e runas alienígenas ciano no chão) | **PRONTO & VERIFICADO** |
+| `ch1_orbital_pod` | `orbital_supply_pod.glb` | Cápsula orbital hexagonal com escudo térmico, travões aerodinâmicos abertos e feixe de resgate ciano | **PRONTO & VERIFICADO** |
+| `ch1_sunken_crate` | `sunken_supply_crate.glb` | Arca impermeável submersa da Vésper com fechadura luminosa ciano | **PRONTO & VERIFICADO** |
 | `ch1_horizon_obelisk` | `horizon_obelisk.glb` | Obelisco alienígena monumental estilo ARK (3 lâminas + núcleo flutuante + 2 anéis luminosos) | **PRONTO & VERIFICADO** |
-| `ch1_shore_crab` | `fauna_shore_crab.glb` | Caranguejo costeiro **rigged** com **6 animações esqueléticas** (`idle`, `walk`, `run`, `attack`, `hit`, `death`) | **PRONTO & VERIFICADO** |
-| `ch1_night_prowler` | `fauna_night_prowler.glb` | Predador noturno **rigged** contínuo/musculado com **6 animações esqueléticas** (`idle`, `walk`, `run`, `attack`, `hit`, `death`) | **PRONTO & VERIFICADO** |
+| `ch1_shore_crab` | `fauna_shore_crab.glb` | Caranguejo costeiro **rigged** com 6 animações esqueléticas + telegraph de ataque (`0,42 s`) + knockback | **PRONTO & VERIFICADO** |
+| `ch1_night_prowler` | `fauna_night_prowler.glb` | Predador noturno **rigged** com 6 animações + olhos violeta brilhantes + telegraph (`0,52 s`) + reação a fogo/tocha | **PRONTO & VERIFICADO** |
+| *(Foliage Atlases)* | `play/textures/foliage/kelp_vine_diff.png`, `coral_fan_diff.png`, `sea_anemone_diff.png` | 3 atlases botânicos subaquáticos alpha-cutout Subnautica (kelp ondulante c/ sementes douradas, gorgónias rosa, anémonas bioluminescentes ciano) | **PRONTO & VERIFICADO** |
+| *(Terrestrial Atlases)* | `play/textures/foliage/` (`palm_frond`, `jungle_canopy`, `tropical_fern`, `coastal_shrub`, `grass_tuft`, `wildflower_tuft`) | 6 atlases botânicos alpha-cutout + normal maps (ARK coastal ecosystem) | **PRONTO & VERIFICADO** |
 
 ---
 

@@ -66,7 +66,23 @@
     "harvestRockPrompt": "Usa a Picareta [3] ou Feixe [1] para partir",
     "nightWarning": "A noite está a cair. Acende uma fogueira ou procura abrigo!",
     "predatorWarning": "ECHO: «Deteto movimento hostil nas sombras!»",
-    "saltWaterWarning": "Água salgada! Procura cocos ou água doce do rio."
+    "saltWaterWarning": "Água salgada! Procura cocos ou água doce do rio.",
+    "weatherStorm": "Tempestade"
+  },
+  "events": {
+    "storm_incoming": "Tempestade tropical a aproximar-se — protege a fogueira sob um telhado!",
+    "storm_clearing": "A tempestade está a dissipar-se. O céu começa a abrir.",
+    "orbital_incoming": "Cápsula orbital de mantimentos em reentrada atmosférica!",
+    "echo_orbital_alert": "ECHO: «Deteto uma cápsula da Vésper a cair na ilha! Segue o feixe ciano!»",
+    "orbital_looted": "Cápsula orbital saqueada — mantimentos recuperados!",
+    "crate_opened": "Arca submersa da Vésper aberta com sucesso!",
+    "sonar_pulse": "Impulso Sonar 3D ECHO emitido [Q]",
+    "deer_tamed": "Veado da ilha domesticado! Usa [T] para dar ordens ao companheiro."
+  },
+  "interact": {
+    "salvage_pod": "[E] Recuperar Cápsula Orbital",
+    "open_crate": "[E] Abrir Arca Submersa da Vésper",
+    "tame_deer": "[E] Domesticar Veado (Oferecer Comida)"
   },
   "items": {
     "salvage_beam": "Feixe de Emergência",
@@ -217,6 +233,7 @@
     "map": "M — Mapa",
     "journal": "J — Diário",
     "flashlight": "F — Lanterna",
-    "companion": "T — Ordens de Companheiro"
+    "companion": "T — Ordens de Companheiro",
+    "sonar": "Q — Impulso Sonar 3D"
   }
 }

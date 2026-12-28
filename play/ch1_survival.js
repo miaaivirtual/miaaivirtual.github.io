@@ -43,6 +43,13 @@ export class Ch1SurvivalSystem {
     this.onEvent = callbacks.onEvent || (() => {});
     this.onToast = callbacks.onToast || (() => {});
     this.onPlayerHit = callbacks.onPlayerHit || (() => {});
+    this.vfx = callbacks.vfx || null;
+    this.companionOrder = 'follow';
+    this._emberTick = 0;
+
+    // Shared grounded stilt material for sloped foundations
+    this._stiltGeo = new THREE.CylinderGeometry(0.14, 0.17, 2.4, 8);
+    this._stiltMat = new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.88, metalness: 0.04 });
 
     this.group = new THREE.Group();
     scene.add(this.group);
@@ -104,6 +111,17 @@ export class Ch1SurvivalSystem {
     // Rigged Animated Land Fauna (Crabs, Coastal Deer, Night Prowlers!)
     this.fauna = [];
     this.spawnInitialFauna();
+  }
+
+  setVfx(vfx) { this.vfx = vfx; }
+
+  setCompanionOrder(order) {
+    this.companionOrder = order;
+    for (const a of this.fauna) {
+      if (a.tamed && a.state !== 'dead') {
+        a.order = order;
+      }
+    }
   }
 
   get activeToolId() {
@@ -342,6 +360,7 @@ export class Ch1SurvivalSystem {
     const { x, y, z, yaw } = this.ghostTransform;
     this.spawnPlacedPiece(p.id, x, y, z, yaw, true);
     this.audio?.snapBuild?.();
+    this.vfx?.spawnBurst?.(new THREE.Vector3(x, y + 0.65, z), 'build', 12);
     return true;
   }
 
@@ -351,6 +370,18 @@ export class Ch1SurvivalSystem {
     const mesh = this.assets.clone(p.modelKey, 1.0);
     mesh.position.set(x, y, z);
     mesh.rotation.y = yaw;
+
+    // Add 4 sturdy grounded timber support stilts beneath foundations so shelters NEVER float on hills!
+    if (pieceId === 'foundation') {
+      const corners = [[-1.72, -1.72], [1.72, -1.72], [-1.72, 1.72], [1.72, 1.72]];
+      for (const [cx, cz] of corners) {
+        const leg = new THREE.Mesh(this._stiltGeo, this._stiltMat);
+        leg.position.set(cx, -1.12, cz);
+        leg.castShadow = true;
+        leg.receiveShadow = true;
+        mesh.add(leg);
+      }
+    }
     this.group.add(mesh);
 
     // Register SOLID OBB/Ramp collision so player NEVER clips through walls or floors!
@@ -396,6 +427,7 @@ export class Ch1SurvivalSystem {
     }
     if (bestIdx < 0) return false;
     const pl = this.placedPieces[bestIdx];
+    this.vfx?.spawnBurst?.(new THREE.Vector3(pl.x, pl.y + 0.8, pl.z), 'dust', 10);
     this.group.remove(pl.mesh);
     for (const c of pl.cols) {
       const ci = this.buildColliders.indexOf(c);
@@ -511,17 +543,33 @@ export class Ch1SurvivalSystem {
       species, mesh, mixer, actions, activeAction: null,
       home: new THREE.Vector3(x, y, z),
       pos: new THREE.Vector3(x, y, z),
+      knockVel: new THREE.Vector3(),
       yaw: Math.random() * Math.PI * 2,
-      state: 'idle', // 'idle' | 'wander' | 'flee' | 'chase' | 'attack' | 'dead'
+      state: 'idle', // 'idle' | 'wander' | 'flee' | 'chase' | 'windup' | 'curious' | 'follow' | 'dead'
       hp: species === 'night_prowler' ? 95 : (species === 'deer' ? 75 : 55),
       maxHp: species === 'night_prowler' ? 95 : (species === 'deer' ? 75 : 55),
       hitR: species === 'shore_crab' ? 1.2 : 1.65,
       timer: 1.5 + Math.random() * 2.5,
       atkCd: 0,
+      windupTimer: 0,
+      burnTimer: 0,
+      tamed: false,
+      order: 'follow',
+      collarMesh: null,
       harvested: false,
       nocturnal: species === 'night_prowler',
       hitFlash: 0,
     };
+
+    // Add eerie glowing violet predator eyes to Night Prowlers so they shine out of pitch-black foliage!
+    if (species === 'night_prowler') {
+      const eyeGeo = new THREE.SphereGeometry(0.055, 8, 8);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
+      const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.14, 1.05, 0.72);
+      const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set( 0.14, 1.05, 0.72);
+      mesh.add(eL, eR);
+    }
+
     this.playFaunaAnim(animal, 'idle');
     this.fauna.push(animal);
   }
@@ -537,42 +585,113 @@ export class Ch1SurvivalSystem {
     a.activeAction = act;
   }
 
-  tryAttackFauna(playerPos, aimDir, toolId) {
-    const reach = toolId === 'stone_spear' ? 4.4 : 3.2;
-    const dmg = toolId === 'stone_spear' ? 38 : (toolId === 'stone_hatchet' ? 24 : (toolId === 'torch' ? 18 : 14));
+  getNearestTameableDeer(pos, crouching = false, maxDist = 4.6) {
+    if (!crouching) return null;
+    if ((this.inventory.coconut || 0) < 1 && (this.inventory.fiber || 0) < 2) return null;
+    for (const a of this.fauna) {
+      if (a.species === 'deer' && !a.tamed && a.state !== 'dead' && a.mesh.visible) {
+        if (Math.hypot(a.pos.x - pos.x, a.pos.z - pos.z) < maxDist) return a;
+      }
+    }
+    return null;
+  }
+
+  tameDeer(a, free = false) {
+    if (!a || a.species !== 'deer' || a.tamed || a.state === 'dead') return false;
+    if (!free) {
+      if ((this.inventory.coconut || 0) >= 1) this.inventory.coconut--;
+      else if ((this.inventory.fiber || 0) >= 2) this.inventory.fiber -= 2;
+      else return false;
+    }
+    a.tamed = true;
+    a.state = 'follow';
+    a.order = this.companionOrder || 'follow';
+    a.hp = a.maxHp = 135;
+    // Glowing cyan holographic companion collar!
+    const cGeo = new THREE.TorusGeometry(0.24, 0.045, 8, 20);
+    cGeo.rotateX(Math.PI * 0.42);
+    const cMat = new THREE.MeshBasicMaterial({ color: 0x38f2ff });
+    const collar = new THREE.Mesh(cGeo, cMat);
+    collar.position.set(0, 1.15, 0.42);
+    a.mesh.add(collar);
+    a.collarMesh = collar;
+
+    this.audio?.tameChime?.();
+    this.vfx?.spawnBurst?.(new THREE.Vector3(a.pos.x, a.pos.y + 1.2, a.pos.z), 'cyan', 16);
+    this.vfx?.spawnFloatingText?.(new THREE.Vector3(a.pos.x, a.pos.y + 2.0, a.pos.z), '★ +1', 'tame');
+    this.onToast('events.deer_tamed', false);
+    this.onEvent('deer_tamed', { count: this.fauna.filter(f => f.tamed).length });
+    return true;
+  }
+
+  tryAttackFauna(playerPos, aimDir, toolId, stealthCrit = false) {
+    const reach = toolId === 'stone_spear' ? 4.5 : (toolId === 'salvage_beam' ? 4.8 : 3.3);
+    let dmg = toolId === 'stone_spear' ? 38 : (toolId === 'stone_hatchet' ? 24 : (toolId === 'torch' ? 18 : 14));
     let best = null, bd = reach;
     for (const a of this.fauna) {
-      if (a.state === 'dead' || !a.mesh.visible) continue;
+      if (a.state === 'dead' || a.tamed || !a.mesh.visible) continue;
       const dx = a.pos.x - playerPos.x, dz = a.pos.z - playerPos.z;
       const dist = Math.hypot(dx, dz) - a.hitR * 0.5;
       if (dist > bd) continue;
       const dot = (dx / Math.max(0.01, Math.hypot(dx, dz))) * aimDir.x + (dz / Math.max(0.01, Math.hypot(dx, dz))) * aimDir.z;
-      if (dot < 0.40) continue;
+      if (dot < 0.36) continue;
       bd = dist; best = a;
     }
     if (!best) return null;
 
+    const critChance = stealthCrit ? 0.85 : (toolId === 'stone_spear' ? 0.35 : 0.20);
+    const isCrit = Math.random() < critChance;
+    if (isCrit) dmg = Math.round(dmg * 1.48);
+
     best.hp -= dmg;
     best.hitFlash = 0.18;
-    this.audio?.hit?.(best.hp <= 0);
+    const hitPos = new THREE.Vector3(best.pos.x, best.pos.y + 0.95, best.pos.z);
+
+    // Physical knockback away from player!
+    const kx = best.pos.x - playerPos.x, kz = best.pos.z - playerPos.z;
+    const kLen = Math.max(0.01, Math.hypot(kx, kz));
+    const kbPower = toolId === 'stone_spear' ? 9.5 : 6.2;
+    best.knockVel.set((kx / kLen) * kbPower, 0, (kz / kLen) * kbPower);
+
+    // Studio Hit VFX: emissive flash, blood/ichor/fire burst & 3D floating damage number!
+    const isProwler = best.species === 'night_prowler';
+    this.vfx?.triggerHitFlash?.(best.mesh, isProwler ? 0xc084fc : 0xff4422, 0.16);
+    this.vfx?.spawnBurst?.(hitPos, toolId === 'torch' ? 'fire' : (isProwler ? 'ichor' : 'blood'), isCrit ? 14 : 9);
+    this.vfx?.spawnFloatingText?.(
+      new THREE.Vector3(best.pos.x, best.pos.y + 1.85, best.pos.z),
+      isCrit ? `★ -${dmg}` : `-${dmg}`,
+      isCrit ? 'crit' : 'dmg'
+    );
+
+    // Torch strike ignites Night Prowlers and forces terrified fire-recoil!
+    if (toolId === 'torch' && isProwler && best.hp > 0) {
+      best.burnTimer = 4.5;
+      best.state = 'flee';
+      best.timer = 2.8;
+      best.yaw = Math.atan2(kx, kz);
+      this.vfx?.spawnBurst?.(hitPos, 'fire', 14);
+    }
+
+    this.audio?.hit?.(best.hp <= 0 || isCrit);
     if (best.hp <= 0) {
       best.state = 'dead';
+      best.burnTimer = 0;
       this.playFaunaAnim(best, 'death', true);
       if (!best.actions.death) {
-        // Graceful fallback tip-over if species (e.g., lumina_critter) lacks a death clip
         best.mesh.rotation.z = Math.PI * 0.46;
         best.pos.y -= 0.15;
       }
+      this.vfx?.spawnBurst?.(hitPos, isProwler ? 'ichor' : 'dust', 16);
       this.onEvent('fauna_killed', { species: best.species });
-      return { killed: true, species: best.species };
+      return { killed: true, species: best.species, hitPos, isCrit };
     } else {
       this.playFaunaAnim(best, 'hit', true);
       if (best.species === 'deer') {
         best.state = 'flee'; best.timer = 4.5;
-      } else {
+      } else if (best.state !== 'flee') {
         best.state = 'chase'; best.timer = 8.0;
       }
-      return { killed: false, species: best.species, hpFrac: best.hp / best.maxHp };
+      return { killed: false, species: best.species, hpFrac: best.hp / best.maxHp, hitPos, isCrit };
     }
   }
 
@@ -647,8 +766,13 @@ export class Ch1SurvivalSystem {
 
     // 2) Update Dynamic Campfires & Pool the Single Shadow-Casting Fire PointLight to Nearest Lit Campfire!
     this._fireTimeUniform.value = elapsed;
+    this._emberTick += dt;
+    const emitEmber = this._emberTick > 0.22;
+    if (emitEmber) this._emberTick = 0;
+
     let nearestFire = null, bestFD = 28.0;
     for (const cf of this.campfires) {
+      if (cf.fuel <= 0) cf.lit = false;
       cf.flameGroup.visible = cf.lit;
       if (cf.lit) {
         const flick = 0.86 + 0.24 * Math.sin(elapsed * 13.0 + cf.phase) + 0.12 * Math.cos(elapsed * 21.0 + cf.phase);
@@ -656,6 +780,9 @@ export class Ch1SurvivalSystem {
         cf.f2.scale.set(0.90, flick * 1.08, 0.90);
         const d = Math.hypot(cf.x - playerPos.x, cf.z - playerPos.z);
         if (d < bestFD) { bestFD = d; nearestFire = cf; }
+        if (emitEmber && d < 24.0) {
+          this.vfx?.spawnBurst?.(new THREE.Vector3(cf.x + (Math.random() - 0.5) * 0.45, cf.y + 0.78, cf.z + (Math.random() - 0.5) * 0.45), 'fire', 1);
+        }
       }
     }
     if (nearestFire) {
@@ -673,13 +800,13 @@ export class Ch1SurvivalSystem {
       this.fireLight.intensity = 0.0;
     }
 
-    // 3) Update Rigged Animated Fauna AI & Mixers!
+    // 3) Update Rigged Animated Fauna AI, Attack Telegraphs, Fire Recoil & Tamed Deer Companions!
     const isNight = dayNight.isNight;
     const playerHasTorch = this.activeToolId === 'torch';
+    const playerCrouching = !!opts.crouching;
 
     for (const a of this.fauna) {
       if (a.nocturnal) {
-        // Night Prowlers ONLY stalk during dark night (unless already dead carcass waiting to be butchered!)
         const shouldShow = (isNight || a.state === 'dead') && !a.harvested;
         a.mesh.visible = shouldShow;
         if (!shouldShow) continue;
@@ -689,23 +816,68 @@ export class Ch1SurvivalSystem {
       a.mixer.update(dt);
       if (a.state === 'dead') continue;
 
+      // Apply decaying knockback physics impulse
+      if (a.knockVel.lengthSq() > 0.04) {
+        const kx = a.pos.x + a.knockVel.x * dt;
+        const kz = a.pos.z + a.knockVel.z * dt;
+        const ky = ch1HeightAt(kx, kz);
+        if (ky > 0.12) a.pos.set(kx, ky, kz);
+        a.knockVel.multiplyScalar(Math.max(0, 1.0 - dt * 8.5));
+      }
+
+      // Burning DoT from Torch strikes (fire embers + damage!)
+      if (a.burnTimer > 0) {
+        a.burnTimer -= dt;
+        a.hp -= 6.5 * dt;
+        if (emitEmber) this.vfx?.spawnBurst?.(new THREE.Vector3(a.pos.x, a.pos.y + 0.9, a.pos.z), 'fire', 2);
+        if (a.hp <= 0) {
+          a.state = 'dead';
+          a.burnTimer = 0;
+          this.playFaunaAnim(a, 'death', true);
+          this.onEvent('fauna_killed', { species: a.species });
+          continue;
+        }
+      }
+
       a.timer -= dt;
       a.atkCd = Math.max(0, a.atkCd - dt);
       const dxP = playerPos.x - a.pos.x;
       const dzP = playerPos.z - a.pos.z;
       const distP = Math.hypot(dxP, dzP);
 
+      // Tamed Deer Companion AI! (Follow / Stay / Carry passive bonuses!)
+      if (a.tamed) {
+        let tSpd = 0;
+        if (a.order === 'stay') {
+          this.playFaunaAnim(a, 'idle');
+          a.yaw = Math.atan2(dxP, dzP);
+        } else if (distP > 4.2) {
+          a.yaw = Math.atan2(dxP, dzP);
+          tSpd = distP > 10.0 ? 7.4 : 4.2;
+          this.playFaunaAnim(a, distP > 10.0 ? 'run' : 'walk');
+        } else {
+          this.playFaunaAnim(a, 'idle');
+        }
+        if (tSpd > 0) {
+          const nx = a.pos.x + Math.sin(a.yaw) * tSpd * dt;
+          const nz = a.pos.z + Math.cos(a.yaw) * tSpd * dt;
+          const ny = ch1HeightAt(nx, nz);
+          if (ny > 0.35) a.pos.set(nx, ny, nz);
+        }
+        a.mesh.position.copy(a.pos);
+        a.mesh.rotation.set(0, a.yaw, 0);
+        continue;
+      }
+
       // Nocturnal Prowler AI: hunts player in the dark, HESITATES & RECOILS from lit Campfire or Torch!
-      if (a.species === 'night_prowler') {
+      if (a.species === 'night_prowler' && a.state !== 'windup') {
         const fire = this.isNearLitFire(a.pos, 11.0);
         if (fire) {
-          // Recoil back away from campfire glow!
           const fx = a.pos.x - fire.x, fz = a.pos.z - fire.z;
           a.yaw = Math.atan2(fx, fz);
           a.state = 'flee'; a.timer = 1.6;
         } else if (distP < 24.0 && !this.isNearLitFire(playerPos, 9.0)) {
           if (playerHasTorch && distP < 6.5) {
-            // Hesitate & circle outside torch reach!
             a.yaw = Math.atan2(dxP, dzP) + Math.PI * 0.45;
             a.state = 'wander';
           } else {
@@ -715,18 +887,50 @@ export class Ch1SurvivalSystem {
         }
       }
 
-      // Deer flees if player runs close!
-      if (a.species === 'deer' && distP < 7.5 && a.state !== 'flee') {
-        a.state = 'flee'; a.timer = 3.6;
+      // Wild Deer: calm if player approaches crouched with food (tameable!), flees if sprinting/standing close!
+      if (a.species === 'deer') {
+        if (distP < 6.2 && playerCrouching) {
+          a.state = 'curious';
+          a.yaw = Math.atan2(dxP, dzP);
+        } else if (distP < 7.5 && !playerCrouching && a.state !== 'flee') {
+          a.state = 'flee'; a.timer = 3.6;
+        } else if (a.state === 'curious' && distP > 8.0) {
+          a.state = 'idle'; a.timer = 2.0;
+        }
       }
 
       let moveSpd = 0;
-      if (a.state === 'idle') {
+      let pitchTilt = 0;
+      let rollTilt = 0;
+
+      if (a.state === 'curious') {
         this.playFaunaAnim(a, 'idle');
+      } else if (a.state === 'windup') {
+        // Clear, fair attack telegraph! (Crab raises claw & leans back; Prowler crouches & snarls!)
+        a.windupTimer -= dt;
+        a.yaw = Math.atan2(dxP, dzP);
+        pitchTilt = a.species === 'shore_crab' ? -0.26 : 0.24;
+        if (a.windupTimer <= 0) {
+          a.state = 'chase';
+          a.atkCd = a.species === 'night_prowler' ? 1.45 : 1.65;
+          this.playFaunaAnim(a, 'attack', true);
+          // Lunge forward step + hit check (player CAN dodge out of range during telegraph!)
+          const lx = a.pos.x + Math.sin(a.yaw) * 1.15;
+          const lz = a.pos.z + Math.cos(a.yaw) * 1.15;
+          const ly = ch1HeightAt(lx, lz);
+          if (ly > 0.15) a.pos.set(lx, ly, lz);
+          if (Math.hypot(playerPos.x - a.pos.x, playerPos.z - a.pos.z) < a.hitR + 1.35) {
+            const biteDmg = a.species === 'night_prowler' ? 16 : 9;
+            this.vitals.health = Math.max(0, this.vitals.health - biteDmg);
+            this.onPlayerHit(biteDmg, a.species);
+          }
+        }
+      } else if (a.state === 'idle') {
+        this.playFaunaAnim(a, 'idle');
+        if (a.species === 'deer') pitchTilt = Math.sin(elapsed * 1.6 + a.home.x) * 0.08 + 0.08; // Gentle grazing bob!
         if (a.timer <= 0) {
           a.state = 'wander';
           a.timer = 2.5 + Math.random() * 3.5;
-          // Wander near home zone
           const toHome = Math.hypot(a.home.x - a.pos.x, a.home.z - a.pos.z);
           if (toHome > 16.0) a.yaw = Math.atan2(a.home.x - a.pos.x, a.home.z - a.pos.z);
           else a.yaw += (Math.random() - 0.5) * 2.2;
@@ -734,26 +938,29 @@ export class Ch1SurvivalSystem {
       } else if (a.state === 'wander') {
         this.playFaunaAnim(a, 'walk');
         moveSpd = a.species === 'shore_crab' ? 1.85 : 2.3;
+        if (a.species === 'shore_crab') rollTilt = Math.sin(elapsed * 10.0) * 0.10;
         if (a.timer <= 0) { a.state = 'idle'; a.timer = 2.0 + Math.random() * 2.5; }
       } else if (a.state === 'flee') {
         this.playFaunaAnim(a, 'run');
         if (a.species !== 'night_prowler') a.yaw = Math.atan2(-dxP, -dzP);
         moveSpd = a.species === 'deer' ? 6.8 : 4.8;
+        if (emitEmber && a.species === 'shore_crab') this.vfx?.spawnBurst?.(a.pos, 'dust', 1);
         if (a.timer <= 0) { a.state = 'idle'; a.timer = 2.0; }
       } else if (a.state === 'chase') {
         if (distP > 28.0 || (a.species === 'night_prowler' && this.isNearLitFire(playerPos, 9.0))) {
           a.state = 'wander'; a.timer = 2.5;
         } else {
           a.yaw = Math.atan2(dxP, dzP);
-          if (distP > a.hitR + 0.9) {
+          if (distP > a.hitR + 1.05) {
             this.playFaunaAnim(a, 'run');
             moveSpd = a.species === 'night_prowler' ? 6.1 : 3.4;
+            if (a.species === 'shore_crab') rollTilt = Math.sin(elapsed * 13.0) * 0.14;
           } else if (a.atkCd <= 0) {
-            a.atkCd = a.species === 'night_prowler' ? 1.35 : 1.55;
-            this.playFaunaAnim(a, 'attack', true);
-            const biteDmg = a.species === 'night_prowler' ? 16 : 9;
-            this.vitals.health = Math.max(0, this.vitals.health - biteDmg);
-            this.onPlayerHit(biteDmg, a.species);
+            // Enter visual/audio attack telegraph windup!
+            a.state = 'windup';
+            a.windupTimer = a.species === 'night_prowler' ? 0.52 : 0.42;
+            this.vfx?.triggerHitFlash?.(a.mesh, a.species === 'night_prowler' ? 0xd946ef : 0xf97316, a.windupTimer * 0.85);
+            if (a.species === 'night_prowler') this.audio?.prowlerGrowl?.();
           }
         }
       }
@@ -769,7 +976,7 @@ export class Ch1SurvivalSystem {
         }
       }
       a.mesh.position.copy(a.pos);
-      a.mesh.rotation.y = a.yaw;
+      a.mesh.rotation.set(pitchTilt, a.yaw, rollTilt);
     }
   }
 

@@ -533,6 +533,9 @@ export class Ch1World {
       uSunDir: { value: new THREE.Vector3(0.45, 0.72, -0.52).normalize() },
       uNight: { value: 0 },
       uPlayerPos: { value: new THREE.Vector3(0, 0, 44) },
+      uSonarCenter: { value: new THREE.Vector3() },
+      uSonarRadius: { value: 0 },
+      uSonarStrength: { value: 0 },
     };
 
     // Animated VFX & Reef entities
@@ -624,8 +627,11 @@ export class Ch1World {
       shader.uniforms.uGrassMap  = { value: grassDiff };
       shader.uniforms.uForestMap = { value: forestDiff };
       shader.uniforms.uCliffMap  = { value: cliffDiff };
-      shader.uniforms.uTime      = this.terrainUniforms.uTime;
-      shader.uniforms.uNight     = this.terrainUniforms.uNight;
+      shader.uniforms.uTime          = this.terrainUniforms.uTime;
+      shader.uniforms.uNight         = this.terrainUniforms.uNight;
+      shader.uniforms.uSonarCenter   = this.terrainUniforms.uSonarCenter;
+      shader.uniforms.uSonarRadius   = this.terrainUniforms.uSonarRadius;
+      shader.uniforms.uSonarStrength = this.terrainUniforms.uSonarStrength;
 
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', `
@@ -648,6 +654,9 @@ export class Ch1World {
           uniform sampler2D uCliffMap;
           uniform float uTime;
           uniform float uNight;
+          uniform vec3 uSonarCenter;
+          uniform float uSonarRadius;
+          uniform float uSonarStrength;
           varying vec3 vWPos;
           varying vec3 vWNormal;
 
@@ -719,6 +728,15 @@ export class Ch1World {
             float caust = causticPattern(vWPos.xz, uTime) * depFade * (1.0 - uNight * 0.82);
             baseCol += vec3(0.22, 0.66, 0.72) * caust * 0.78;
             baseCol = mix(baseCol, baseCol * vec3(0.66, 0.98, 1.06), depFade * 0.42);
+          }
+
+          // ECHO Active Holographic 3D Sonar Sweep Ring [Q] across terrain, cliffs & seabed!
+          if (uSonarStrength > 0.01) {
+            float dSon = length(vWPos.xz - uSonarCenter.xz);
+            float ring = smoothstep(3.8, 0.0, abs(dSon - uSonarRadius));
+            float trail = smoothstep(uSonarRadius, max(0.0, uSonarRadius - 12.0), dSon) * step(dSon, uSonarRadius);
+            float grid = max(smoothstep(0.92, 0.99, abs(sin(vWPos.x * 1.5))), smoothstep(0.92, 0.99, abs(sin(vWPos.z * 1.5))));
+            baseCol += vec3(0.10, 0.95, 1.0) * (ring * 1.35 + trail * grid * 0.45) * uSonarStrength;
           }
 
           diffuseColor.rgb = baseCol;
@@ -877,9 +895,17 @@ export class Ch1World {
           float foam = clamp(shoreLace * 0.92 + edgeCrisp * 0.95 + crestFoam, 0.0, 1.0);
           col = mix(col, mix(vec3(0.97, 0.99, 1.0), vec3(0.34, 0.44, 0.60), uNight), foam);
 
-          // Crystal-clear shallow clarity (ARK photo #2: see sunlit seabed sand & caustics near beach!)
+          // Crystal-clear shallow clarity (ARK photo #2) OR shimmering Subnautica Snell's Window looking UP from underwater!
+          if (!gl_FrontFacing) {
+            float snell = smoothstep(0.20, 0.88, max(0.0, dot(N, V)));
+            vec3 snellSky = mix(uShallow * 0.55, uSunColor * 1.15 + uFogColor * 0.65, snell * (1.0 - uNight * 0.78));
+            float uwCaust = smoothstep(0.45, 0.85, fbmW(vWPos.xz * 0.9 + vec2(uTime * 0.5, -uTime * 0.4)));
+            col = snellSky + vec3(0.12, 0.85, 0.95) * uwCaust * 0.35 * (1.0 - uNight);
+          }
           float shallowClear = mix(0.28, 0.88, smoothstep(0.05, 4.2, vDepth));
-          float alpha = clamp(smoothstep(-0.06, 0.28, vDepth) * max(shallowClear, fres * 0.85) + foam * 0.58, 0.0, 0.96);
+          float alpha = gl_FrontFacing
+            ? clamp(smoothstep(-0.06, 0.28, vDepth) * max(shallowClear, fres * 0.85) + foam * 0.58, 0.0, 0.96)
+            : clamp(0.42 + smoothstep(0.0, 0.75, 1.0 - max(0.0, dot(N, V))) * 0.48, 0.0, 0.90);
 
           // Exponential distance fog matching scene.fog seamlessly!
           float dist = length(cameraPosition - vWPos);
@@ -897,14 +923,44 @@ export class Ch1World {
     this.group.add(water);
   }
 
-  /* 3) HERO LANDMARKS: HALF-SUBMERGED BURNING VESPER, ESCAPE POD, 2-EXIT CAVE & HORIZON OBELISK! */
+  /* 3) HERO LANDMARKS: STUDIO VESPER STARSHIP WRECK + SCATTERED DEBRIS, ESCAPE POD, CLIFF CAVE & OBELISK! */
   buildHeroLandmarks() {
-    // A) Colossal HALF-SUBMERGED burning Vésper wreck firmly crashed IN the bay waves!
-    const vesper = this.assets.clone('mothership_wreck', 2.85);
-    vesper.position.copy(VESPER_POS);
-    vesper.rotation.set(0.24, 0.56, -0.18);
+    // A) Subnautica Aurora-grade Half-Submerged Burning Vésper Wreck (rebuilt hard-surface PBR!)
+    const vesper = this.assets.clone('ch1_vesper_hero', 1.45);
+    // Calibrate aerospace titanium albedo & envMap reflection so shadow side shows crisp hull detail (never black silhouette!)
+    vesper.traverse((o) => {
+      if (o.isMesh && o.material) {
+        const mats = Array.isArray(o.material) ? o.material : [o.material];
+        for (const m of mats) {
+          if (m.emissive && m.emissive.getHex() > 0x222222) continue;
+          if (m.color) {
+            const lum = m.color.r * 0.299 + m.color.g * 0.587 + m.color.b * 0.114;
+            if (lum < 0.35) m.color.lerp(new THREE.Color(0x9fb0c4), 0.55);
+          }
+          if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.38);
+          if (typeof m.roughness === 'number') m.roughness = Math.max(m.roughness, 0.44);
+          m.envMapIntensity = 1.9;
+        }
+      }
+    });
+    // Sink hull cleanly into the turquoise shallows (bow & belly submerged like Subnautica Aurora!)
+    vesper.position.set(VESPER_POS.x, -6.4, VESPER_POS.z - 6.0);
+    vesper.rotation.set(0.08, 0.42, -0.14);
     this.group.add(vesper);
-    this.worldColliders.push({ kind: 'cyl', cx: VESPER_POS.x, cz: VESPER_POS.z, r: 10.5, yMin: -12, yMax: 12 });
+    this.worldColliders.push({ kind: 'cyl', cx: VESPER_POS.x, cz: VESPER_POS.z - 6.0, r: 12.0, yMin: -12, yMax: 14 });
+
+    // Scattered Scorched Vésper Titanium Hull Debris Shards half-buried along cove beach & shallows!
+    const debrisSpots = [
+      [-15.5, 57.0, 1.05, 0.4], [-22.0, 62.5, 1.35, 1.2], [-8.5, 61.5, 0.85, -0.7],
+      [-28.5, 56.0, 1.25, 2.1], [6.5, 57.5, 0.82, -1.3], [-18.0, 48.0, 0.90, 0.85],
+    ];
+    for (const [dx, dz, sc, rot] of debrisSpots) {
+      const dy = ch1HeightAt(dx, dz);
+      const db = this.assets.clone('ch1_vesper_debris', sc);
+      db.position.set(dx, dy - 0.16, dz);
+      db.rotation.set(0.14, rot, -0.10);
+      this.group.add(db);
+    }
 
     // Procedural Soft Volumetric Flame & Billowing Smoke Billboards (ZERO raw cones/triangles!)
     const firePlane = new THREE.PlaneGeometry(5.6, 8.8);
@@ -952,9 +1008,9 @@ export class Ch1World {
     const smokeMat = new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.76, depthWrite: false });
 
     const fireSpots = [
-      new THREE.Vector3(VESPER_POS.x - 1.5, 2.4, VESPER_POS.z - 2.0),
-      new THREE.Vector3(VESPER_POS.x + 4.8, 1.2, VESPER_POS.z + 2.5),
-      new THREE.Vector3(VESPER_POS.x - 5.2, 4.2, VESPER_POS.z - 5.0),
+      new THREE.Vector3(VESPER_POS.x - 1.2, 4.2, VESPER_POS.z - 6.2),
+      new THREE.Vector3(VESPER_POS.x + 5.8, 3.0, VESPER_POS.z - 3.5),
+      new THREE.Vector3(VESPER_POS.x - 7.5, 5.8, VESPER_POS.z - 8.5),
     ];
     for (let i = 0; i < fireSpots.length; i++) {
       // Crossed dual volumetric fire sheets so flame reads richly from all 360° angles!
@@ -981,15 +1037,28 @@ export class Ch1World {
     this.group.add(pod);
     this.worldColliders.push({ kind: 'cyl', cx: ESCAPE_POD_POS.x, cz: ESCAPE_POD_POS.z, r: 3.6, yMin: podY - 1, yMax: podY + 6.5 });
 
-    // C) Organic 2-Exit Coastal Sea Cave (Wide Open Walkable Vaulted Arches on East Headland!)
+    // C) Monumental Cliff-Embedded 2-Exit Coastal Sea Cave (Stratified Sandstone Vault + Hex Crystals + Alien Glyphs!)
     const caveY = ch1HeightAt(CAVE_POS.x, CAVE_POS.z);
-    const cave = this.assets.clone('ch1_coastal_cave', 1.32);
-    cave.position.set(CAVE_POS.x, caveY - 0.15, CAVE_POS.z);
+    const cave = this.assets.clone('ch1_coastal_cave', 1.28);
+    // Keep cave crystals & floor glyphs richly cyan-turquoise without blowing out to pure white in bloom!
+    cave.traverse((o) => {
+      if (o.isMesh && o.material && o.material.emissive && o.material.emissive.getHex() > 0x111111) {
+        o.material = o.material.clone();
+        o.material.color.setHex(0x38e8ff);
+        o.material.emissive.setHex(0x0ea5e9);
+        o.material.emissiveIntensity = 0.72;
+      }
+    });
+    cave.position.set(CAVE_POS.x, caveY - 0.85, CAVE_POS.z);
     cave.rotation.y = 0.0;
     this.group.add(cave);
+    // Warm mysterious cyan crystal bounce light inside cave heart (zero shadows -> 0 FPS cost!)
+    const caveGlow = new THREE.PointLight(0x22d3ee, 10.5, 22.0, 1.5);
+    caveGlow.position.set(CAVE_POS.x, caveY + 3.2, CAVE_POS.z);
+    this.group.add(caveGlow);
     this.worldColliders.push(
-      { kind: 'obb', cx: CAVE_POS.x, cy: caveY + 3.2, cz: CAVE_POS.z - 8.2, hx: 13.0, hy: 5.0, hz: 2.2, yaw: 0.0 },
-      { kind: 'obb', cx: CAVE_POS.x, cy: caveY + 3.2, cz: CAVE_POS.z + 8.4, hx: 13.0, hy: 5.0, hz: 2.2, yaw: 0.0 },
+      { kind: 'obb', cx: CAVE_POS.x, cy: caveY + 3.4, cz: CAVE_POS.z - 8.6, hx: 14.0, hy: 5.5, hz: 2.2, yaw: 0.0 },
+      { kind: 'obb', cx: CAVE_POS.x, cy: caveY + 3.4, cz: CAVE_POS.z + 8.8, hx: 14.0, hy: 5.5, hz: 2.2, yaw: 0.0 },
     );
 
     // D) Monumental ARK-style Horizon Obelisk towering dramatically above the northern jungle ridge!
@@ -1324,14 +1393,15 @@ export class Ch1World {
     flowers.commit();
     this.group.add(flowers.group);
 
-    // Place glowing cyan mushrooms inside the Coastal Cave, along river banks & shady jungle edge (magical at night!)
-    for (let i = 0; i < 16; i++) {
-      const t = (i / 15) - 0.5;
-      const side = (i % 2 === 0 ? -1 : 1) * 3.1;
-      const x = CAVE_POS.x + t * 18.0;
-      const z = CAVE_POS.z + side;
+    // Place glowing cyan mushrooms in organic asymmetric clusters along the rocky cave walls (ZERO straight rows!)
+    for (let i = 0; i < 14; i++) {
+      const side = (hash2(i, 611) > 0.48 ? 1 : -1);
+      const t = (hash2(i, 613) - 0.5) * 16.5;
+      const wallOff = 2.85 + hash2(i, 617) * 1.45;
+      const x = CAVE_POS.x + t;
+      const z = CAVE_POS.z + side * wallOff;
       const y = ch1HeightAt(x, z);
-      shrooms.addInstance(x, y - 0.03, z, i * 1.1, 0.7 + (i % 3) * 0.28);
+      shrooms.addInstance(x, y - 0.04, z, hash2(i, 619) * 6.28, 0.58 + hash2(i, 631) * 0.55);
     }
     for (let i = 0; i < 42; i++) {
       const a = hash2(i, 71) * Math.PI * 2;
@@ -1343,6 +1413,15 @@ export class Ch1World {
       shrooms.addInstance(x, y - 0.04, z, hash2(i, 97) * Math.PI * 2, 0.65 + hash2(i, 103) * 0.65);
     }
     shrooms.commit();
+    // Calibrate bioluminescent mushroom glow to rich translucent teal-cyan (never blown-out white!)
+    shrooms.group.traverse((o) => {
+      if (o.isMesh && o.material && o.material.emissive) {
+        o.material = o.material.clone();
+        o.material.color.setHex(0x67e8f9);
+        o.material.emissive.setHex(0x06b6d4);
+        o.material.emissiveIntensity = 0.68;
+      }
+    });
     this.group.add(shrooms.group);
 
     // E) ATMOSPHERIC SUNLIT POLLEN / GOLDEN DUST MOTES (DAY) -> SOFT BIOLUMINESCENT FIREFLIES (NIGHT)!
@@ -1397,101 +1476,227 @@ export class Ch1World {
     corals.commit(); sponges.commit();
     this.group.add(corals.group, sponges.group);
 
-    // Sculpted Subnautica Multi-Frond Kelp Vines + Golden Seed Bulbs (ZERO flat rectangle strips!)
-    const posA = [], normA = [], idxA = [];
-    let vBase = 0;
-    const addLeafTri = (a, b, c) => {
-      const n = new THREE.Vector3().subVectors(b, a).cross(new THREE.Vector3().subVectors(c, a)).normalize();
-      if (n.lengthSq() < 0.01) n.set(0, 1, 0);
-      for (const p of [a, b, c]) { posA.push(p.x, p.y, p.z); normA.push(n.x, n.y, n.z); }
-      idxA.push(vBase, vBase + 1, vBase + 2);
-      vBase += 3;
+    // Studio Subnautica Alpha-Cutout Reef Flora: Undulating Creepvine Kelp, Gorgonian Sea Fans & Glowing Anemones!
+    const texLoader = new THREE.TextureLoader();
+    const loadUwTex = (url) => {
+      const tx = texLoader.load(url);
+      tx.colorSpace = THREE.SRGBColorSpace;
+      tx.anisotropy = 4;
+      return tx;
     };
-    // Continuous curving central kelp vine stem (5-sided tapered stem running 0..5.2m) + 14 spiral leafy fronds!
-    const stemSegs = 10, radN = 5;
-    const stemRings = [];
-    for (let s = 0; s <= stemSegs; s++) {
-      const f = s / stemSegs;
-      const r = 0.055 * (1.0 - f * 0.45);
-      const cx = Math.sin(f * 5.0) * 0.08, cz = Math.cos(f * 4.2) * 0.08;
-      const ring = [];
-      for (let k = 0; k < radN; k++) {
-        const a = (k / radN) * Math.PI * 2;
-        ring.push(new THREE.Vector3(cx + Math.cos(a) * r, f * 5.2, cz + Math.sin(a) * r));
+    const kelpTex    = loadUwTex('/play/textures/foliage/kelp_vine_diff.png');
+    const coralFanTx = loadUwTex('/play/textures/foliage/coral_fan_diff.png');
+    const anemoneTx  = loadUwTex('/play/textures/foliage/sea_anemone_diff.png');
+
+    // A) 200 Crossed Curved-Ribbon Subnautica Creepvine Kelp Vines (ZERO flat triangles!)
+    const buildCrossRibbonGeo = (w, h, segsY, planes = 2, arch = 0.22) => {
+      const pos = [], norm = [], uv = [], idx = [];
+      let base = 0;
+      for (let p = 0; p < planes; p++) {
+        const ang = (p / planes) * Math.PI;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        for (let s = 0; s <= segsY; s++) {
+          const t = s / segsY;
+          const y = t * h;
+          const curve = Math.sin(t * Math.PI * 1.45) * arch;
+          for (const side of [-0.5, 0.5]) {
+            const lx = side * w;
+            const lz = curve;
+            const wx = lx * ca - lz * sa;
+            const wz = lx * sa + lz * ca;
+            pos.push(wx, y, wz);
+            norm.push(-sa * 0.45, 0.85, ca * 0.45);
+            uv.push(side < 0 ? 0 : 1, t);
+          }
+        }
+        for (let s = 0; s < segsY; s++) {
+          const b = base + s * 2;
+          idx.push(b, b + 1, b + 3, b, b + 3, b + 2);
+        }
+        base += (segsY + 1) * 2;
       }
-      stemRings.push(ring);
-    }
-    for (let s = 0; s < stemSegs; s++) {
-      for (let k = 0; k < radN; k++) {
-        const kn = (k + 1) % radN;
-        addLeafTri(stemRings[s][k], stemRings[s][kn], stemRings[s + 1][kn]);
-        addLeafTri(stemRings[s][k], stemRings[s + 1][kn], stemRings[s + 1][k]);
-      }
-    }
-    for (let s = 0; s < 14; s++) {
-      const t = (s + 0.5) / 14.0;
-      const y0 = t * 5.2;
-      const az = s * 2.3999; // Golden-angle spiral leaf arrangement!
-      const dx = Math.cos(az), dz = Math.sin(az);
-      const sx = -dz, sz = dx;
-      const len = 0.72 + Math.sin(t * Math.PI) * 0.65;
-      const w = 0.16 + Math.sin(t * Math.PI) * 0.14;
-      const root = new THREE.Vector3(Math.sin(t * 5.0) * 0.08, y0, Math.cos(t * 4.2) * 0.08);
-      const mid  = new THREE.Vector3(root.x + dx * len * 0.52, y0 + 0.16, root.z + dz * len * 0.52);
-      const tip  = new THREE.Vector3(root.x + dx * len, y0 - 0.12, root.z + dz * len);
-      const midL = new THREE.Vector3(mid.x + sx * w, mid.y + 0.03, mid.z + sz * w);
-      const midR = new THREE.Vector3(mid.x - sx * w, mid.y + 0.03, mid.z - sz * w);
-      addLeafTri(root, midL, tip);
-      addLeafTri(root, tip, midR);
-    }
-    const kGeo = new THREE.BufferGeometry();
-    kGeo.setAttribute('position', new THREE.Float32BufferAttribute(posA, 3));
-    kGeo.setAttribute('normal', new THREE.Float32BufferAttribute(normA, 3));
-    kGeo.setIndex(idxA);
-    const kMat = new THREE.MeshStandardMaterial({
-      color: 0x22b562, emissive: 0x0b5230, emissiveIntensity: 0.42,
-      roughness: 0.54, side: THREE.DoubleSide,
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setAttribute('normal', new THREE.Float32BufferAttribute(norm, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+      g.setIndex(idx);
+      return g;
+    };
+
+    const kGeo = buildCrossRibbonGeo(1.75, 5.8, 7, 2, 0.28);
+    const kMat = new THREE.MeshLambertMaterial({
+      map: kelpTex,
+      alphaTest: 0.36,
+      transparent: false,
+      side: THREE.DoubleSide,
     });
     kMat.onBeforeCompile = (shader) => {
       shader.uniforms.uTime = this.terrainUniforms.uTime;
+      shader.uniforms.uNight = this.terrainUniforms.uNight;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nuniform float uTime;')
         .replace('#include <begin_vertex>', `
           #include <begin_vertex>
-          float sway = pow(clamp(position.y / 5.4, 0.0, 1.0), 1.35);
-          transformed.x += sin(uTime * 1.65 + position.y * 0.85 + instanceMatrix[3][0] * 0.35) * 0.48 * sway;
-          transformed.z += cos(uTime * 1.35 + position.y * 0.65 + instanceMatrix[3][2] * 0.35) * 0.36 * sway;
+          float sway = pow(clamp(position.y / 5.8, 0.0, 1.0), 1.25);
+          float ph = instanceMatrix[3][0] * 0.28 + instanceMatrix[3][2] * 0.25;
+          transformed.x += sin(uTime * 1.55 + position.y * 0.72 + ph) * 0.55 * sway;
+          transformed.z += cos(uTime * 1.28 + position.y * 0.58 + ph) * 0.40 * sway;
+        `);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uNight;')
+        .replace('#include <normal_fragment_begin>', `
+          #include <normal_fragment_begin>
+          if (!gl_FrontFacing) normal = -normal;
+        `)
+        .replace('#include <emissivemap_fragment>', `
+          #include <emissivemap_fragment>
+          // Golden kelp seed-pod bioluminescence + sunlit emerald underwater scatter!
+          float goldMask = smoothstep(0.45, 0.85, diffuseColor.r - diffuseColor.b * 0.6);
+          totalEmissiveRadiance += diffuseColor.rgb * (0.28 * (1.0 - uNight * 0.5) + goldMask * 0.65);
         `);
     };
     this.kelpMat = kMat;
-    const kelpInst = new THREE.InstancedMesh(kGeo, kMat, 140);
-    const bulbGeo = new THREE.IcosahedronGeometry(0.14, 1);
-    const bulbMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 1.25, roughness: 0.25 });
-    const bulbInst = new THREE.InstancedMesh(bulbGeo, bulbMat, 140);
+    const kelpInst = new THREE.InstancedMesh(kGeo, kMat, 200);
+    kelpInst.castShadow = false;
+    kelpInst.receiveShadow = true;
+
+    // B) 160 Swaying Pink-Magenta Gorgonian Sea Fans (coral_fan_diff.png)
+    const fanGeo = buildCrossRibbonGeo(1.55, 1.45, 3, 2, 0.14);
+    const fanMat = new THREE.MeshLambertMaterial({
+      map: coralFanTx,
+      alphaTest: 0.36,
+      transparent: false,
+      side: THREE.DoubleSide,
+    });
+    fanMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = this.terrainUniforms.uTime;
+      shader.uniforms.uNight = this.terrainUniforms.uNight;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;')
+        .replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          float sw = clamp(position.y / 1.45, 0.0, 1.0);
+          float ph = instanceMatrix[3][0] * 0.4 + instanceMatrix[3][2] * 0.35;
+          transformed.x += sin(uTime * 1.85 + ph) * 0.12 * sw * sw;
+        `);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform float uNight;')
+        .replace('#include <normal_fragment_begin>', `
+          #include <normal_fragment_begin>
+          if (!gl_FrontFacing) normal = -normal;
+        `)
+        .replace('#include <emissivemap_fragment>', `
+          #include <emissivemap_fragment>
+          totalEmissiveRadiance += diffuseColor.rgb * (0.34 - uNight * 0.12);
+        `);
+    };
+    const fanInst = new THREE.InstancedMesh(fanGeo, fanMat, 160);
+    fanInst.castShadow = false;
+    fanInst.receiveShadow = true;
+
+    // C) 140 Bioluminescent Pulsing Cyan Sea Anemones (sea_anemone_diff.png)
+    const anemGeo = buildCrossRibbonGeo(1.18, 1.08, 3, 3, 0.08);
+    const anemMat = new THREE.MeshLambertMaterial({
+      map: anemoneTx,
+      alphaTest: 0.34,
+      transparent: false,
+      side: THREE.DoubleSide,
+    });
+    anemMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = this.terrainUniforms.uTime;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying float vPulse;')
+        .replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          float sw = clamp(position.y / 1.08, 0.0, 1.0);
+          float ph = instanceMatrix[3][0] * 0.5 + instanceMatrix[3][2] * 0.45;
+          vPulse = 0.5 + 0.5 * sin(uTime * 2.2 + ph);
+          transformed.x += sin(uTime * 2.4 + position.y * 2.5 + ph) * 0.14 * sw;
+          transformed.z += cos(uTime * 2.1 + position.y * 2.2 + ph) * 0.11 * sw;
+        `);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vPulse;')
+        .replace('#include <normal_fragment_begin>', `
+          #include <normal_fragment_begin>
+          if (!gl_FrontFacing) normal = -normal;
+        `)
+        .replace('#include <emissivemap_fragment>', `
+          #include <emissivemap_fragment>
+          totalEmissiveRadiance += diffuseColor.rgb * (0.55 + vPulse * 0.42);
+        `);
+    };
+    const anemInst = new THREE.InstancedMesh(anemGeo, anemMat, 140);
+    anemInst.castShadow = false;
+    anemInst.receiveShadow = false;
+
     const dummy = new THREE.Object3D();
-    let kc = 0;
-    for (let i = 0; i < 240 && kc < 140; i++) {
-      const x = (hash2(i, 211) - 0.5) * 165;
-      const z = 62 + hash2(i, 223) * 74;
+    const cTint = new THREE.Color();
+    let kc = 0, fc = 0, ac = 0;
+
+    // Seed lush kelp groves right around Reef Arch & southern cove shelf!
+    for (let i = 0; i < 360 && kc < 200; i++) {
+      const x = (i < 42)
+        ? (REEF_ARCH_POS.x + (hash2(i, 201) - 0.5) * 34)
+        : ((hash2(i, 211) - 0.5) * 165);
+      const z = (i < 42)
+        ? (REEF_ARCH_POS.z + (hash2(i, 203) - 0.5) * 28)
+        : (60 + hash2(i, 223) * 78);
       const y = ch1HeightAt(x, z);
-      if (y > -3.5 || y < -14.0) continue;
-      const sy = Math.min(1.45, Math.max(0.55, (-y - 0.8) / 5.2));
-      const sc = 0.78 + hash2(i, 233) * 0.65;
-      dummy.position.set(x, y - 0.12, z);
-      dummy.rotation.set(0, hash2(i, 229) * Math.PI, 0);
+      if (y > -2.4 || y < -14.5) continue;
+      const sy = Math.min(1.48, Math.max(0.46, (-y - 0.65) / 5.6));
+      const sc = 0.80 + hash2(i, 233) * 0.62;
+      dummy.position.set(x, y - 0.18, z);
+      dummy.rotation.set(0, hash2(i, 229) * Math.PI * 2, 0);
       dummy.scale.set(sc, sy, sc);
       dummy.updateMatrix();
       kelpInst.setMatrixAt(kc, dummy.matrix);
-      dummy.position.set(x, y + sy * 3.4, z);
-      dummy.scale.setScalar(0.85 + (i % 3) * 0.25);
-      dummy.updateMatrix();
-      bulbInst.setMatrixAt(kc, dummy.matrix);
+      cTint.setRGB(0.86 + hash2(i, 241) * 0.24, 0.94 + hash2(i, 251) * 0.14, 0.84 + hash2(i, 257) * 0.20);
+      kelpInst.setColorAt(kc, cTint);
       kc++;
     }
-    kelpInst.count = kc; bulbInst.count = kc;
+    for (let i = 0; i < 290 && fc < 160; i++) {
+      const x = (i < 38)
+        ? (REEF_ARCH_POS.x + (hash2(i, 301) - 0.5) * 30)
+        : ((hash2(i, 311) - 0.5) * 160);
+      const z = (i < 38)
+        ? (REEF_ARCH_POS.z + (hash2(i, 303) - 0.5) * 26)
+        : (56 + hash2(i, 317) * 78);
+      const y = ch1HeightAt(x, z);
+      if (y > -1.25 || y < -13.5) continue;
+      const sc = 0.72 + hash2(i, 331) * 0.95;
+      dummy.position.set(x, y - 0.10, z);
+      dummy.rotation.set(0, hash2(i, 337) * Math.PI * 2, 0);
+      dummy.scale.set(sc, sc * (0.85 + hash2(i, 347) * 0.35), sc);
+      dummy.updateMatrix();
+      fanInst.setMatrixAt(fc, dummy.matrix);
+      cTint.setRGB(0.92 + hash2(i, 353) * 0.16, 0.80 + hash2(i, 359) * 0.24, 0.88 + hash2(i, 367) * 0.20);
+      fanInst.setColorAt(fc, cTint);
+      fc++;
+    }
+    for (let i = 0; i < 250 && ac < 140; i++) {
+      const x = (i < 36)
+        ? (REEF_ARCH_POS.x + (hash2(i, 401) - 0.5) * 28)
+        : ((hash2(i, 411) - 0.5) * 155);
+      const z = (i < 36)
+        ? (REEF_ARCH_POS.z + (hash2(i, 403) - 0.5) * 24)
+        : (58 + hash2(i, 419) * 76);
+      const y = ch1HeightAt(x, z);
+      if (y > -1.6 || y < -13.5) continue;
+      const sc = 0.65 + hash2(i, 431) * 0.88;
+      dummy.position.set(x, y - 0.08, z);
+      dummy.rotation.set(0, hash2(i, 433) * Math.PI * 2, 0);
+      dummy.scale.set(sc, sc, sc);
+      dummy.updateMatrix();
+      anemInst.setMatrixAt(ac, dummy.matrix);
+      ac++;
+    }
+    kelpInst.count = kc; fanInst.count = fc; anemInst.count = ac;
     kelpInst.instanceMatrix.needsUpdate = true;
-    bulbInst.instanceMatrix.needsUpdate = true;
-    this.group.add(kelpInst, bulbInst);
+    fanInst.instanceMatrix.needsUpdate = true;
+    anemInst.instanceMatrix.needsUpdate = true;
+    if (kelpInst.instanceColor) kelpInst.instanceColor.needsUpdate = true;
+    if (fanInst.instanceColor) fanInst.instanceColor.needsUpdate = true;
+    this.group.add(kelpInst, fanInst, anemInst);
 
     // Volumetric Soft-Fresnel Underwater Sunbeams (God-Rays!)
     const rayGeo = new THREE.CylinderGeometry(1.0, 3.1, 13.5, 12, 1, true);
