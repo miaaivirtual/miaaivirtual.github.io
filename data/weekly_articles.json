@@ -1,6 +1,16 @@
 {
-  "updated": "2026-12-25",
+  "updated": "2026-12-28",
   "articles": [
+    {
+      "slug": "ai-image-and-video-prompts-4-bad-to-pro-upgrades-that-work",
+      "title": "AI Image and Video Prompts: 4 Bad-to-Pro Upgrades That Work",
+      "description": "Four copy-paste prompt upgrades for AI images and video, with clear reasons why better lighting, camera and structure choices change the result.",
+      "category": "prompts",
+      "badge": "🎬 Prompt Mastery",
+      "image": "/assets/hub_prompts.jpg",
+      "date": "2026-12-28",
+      "url": "/en/articles/ai-image-and-video-prompts-4-bad-to-pro-upgrades-that-work.html"
+    },
     {
       "slug": "free-open-source-alternatives-to-paid-creator-apps-an-honest-gui",
       "title": "Free Open-Source Alternatives to Paid Creator Apps: An Honest Guide",
