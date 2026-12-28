@@ -600,14 +600,27 @@ export function createLaserPuzzles(scene, vaultPos, colliders) {
   ];
   const puzzles = [];
   const tl = new THREE.TextureLoader();
-  const padMap = tl.load('/play/textures/pad_albedo.jpg?v=3.0');
-  padMap.wrapS = padMap.wrapT = THREE.RepeatWrapping; padMap.colorSpace = THREE.SRGBColorSpace;
-  const padNorm = tl.load('/play/textures/pad_normal.jpg?v=3.0');
-  padNorm.wrapS = padNorm.wrapT = THREE.RepeatWrapping;
+  const padMap = tl.load('/play/textures/cc0/metal_diff.jpg?v=7.0');
+  padMap.wrapS = padMap.wrapT = THREE.RepeatWrapping; padMap.colorSpace = THREE.SRGBColorSpace; padMap.anisotropy = 8;
+  const padNorm = tl.load('/play/textures/cc0/metal_nor.jpg?v=7.0');
+  padNorm.wrapS = padNorm.wrapT = THREE.RepeatWrapping; padNorm.anisotropy = 8;
+  const padRough = tl.load('/play/textures/cc0/metal_rough.jpg?v=7.0');
+  padRough.wrapS = padRough.wrapT = THREE.RepeatWrapping; padRough.anisotropy = 8;
+  const padAO = tl.load('/play/textures/cc0/metal_ao.jpg?v=7.0');
+  padAO.wrapS = padAO.wrapT = THREE.RepeatWrapping; padAO.channel = 0; padAO.anisotropy = 8;
 
-  const pedMat = new THREE.MeshStandardMaterial({ map: padMap, normalMap: padNorm, color: 0x566884, metalness: 0.84, roughness: 0.30 });
-  const darkTrim = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.90, roughness: 0.24 });
-  const goldMat = new THREE.MeshStandardMaterial({ color: 0xeab965, metalness: 0.92, roughness: 0.18 });
+  const pedMat = new THREE.MeshStandardMaterial({
+    map: padMap, normalMap: padNorm, roughnessMap: padRough, aoMap: padAO, aoMapIntensity: 0.85,
+    color: 0x7b8da6, metalness: 0.82, roughness: 0.34,
+  });
+  const darkTrim = new THREE.MeshStandardMaterial({
+    map: padMap, normalMap: padNorm, roughnessMap: padRough, aoMap: padAO, aoMapIntensity: 0.85,
+    color: 0x334155, metalness: 0.86, roughness: 0.28,
+  });
+  const goldMat = new THREE.MeshStandardMaterial({
+    map: padMap, normalMap: padNorm, roughnessMap: padRough,
+    color: 0xeab965, metalness: 0.90, roughness: 0.22,
+  });
 
   coords.forEach((cfg, idx) => {
     const y = heightAt(cfg.x, cfg.z);

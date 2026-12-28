@@ -8,6 +8,7 @@
  * - 5 Harvestable Resources: Harvestable Canopy Trees (Wood), Stone, Metal Alloy, Crystal, Bio!
  * ========================================================================== */
 import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 
 export const WORLD_RADIUS = 118;
 export const WATER_LEVEL = 0.0;
@@ -184,12 +185,13 @@ export function slopeAt(x, z) {
   return Math.hypot(dx, dz) / (2 * e);
 }
 
-function loadTileTex(loader, path, isColor = true) {
+function loadTileTex(loader, path, isColor = true, isAO = false) {
   const t = loader.load(path);
   t.wrapS = THREE.RepeatWrapping;
   t.wrapT = THREE.RepeatWrapping;
   t.anisotropy = 8;
   t.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+  if (isAO) t.channel = 0;
   return t;
 }
 
@@ -252,15 +254,15 @@ export function setupExoplanetSkyAndEnv(renderer, scene) {
         float up = clamp(d.y, 0.0, 1.0);
         float sunDot = max(dot(d, sunD), 0.0);
 
-        // Mia Prompt #3 Golden-Hour Atmospheric Gradient (ACES-safe, zero blowout!)
-        vec3 dayZenith   = vec3(0.07, 0.24, 0.52);
-        vec3 dayMid      = vec3(0.24, 0.44, 0.68);
-        vec3 dayHoriz    = vec3(0.95, 0.60, 0.42);
-        vec3 sunsetZen   = vec3(0.08, 0.14, 0.36);
-        vec3 sunsetMid   = vec3(0.46, 0.27, 0.42);
-        vec3 sunsetHoriz = vec3(0.98, 0.50, 0.28);
-        vec3 nightZen    = vec3(0.015, 0.03, 0.09);
-        vec3 nightHoriz  = vec3(0.05, 0.10, 0.22);
+        // Subnautica 2 x Golden-Hour Atmospheric Gradient (rich coastal cobalt zenith + luminous warm horizon mist!)
+        vec3 dayZenith   = vec3(0.055, 0.23, 0.52);
+        vec3 dayMid      = vec3(0.20, 0.47, 0.72);
+        vec3 dayHoriz    = vec3(0.95, 0.72, 0.54);
+        vec3 sunsetZen   = vec3(0.06, 0.16, 0.40);
+        vec3 sunsetMid   = vec3(0.38, 0.34, 0.52);
+        vec3 sunsetHoriz = vec3(0.99, 0.62, 0.38);
+        vec3 nightZen    = vec3(0.012, 0.028, 0.085);
+        vec3 nightHoriz  = vec3(0.04, 0.09, 0.20);
 
         float golden = clamp(1.0 - abs(sunD.y - 0.16) * 2.2, 0.0, 1.0) * (1.0 - uNight);
         vec3 zenCol = mix(mix(dayZenith, sunsetZen, golden), nightZen, uNight);
@@ -339,15 +341,36 @@ export function setupExoplanetSkyAndEnv(renderer, scene) {
   scene.userData.skyUniforms = skyUniforms;
   scene.background = new THREE.Color('#18243d');
 
-  // Bake crisp golden-hour PMREM environment directly from the seamless procedural sunset dome!
+  // Bake immediate fallback PMREM from procedural sunset dome, then upgrade seamlessly with real CC0 Poly Haven 1K HDRI!
   const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
   const envScene = new THREE.Scene();
   const envDome = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 18), skyMat);
   envScene.add(envDome);
-  const envRT = pmrem.fromScene(envScene, 0.02);
-  scene.environment = envRT.texture;
-  scene.environmentIntensity = 1.38;
-  pmrem.dispose();
+  let activeEnvRT = pmrem.fromScene(envScene, 0.02);
+  scene.environment = activeEnvRT.texture;
+  scene.environmentIntensity = 1.15;
+
+  const rgbe = new RGBELoader();
+  rgbe.load(
+    '/play/textures/cc0/coastal_sunset_1k.hdr?v=7.0',
+    (hdrTex) => {
+      hdrTex.mapping = THREE.EquirectangularReflectionMapping;
+      const hdrRT = pmrem.fromEquirectangular(hdrTex);
+      scene.environment = hdrRT.texture;
+      scene.environmentIntensity = 1.05;
+      scene.userData.hdriLoaded = true;
+      if (activeEnvRT) activeEnvRT.dispose();
+      activeEnvRT = hdrRT;
+      hdrTex.dispose();
+      pmrem.dispose();
+    },
+    undefined,
+    (err) => {
+      console.warn('[AETHER-9] HDRI fallback active:', err);
+      pmrem.dispose();
+    }
+  );
 }
 
 export function buildExoplanetWorld(scene, assets) {
@@ -356,14 +379,31 @@ export function buildExoplanetWorld(scene, assets) {
   const colliders = [];
   const texLoader = new THREE.TextureLoader();
 
-  /* 1) 1024px 4-LAYER PBR SPLAT-MAPPED TERRAIN */
-  const tSand  = loadTileTex(texLoader, '/play/textures/sand_albedo.jpg?v=3.0',  true);
-  const tGrass = loadTileTex(texLoader, '/play/textures/grass_albedo.jpg?v=3.0', true);
-  const tDirt  = loadTileTex(texLoader, '/play/textures/dirt_albedo.jpg?v=3.0',  true);
-  const tRock  = loadTileTex(texLoader, '/play/textures/rock_albedo.jpg?v=3.0',  true);
-  const nGrass = loadTileTex(texLoader, '/play/textures/grass_normal.jpg?v=3.0', false);
-  const nRock  = loadTileTex(texLoader, '/play/textures/rock_normal.jpg?v=3.0',  false);
-  nGrass.repeat.set(22, 22);
+  /* 1) STUDIO CC0 POLY HAVEN 4-LAYER PBR SPLAT-MAPPED TERRAIN (ALBEDO + NORMAL + ROUGHNESS + AO!) */
+  const tSand     = loadTileTex(texLoader, '/play/textures/cc0/sand_diff.jpg?v=7.0',  true);
+  const nSand     = loadTileTex(texLoader, '/play/textures/cc0/sand_nor.jpg?v=7.0',   false);
+  const rSand     = loadTileTex(texLoader, '/play/textures/cc0/sand_rough.jpg?v=7.0', false);
+  const aoSand    = loadTileTex(texLoader, '/play/textures/cc0/sand_ao.jpg?v=7.0',    false, true);
+
+  const tGrass    = loadTileTex(texLoader, '/play/textures/cc0/grass_diff.jpg?v=7.0',  true);
+  const nGrass    = loadTileTex(texLoader, '/play/textures/cc0/grass_nor.jpg?v=7.0',   false);
+  const rGrass    = loadTileTex(texLoader, '/play/textures/cc0/grass_rough.jpg?v=7.0', false);
+  const aoGrass   = loadTileTex(texLoader, '/play/textures/cc0/grass_ao.jpg?v=7.0',    false, true);
+
+  const tRock     = loadTileTex(texLoader, '/play/textures/cc0/rock_diff.jpg?v=7.0',  true);
+  const nRock     = loadTileTex(texLoader, '/play/textures/cc0/rock_nor.jpg?v=7.0',   false);
+  const rRock     = loadTileTex(texLoader, '/play/textures/cc0/rock_rough.jpg?v=7.0', false);
+  const aoRock    = loadTileTex(texLoader, '/play/textures/cc0/rock_ao.jpg?v=7.0',    false, true);
+
+  const tMetal    = loadTileTex(texLoader, '/play/textures/cc0/metal_diff.jpg?v=7.0',  true);
+  const nMetal    = loadTileTex(texLoader, '/play/textures/cc0/metal_nor.jpg?v=7.0',   false);
+  const rMetal    = loadTileTex(texLoader, '/play/textures/cc0/metal_rough.jpg?v=7.0', false);
+  const aoMetal   = loadTileTex(texLoader, '/play/textures/cc0/metal_ao.jpg?v=7.0',    false, true);
+
+  const tDirt     = loadTileTex(texLoader, '/play/textures/dirt_albedo.jpg?v=3.0', true);
+  nSand.repeat.set(34, 34);
+  nGrass.repeat.set(28, 28);
+  nRock.repeat.set(20, 20);
 
   const size = 440, segs = 200;
   const tGeo = new THREE.PlaneGeometry(size, size, segs, segs);
@@ -407,89 +447,140 @@ export function buildExoplanetWorld(scene, assets) {
     uNight: { value: 0 },
   };
   const terrainMat = new THREE.MeshStandardMaterial({
-    color: 0xffffff, normalMap: nGrass, normalScale: new THREE.Vector2(0.85, 0.85),
-    roughness: 0.86, metalness: 0.04,
+    color: 0xffffff,
+    normalMap: nSand, normalScale: new THREE.Vector2(1.05, 1.05),
+    roughness: 0.88, metalness: 0.03,
   });
   terrainMat.onBeforeCompile = (shader) => {
-    shader.uniforms.uTexSand  = { value: tSand };
-    shader.uniforms.uTexGrass = { value: tGrass };
-    shader.uniforms.uTexDirt  = { value: tDirt };
-    shader.uniforms.uTexRock  = { value: tRock };
-    shader.uniforms.uTime     = terrainUniforms.uTime;
-    shader.uniforms.uNight    = terrainUniforms.uNight;
+    shader.uniforms.uTexSand   = { value: tSand };
+    shader.uniforms.uTexGrass  = { value: tGrass };
+    shader.uniforms.uTexDirt   = { value: tDirt };
+    shader.uniforms.uTexRock   = { value: tRock };
+    shader.uniforms.uAoSand    = { value: aoSand };
+    shader.uniforms.uAoGrass   = { value: aoGrass };
+    shader.uniforms.uAoRock    = { value: aoRock };
+    shader.uniforms.uRoughSand = { value: rSand };
+    shader.uniforms.uRoughRock = { value: rRock };
+    shader.uniforms.uNorGrass  = { value: nGrass };
+    shader.uniforms.uNorRock   = { value: nRock };
+    shader.uniforms.uTime      = terrainUniforms.uTime;
+    shader.uniforms.uNight     = terrainUniforms.uNight;
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\nattribute vec4 aSplat;\nvarying vec4 vSplat;\nvarying vec3 vWPos;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvSplat = aSplat;\nvWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nuniform sampler2D uTexSand;\nuniform sampler2D uTexGrass;\nuniform sampler2D uTexDirt;\nuniform sampler2D uTexRock;\nuniform float uTime;\nuniform float uNight;\nvarying vec4 vSplat;\nvarying vec3 vWPos;\nfloat subCaustic(vec2 uv, float t) {\n  vec2 p1 = uv * 0.44 + vec2(t * 0.32, -t * 0.24);\n  vec2 p2 = uv * 0.62 + vec2(-t * 0.27, t * 0.36);\n  float w1 = abs(sin(p1.x + sin(p1.y * 1.3 + t * 0.6)) + cos(p1.y + cos(p1.x * 1.2 - t * 0.5)));\n  float w2 = abs(sin(p2.x - cos(p2.y * 1.4 - t * 0.7)) + cos(p2.y + sin(p2.x * 1.1 + t * 0.4)));\n  float c = pow(clamp(1.0 - min(w1, w2) * 0.62, 0.0, 1.0), 3.4);\n  return c;\n}`)
+      .replace('#include <common>', `#include <common>
+uniform sampler2D uTexSand;
+uniform sampler2D uTexGrass;
+uniform sampler2D uTexDirt;
+uniform sampler2D uTexRock;
+uniform sampler2D uAoSand;
+uniform sampler2D uAoGrass;
+uniform sampler2D uAoRock;
+uniform sampler2D uRoughSand;
+uniform sampler2D uRoughRock;
+uniform sampler2D uNorGrass;
+uniform sampler2D uNorRock;
+uniform float uTime;
+uniform float uNight;
+varying vec4 vSplat;
+varying vec3 vWPos;
+float subCaustic(vec2 uv, float t) {
+  vec2 p1 = uv * 0.44 + vec2(t * 0.32, -t * 0.24);
+  vec2 p2 = uv * 0.62 + vec2(-t * 0.27, t * 0.36);
+  float w1 = abs(sin(p1.x + sin(p1.y * 1.3 + t * 0.6)) + cos(p1.y + cos(p1.x * 1.2 - t * 0.5)));
+  float w2 = abs(sin(p2.x - cos(p2.y * 1.4 - t * 0.7)) + cos(p2.y + sin(p2.x * 1.1 + t * 0.4)));
+  return pow(clamp(1.0 - min(w1, w2) * 0.62, 0.0, 1.0), 3.4);
+}`)
       .replace('#include <map_fragment>', `
-        vec3 cSand  = texture2D(uTexSand,  vWPos.xz * 0.14).rgb;
-        vec3 cGrass = texture2D(uTexGrass, vWPos.xz * 0.16).rgb;
-        vec3 cDirt  = texture2D(uTexDirt,  vWPos.xz * 0.15).rgb;
-        vec3 cRock  = texture2D(uTexRock,  vWPos.xz * 0.11).rgb;
-        float wet = 1.0 - smoothstep(0.0, 1.05, vWPos.y);
-        cSand *= mix(1.0, 0.68, wet);
-        vec3 blended = cSand * vSplat.x + cGrass * vSplat.y + cDirt * vSplat.z + cRock * vSplat.w;
-        float eastTint = smoothstep(14.0, 48.0, vWPos.x) * 0.14;
-        blended = mix(blended, blended * vec3(0.75, 1.12, 1.18), eastTint);
+        vec2 uvSand  = vWPos.xz * 0.145;
+        vec2 uvGrass = vWPos.xz * 0.135;
+        vec2 uvRock  = vWPos.xz * 0.095;
+        vec3 cSand  = texture2D(uTexSand,  uvSand).rgb * vec3(1.06, 1.02, 0.94);
+        vec3 cGrass = texture2D(uTexGrass, uvGrass).rgb * vec3(0.92, 1.06, 0.88);
+        vec3 cDirt  = texture2D(uTexDirt,  vWPos.xz * 0.14).rgb * vec3(0.96, 0.90, 0.82);
+        vec3 cRock  = texture2D(uTexRock,  uvRock).rgb * vec3(0.95, 0.98, 1.04);
+        // Multiply authentic CC0 Poly Haven Ambient Occlusion per biome layer!
+        float aoS = texture2D(uAoSand,  uvSand).r;
+        float aoG = texture2D(uAoGrass, uvGrass).r;
+        float aoR = texture2D(uAoRock,  uvRock).r;
+        float aoBlend = mix(1.0, aoS * vSplat.x + aoG * (vSplat.y + vSplat.z) + aoR * vSplat.w, 0.72);
+        float wet = 1.0 - smoothstep(-0.05, 1.18, vWPos.y);
+        cSand *= mix(1.0, 0.58, wet);
+        vec3 blended = (cSand * vSplat.x + cGrass * vSplat.y + cDirt * vSplat.z + cRock * vSplat.w) * aoBlend;
+        // Subtle distance macro-variation breaks tiling completely across beaches & meadows!
+        float macro = 0.90 + 0.20 * sin(vWPos.x * 0.045) * cos(vWPos.z * 0.042);
+        blended *= macro;
         // Subnautica Seabed Shading + Dancing Animated Solar Caustics (-0.1m .. -18m)!
         float subMask = smoothstep(-0.12, -2.4, vWPos.y);
         float abyssMask = smoothstep(-14.0, -28.0, vWPos.y);
-        vec3 reefBed = cSand * vec3(0.84, 1.02, 1.04);
+        vec3 reefBed = cSand * vec3(0.84, 1.04, 1.06);
         vec3 deepBed = cRock * vec3(0.32, 0.44, 0.52);
         vec3 seabedCol = mix(reefBed, deepBed, abyssMask);
         blended = mix(blended, seabedCol, subMask);
         if (vWPos.y < -0.06) {
           float cDepthFade = (1.0 - smoothstep(0.0, 18.0, -vWPos.y)) * smoothstep(-0.06, -0.45, vWPos.y);
           float caus = subCaustic(vWPos.xz, uTime) * cDepthFade * (1.0 - uNight * 0.72);
-          blended += vec3(0.28, 0.84, 0.90) * caus * 0.78;
+          blended += vec3(0.28, 0.84, 0.90) * caus * 0.82;
         }
         diffuseColor.rgb *= blended;
+      `)
+      .replace('#include <roughnessmap_fragment>', `
+        #include <roughnessmap_fragment>
+        float rS = texture2D(uRoughSand, vWPos.xz * 0.145).r;
+        float rR = texture2D(uRoughRock, vWPos.xz * 0.095).r;
+        float wetGloss = 1.0 - smoothstep(-0.05, 1.12, vWPos.y);
+        float biomeRough = clamp(rS * vSplat.x + 0.88 * (vSplat.y + vSplat.z) + rR * vSplat.w, 0.35, 0.96);
+        roughnessFactor = mix(biomeRough, 0.20, wetGloss * (0.45 + 0.55 * vSplat.x));
       `);
   };
   const terrain = new THREE.Mesh(tGeo, terrainMat);
   terrain.receiveShadow = true;
   worldGroup.add(terrain);
 
-  /* 2) WEATHERED METALLIC STARPORT LANDING PAD */
+  /* 2) WEATHERED METALLIC STARPORT LANDING PAD (FULL CC0 POLY HAVEN 4-MAP METAL PBR!) */
   const padX = -14, padZ = 38;
   const padY = heightAt(padX, padZ);
   const padGroup = new THREE.Group();
   padGroup.position.set(padX, padY + 0.18, padZ);
 
-  const tPadA = loadTileTex(texLoader, '/play/textures/pad_albedo.jpg?v=3.0', true);
-  const tPadN = loadTileTex(texLoader, '/play/textures/pad_normal.jpg?v=3.0', false);
-  const tPadR = loadTileTex(texLoader, '/play/textures/pad_rough.jpg?v=3.0',  false);
-  [tPadA, tPadN, tPadR].forEach((tx) => tx.repeat.set(3, 3));
+  const tPadA = loadTileTex(texLoader, '/play/textures/cc0/metal_diff.jpg?v=7.0', true);
+  const tPadN = loadTileTex(texLoader, '/play/textures/cc0/metal_nor.jpg?v=7.0', false);
+  const tPadR = loadTileTex(texLoader, '/play/textures/cc0/metal_rough.jpg?v=7.0', false);
+  const tPadAO = loadTileTex(texLoader, '/play/textures/cc0/metal_ao.jpg?v=7.0', false, true);
+  [tPadA, tPadN, tPadR, tPadAO].forEach((tx) => tx.repeat.set(4, 4));
 
   const padMat = new THREE.MeshStandardMaterial({
-    map: tPadA, normalMap: tPadN, normalScale: new THREE.Vector2(1.2, 1.2),
-    roughnessMap: tPadR, roughness: 0.42, metalness: 0.78, envMapIntensity: 1.65,
+    map: tPadA, normalMap: tPadN, normalScale: new THREE.Vector2(1.15, 1.15),
+    roughnessMap: tPadR, aoMap: tPadAO, aoMapIntensity: 0.85,
+    color: 0xd2dce8, roughness: 0.56, metalness: 0.72, envMapIntensity: 1.35,
   });
   const padDeck = new THREE.Mesh(new THREE.CylinderGeometry(8.6, 9.6, 0.55, 32), padMat);
   padDeck.receiveShadow = true; padDeck.castShadow = true;
   const padRim = new THREE.Mesh(
-    new THREE.TorusGeometry(8.7, 0.14, 10, 48),
+    new THREE.TorusGeometry(8.7, 0.12, 10, 48),
     new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false })
   );
   padRim.rotation.x = Math.PI / 2; padRim.position.y = 0.28;
   padGroup.add(padDeck, padRim);
+  const bollardMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, roughnessMap: rMetal, aoMap: aoMetal,
+    color: 0x64748b, metalness: 0.82, roughness: 0.34,
+  });
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
-    const bp = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.18, 0.26, 0.55, 8),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.25 })
-    );
+    const bp = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.26, 0.55, 10), bollardMat);
     bp.position.set(Math.cos(a) * 8.4, 0.48, Math.sin(a) * 8.4);
+    bp.castShadow = true; bp.receiveShadow = true;
     const bulb = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 10, 8),
+      new THREE.SphereGeometry(0.14, 10, 8),
       new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x38bdf8 : 0xeab965, toneMapped: false })
     );
     bulb.position.y = 0.34; bp.add(bulb); padGroup.add(bp);
   }
   worldGroup.add(padGroup);
 
-  /* 3) CINEMA MIA PROMPT #3 x SUBNAUTICA PHYSICAL OCEAN SHADER (4-Octave Gerstner + Analytic Capillary Normals + Sunset Glitter!) */
+  /* 3) MOIRE-FREE PHYSICAL OCEAN SHADER (NYQUIST FWIDTH ANTI-ALIASED MULTI-BAND WAVES + BEER-LAMBERT ABSORPTION!) */
   const waterGeo = new THREE.PlaneGeometry(1100, 1100, 128, 128);
   waterGeo.rotateX(-Math.PI / 2);
   const wPos = waterGeo.attributes.position;
@@ -516,18 +607,17 @@ export function buildExoplanetWorld(scene, assets) {
       varying float vCrest;
       void main() {
         vec3 p = position;
-        float distFade = 1.0 - smoothstep(75.0, 235.0, length(p.xz));
-        float dFactor = clamp(aDepth * 0.48, 0.06, 1.0) * distFade;
-        // 4-directional Gerstner chop octaves (Mia Prompt #3 fine spatial frequency — zero rubbery blobs!)
-        float ph1 = dot(p.xz, vec2(0.14,  0.09)) + uTime * 1.65;
-        float ph2 = dot(p.xz, vec2(-0.21, 0.16)) + uTime * 1.38;
-        float ph3 = dot(p.xz, vec2(0.08, -0.29)) + uTime * 2.10;
-        float ph4 = dot(p.xz, vec2(-0.34,-0.19)) + uTime * 2.55;
-        float wy = (sin(ph1) * 0.17 + sin(ph2) * 0.11 + cos(ph3) * 0.075 + sin(ph4) * 0.045) * dFactor;
-        p.x += (cos(ph1) * 0.09 - cos(ph2) * 0.06) * dFactor;
-        p.z += (cos(ph1) * 0.06 + sin(ph3) * 0.05) * dFactor;
+        float distFade = 1.0 - smoothstep(85.0, 260.0, length(p.xz));
+        float dFactor = clamp(aDepth * 0.45, 0.05, 1.0) * distFade;
+        float ph1 = dot(p.xz, vec2(0.12,  0.08)) + uTime * 1.45;
+        float ph2 = dot(p.xz, vec2(-0.18, 0.14)) + uTime * 1.22;
+        float ph3 = dot(p.xz, vec2(0.07, -0.25)) + uTime * 1.85;
+        float ph4 = dot(p.xz, vec2(-0.29,-0.17)) + uTime * 2.25;
+        float wy = (sin(ph1) * 0.16 + sin(ph2) * 0.10 + cos(ph3) * 0.065 + sin(ph4) * 0.035) * dFactor;
+        p.x += (cos(ph1) * 0.08 - cos(ph2) * 0.05) * dFactor;
+        p.z += (cos(ph1) * 0.05 + sin(ph3) * 0.04) * dFactor;
         p.y += wy;
-        vCrest = clamp((wy / max(0.08, dFactor * 0.34)) * 0.5 + 0.5, 0.0, 1.0);
+        vCrest = clamp((wy / max(0.08, dFactor * 0.32)) * 0.5 + 0.5, 0.0, 1.0);
         vDepth = aDepth;
         vec4 wp = modelMatrix * vec4(p, 1.0);
         vWorldPos = wp.xyz;
@@ -544,88 +634,132 @@ export function buildExoplanetWorld(scene, assets) {
       varying float vDepth;
       varying float vCrest;
 
-      // Fast Single-Pass Analytic Capillary Wave Height + Gradient (3x faster than finite-diff!)
-      vec3 capillaryGrad(vec2 p) {
-        float ph1 = p.x * 1.25 + p.y * 0.75 + uTime * 1.95;
-        float ph2 = p.x * 2.65 - p.y * 2.30 + uTime * 2.85;
-        float ph3 = -p.x * 5.10 + p.y * 4.70 - uTime * 3.70;
-        float h   = sin(ph1) * 0.46 + sin(ph2) * 0.28 + sin(ph3) * 0.14;
-        float c1 = cos(ph1) * 0.46, c2 = cos(ph2) * 0.28, c3 = cos(ph3) * 0.14;
-        float dx = c1 * 1.25 + c2 * 2.65 - c3 * 5.10;
-        float dz = c1 * 0.75 - c2 * 2.30 + c3 * 4.70;
-        return vec3(h, dx, dz);
+      // 100% Moire-Free Non-Periodic 2D Value Noise + Analytic Derivatives (ZERO parallel zebra stripes!)
+      float wHash(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
       }
+      // Returns vec3(value, dVal/dx, dVal/dy) smoothly C1-continuous!
+      vec3 noiseGrad(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        vec2 u = f * f * (3.0 - 2.0 * f);
+        vec2 du = 6.0 * f * (1.0 - f);
+        float a = wHash(i);
+        float b = wHash(i + vec2(1.0, 0.0));
+        float c = wHash(i + vec2(0.0, 1.0));
+        float d = wHash(i + vec2(1.0, 1.0));
+        float v = a + (b - a) * u.x + (c - a) * u.y + (a - b - c + d) * u.x * u.y;
+        vec2 g = du * vec2((b - a) + (a - b - c + d) * u.y, (c - a) + (a - b - c + d) * u.x);
+        return vec3(v, g.x, g.y);
+      }
+
+      vec3 oceanWaveGrad(vec2 wp, float dist, float pixelFoot) {
+        vec3 acc = vec3(0.0);
+        // Layer 1: Broad organic non-periodic swell (advected NE)
+        float f1 = 0.085;
+        float w1 = (1.0 / (1.0 + pixelFoot * f1 * 3.5)) * (1.0 - smoothstep(130.0, 420.0, dist) * 0.72);
+        vec3 n1 = noiseGrad(wp * f1 + vec2(uTime * 0.22, -uTime * 0.14));
+        acc += vec3(n1.x * 0.50, n1.y * f1 * 1.4, n1.z * f1 * 1.4) * w1;
+
+        // Layer 2: Cross-chop wind waves (advected NW, fades 45..160m)
+        float f2 = 0.21;
+        float w2 = (1.0 / (1.0 + pixelFoot * f2 * 3.8)) * (1.0 - smoothstep(40.0, 165.0, dist));
+        vec3 n2 = noiseGrad(wp * f2 + vec2(-uTime * 0.34, uTime * 0.26) + vec2(19.3, 7.1));
+        acc += vec3(n2.x * 0.30, n2.y * f2 * 1.15, n2.z * f2 * 1.15) * w2;
+
+        // Layer 3: Crisp mid ripples (fades 16..70m)
+        float f3 = 0.52;
+        float w3 = (1.0 / (1.0 + pixelFoot * f3 * 4.2)) * (1.0 - smoothstep(15.0, 70.0, dist));
+        vec3 n3 = noiseGrad(wp * f3 + vec2(uTime * 0.48, uTime * 0.39) + vec2(-11.7, 31.4));
+        acc += vec3(n3.x * 0.16, n3.y * f3 * 0.78, n3.z * f3 * 0.78) * w3;
+
+        // Layer 4: Fine sun-glitter capillary shimmer (close-up 5..28m only!)
+        float f4 = 1.25;
+        float w4 = (1.0 / (1.0 + pixelFoot * f4 * 4.5)) * (1.0 - smoothstep(5.0, 28.0, dist));
+        vec3 n4 = noiseGrad(wp * f4 + vec2(-uTime * 0.65, -uTime * 0.52) + vec2(43.2, -17.9));
+        acc += vec3(n4.x * 0.08, n4.y * f4 * 0.44, n4.z * f4 * 0.44) * w4;
+
+        return acc;
+      }
+
       void main() {
         float dist = length(cameraPosition - vWorldPos);
-        float detailFade = 1.0 - smoothstep(24.0, 155.0, dist);
-        vec2 p = vWorldPos.xz * 0.42;
-        vec3 cg = capillaryGrad(p);
-        float hC = cg.x;
-        float nScale = 0.26 * (0.30 + 0.70 * detailFade);
-        vec3 N = normalize(vec3(-cg.y * nScale, 1.0, -cg.z * nScale));
+        float pixelFoot = length(fwidth(vWorldPos.xz));
         vec3 V = normalize(cameraPosition - vWorldPos);
+        // Grazing-angle damping guarantees ultra-clean horizon reflections with ZERO shimmer/banding!
+        float grazeDamp = smoothstep(0.02, 0.36, abs(V.y));
+        vec3 cg = oceanWaveGrad(vWorldPos.xz, dist, pixelFoot);
+        float hC = cg.x * 2.0 - 1.0;
+        float nStrength = 0.62 * (0.28 + 0.72 * grazeDamp) * (1.0 - smoothstep(95.0, 340.0, dist) * 0.65);
+        vec3 N = normalize(vec3(-cg.y * nStrength, 1.0, -cg.z * nStrength));
         vec3 L = normalize(uSunDir);
         vec3 H = normalize(L + V);
 
-        // Physical Schlick Fresnel (F0 = 0.02)
+        // Physical Schlick Fresnel (water IOR = 1.333 -> F0 = 0.02)
         float ndv = max(dot(N, V), 0.0);
-        float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 4.6);
+        float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 4.8);
 
-        // Subnautica Crystal-Turquoise Shallows -> Tropical Teal -> Deep Abyssal Sapphire
-        float depthT = clamp(vDepth / 9.5, 0.0, 1.0);
-        vec3 shallowCol = mix(vec3(0.06, 0.80, 0.84), vec3(0.03, 0.24, 0.36), uNight);
-        vec3 midCol     = mix(vec3(0.03, 0.42, 0.56), vec3(0.02, 0.12, 0.24), uNight);
-        vec3 deepCol    = mix(vec3(0.015, 0.14, 0.32), vec3(0.008, 0.04, 0.11), uNight);
-        vec3 baseCol    = mix(shallowCol, midCol, smoothstep(0.0, 0.42, depthT));
-        baseCol         = mix(baseCol, deepCol, smoothstep(0.32, 1.0, depthT));
+        // Subnautica 2 Beer-Lambert Optical Water Absorption (Crystal Reef Turquoise -> Deep Cobalt)
+        vec3 absorb = exp(-max(0.0, vDepth) * vec3(0.34, 0.105, 0.062));
+        vec3 dayDeep    = vec3(0.012, 0.125, 0.285);
+        vec3 dayShallow = vec3(0.065, 0.68, 0.72);
+        vec3 nightDeep  = vec3(0.008, 0.032, 0.095);
+        vec3 nightShal  = vec3(0.025, 0.17, 0.28);
+        vec3 baseCol = mix(mix(dayDeep, dayShallow, clamp(absorb.g * 0.85, 0.0, 1.0)),
+                           mix(nightDeep, nightShal, clamp(absorb.g * 0.75, 0.0, 1.0)), uNight);
 
-        // Subsurface turquoise sunlight scatter glowing through wave crests!
-        float sss = pow(clamp(dot(-V, L) * 0.5 + 0.5, 0.0, 1.0), 3.0) * vCrest * (1.0 - uNight * 0.85);
-        baseCol += vec3(0.04, 0.42, 0.44) * sss * 0.42;
+        // Subsurface turquoise sun scatter glowing through translucent wave crests!
+        float sss = pow(clamp(dot(-V, L) * 0.5 + 0.5, 0.0, 1.0), 3.2) * vCrest * (1.0 - uNight * 0.85);
+        baseCol += vec3(0.04, 0.38, 0.42) * sss * 0.38;
 
-        // Golden-Hour Sunset Sky Reflection + Blazing Sun Specular Glitter Path!
+        // Golden-Hour Coastal Sky Reflection matching our Sky Dome!
         vec3 R = reflect(-V, N);
         float rSun = max(dot(R, L), 0.0);
-        vec3 skyZenRef = mix(vec3(0.14, 0.30, 0.58), vec3(0.03, 0.07, 0.18), uNight);
-        vec3 skyHorRef = mix(vec3(0.96, 0.56, 0.38), vec3(0.08, 0.16, 0.32), uNight);
-        vec3 skyRefl   = mix(skyHorRef, skyZenRef, smoothstep(0.0, 0.55, max(R.y, 0.0)));
-        skyRefl       += vec3(1.0, 0.72, 0.36) * pow(rSun, 14.0) * 0.85 * (1.0 - uNight * 0.88);
+        vec3 skyZenRef = mix(vec3(0.08, 0.25, 0.54), vec3(0.02, 0.06, 0.16), uNight);
+        vec3 skyHorRef = mix(vec3(0.96, 0.64, 0.44), vec3(0.06, 0.13, 0.26), uNight);
+        vec3 skyRefl   = mix(skyHorRef, skyZenRef, smoothstep(0.0, 0.52, max(R.y, 0.0)));
+        skyRefl       += vec3(1.0, 0.76, 0.42) * pow(rSun, 18.0) * 0.72 * (1.0 - uNight * 0.88);
 
-        vec3 col = mix(baseCol, skyRefl, clamp(fresnel * 0.76, 0.05, 0.78));
+        vec3 col = mix(baseCol, skyRefl, clamp(fresnel * 0.78, 0.04, 0.80));
 
-        // Tight twinkling sun-sparkle path across capillary ripples!
-        float glitter = pow(max(dot(N, H), 0.0), 220.0) * 2.4 * (0.35 + 0.65 * detailFade)
-                      + pow(max(dot(N, H), 0.0), 32.0) * 0.28;
-        col += mix(vec3(1.0, 0.82, 0.52), vec3(0.55, 0.78, 1.0), uNight) * glitter * (1.0 - uNight * 0.62);
+        // Distance-filtered specular sun glitter (smooth golden shimmer on horizon, zero pixel sparkle aliasing!)
+        float specSharp = mix(190.0, 44.0, clamp(dist / 160.0, 0.0, 1.0));
+        float glitter = pow(max(dot(N, H), 0.0), specSharp) * mix(1.95, 0.65, clamp(dist / 140.0, 0.0, 1.0))
+                      + pow(max(dot(N, H), 0.0), 26.0) * 0.22;
+        col += mix(vec3(1.0, 0.84, 0.56), vec3(0.55, 0.78, 1.0), uNight) * glitter * (1.0 - uNight * 0.62);
 
-        // Creamy Shoreline Surf Foam + Sunlit Wave Whitecaps!
-        float shoreBand = (1.0 - smoothstep(0.0, 1.55, vDepth)) * (1.0 - smoothstep(95.0, 210.0, dist));
-        float surfWave  = sin(vDepth * 9.0 - uTime * 3.4 + hC * 3.0) * 0.5 + 0.5;
-        float whitecap  = smoothstep(0.76, 0.96, vCrest + hC * 0.22) * smoothstep(2.0, 8.0, vDepth) * 0.36 * detailFade;
-        float foam = shoreBand * smoothstep(0.42, 0.86, surfWave) * 0.85
-                   + (1.0 - smoothstep(0.0, 0.22, vDepth)) * 0.72 + whitecap;
-        vec3 foamCol = mix(vec3(0.98, 0.95, 0.90), vec3(0.45, 0.58, 0.72), uNight);
-        col = mix(col, foamCol, clamp(foam, 0.0, 0.90));
+        // Soft Organic Shoreline Surf Foam (filtered by pixelFoot -> zero noisy stripes!)
+        float foamAA = 1.0 / (1.0 + pixelFoot * 1.4);
+        float shoreBand = (1.0 - smoothstep(0.0, 1.45, vDepth)) * foamAA;
+        float surfWave  = sin(vDepth * 6.5 - uTime * 2.8 + hC * 2.4) * 0.5 + 0.5;
+        float whitecap  = smoothstep(0.78, 0.96, vCrest + hC * 0.18) * smoothstep(2.5, 9.0, vDepth) * 0.28 * foamAA;
+        float foam = shoreBand * smoothstep(0.46, 0.88, surfWave) * 0.76
+                   + (1.0 - smoothstep(0.0, 0.24, vDepth)) * 0.64 + whitecap;
+        vec3 foamCol = mix(vec3(0.96, 0.94, 0.90), vec3(0.42, 0.54, 0.68), uNight);
+        col = mix(col, foamCol, clamp(foam, 0.0, 0.85));
 
         if (!gl_FrontFacing) {
-          // Looking UP from underwater: Subnautica Sunlit Snell's Window + Depth Fog (ZERO Moire!)
+          // Seamless Underwater Snell's Window looking UP — melts organically into depth fog with ZERO grey cut-line!
           float camDepth = max(0.0, -cameraPosition.y);
-          float depthAtten = 1.0 - smoothstep(7.0, 24.0, camDepth);
-          float snell = pow(clamp(-V.y, 0.0, 1.0), 1.35);
-          float ripple = sin(vWorldPos.x * 0.22 + uTime * 1.8) * cos(vWorldPos.z * 0.20 - uTime * 1.5) * 0.10 * (1.0 - smoothstep(14.0, 68.0, dist));
-          vec3 litCol = mix(vec3(0.08, 0.48, 0.62), vec3(0.32, 0.92, 0.96), snell);
-          litCol += vec3(1.0, 0.88, 0.65) * pow(max(dot(normalize(-V), L), 0.0), 18.0) * 0.65 * (1.0 - uNight * 0.9);
-          vec3 upCol = mix(litCol, vec3(0.03, 0.14, 0.24), uNight) + vec3(ripple * snell);
-          float subFog = 1.0 - exp(-pow(dist * max(uSubFogDen, 0.015) * 1.12, 2.0));
+          float depthAtten = 1.0 - smoothstep(9.0, 26.0, camDepth);
+          float snell = pow(clamp(-V.y, 0.0, 1.0), 1.45);
+          float ripple = sin(vWorldPos.x * 0.18 + uTime * 1.6) * cos(vWorldPos.z * 0.16 - uTime * 1.3) * 0.07 * (1.0 - smoothstep(10.0, 52.0, dist));
+          vec3 litCol = mix(uSubFogCol * 1.15, vec3(0.36, 0.92, 0.96), snell);
+          litCol += vec3(1.0, 0.88, 0.66) * pow(max(dot(normalize(-V), L), 0.0), 16.0) * 0.58 * (1.0 - uNight * 0.9);
+          vec3 upCol = mix(litCol, vec3(0.03, 0.13, 0.22), uNight) + vec3(ripple * snell);
+          float subFog = 1.0 - exp(-pow(dist * max(uSubFogDen, 0.015) * 1.08, 2.0));
           upCol = mix(upCol, uSubFogCol, clamp(subFog, 0.0, 1.0));
-          float upAlpha = (0.18 + 0.52 * snell) * depthAtten * (1.0 - subFog * 0.90);
+          float upAlpha = smoothstep(0.02, 0.45, snell) * (0.28 + 0.46 * snell) * depthAtten * (1.0 - subFog * 0.94);
           if (upAlpha < 0.01) discard;
           gl_FragColor = vec4(upCol, upAlpha);
           return;
         }
-        float alpha = clamp(0.36 + depthT * 0.54 + fresnel * 0.28 + foam * 0.42, 0.0, 0.97);
-        float fogF = 1.0 - exp(-pow(dist * 0.0018, 2.0));
-        col = mix(col, mix(vec3(0.84, 0.52, 0.42), vec3(0.04, 0.07, 0.15), uNight), clamp(fogF, 0.0, 0.72));
+        float depthT = clamp(vDepth / 8.5, 0.0, 1.0);
+        float alpha = clamp(0.32 + depthT * 0.58 + fresnel * 0.26 + foam * 0.40, 0.0, 0.97);
+        float fogF = 1.0 - exp(-pow(dist * 0.00175, 2.0));
+        col = mix(col, mix(vec3(0.88, 0.66, 0.52), vec3(0.04, 0.08, 0.16), uNight), clamp(fogF, 0.0, 0.82));
         gl_FragColor = vec4(col, alpha);
       }
     `,
@@ -717,7 +851,11 @@ export function buildExoplanetWorld(scene, assets) {
   const doorGroup = new THREE.Group();
   doorGroup.position.copy(doorPos);
   doorGroup.rotation.y = -0.65;
-  const dStoneMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, color: 0x7c8aa2, roughness: 0.72, metalness: 0.25 });
+  const dStoneMat = new THREE.MeshStandardMaterial({
+    map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.25, 1.25),
+    roughnessMap: rRock, aoMap: aoRock, aoMapIntensity: 0.85,
+    color: 0x9aa8ba, roughness: 0.82, metalness: 0.14,
+  });
   const dFrameL = new THREE.Mesh(new THREE.BoxGeometry(0.85, 4.6, 0.95), dStoneMat); dFrameL.position.set(-1.65, 2.3, 0);
   const dFrameR = dFrameL.clone(); dFrameR.position.x = 1.65;
   const dLintel = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.9, 1.1), dStoneMat); dLintel.position.set(0, 4.65, 0);
@@ -741,8 +879,11 @@ export function buildExoplanetWorld(scene, assets) {
   const pier = assets.clone('fishing_pier', 1.75);
   pier.position.set(PIER_POS.x, -1.72, PIER_POS.z);
   worldGroup.add(pier);
-  // Deep seabed-anchored steel/timber support pilings (ZERO floating pier posts underwater!)
-  const pilingMat = new THREE.MeshStandardMaterial({ color: 0x3b4454, roughness: 0.72, metalness: 0.48 });
+  // Deep seabed-anchored steel/timber support pilings (Full CC0 4-map Metal PBR!)
+  const pilingMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, roughnessMap: rMetal, aoMap: aoMetal, aoMapIntensity: 0.8,
+    color: 0x627084, roughness: 0.68, metalness: 0.58,
+  });
   for (const dz of [-4.6, 0.4, 5.4]) {
     for (const dx of [-1.85, 1.85]) {
       const px = PIER_POS.x + dx, pz = PIER_POS.z + dz;
@@ -837,7 +978,11 @@ export function buildExoplanetWorld(scene, assets) {
     r: 6.1, yMin: podY + 5.15, yMax: podY + 8.6, walkableTop: true, solidCeiling: true, topOnly: true,
   });
 
-  const darkMetal = new THREE.MeshStandardMaterial({ color: 0x4b5870, metalness: 0.86, roughness: 0.28 });
+  const darkMetal = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, normalScale: new THREE.Vector2(1.1, 1.1),
+    roughnessMap: rMetal, aoMap: aoMetal, aoMapIntensity: 0.85,
+    color: 0x64748b, metalness: 0.82, roughness: 0.38,
+  });
   for (let i = 0; i < 6; i++) {
     const rx = -46 + Math.sin(i * 0.9) * 10;
     const rz = -10 + i * 6.5;
@@ -852,7 +997,11 @@ export function buildExoplanetWorld(scene, assets) {
   const vault = new THREE.Group();
   const vy = heightAt(0, -58);
   vault.position.set(0, vy, -58);
-  const vaultMat = new THREE.MeshStandardMaterial({ map: tPadA, normalMap: tPadN, color: 0x6b7c96, metalness: 0.72, roughness: 0.36 });
+  const vaultMat = new THREE.MeshStandardMaterial({
+    map: tPadA, normalMap: tPadN, normalScale: new THREE.Vector2(1.2, 1.2),
+    roughnessMap: tPadR, aoMap: tPadAO, aoMapIntensity: 0.85,
+    color: 0x8697b0, metalness: 0.76, roughness: 0.42,
+  });
   // Low-profile flush-seated armored caldera dais (NEVER sticks out like a 4m black cylinder!)
   const plaza = new THREE.Mesh(new THREE.CylinderGeometry(11.6, 13.8, 1.35, 24), vaultMat);
   plaza.position.y = -0.18; plaza.receiveShadow = true;
@@ -1107,12 +1256,29 @@ export function buildExoplanetWorld(scene, assets) {
   if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
   worldGroup.add(flowerInst);
 
-  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-FLORA PODS (ALL INSTANCEDMESH!) */
-  const stoneMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.5, 1.5), color: 0xaab4c4, roughness: 0.84, metalness: 0.06 });
-  const oreRockMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.4, 1.4), color: 0xcbd5e1, roughness: 0.72, metalness: 0.18 });
-  const oreGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.95, metalness: 0.88, roughness: 0.18, toneMapped: false });
-  const bioLeafMat = new THREE.MeshStandardMaterial({ map: tGrass, color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.55, roughness: 0.42, metalness: 0.10 });
-  const bioCoreMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x14b8a6, emissiveIntensity: 1.35, roughness: 0.22, metalness: 0.12, toneMapped: false });
+  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-FLORA PODS (FULL CC0 PBR + INSTANCEDMESH!) */
+  const stoneMat = new THREE.MeshStandardMaterial({
+    map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.5, 1.5),
+    roughnessMap: rRock, aoMap: aoRock, aoMapIntensity: 0.80,
+    color: 0xd6dfe8, roughness: 0.82, metalness: 0.05,
+  });
+  const oreRockMat = new THREE.MeshStandardMaterial({
+    map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.45, 1.45),
+    roughnessMap: rRock, aoMap: aoRock, aoMapIntensity: 0.80,
+    color: 0xc4ceda, roughness: 0.72, metalness: 0.16,
+  });
+  const oreGoldMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal, roughnessMap: rMetal, aoMap: aoMetal,
+    color: 0xf0c25e, emissive: 0xb45309, emissiveIntensity: 0.42, metalness: 0.92, roughness: 0.22,
+  });
+  const bioLeafMat = new THREE.MeshStandardMaterial({
+    map: tGrass, normalMap: nGrass, roughnessMap: rGrass, aoMap: aoGrass,
+    color: 0x34d399, emissive: 0x065f46, emissiveIntensity: 0.38, roughness: 0.50, metalness: 0.06,
+  });
+  const bioCoreMat = new THREE.MeshStandardMaterial({
+    map: tMetal, normalMap: nMetal,
+    color: 0x5eead4, emissive: 0x14b8a6, emissiveIntensity: 1.05, roughness: 0.22, metalness: 0.14,
+  });
 
   // Helper to build a multi-part primitive InstancedMesh batch (1 draw call per unique material, zero per-node meshes!)
   function createCompoundBatch(parts, maxCount, castShadow = true) {
@@ -1202,23 +1368,40 @@ export function buildExoplanetWorld(scene, assets) {
     return o.matrix.clone();
   }
 
+  function createCraggyRockGeo(radius = 1.0, seed = 1.0, flatY = 0.74) {
+    const g = new THREE.IcosahedronGeometry(radius, 2);
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
+      const ridge = 0.78 + 0.26 * Math.sin(vx * 2.7 + seed * 3.1) * Math.cos(vz * 2.4 - vy * 2.1 + seed)
+                  + 0.12 * Math.cos(vx * 5.2 - vz * 4.8 + seed * 1.7);
+      const bottomFlat = vy < -0.15 ? 0.55 : 1.0;
+      p.setXYZ(i, vx * ridge * 1.15, vy * ridge * flatY * bottomFlat, vz * ridge * 1.05);
+    }
+    g.computeVertexNormals();
+    return g;
+  }
+
   const stoneBatch = createCompoundBatch([{
-    geo: new THREE.IcosahedronGeometry(1.0, 1), mat: stoneMat,
+    geo: createCraggyRockGeo(1.0, 1.7, 0.72), mat: stoneMat,
     locals: [
-      makeLocalMat(0, 0.50, 0, 0.2, 0.7, 0.15, 1.275, 0.755, 1.071),
-      makeLocalMat(-0.68, 0.34, 0.42, 0.5, 1.1, 0.3, 0.62, 0.62, 0.62),
-      makeLocalMat(0.66, 0.26, -0.32, 0.2, 2.2, 0.4, 0.46, 0.46, 0.46),
+      makeLocalMat(0, 0.42, 0, 0.08, 0.7, 0.06, 1.24, 0.82, 1.06),
+      makeLocalMat(-0.74, 0.28, 0.46, 0.16, 1.8, 0.12, 0.64, 0.60, 0.62),
+      makeLocalMat(0.68, 0.22, -0.34, 0.10, 2.9, 0.14, 0.48, 0.46, 0.50),
     ],
   }], 40, true);
 
   const alloyVeins = [];
   for (let v = 0; v < 5; v++) {
-    const va = (v / 5) * Math.PI * 2 + 0.3;
-    alloyVeins.push(makeLocalMat(Math.cos(va) * 0.68, 0.78 + (v % 2) * 0.24, Math.sin(va) * 0.58, Math.sin(va) * 0.45, va, Math.cos(va) * 0.45, 0.58, 1.55, 0.58));
+    const va = (v / 5) * Math.PI * 2 + 0.35;
+    alloyVeins.push(makeLocalMat(Math.cos(va) * 0.64, 0.56 + (v % 2) * 0.22, Math.sin(va) * 0.56, Math.sin(va) * 0.52, va, Math.cos(va) * 0.52, 0.48, 1.28, 0.42));
   }
   const alloyBatch = createCompoundBatch([
-    { geo: new THREE.IcosahedronGeometry(0.98, 1), mat: oreRockMat, locals: [makeLocalMat(0, 0.56, 0, 0, 0, 0, 1.18, 0.78, 1.0)] },
-    { geo: new THREE.OctahedronGeometry(0.36, 0), mat: oreGoldMat, castShadow: false, locals: alloyVeins },
+    { geo: createCraggyRockGeo(0.98, 4.3, 0.70), mat: oreRockMat, locals: [
+      makeLocalMat(0, 0.44, 0, 0.05, 0.4, 0.06, 1.16, 0.82, 1.04),
+      makeLocalMat(0.62, 0.24, 0.36, 0.14, 2.1, -0.08, 0.56, 0.54, 0.58),
+    ] },
+    { geo: new THREE.OctahedronGeometry(0.32, 0), mat: oreGoldMat, castShadow: false, locals: alloyVeins },
   ], 40, true);
 
   const bioPetals = [];
@@ -1383,7 +1566,7 @@ export function buildExoplanetWorld(scene, assets) {
 
   return {
     worldGroup, resources, colliders, dataCores, skyRings, water, skyFortress, dungeon,
-    textures: { tRock, nRock, tPadA, tPadN },
+    textures: { tRock, nRock, rRock, aoRock, tPadA, tPadN, tPadR, tPadAO, tMetal, nMetal, rMetal, aoMetal, tSand, nSand, rSand, aoSand, tGrass, nGrass, rGrass, aoGrass },
     starportPad: new THREE.Vector3(padX, padY + 0.48, padZ),
     vault: { group: vault, core: vaultCore, coreMat: vaultCoreMat, vortex: vortexDisc, vortexMat, pos: new THREE.Vector3(0, vy, -58) },
     setQuality, update,

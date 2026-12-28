@@ -54,17 +54,25 @@ export class SnapBuildingSystem {
     this.railGlowMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, toneMapped: false });
     this.goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xeab965, metalness: 0.88, roughness: 0.24 });
 
-    // Shared PBR textures loaded once
+    // Shared Poly Haven CC0 4-Map PBR Textures (Albedo + Normal + Roughness + AO — ZERO flat colors!)
     const tl = new THREE.TextureLoader();
-    this.texMetal = tl.load('/play/textures/pad_albedo.jpg?v=3.0');
-    this.texMetalN = tl.load('/play/textures/pad_normal.jpg?v=3.0');
-    this.texRock = tl.load('/play/textures/rock_albedo.jpg?v=3.0');
-    [this.texMetal, this.texMetalN, this.texRock].forEach((t) => {
-      t.wrapS = t.wrapT = THREE.RepeatWrapping;
-      t.repeat.set(2, 2);
-    });
-    this.texMetal.colorSpace = THREE.SRGBColorSpace;
-    this.texRock.colorSpace = THREE.SRGBColorSpace;
+    const prep = (p, isCol = false, isAO = false) => {
+      const tx = tl.load(p);
+      tx.wrapS = tx.wrapT = THREE.RepeatWrapping;
+      tx.repeat.set(2, 2);
+      tx.anisotropy = 8;
+      tx.colorSpace = isCol ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      if (isAO) tx.channel = 0;
+      return tx;
+    };
+    this.texMetal   = prep('/play/textures/cc0/metal_diff.jpg?v=7.0', true);
+    this.texMetalN  = prep('/play/textures/cc0/metal_nor.jpg?v=7.0', false);
+    this.texMetalR  = prep('/play/textures/cc0/metal_rough.jpg?v=7.0', false);
+    this.texMetalAO = prep('/play/textures/cc0/metal_ao.jpg?v=7.0', false, true);
+    this.texRock    = prep('/play/textures/cc0/rock_diff.jpg?v=7.0', true);
+    this.texRockN   = prep('/play/textures/cc0/rock_nor.jpg?v=7.0', false);
+    this.texRockR   = prep('/play/textures/cc0/rock_rough.jpg?v=7.0', false);
+    this.texRockAO  = prep('/play/textures/cc0/rock_ao.jpg?v=7.0', false, true);
   }
 
   async init() {
@@ -73,22 +81,31 @@ export class SnapBuildingSystem {
     this.pieceOrder = this.spec.pieces.map((p) => p.id);
     this.spec.pieces.forEach((p) => this.pieceMap.set(p.id, p));
 
-    // Pre-build cached PBR materials for the 3 building materials (0 shader churn!)
+    // Pre-build cached full 4-map CC0 PBR materials for the 3 building materials (0 shader churn!)
     for (const [key, m] of Object.entries(this.spec.materials)) {
-      const useMap = key === 'metal' ? this.texMetal : (key === 'wood' ? this.texRock : this.texMetal);
+      const isWood = key === 'wood';
       this.pbrMats[key] = new THREE.MeshStandardMaterial({
-        map: useMap,
-        normalMap: key === 'metal' ? this.texMetalN : null,
+        map: isWood ? this.texRock : this.texMetal,
+        normalMap: isWood ? this.texRockN : this.texMetalN,
+        normalScale: new THREE.Vector2(1.15, 1.15),
+        roughnessMap: isWood ? this.texRockR : this.texMetalR,
+        aoMap: isWood ? this.texRockAO : this.texMetalAO,
+        aoMapIntensity: 0.82,
         color: new THREE.Color(m.color),
-        roughness: m.roughness,
+        roughness: Math.max(0.32, m.roughness),
         metalness: m.metalness,
         emissive: new THREE.Color(m.emissive || '#000000'),
         emissiveIntensity: m.emissiveIntensity || 0,
       });
       this.trimMats[key] = new THREE.MeshStandardMaterial({
-        color: new THREE.Color(m.trim || '#334155'),
-        roughness: 0.35,
-        metalness: key === 'wood' ? 0.25 : 0.88,
+        map: this.texMetal,
+        normalMap: this.texMetalN,
+        roughnessMap: this.texMetalR,
+        aoMap: this.texMetalAO,
+        aoMapIntensity: 0.80,
+        color: new THREE.Color(m.trim || '#475569'),
+        roughness: 0.36,
+        metalness: isWood ? 0.35 : 0.86,
       });
     }
     return this.spec;

@@ -1,0 +1,41 @@
+{
+  "hdri_ok": true,
+  "sets": {
+    "sand": {
+      "source": "coast_sand_01",
+      "files": {
+        "diff": "sand_diff.jpg",
+        "nor": "sand_nor.jpg",
+        "rough": "sand_rough.jpg",
+        "ao": "sand_ao.jpg"
+      }
+    },
+    "rock": {
+      "source": "rock_face",
+      "files": {
+        "diff": "rock_diff.jpg",
+        "nor": "rock_nor.jpg",
+        "rough": "rock_rough.jpg",
+        "ao": "rock_ao.jpg"
+      }
+    },
+    "grass": {
+      "source": "aerial_grass_rock",
+      "files": {
+        "diff": "grass_diff.jpg",
+        "nor": "grass_nor.jpg",
+        "rough": "grass_rough.jpg",
+        "ao": "grass_ao.jpg"
+      }
+    },
+    "metal": {
+      "source": "metal_plate",
+      "files": {
+        "diff": "metal_diff.jpg",
+        "nor": "metal_nor.jpg",
+        "rough": "metal_rough.jpg",
+        "ao": "metal_ao.jpg"
+      }
+    }
+  }
+}

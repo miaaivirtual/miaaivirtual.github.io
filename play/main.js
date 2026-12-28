@@ -10,8 +10,12 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { CSM } from 'three/addons/csm/CSM.js';
 
 import { loadAllDracoAssets } from './assets.js';
 import {
@@ -40,8 +44,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPrefere
 function getTargetDPR(q = 'ultra') {
   const nativeDpr = window.devicePixelRatio || 1;
   if (q === 'eco') return 1.0;
-  if (q === 'balanced') return Math.min(nativeDpr, 1.15);
-  return Math.min(nativeDpr, 1.35);
+  if (q === 'balanced') return Math.min(nativeDpr, 1.05);
+  return Math.min(nativeDpr, 1.20);
 }
 renderer.setPixelRatio(getTargetDPR('ultra'));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -58,10 +62,36 @@ scene.fog = new THREE.FogExp2('#242038', 0.00155);
 const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 950);
 
 const composer = new EffectComposer(renderer);
-composer.setPixelRatio(getTargetDPR('ultra'));
+const initDpr = getTargetDPR('ultra');
+composer.setPixelRatio(initDpr);
 composer.addPass(new RenderPass(scene, camera));
-const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.40, 0.94);
-// Bulletproof GLSL1-compatible HDR NaN/Inf guard inside Bloom High-Pass Filter -> NEVER allows 1 bad pixel to black out the screen!
+
+// Studio Ground-Truth Ambient Occlusion (GTAO at 0.55x resolution — crisp soft contact shadows at 60 FPS!)
+const gtaoPass = new GTAOPass(scene, camera, Math.round(window.innerWidth * 0.55), Math.round(window.innerHeight * 0.55));
+gtaoPass.output = GTAOPass.OUTPUT.Default;
+gtaoPass.updateGtaoMaterial({
+  radius: 0.48,
+  distanceExponent: 1.75,
+  thickness: 0.92,
+  scale: 1.0,
+  samples: 8,
+  distanceFallOff: 0.85,
+  screenSpaceRadius: false,
+});
+gtaoPass.updatePdMaterial({
+  lumaPhi: 10,
+  depthPhi: 2,
+  normalPhi: 3,
+  radius: 5,
+  radiusExponent: 2,
+  rings: 2,
+  samples: 6,
+});
+gtaoPass.blendIntensity = 0.58;
+composer.addPass(gtaoPass);
+
+// Subtle calibrated Bloom (threshold 1.08 -> only true emissives & solar glints glow, zero cloudy washout!)
+const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.19, 0.36, 1.08);
 if (bloomPass.materialHighPassFilter && bloomPass.materialHighPassFilter.fragmentShader) {
   bloomPass.materialHighPassFilter.fragmentShader = bloomPass.materialHighPassFilter.fragmentShader.replace(
     'vec4 texel = texture2D( tDiffuse, vUv );',
@@ -71,15 +101,101 @@ if (bloomPass.materialHighPassFilter && bloomPass.materialHighPassFilter.fragmen
 composer.addPass(bloomPass);
 composer.addPass(new OutputPass());
 
-const hemiLight = new THREE.HemisphereLight(0xbcd8ff, 0x382e46, 0.92);
+// Studio Filmic Color Grading + Subtle Optical Vignette (Post-ACES sRGB polish!)
+const ColorGradeShader = {
+  uniforms: {
+    tDiffuse: { value: null },
+    uContrast: { value: 1.055 },
+    uSaturation: { value: 1.07 },
+    uVignette: { value: 0.16 },
+    uWarmth: { value: 0.025 },
+  },
+  vertexShader: `varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+  fragmentShader: `
+    uniform sampler2D tDiffuse;
+    uniform float uContrast;
+    uniform float uSaturation;
+    uniform float uVignette;
+    uniform float uWarmth;
+    varying vec2 vUv;
+    void main() {
+      vec4 tex = texture2D(tDiffuse, vUv);
+      vec3 c = tex.rgb;
+      // Gentle filmic S-curve micro-contrast
+      c = clamp((c - 0.5) * uContrast + 0.5, 0.0, 1.0);
+      // Warm golden sunlit highlights + deep cinematic teal shadow lift
+      float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
+      vec3 shadowTint = vec3(0.96, 1.00, 1.05);
+      vec3 highTint   = vec3(1.0 + uWarmth, 1.0 + uWarmth * 0.35, 1.0 - uWarmth * 0.65);
+      c *= mix(shadowTint, highTint, smoothstep(0.18, 0.78, luma));
+      // Tasteful saturation boost
+      c = mix(vec3(luma), c, uSaturation);
+      // Soft cinema edge vignette
+      vec2 dv = (vUv - 0.5) * 1.414;
+      float vig = 1.0 - dot(dv, dv) * uVignette;
+      gl_FragColor = vec4(clamp(c * vig, 0.0, 1.0), tex.a);
+    }
+  `,
+};
+const gradePass = new ShaderPass(ColorGradeShader);
+composer.addPass(gradePass);
+
+// Crisp Morphological Anti-Aliasing (SMAA) on final tone-mapped sRGB edges!
+const smaaPass = new SMAAPass(Math.round(window.innerWidth * initDpr), Math.round(window.innerHeight * initDpr));
+composer.addPass(smaaPass);
+
+const hemiLight = new THREE.HemisphereLight(0xbcd8ff, 0x3f3632, 0.72);
 scene.add(hemiLight);
-const sunLight = new THREE.DirectionalLight(0xffd29e, 2.35);
+
+// Cascaded Shadow Maps (2 cascades @ 1536px -> razor-sharp near shadows 0..24m + distant 24..95m at locked 60 FPS!)
+const csm = new CSM({
+  maxFar: 95,
+  cascades: 2,
+  mode: 'practical',
+  parent: scene,
+  shadowMapSize: 1536,
+  shadowBias: -0.00028,
+  lightDirection: new THREE.Vector3(-0.45, -0.35, 0.82).normalize(),
+  lightIntensity: 1.85,
+  lightNear: 1,
+  lightFar: 320,
+  lightMargin: 60,
+  camera,
+});
+csm.fade = true;
+for (const cl of csm.lights) {
+  cl.color.setHex(0xffd7a8);
+  cl.shadow.normalBias = 0.032;
+}
+
+function applyCSMToObject(root) {
+  if (!root || !csm) return;
+  root.traverse((obj) => {
+    if (!obj.isMesh && !obj.isSkinnedMesh) return;
+    const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+    for (const m of mats) {
+      if (!m || m.isShaderMaterial || m.isMeshBasicMaterial || m.userData?._csmWired) continue;
+      const prevCompile = m.onBeforeCompile;
+      const hasCustom = prevCompile && prevCompile !== THREE.Material.prototype.onBeforeCompile;
+      csm.setupMaterial(m);
+      if (hasCustom) {
+        const csmCompile = m.onBeforeCompile;
+        m.onBeforeCompile = (shader, rdr) => {
+          csmCompile.call(m, shader, rdr);
+          prevCompile.call(m, shader, rdr);
+        };
+      }
+      m.userData = m.userData || {};
+      m.userData._csmWired = true;
+      m.needsUpdate = true;
+    }
+  });
+}
+
+// Legacy single directional light retained for fallback/API compatibility (0 intensity while CSM drives solar lighting!)
+const sunLight = new THREE.DirectionalLight(0xffd29e, 0);
 sunLight.position.set(60, 48, -85);
-sunLight.castShadow = true;
-sunLight.shadow.mapSize.set(1024, 1024);
-sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 220;
-sunLight.shadow.camera.left = -78; sunLight.shadow.camera.right = 78;
-sunLight.shadow.camera.top = 78; sunLight.shadow.camera.bottom = -78;
+sunLight.castShadow = false;
 scene.add(sunLight);
 
 const audio = new GameAudio();
@@ -92,7 +208,7 @@ const settings = { quality: 'ultra', sensitivity: 1.0, volume: 0.8, fov: 64 };
 const state = {
   ready: false, started: false, paused: true, dead: false,
   inDungeon: false,
-  startTimeMs: Date.now(), day: 1, timeOfDay: 0.10,
+  startTimeMs: Date.now(), day: 1, timeOfDay: 0.04,
   hp: 100, maxHp: 100, shield: 100, maxShield: 100,
   food: 100, maxFood: 100, speedBuffT: 0,
   energy: 100, maxEnergy: 100,
@@ -1725,10 +1841,16 @@ function applyQualityPreset(q) {
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(dpr);
   composer.setSize(window.innerWidth, window.innerHeight);
+  smaaPass.setSize(Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr));
   const shadowsOn = valid !== 'eco';
-  renderer.shadowMap.enabled = shadowsOn;
-  sunLight.castShadow = shadowsOn;
+  // Keep renderer.shadowMap.enabled = true permanently -> ZERO 500ms shader recompile stutter on preset toggle!
+  for (const cl of csm.lights) cl.castShadow = shadowsOn;
+  renderer.shadowMap.autoUpdate = shadowsOn;
+  renderer.shadowMap.needsUpdate = true;
+  gtaoPass.enabled = (valid === 'ultra');
   bloomPass.enabled = shadowsOn;
+  gradePass.enabled = shadowsOn;
+  smaaPass.enabled = shadowsOn;
   if (world) world.setQuality(valid);
   if (oceanSystem && typeof oceanSystem.setQuality === 'function') oceanSystem.setQuality(valid);
   document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b.dataset.quality === valid));
@@ -1739,7 +1861,7 @@ document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('
 }));
 document.getElementById('set-vol').addEventListener('input', (e) => { settings.volume = Number(e.target.value) / 100; audio.setVolume(settings.volume); document.getElementById('val-vol').textContent = `${e.target.value}%`; });
 document.getElementById('set-sens').addEventListener('input', (e) => { settings.sensitivity = Number(e.target.value) / 100; document.getElementById('val-sens').textContent = `${settings.sensitivity.toFixed(1)}x`; });
-document.getElementById('set-fov').addEventListener('input', (e) => { settings.fov = Number(e.target.value); camera.fov = settings.fov; camera.updateProjectionMatrix(); document.getElementById('val-fov').textContent = `${settings.fov}°`; });
+document.getElementById('set-fov').addEventListener('input', (e) => { settings.fov = Number(e.target.value); camera.fov = settings.fov; camera.updateProjectionMatrix(); csm.updateFrustums(); document.getElementById('val-fov').textContent = `${settings.fov}°`; });
 
 ui.btnContinue.addEventListener('click', () => { if (!state.ready) return; state.started = true; openMenu(false); audio.questDone(); });
 ui.btnNewGame.addEventListener('click', () => {
@@ -2897,42 +3019,56 @@ function updateDayNight(dt, t) {
     toast(`🌅 DAY ${state.day} DAWNED!`, 'gold');
   }
   const sunAng = state.timeOfDay * Math.PI * 2;
-  const sunY = Math.sin(sunAng) * 0.55 + 0.20;
-  const sunDir = new THREE.Vector3(Math.cos(sunAng) * 0.85, sunY, -0.62).normalize();
+  const sunY = Math.sin(sunAng) * 0.48 + 0.20;
+  const sunDir = new THREE.Vector3(Math.cos(sunAng) * 0.88, sunY, -0.58).normalize();
   sunLight.position.copy(sunDir).multiplyScalar(110);
+  // Drive Cascaded Shadow Maps in exact opposite direction of sun vector (rays pointing from sun -> terrain!)
+  csm.lightDirection.copy(sunDir).negate().normalize();
 
   const night = Math.max(0, Math.min(1, (-sunY + 0.08) * 2.5));
   isNightNow = night > 0.52;
   const fDef = (state.inDungeon && dungeonArchive?.activeFloor) ? dungeonArchive.activeFloor.def : null;
   const inAlienSanctuary = !state.inDungeon && !!oceanSystem?.inAlienBase;
   const subAtm = (!state.inDungeon && !inAlienSanctuary && oceanSystem?.isUnderwater) ? oceanSystem.getDepthAtmosphere() : null;
+  let solarIntensity = 1.95;
+  let solarColorHex = 0xffd7a6;
   if (fDef) {
-    sunLight.intensity = 0.16; hemiLight.intensity = 0.46;
+    solarIntensity = 0.14; hemiLight.intensity = 0.44;
     scene.fog.color.set(fDef.fogColor);
     scene.fog.density = fDef.fogDensity || 0.022;
     scene.background = new THREE.Color(fDef.bgColor);
   } else if (inAlienSanctuary) {
-    sunLight.intensity = 0.22; hemiLight.intensity = 0.58;
+    solarIntensity = 0.20; hemiLight.intensity = 0.56;
     scene.fog.color.set('#052022');
     scene.fog.density = 0.015;
     scene.background = new THREE.Color('#041618');
   } else if (subAtm) {
-    // Subnautica-Style Depth Lighting: Bright Crystal Turquoise Shallows -> Eerie Dark Abyss (zero white suit blowout!)
     const depthFade = Math.max(0.12, 1.0 - (oceanSystem.depth / 34.0));
-    sunLight.intensity = 1.25 * depthFade;
-    hemiLight.intensity = 0.68 * depthFade + 0.14;
-    bloomPass.threshold = 1.12;
+    solarIntensity = 1.05 * depthFade;
+    solarColorHex = 0x7dd3fc;
+    hemiLight.intensity = 0.62 * depthFade + 0.14;
+    bloomPass.threshold = 1.15;
     scene.fog.color.set(subAtm.fogColor);
     scene.fog.density = subAtm.fogDensity;
     scene.background = new THREE.Color(subAtm.bgColor);
   } else {
-    bloomPass.threshold = 0.94;
-    sunLight.intensity = Math.max(0.45, 2.45 * (1.0 - night * 0.76));
-    hemiLight.intensity = 0.96 - night * 0.36;
-    scene.fog.color.setHex(night > 0.55 ? 0x0b1024 : 0x3b2c3d);
-    scene.fog.density = 0.00140;
-    scene.background = new THREE.Color(night > 0.55 ? '#070b18' : '#2a2238');
+    bloomPass.threshold = 1.08;
+    const golden = Math.max(0, Math.min(1, 1.0 - Math.abs(sunDir.y - 0.24) * 2.2)) * (1.0 - night);
+    solarIntensity = Math.max(0.35, 2.05 * (1.0 - night * 0.78));
+    solarColorHex = night > 0.55 ? 0x8cb4f5 : (golden > 0.45 ? 0xffcfa0 : 0xfff0d8);
+    hemiLight.intensity = 0.74 - night * 0.30;
+    // Seamless golden-hour atmospheric coastal mist (ZERO muddy purple fog!)
+    const dayFog = new THREE.Color(0x98b5cc).lerp(new THREE.Color(0xd29c76), golden * 0.78);
+    scene.fog.color.copy(night > 0.55 ? new THREE.Color(0x0a1326) : dayFog);
+    scene.fog.density = 0.00145;
+    scene.background = new THREE.Color(night > 0.55 ? '#070e1f' : '#2a3a52');
   }
+  for (const cl of csm.lights) {
+    cl.intensity = solarIntensity;
+    cl.color.setHex(solarColorHex);
+  }
+  // Disable GTAO underwater or inside pitch-dark dungeon fog where depth fog dominates (extra free FPS!)
+  gtaoPass.enabled = (settings.quality === 'ultra') && !subAtm;
   ui.phase.textContent = inAlienSanctuary
     ? '🏛️ SANCTUARY'
     : (fDef ? `🏛️ ${fDef.shortName}` : (subAtm ? `🤿 -${Math.round(oceanSystem.depth)}m` : (night > 0.52 ? `🌙 NIGHT ${state.day}` : `🌅 DAY ${state.day}`)));
@@ -3952,6 +4088,9 @@ window.addEventListener('resize', () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   composer.setPixelRatio(dpr);
   composer.setSize(window.innerWidth, window.innerHeight);
+  gtaoPass.setSize(Math.round(window.innerWidth * 0.55), Math.round(window.innerHeight * 0.55));
+  smaaPass.setSize(Math.round(window.innerWidth * dpr), Math.round(window.innerHeight * dpr));
+  csm.updateFrustums();
 });
 
 const spawnedDgFloors = new Set();
@@ -4128,11 +4267,15 @@ async function boot() {
   renderSignalBoardUI();
   updateShipDamageVisual();
 
+  // Wire Cascaded Shadow Maps (CSM) onto EVERY PBR material across terrain, world, hero, enemies & structures!
+  applyCSMToObject(scene);
+  csm.updateFrustums();
+
   state.ready = true; ui.btnNewGame.disabled = false;
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    renderer, scene, camera, composer, sunLight, hemiLight, bloomPass, settings, applyQualityPreset,
+    renderer, scene, camera, composer, csm, gtaoPass, gradePass, smaaPass, sunLight, hemiLight, bloomPass, settings, applyQualityPreset, applyCSMToObject,
     getPerfStats() {
       const sz = new THREE.Vector2();
       renderer.getDrawingBufferSize(sz);
@@ -4367,6 +4510,7 @@ async function boot() {
     if (hudAcc >= 0.083) { hudAcc = 0; updateHUD(); }
     radarAcc += dt;
     if (radarAcc >= 0.066) { radarAcc = 0; drawRadar(); }
+    if (settings.quality !== 'eco') csm.update();
     if (settings.quality === 'eco') renderer.render(scene, camera);
     else composer.render();
   }

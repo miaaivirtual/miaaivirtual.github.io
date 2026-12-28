@@ -180,10 +180,11 @@ function normalizeModelRoot(rawScene, cfg) {
         for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
           if (tx) tx.anisotropy = 8;
         }
-        out.envMapIntensity = 1.48;
-        if (out.emissiveIntensity && out.emissiveIntensity > 1.25) {
-          out.emissiveIntensity = Math.min(2.8, out.emissiveIntensity);
-          out.toneMapped = false;
+        out.envMapIntensity = 1.18;
+        if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
+          // Keep GLB emissives ACES-tone-mapped & capped so monolith crystals keep rich color instead of clipping pure white!
+          out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
+          out.toneMapped = true;
         }
         return out;
       });
