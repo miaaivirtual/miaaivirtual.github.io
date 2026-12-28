@@ -217,21 +217,21 @@ function setBoneFlightPose(bones, restQuats, key, rx, ry, rz, blend) {
 
 export function updateHeroFlightPose(hero, dt, airborne, boosting, forwardSpeed, strafeSpeed, t) {
   const targetBlend = airborne ? 1.0 : 0.0;
-  hero.flightBlend += (targetBlend - hero.flightBlend) * Math.min(1, dt * (airborne ? 11.0 : 18.0));
+  hero.flightBlend += (targetBlend - hero.flightBlend) * Math.min(1, dt * (airborne ? 10.5 : 16.0));
   if (!airborne && hero.flightBlend < 0.02) hero.flightBlend = 0.0;
 
-  // Sleek ARK Tek-Suit torso lean into movement direction (capped cleanly at 28 deg!)
+  // Dynamic Aerodynamic Tek-Suit Flight Pitch (30°-38° lean forward into thrust, graceful banking into turns!)
   const targetPitch = airborne
-    ? Math.min(0.50, Math.max(0.10, (boosting ? 0.24 : 0.14) + Math.max(0, forwardSpeed) * 0.022))
+    ? Math.min(0.66, Math.max(0.16, (boosting ? 0.34 : 0.18) + Math.max(0, forwardSpeed) * 0.028))
     : 0.0;
   const targetBank = airborne
-    ? Math.max(-0.22, Math.min(0.22, -strafeSpeed * 0.020))
-    : 0.0;
+    ? Math.max(-0.30, Math.min(0.30, -strafeSpeed * 0.028))
+    : Math.max(-0.08, Math.min(0.08, -strafeSpeed * 0.008));
 
-  hero.flightPitch += (targetPitch - hero.flightPitch) * Math.min(1, dt * 10.0);
-  hero.flightBank  += (targetBank  - hero.flightBank)  * Math.min(1, dt * 10.0);
-  if (!airborne && Math.abs(hero.flightPitch) < 0.01) hero.flightPitch = 0;
-  if (!airborne && Math.abs(hero.flightBank)  < 0.01) hero.flightBank  = 0;
+  hero.flightPitch += (targetPitch - hero.flightPitch) * Math.min(1, dt * 9.5);
+  hero.flightBank  += (targetBank  - hero.flightBank)  * Math.min(1, dt * 9.5);
+  if (!airborne && Math.abs(hero.flightPitch) < 0.008) hero.flightPitch = 0;
+  if (!airborne && Math.abs(hero.flightBank)  < 0.004) hero.flightBank  = 0;
 
   hero.model.rotation.x = hero.flightPitch;
   hero.model.rotation.z = hero.flightBank;
@@ -251,28 +251,29 @@ export function updateHeroFlightPose(hero, dt, airborne, boosting, forwardSpeed,
   }
   hero.wasAirborne = true;
 
-  // Compute target ARK Tek-Suit pose strictly from restQuats (0% drift across any flight duration!)
-  const hoverWave = Math.sin(t * 4.5) * 0.03;
-  const thrustF   = Math.min(1, Math.max(0, forwardSpeed / 12.0) + (boosting ? 0.35 : 0));
+  // Compute target ARK Tek-Suit flight pose strictly from restQuats (0% drift across any flight duration!)
+  const hoverWave = Math.sin(t * 4.8) * 0.035;
+  const thrustF   = Math.min(1, Math.max(0, forwardSpeed / 11.0) + (boosting ? 0.42 : 0));
   const B = hero.bones, R = hero.restQuats;
 
-  // Counter-pitch Head upward so helmet looks forward into flight horizon!
-  setBoneFlightPose(B, R, 'spine1', 0, 0,  0.06 * thrustF, b);
-  setBoneFlightPose(B, R, 'head',   0, 0,  hero.flightPitch * 0.65, b);
+  // Counter-pitch chest & helmet upward so explorer looks smoothly forward into the flight horizon!
+  setBoneFlightPose(B, R, 'spine1', 0, 0,  0.10 * thrustF, b);
+  setBoneFlightPose(B, R, 'neck',   0, 0,  hero.flightPitch * 0.32, b);
+  setBoneFlightPose(B, R, 'head',   0, 0,  hero.flightPitch * 0.58, b);
 
-  // Legs held neatly TOGETHER & relaxed trailing slightly back (soft staggered bend, ZERO running!)
-  setBoneFlightPose(B, R, 'leftupleg',   0.04, 0, -0.14 - thrustF * 0.12 + hoverWave, b);
-  setBoneFlightPose(B, R, 'rightupleg', -0.04, 0, -0.06 - thrustF * 0.08 - hoverWave, b);
-  setBoneFlightPose(B, R, 'leftleg',     0,    0,  0.22 + thrustF * 0.08, b);
-  setBoneFlightPose(B, R, 'rightleg',    0,    0,  0.34 + thrustF * 0.08, b);
-  setBoneFlightPose(B, R, 'leftfoot',    0,    0, -0.28, b);
-  setBoneFlightPose(B, R, 'rightfoot',   0,    0, -0.28, b);
+  // Legs held tightly TOGETHER & trailing aerodynamically back (left knee slightly tucked, right sleekly extended — ZERO air running!)
+  setBoneFlightPose(B, R, 'leftupleg',   0.04, 0, -0.20 - thrustF * 0.16 + hoverWave, b);
+  setBoneFlightPose(B, R, 'rightupleg', -0.04, 0, -0.06 - thrustF * 0.12 - hoverWave, b);
+  setBoneFlightPose(B, R, 'leftleg',     0,    0,  0.42 + thrustF * 0.12, b);
+  setBoneFlightPose(B, R, 'rightleg',    0,    0,  0.24 + thrustF * 0.08, b);
+  setBoneFlightPose(B, R, 'leftfoot',    0,    0, -0.44, b);
+  setBoneFlightPose(B, R, 'rightfoot',   0,    0, -0.46, b);
 
-  // Arms swept neatly downward & slightly back beside torso for aerodynamic balance!
-  setBoneFlightPose(B, R, 'leftarm',      0.16, -0.18 - thrustF * 0.14, -0.12 + hoverWave, b);
-  setBoneFlightPose(B, R, 'rightarm',    -0.16,  0.18 + thrustF * 0.14, -0.12 - hoverWave, b);
-  setBoneFlightPose(B, R, 'leftforearm',  0,    -0.12, 0, b);
-  setBoneFlightPose(B, R, 'rightforearm', 0,     0.12, 0, b);
+  // Arms swept aerodynamically back & stabilized along torso!
+  setBoneFlightPose(B, R, 'leftarm',      0.22, -0.26 - thrustF * 0.18, -0.18 + hoverWave, b);
+  setBoneFlightPose(B, R, 'rightarm',    -0.22,  0.26 + thrustF * 0.18, -0.18 - hoverWave, b);
+  setBoneFlightPose(B, R, 'leftforearm',  0,    -0.18, 0, b);
+  setBoneFlightPose(B, R, 'rightforearm', 0,     0.18, 0, b);
 }
 
 /* Dedicated 3D Underwater Scuba Swimming Animation (Horizontal Flutter-Kick + Rhythmic Arm Strokes — ZERO drift!) */

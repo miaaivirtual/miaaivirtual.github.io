@@ -28,7 +28,7 @@ import {
 } from './entities.js';
 import { GameAudio, CloudSaveManager } from './audio-save.js';
 import { SnapBuildingSystem } from './building.js';
-import { stepHeroPhysics, stepHeroSwimPhysics, querySolidSurfaceY } from './physics.js';
+import { stepHeroPhysics, stepHeroSwimPhysics, querySolidSurfaceY, resolveCameraSpringArm } from './physics.js';
 import { QuestBoardSystem } from './quests.js';
 import { DungeonArchiveSystem } from './dungeon.js';
 import { LoreStorySystem } from './lore.js';
@@ -234,7 +234,7 @@ const state = {
 let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null, craftingSystem = null, bossArena = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
-let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false, mapRevealAcc = 0;
+let prevOnGround = true, coyoteTimer = 0, camSpringDist = 6.4, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false, mapRevealAcc = 0;
 
 const structures = [], buildSites = [], enemies = [], bolts = [], beams = [], sparks = [], lootOrbs = [], lootCrates = [];
 let hoverCar = null, hoverCarPos = new THREE.Vector3(0, 0, 0), hoverCarYaw = Math.PI;
@@ -2157,8 +2157,10 @@ function snapCameraNow() {
     camera.lookAt(shipPos.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * 28, -Math.sin(state.camPitch) * 22 + 1.5, -Math.cos(state.camYaw) * 28)));
   } else {
     const right = new THREE.Vector3(Math.cos(state.camYaw), 0, -Math.sin(state.camYaw));
-    const focus = state.pos.clone().add(new THREE.Vector3(0, 1.75, 0)).addScaledVector(right, 0.85);
-    const camDist = state.inDungeon ? 4.4 : 6.4;
+    const insideDome = !state.inDungeon && !state.inCar && !state.inShip && !oceanSystem?.inAlienBase
+      && Math.hypot(state.pos.x - POD_POS.x, state.pos.z - POD_POS.z) < 6.1 && state.pos.y < heightAt(POD_POS.x, POD_POS.z) + 5.8;
+    const camDist = insideDome ? 3.45 : (state.inDungeon ? 4.4 : 6.4);
+    const focus = state.pos.clone().add(new THREE.Vector3(0, 1.75, 0)).addScaledVector(right, insideDome ? 0.45 : 0.85);
     const desired = new THREE.Vector3(
       focus.x + Math.sin(state.camYaw) * Math.cos(state.camPitch) * camDist,
       focus.y + Math.sin(state.camPitch) * camDist,
@@ -2182,6 +2184,23 @@ function snapCameraNow() {
         const hits = rc.intersectObjects(dungeonArchive.activeFloor.group.children.filter((o) => o.isInstancedMesh), false);
         if (hits.length) desired.copy(focus).addScaledVector(cDir, Math.max(1.25, hits[0].distance - 0.35));
       }
+    } else {
+      const camDir = desired.clone().sub(focus);
+      const targetArm = camDir.length();
+      if (targetArm > 0.1) {
+        camDir.divideScalar(targetArm);
+        const safeArm = resolveCameraSpringArm(focus, desired, {
+          worldColliders: world ? world.colliders : [],
+          snapColliders: snapBuild ? snapBuild.getAllColliders() : [],
+          terrainHeightFn: (cx, cz) => surfaceHeightAt(cx, cz, state.pos.y, structures),
+          minDist: insideDome ? 1.25 : 1.40,
+          pad: 0.34,
+        });
+        camSpringDist = safeArm;
+        desired.copy(focus).addScaledVector(camDir, Math.min(targetArm, safeArm));
+      }
+      const cf = surfaceHeightAt(desired.x, desired.z, state.pos.y, structures) + 0.62;
+      if (desired.y < cf) desired.y = cf;
     }
     camera.position.copy(desired);
     camera.lookAt(focus.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch) * 24, -Math.sin(state.camPitch) * 24, -Math.cos(state.camYaw) * Math.cos(state.camPitch) * 24)));
@@ -3243,15 +3262,27 @@ function updatePlayer(dt, t) {
         if (state.vel.y < 0) state.vel.y = 0;
       }
       const jetDrain = questBoard?.hasUnlock('jetpack_1') ? 20.0 : 26.0;
+      if (state.onGround) coyoteTimer = 0.12;
+      else coyoteTimer = Math.max(0, coyoteTimer - dt);
+
       if (keys.Space) {
-        if (state.onGround) {
-          state.vel.y = 9.8; state.onGround = false; audio.jetpack();
+        if (coyoteTimer > 0) {
+          state.vel.y = 9.8; state.onGround = false; coyoteTimer = 0; audio.jetpack();
         } else if (state.energy > 3) {
-          jetThrust = 34.0;
+          jetThrust = 34.5;
           state.energy = Math.max(0, state.energy - jetDrain * dt);
           boosting = true;
         }
       }
+
+      // Weighted Acceleration & Friction Deceleration (tactile momentum + smooth air control!)
+      const targetVx = move.x * speed;
+      const targetVz = move.z * speed;
+      const accelRate = state.onGround ? (moving ? 16.5 : 14.5) : (moving ? 7.8 : 2.6);
+      const blendV = 1.0 - Math.exp(-accelRate * dt);
+      state.vel.x += (targetVx - state.vel.x) * blendV;
+      state.vel.z += (targetVz - state.vel.z) * blendV;
+      if (!moving && Math.hypot(state.vel.x, state.vel.z) < 0.05) { state.vel.x = 0; state.vel.z = 0; }
 
       // Unified Sub-Stepped Solid Capsule Physics + Solid Landed Vehicles (Starship & Hover-Car!)
       const applianceCols = [];
@@ -3281,7 +3312,7 @@ function updatePlayer(dt, t) {
       const dgCols = (state.inDungeon && dungeonArchive) ? dungeonArchive.getActiveColliders() : [];
       const alienCols = inAlienNow ? oceanSystem.getInteriorColliders() : [];
       const ocCols = (!state.inDungeon && !inAlienNow && oceanSystem) ? oceanSystem.colliders : [];
-      const moveVelXZ = { x: move.x * speed, z: move.z * speed };
+      const moveVelXZ = { x: state.vel.x, z: state.vel.z };
       prevOnGround = state.onGround;
       const prevAirTime = state.airTime || 0;
       if (!state.onGround && state.vel.y < 0) state.peakFallSpd = Math.max(state.peakFallSpd || 0, -state.vel.y);
@@ -3471,24 +3502,27 @@ function updatePlayer(dt, t) {
         }
       }
     } else {
-      const cf = surfaceHeightAt(desired.x, desired.z, state.pos.y, structures) + 0.75;
-      if (desired.y < cf) desired.y = cf;
-      // Indoor Camera Spring-Arm: pull camera cleanly in front of player-built walls/ceilings!
-      if (snapBuild && snapBuild.pieces.length) {
-        const camDir = desired.clone().sub(focus);
-        const maxD = camDir.length();
-        if (maxD > 0.5) {
-          camDir.divideScalar(maxD);
-          const camRc = new THREE.Raycaster(focus, camDir, 0.25, maxD);
-          const camHits = camRc.intersectObjects(snapBuild.pieces.map((p) => p.mesh), true);
-          if (camHits.length) {
-            const safeD = Math.max(1.35, camHits[0].distance - 0.35);
-            desired.copy(focus).addScaledVector(camDir, safeD);
-          }
-        }
+      // Analytic Wall-, Dome-, Tree-, Ruin- & Terrain-Proof Smooth Spring-Arm Camera!
+      const camDir = desired.clone().sub(focus);
+      const targetArm = camDir.length();
+      if (targetArm > 0.1) {
+        camDir.divideScalar(targetArm);
+        const safeArm = resolveCameraSpringArm(focus, desired, {
+          worldColliders: world ? world.colliders : [],
+          snapColliders: snapBuild ? snapBuild.getAllColliders() : [],
+          terrainHeightFn: (cx, cz) => surfaceHeightAt(cx, cz, state.pos.y, structures),
+          minDist: insideDome ? 1.25 : 1.40,
+          pad: 0.34,
+        });
+        // Fast pull-in when blocked by wall/tree (24/s), smooth cinematic ease-out when clear (6.5/s)!
+        const rate = safeArm < camSpringDist ? 24.0 : 6.5;
+        camSpringDist += (safeArm - camSpringDist) * (1.0 - Math.exp(-rate * dt));
+        desired.copy(focus).addScaledVector(camDir, Math.min(targetArm, camSpringDist));
       }
+      const cf = surfaceHeightAt(desired.x, desired.z, state.pos.y, structures) + 0.62;
+      if (desired.y < cf) desired.y = cf;
     }
-    camera.position.lerp(desired, Math.min(1, dt * 18));
+    camera.position.lerp(desired, 1.0 - Math.exp(-16.0 * dt));
     if (state.shake > 0.005) { camera.position.x += (Math.random() - 0.5) * state.shake; camera.position.y += (Math.random() - 0.5) * state.shake; state.shake = Math.max(0, state.shake - dt * 1.8); }
     camera.lookAt(focus.clone().add(new THREE.Vector3(-Math.sin(state.camYaw) * Math.cos(state.camPitch) * 24, -Math.sin(state.camPitch) * 24, -Math.cos(state.camYaw) * Math.cos(state.camPitch) * 24)));
   }
@@ -3524,8 +3558,12 @@ function updateWorldEntities(dt, t) {
   world.vault.vortex.rotation.z = -t * 1.8;
   world.vault.vortexMat.opacity = puzzles.every((p) => p.locked) ? 0.56 + Math.sin(t * 4) * 0.14 : 0.14;
   if (starship && state.shipRepair < 3) {
-    starship.dmgCore.rotation.y = t * 4;
-    starship.dmgMat.opacity = 0.55 + Math.sin(t * 10) * 0.35;
+    starship.dmgCore.visible = false;
+    state._shipSparkAcc = (state._shipSparkAcc || 0) + dt;
+    if (state._shipSparkAcc > 0.65 && state.pos.distanceTo(shipPos) < 42) {
+      state._shipSparkAcc = 0;
+      particles.emitSparks(new THREE.Vector3(shipPos.x, shipPos.y + 1.55, shipPos.z - 2.1), 0xf59e0b, 6);
+    }
   }
 
   const now = performance.now();
