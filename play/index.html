@@ -1,20 +1,17 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-PT">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
   <meta name="robots" content="index,follow" />
-  <title>AETHER-9: OCEAN FRONTIER — Playable 3D Sci-Fi Ocean &amp; Survival Sandbox · MIA FUTURE</title>
-  <meta name="description" content="Play AETHER-9: Ocean Frontier free in your browser — ATLAS surface bases &amp; auto-miners meets Subnautica 3D scuba diving, abyssal trenches, hybrid marine fauna, Apex Leviathan stealth, Xenobiology research, 4-floor archive dungeon &amp; floating Sky-Fortress." />
+  <title>OCEAN FRONTIER — Sobrevivência 3D com História · MIA FUTURE</title>
+  <meta name="description" content="Joga OCEAN FRONTIER grátis no browser — sobrevivência 3D estilizada com história, recolha física, fogueira com sombras, construção modular e oceano vivo a 60 FPS." />
   <link rel="canonical" href="https://miafuture.com/play/" />
-  <meta property="og:title" content="AETHER-9: OCEAN FRONTIER — Playable 3D Sci-Fi Ocean &amp; Survival Sandbox" />
-  <meta property="og:description" content="Survive USV Helios-9, build surface modular bases &amp; auto-miners, dive -38m into kelp forests &amp; abyssal trenches, bio-scan whales &amp; Leviathans, repair your Starship &amp; uncover The Ninth Attempt!" />
-  <meta property="og:image" content="https://miafuture.com/assets/visuals/lab_aether9_hero.jpg" />
   <link rel="icon" type="image/jpeg" href="/assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=20261228v19" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/play/style.css?v=2.0.0" />
   <script type="importmap">
     {
       "imports": {
@@ -23,530 +20,154 @@
       }
     }
   </script>
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-0441684522112180" crossorigin="anonymous"></script>
 </head>
 <body>
-  <canvas id="game-canvas" aria-label="AETHER-9 Ocean Frontier 3D Survival Canvas"></canvas>
+  <canvas id="game-canvas" aria-label="Ocean Frontier 3D Survival Canvas"></canvas>
 
-  <div id="world-hud" aria-hidden="true"></div>
-  <div id="coastal-waypoint" aria-hidden="true">
-    <span class="wp-diamond"></span>
-    <span class="wp-dist">0m</span>
-    <span class="wp-lbl">OBJECTIVE</span>
-  </div>
-
-  <div id="reticle" aria-hidden="true">
-    <span class="ret-ring"></span>
-    <span class="hit-x" id="hit-marker"></span>
-  </div>
-  <div id="target-lock-hud" aria-hidden="true"></div>
-  <div id="build-status-pill" aria-live="polite"></div>
-  <div id="lock-hint" aria-live="polite">🖱️ Click anywhere to Lock Camera · [ESC] Menu</div>
-  <div id="toast-box" aria-live="polite"></div>
-
-  <!-- CINEMATIC STORY INTRO TRANSMISSION -->
-  <div id="story-intro" class="hidden" aria-live="polite">
-    <div class="story-card">
-      <div class="story-tag">BLACK-BOX TRANSMISSION · USV HELIOS-9</div>
-      <h2>ORBITAL DEFENSE PULSE DETECTED</h2>
-      <p>An ancient beam from the <strong>Floating Sky-Citadel (54m altitude)</strong> shattered your colony freighter <em>USV Helios-9</em>. The wreckage burned across the northern shore — scattering your <strong>3 Starship Repair Modules</strong>.</p>
-      <p><strong>FRONTIER PROTOCOL:</strong> Build your surface base &amp; ATLAS Auto-Miners · Dive into the <strong>-38m ocean depths</strong> to discover sunken wrecks, the <strong>Submerged Alien Base</strong> &amp; living marine ecosystems · Bio-Scan species to unlock Xenobiology tech · Repair your Starship and uncover the truth behind <strong>The Ninth Attempt</strong>.</p>
-      <button type="button" class="play-cta" id="btn-story-go"><span>⚡ INITIALIZE UNIT M1A-09</span><small>Begin Ocean Frontier Expedition</small></button>
+  <!-- BOOT LOADER -->
+  <div id="boot-loader">
+    <div class="boot-card">
+      <div class="boot-badge">MIA FUTURE · STUDIO 3D</div>
+      <h1>OCEAN FRONTIER</h1>
+      <div class="boot-track"><div id="boot-fill"></div></div>
+      <div id="boot-text">A preparar Keth-4…</div>
     </div>
   </div>
 
-  <!-- CINEMATIC EVENT / DISCOVERY BANNER -->
-  <div id="cinematic-banner" aria-live="polite">
-    <div class="cb-sub" id="cb-sub">PROTOCOL COMPLETE</div>
-    <div class="cb-title" id="cb-title">MISSION OBJECTIVE CLEARED</div>
-    <div class="cb-reward" id="cb-reward">+75 XP · NEW TECH UNLOCKED</div>
-  </div>
-
-  <!-- CINEMATIC DEATH / RECONSTRUCTION OVERLAY -->
-  <div id="death-overlay" class="hidden" aria-live="assertive">
-    <div class="death-card">
-      <div class="death-tag">CRITICAL HULL BREACH</div>
-      <h2>UNIT M1A-09 DESTROYED</h2>
-      <p>Emergency Drop-Pod neural backup initiated. All inventory, base structures &amp; research data preserved.</p>
-      <div class="death-count">RECONSTRUCTING IN <strong id="death-timer">3</strong>s...</div>
-      <div class="death-bar"><div id="death-fill"></div></div>
-    </div>
-  </div>
-
-  <!-- CINEMATIC BOSS VICTORY OVERLAY -->
-  <div id="victory-overlay" class="hidden" aria-live="assertive">
-    <div class="victory-card">
-      <div class="vic-tag">🏆 EXOPLANET AETHER-9 LIBERATED</div>
-      <h2>OCEAN FRONTIER PROTOCOL COMPLETE!</h2>
-      <p>You survived the crash, mastered the abyss, built your citadel, and defeated the Obsidian Titan Warden!</p>
-      <div class="vic-stats">
-        <div><strong id="vic-kills">0</strong><span>Hostiles Cleared</span></div>
-        <div><strong id="vic-lvl">1</strong><span>Commander Level</span></div>
-        <div><strong id="vic-rings">0/6</strong><span>Sky-Rings Cleared</span></div>
-        <div><strong id="vic-time">0m 00s</strong><span>Mission Time</span></div>
+  <!-- TITLE / PAUSE OVERLAY -->
+  <div id="title-menu" class="hidden">
+    <div class="menu-backdrop"></div>
+    <div class="menu-card">
+      <div class="menu-eyebrow">MIA FUTURE · ANO 2341</div>
+      <h1 data-i18n="meta.gameTitle">OCEAN FRONTIER</h1>
+      <p class="menu-sub" data-i18n="meta.subtitle">Capítulo 1: A Praia</p>
+      <div class="menu-actions">
+        <button type="button" id="btn-play-continue" class="cta-primary hidden" data-i18n="menu.continue">Continuar Expedição</button>
+        <button type="button" id="btn-play-start" class="cta-primary" data-i18n="menu.play">Iniciar Expedição</button>
+        <div class="menu-row">
+          <button type="button" id="btn-play-intro" class="cta-ghost" data-i18n="menu.replayIntro">Ver Abertura</button>
+          <button type="button" id="btn-save-now" class="cta-ghost" data-i18n="menu.saveNow">Gravar Progresso</button>
+        </div>
+        <div class="menu-row">
+          <button type="button" id="btn-lang-toggle" class="cta-pill">Idioma: Português (PT)</button>
+          <button type="button" id="btn-qual-toggle" class="cta-pill">Gráficos: Alto (Estúdio)</button>
+        </div>
       </div>
-      <div class="vic-btns">
-        <button type="button" class="play-cta" id="btn-vic-continue"><span>🚀 CONTINUE FREE SANDBOX</span><small>Explore the Ocean &amp; Expand Your Base</small></button>
+      <a class="menu-back" href="/">&larr; miafuture.com</a>
+    </div>
+  </div>
+
+  <!-- CINEMATIC 60-75s STORY INTRO OVERLAY -->
+  <div id="intro-overlay" class="hidden">
+    <img id="intro-art" src="/play/assets_2d/intro_01_cockpit.jpg" alt="" />
+    <div id="intro-fx-layer" class="intro-fx-layer"></div>
+    <div class="intro-top">
+      <span id="intro-year" class="intro-tag"></span>
+      <span id="intro-ship" class="intro-tag dim"></span>
+    </div>
+    <div class="intro-bottom">
+      <p id="intro-sub"></p>
+      <div class="intro-bar-row">
+        <div class="intro-track"><div id="intro-progress-fill"></div></div>
+        <button type="button" id="btn-skip-intro" class="skip-btn"></button>
       </div>
     </div>
   </div>
 
-  <!-- ================= AAA MINIMALIST TOP HUD ================= -->
-  <header class="hud-top hidden-in-menu" id="hud-top">
-    <!-- TOP LEFT: Compact Brand + Slim Collapsible Objective Tracker -->
-    <div class="hud-left-col">
-      <div class="hud-brand-pill">
-        <a href="/">&larr; MIA FUTURE</a>
-        <span class="sub">OCEAN FRONTIER · <strong id="hud-lvl">LVL 1</strong></span>
-      </div>
+  <!-- REAL-TIME 3D BEACH WAKEUP EYELIDS -->
+  <div id="wakeup-eyelids" class="hidden"></div>
 
-      <aside class="obj-tracker" id="obj-tracker" aria-label="Active Objectives">
-        <div class="obj-row-head">
-          <span class="obj-act" id="q-step-badge">ACT 1/6</span>
-          <strong class="obj-title" id="mq-title">Survive Helios-9 Crash</strong>
-          <button type="button" class="obj-toggle" id="btn-obj-toggle" title="Toggle Objectives">▾</button>
-        </div>
-        <div class="obj-body" id="obj-body">
-          <div class="obj-desc" id="mq-desc">Harvest Wood &amp; Stone, build a Base Deck &amp; explore the ocean!</div>
-          <div class="obj-bar-row">
-            <div class="mq-track"><div id="mq-fill" style="width:0%"></div></div>
-            <span class="mq-stat" id="mq-stat">0/6 W</span>
-          </div>
-          <div id="tracked-contract-card" class="tracked-mini">
-            <div class="tm-top">
-              <span class="tm-lbl" id="tc-title">Signal Contract</span>
-              <strong class="tm-prog" id="tc-prog">0/1</strong>
-            </div>
-            <div class="tm-sub"><span id="tc-desc">Open [J] Signal Board</span><span id="tc-conds"></span></div>
-          </div>
-          <div class="side-pills">
-            <span class="sp-chip" id="sq-modules">Ship <em id="sq-modules-c">0/3</em></span>
-            <span class="sp-chip" id="sq-fish">Food <em id="sq-fish-c">0/3</em></span>
-            <span class="sp-chip" id="sq-rings">Rings <em id="sq-rings-c">0/6</em></span>
-            <span class="sp-chip xeno" id="sq-xeno">Bio <em id="sq-xeno-c">0/7</em></span>
-          </div>
-        </div>
-      </aside>
+  <!-- ================= MINIMALIST PROGRESSIVE STUDIO HUD ================= -->
+  <div id="hud-root" class="hidden">
+    <!-- Reticle -->
+    <div id="reticle" aria-hidden="true"><span></span></div>
+
+    <!-- 3D Projected World Waypoint -->
+    <div id="world-waypoint" class="hidden">
+      <span class="wp-dot"></span>
+      <span id="wp-dist">0m</span>
     </div>
 
-    <!-- TOP CENTER: Unified Live Heading Compass + Telemetry Strip (ZERO Overlapping Bars!) -->
-    <div class="hud-center-status">
-      <div class="telemetry-strip" id="telemetry-strip">
-        <div class="compass-pill" id="hud-compass">
-          <span class="cmp-card" id="cmp-left">NW</span>
-          <strong class="cmp-center" id="cmp-center">N · 000°</strong>
-          <span class="cmp-card" id="cmp-right">NE</span>
-        </div>
-        <span class="t-sep"></span>
-        <span class="biome" id="hud-biome">STARPORT BEACH</span>
-        <span class="t-sep"></span>
-        <span class="phase" id="hud-phase">DAY 1</span>
-        <span class="t-sep" id="t-sep-dive"></span>
-        <span class="dive-inline hidden" id="dive-hud">
-          <strong id="dive-depth">-0m</strong> · <strong id="dive-atm">1.0 ATM</strong> · <span id="dive-lamp-badge">🔦 LAMP</span>
-          <span class="hidden" id="dive-biome"></span>
-        </span>
-        <span class="puzzles" id="hud-ship-stat">SHIP 0/3</span>
-        <span class="t-sep"></span>
-        <span class="fps" id="hud-fps">60 FPS</span>
-      </div>
+    <!-- TOP CENTER: Compass & Clock -->
+    <header class="hud-compass-wrap">
+      <span id="hud-clock">Dia 1 · Dia</span>
+      <strong id="compass-strip">N · 0°</strong>
+      <span id="hud-fps">60 FPS</span>
+    </header>
 
-      <div id="flight-hud">✈️ AETHER-WING · ALT <strong id="flight-alt">0m</strong> · SPD <strong id="flight-spd">0</strong> · RINGS <strong id="flight-rings">0/6</strong> · [L-CLICK] FIRE · [F] LAND</div>
-      <div id="leviathan-alert" class="hidden">⚠️ ABYSSAL LEVIATHAN DETECTED — TURN OFF DIVE LAMP [N] FOR STEALTH!</div>
-      <div id="lore-comm-bar" aria-live="polite"><span id="lore-comm-speaker">SIGNAL 08</span><span id="lore-comm-text"></span></div>
-      <div id="boss-bar-wrap">
-        <div class="boss-title">
-          <span id="boss-name">OBSIDIAN TITAN WARDEN · PHASE I</span>
-          <span id="boss-hp-txt">750 / 750</span>
-        </div>
-        <div class="boss-track"><div id="boss-fill"></div></div>
-      </div>
+    <!-- TOP RIGHT: Compact Active Objective Card -->
+    <aside class="hud-objective">
+      <div class="obj-kicker" data-i18n="hud.objective">Objetivo Ativo</div>
+      <strong id="obj-title">Sinal na Areia</strong>
+      <ul id="obj-steps"></ul>
+    </aside>
+
+    <!-- CENTER BANNER: Mission Complete -->
+    <div id="quest-banner" class="hidden">
+      <span id="qb-sub">Missão Concluída</span>
+      <strong id="qb-title">Primeiras Ferramentas</strong>
     </div>
 
-    <!-- TOP RIGHT: Clean Single-Row ARK Utility Strip + Compact Tactical Radar -->
-    <div class="hud-right-col">
-      <div class="hud-top-btns">
-        <button type="button" class="hud-btn" id="btn-inv" title="Survivor Inventory &amp; Crafting [I]">🎒 [I]</button>
-        <button type="button" class="hud-btn" id="btn-map" title="Progressive Fog-of-War World Map [M]">🗺️ [M]</button>
-        <button type="button" class="hud-btn gold" id="btn-signals" title="Signal Board, Missions &amp; Badges [J]">📡 [J]</button>
-        <button type="button" class="hud-btn" id="btn-journal" title="Codex: Memory Logs &amp; Xenobiology [L]">📖 [L]</button>
-        <button type="button" class="hud-btn icon-only" id="btn-audio" title="Mute / Unmute Audio [K]">🔊</button>
-        <button type="button" class="hud-btn" id="btn-menu" title="Pause, Camera &amp; Settings [ESC]">MENU</button>
-        <button type="button" class="hud-btn gold icon-only" id="btn-cloud" title="Google Cloud Save">☁️</button>
-      </div>
-      <div class="radar-wrap" title="Tactical Exoplanet &amp; Ocean Radar">
-        <span class="radar-n">N</span>
-        <canvas id="radar-canvas" width="126" height="126"></canvas>
-      </div>
+    <!-- DIEGETIC ECHO RADIO BOX -->
+    <div id="echo-radio-box" class="hidden">
+      <img id="echo-portrait" src="/play/assets_2d/portrait_echo_damaged.jpg" alt="ECHO" />
+      <p id="echo-text"></p>
     </div>
-  </header>
 
-  <!-- ================= AAA MINIMALIST BOTTOM HUD ================= -->
-  <footer class="hud-bottom hidden-in-menu" id="hud-bottom">
-    <!-- BOTTOM LEFT: Circular Subnautica SVG O2 Gauge + Slim Vitals + Inline Resources -->
-    <div class="vitals-cluster">
-      <div class="o2-ring-wrap hidden" id="row-o2" aria-label="Scuba Oxygen Gauge">
-        <svg class="o2-svg" viewBox="0 0 88 88">
-          <circle class="o2-bg" cx="44" cy="44" r="36" />
-          <circle class="o2-arc" id="o2-arc" cx="44" cy="44" r="36" stroke-dasharray="226.2" stroke-dashoffset="0" />
-        </svg>
-        <div class="o2-center">
-          <span class="o2-tag" id="lbl-o2">O₂</span>
-          <strong id="txt-o2">100</strong>
-          <small id="o2-sub-depth">-0m</small>
-        </div>
-        <div class="hidden"><div id="bar-o2"></div></div>
+    <!-- CONTEXT INTERACT PROMPT -->
+    <div id="interact-prompt" class="hidden"></div>
+
+    <!-- BUILD MODE BAR -->
+    <div id="build-hud-bar" class="hidden">
+      <span id="build-piece-name"></span>
+      <span id="build-valid-pill" class="build-valid-pill ok"></span>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS (+3 Madeira) -->
+    <div id="toast-stack" aria-live="polite"></div>
+
+    <!-- BOTTOM LEFT: Minimal 5-Stat Survival Bars (Alert Glow ONLY <30%, O2 ONLY Underwater!) -->
+    <section class="hud-vitals">
+      <div id="o2-ring-wrap" class="o2-ring hidden">
+        <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" class="o2-bg" /><circle id="o2-arc" cx="26" cy="26" r="22" class="o2-fg" /></svg>
+        <span id="o2-val">100%</span>
       </div>
+      <div class="v-bars">
+        <div class="v-row hp"><span data-i18n="hud.health">Vida</span><div class="v-track"><div id="bar-hp"></div></div></div>
+        <div class="v-row hunger"><span data-i18n="hud.hunger">Fome</span><div class="v-track"><div id="bar-hunger"></div></div></div>
+        <div class="v-row thirst"><span data-i18n="hud.thirst">Sede</span><div class="v-track"><div id="bar-thirst"></div></div></div>
+        <div class="v-row temp"><span id="val-temp">26°C</span><div class="v-track"><div id="bar-temp"></div></div></div>
+      </div>
+    </section>
 
-      <div class="vitals-panel">
-        <div class="v-grid">
-          <div class="v-item">
-            <div class="bar-lbl"><span>HULL</span><span id="txt-hp">100</span></div>
-            <div class="bar-track"><div class="bar-fill hp" id="bar-hp" style="width:100%"></div></div>
-          </div>
-          <div class="v-item">
-            <div class="bar-lbl"><span>SHIELD</span><span id="txt-sh">100</span></div>
-            <div class="bar-track"><div class="bar-fill sh" id="bar-sh" style="width:100%"></div></div>
-          </div>
-          <div class="v-item">
-            <div class="bar-lbl"><span>ENERGY</span><span id="txt-en">100</span></div>
-            <div class="bar-track"><div class="bar-fill en" id="bar-en" style="width:100%"></div></div>
-          </div>
-          <div class="v-item">
-            <div class="bar-lbl"><span>FOOD [R]</span><span id="txt-food">100</span></div>
-            <div class="bar-track"><div class="bar-fill food" id="bar-food" style="width:100%"></div></div>
-          </div>
-        </div>
-        <div class="xp-micro">
-          <span id="hud-rations">1 RATION</span>
-          <div class="bar-track micro"><div class="bar-fill xp" id="bar-xp" style="width:0%"></div></div>
-          <span id="txt-xp">0/100</span>
-        </div>
-        <div class="res-strip res-v4">
-          <div class="res-chip" title="Wood"><strong id="res-wood">0</strong><span>W</span></div>
-          <div class="res-chip" title="Stone"><strong id="res-stone">0</strong><span>S</span></div>
-          <div class="res-chip" title="Metal Alloy"><strong id="res-alloy">0</strong><span>M</span></div>
-          <div class="res-chip" title="Crystal"><strong id="res-crystal">0</strong><span>C</span></div>
-          <div class="res-chip" title="Raw Meat / Fish"><strong id="res-raw">0</strong><span>F</span></div>
-        </div>
+    <!-- BOTTOM CENTER: Progressive Hotbar (1-0) with Nano Banana Icons -->
+    <nav id="hotbar-row" class="hud-hotbar" aria-label="Hotbar"></nav>
+
+    <!-- BOTTOM RIGHT: Compact Minimap (Hidden until ECHO is repaired!) -->
+    <div id="minimap-wrap" class="hidden">
+      <canvas id="minimap-canvas" width="144" height="144"></canvas>
+    </div>
+
+    <!-- RADIAL MENU (Hold [E] or [T]) -->
+    <div id="radial-menu" class="hidden">
+      <div class="radial-card">
+        <h3 id="radial-title">Menu Rápido</h3>
+        <div id="radial-grid" class="radial-grid"></div>
       </div>
     </div>
 
-    <!-- BOTTOM CENTER: Compact Glassmorphic Hotbar -->
-    <div class="hotbar-wrap">
-      <div id="interact-prompt"></div>
-      <div id="snap-build-bar" class="hidden" aria-label="Snap Building Controls">
-        <div class="snap-pieces-row" id="snap-pieces-row"></div>
-        <div class="snap-stations-row">
-          <span class="snap-st-lbl">STATIONS:</span>
-          <button type="button" class="snap-st-btn" data-st="forge">🔥 Forge</button>
-          <button type="button" class="snap-st-btn" data-st="turret">🛡️ Turret</button>
-          <button type="button" class="snap-st-btn" data-st="beacon">🔆 Beacon</button>
-          <button type="button" class="snap-st-btn" data-st="fabricator">🖥️ Fabricator</button>
-          <button type="button" class="snap-st-btn" data-st="armory">⚔️ Armory</button>
-          <button type="button" class="snap-st-btn" data-st="auto_miner">⚙️ Auto-Miner</button>
+    <!-- CLEAN MODAL PANELS (Inventory [I], Crafting [V], Journal [J], Map [M]) -->
+    <div id="modal-overlay" class="hidden">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="modal-title">Inventário</h2>
+          <button type="button" id="btn-modal-close" class="close-x" aria-label="Fechar">✕</button>
         </div>
-        <div class="snap-meta-row">
-          <button type="button" class="snap-chip" id="btn-snap-mat">🧱 Material: <strong id="snap-mat-lbl">Metal</strong> [G]</button>
-          <button type="button" class="snap-chip" id="btn-snap-rot">🔄 Rotate: <strong id="snap-rot-lbl">0°</strong> [R]</button>
-          <span class="snap-hint"><kbd>T</kbd> Cycle Piece · <kbd>X</kbd> Dismantle (75%)</span>
-        </div>
-      </div>
-      <div class="hotbar" role="toolbar" aria-label="ARK Quick-Slots 1-0">
-        <button type="button" class="slot active" data-tool="carbine" id="slot-carbine"><span class="k">1</span><span class="ic">🔫</span><span class="nm">Carbine</span><span class="cost">Plasma</span></button>
-        <button type="button" class="slot locked" data-tool="shotgun" id="slot-shotgun"><span class="k">2</span><span class="ic">💥</span><span class="nm">Shotgun</span><span class="cost" id="shotgun-cost">Armory</span></button>
-        <button type="button" class="slot locked" data-tool="harpoon" id="slot-harpoon"><span class="k">3</span><span class="ic">🔱</span><span class="nm">Harpoon</span><span class="cost" id="harpoon-cost">Armory</span></button>
-        <button type="button" class="slot locked" data-tool="blade" id="slot-blade"><span class="k">4</span><span class="ic">⚔️</span><span class="nm">Katana</span><span class="cost" id="blade-cost">Armory</span></button>
-        <button type="button" class="slot locked" data-tool="rail" id="slot-rail"><span class="k">5</span><span class="ic">⚡</span><span class="nm">Railgun</span><span class="cost" id="rail-cost">Armory</span></button>
-        <div class="hotbar-sep"></div>
-        <button type="button" class="slot" data-tool="miner"><span class="k">6</span><span class="ic">⛏️</span><span class="nm">Pick/Axe</span><span class="cost">Harvest</span></button>
-        <button type="button" class="slot" data-tool="snap_base"><span class="k">7</span><span class="ic">🏠</span><span class="nm">Base Kit</span><span class="cost">Pieces</span></button>
-        <button type="button" class="slot" data-tool="turret"><span class="k">8</span><span class="ic">🛡️</span><span class="nm">Turret</span><span class="cost">14M·10C</span></button>
-        <div class="hotbar-sep"></div>
-        <button type="button" class="slot" data-tool="eat_ration" id="slot-ration"><span class="k">9</span><span class="ic">🍖</span><span class="nm">Ration</span><span class="cost" id="hb-rations-c">1 in bag</span></button>
-        <button type="button" class="slot" data-tool="use_medgel" id="slot-medgel"><span class="k">0</span><span class="ic">💊</span><span class="nm">Med/O₂</span><span class="cost" id="hb-medgel-c">1 in bag</span></button>
-      </div>
-      <div class="ctrl-strip">
-        <span><kbd>I</kbd> Inventory</span>
-        <span><kbd>M</kbd> World Map</span>
-        <span><kbd>WASD</kbd> Move/Swim</span>
-        <span><kbd>SPACE</kbd> Ascend</span>
-        <span><kbd>CTRL/Z</kbd> Dive</span>
-        <span><kbd>Q</kbd> Sonar</span>
-        <span><kbd>N</kbd> Lamp</span>
-        <span><kbd>E</kbd> Interact/Scan</span>
-      </div>
-    </div>
-
-    <div class="hud-bot-spacer"></div>
-  </footer>
-
-  <!-- SIGNAL BOARD, 12 MISSIONS & BADGES MODAL [J] -->
-  <div id="signal-board-modal" class="hidden" role="dialog" aria-label="Signal Board and Badges">
-    <div class="sb-shell">
-      <div class="sb-header">
-        <div>
-          <span class="sb-tag">AETHER-9 ORBITAL NETWORK · SIGNAL BOARD</span>
-          <h2>📡 Signal Board, Missions &amp; Badges</h2>
-        </div>
-        <div class="sb-stats-pill">
-          <span>Contracts: <strong id="sb-done-count">0</strong></span>
-          <span>·</span>
-          <span>Next Elite: <strong id="sb-next-elite">5</strong></span>
-          <button type="button" class="hud-btn" id="btn-close-board">✕ CLOSE [ESC]</button>
-        </div>
-      </div>
-      <div class="sb-tabs">
-        <button type="button" class="sb-tab active" data-sbtab="contracts">📡 Signal Contracts (3)</button>
-        <button type="button" class="sb-tab" data-sbtab="fixed">📋 12 Island Missions</button>
-        <button type="button" class="sb-tab" data-sbtab="badges">🏅 Badges</button>
-      </div>
-      <div class="sb-pane active" id="sb-pane-contracts"><div class="sb-grid" id="sb-contracts-grid"></div></div>
-      <div class="sb-pane" id="sb-pane-fixed"><div class="sb-fixed-list" id="sb-fixed-list"></div></div>
-      <div class="sb-pane" id="sb-pane-badges"><div class="badge-grid" id="sb-badges-grid"></div></div>
-    </div>
-  </div>
-
-  <!-- CODEX MODAL [L]: MEMORY LOGS (12) + XENOBIOLOGY DATABASE (7 MARINE SPECIES!) -->
-  <div id="journal-modal" class="hidden" role="dialog" aria-label="Aether-9 Codex and Xenobiology Database">
-    <div class="sb-shell journal-shell">
-      <div class="sb-header">
-        <div>
-          <span class="sb-tag">EXPLORER CODEX · MEMORY ARCHIVE &amp; XENOBIOLOGY</span>
-          <h2>📖 Codex · Logs (<span id="jr-count">0/12</span>) &amp; Marine Bio (<span id="xeno-count">0/7</span>)</h2>
-        </div>
-        <div class="sb-stats-pill">
-          <span id="jr-ora-status">ORA: Active</span>
-          <span>·</span>
-          <span id="jr-m08-status">M1A-08: Unknown</span>
-          <button type="button" class="hud-btn" id="btn-close-journal">✕ CLOSE [ESC]</button>
-        </div>
-      </div>
-      <div class="sb-tabs">
-        <button type="button" class="jr-tab active" data-jrtab="xeno">🧬 Xenobiology Database (<span id="xeno-tab-c">0/7</span>)</button>
-        <button type="button" class="jr-tab" data-jrtab="logs">📖 Memory Logs (<span id="logs-tab-c">0/12</span>)</button>
-      </div>
-      <div class="jr-pane active" id="jr-pane-xeno">
-        <div class="xeno-milestones" id="xeno-milestones"></div>
-        <div class="jr-grid" id="xeno-species-grid"></div>
-      </div>
-      <div class="jr-pane" id="jr-pane-logs">
-        <div class="jr-story-strip" id="jr-story-strip"></div>
-        <div class="jr-grid" id="jr-logs-grid"></div>
+        <div id="modal-body" class="modal-body"></div>
       </div>
     </div>
   </div>
 
-  <!-- UNIT M1A-08 SANCTUARY DIALOGUE -->
-  <div id="eighth-modal" class="hidden" role="dialog" aria-label="Unit M1A-08 Dialogue">
-    <div class="eighth-card">
-      <div class="eighth-tag">💜 UNIT M1A-08 · CORE SANCTUARY (FLOOR 4)</div>
-      <h2 id="eighth-title">The Eighth Attempt</h2>
-      <p class="eighth-prompt" id="eighth-prompt"></p>
-      <div class="eighth-opts" id="eighth-opts"></div>
-      <div class="eighth-reply hidden" id="eighth-reply"></div>
-      <div class="eighth-actions">
-        <button type="button" class="play-cta hidden" id="btn-eighth-next"><span>▶ CONTINUE</span><small id="eighth-step-lbl">Next Question</small></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- FINAL CHOICE OF UNIT M1A-09 (3 ENDINGS!) -->
-  <div id="ending-choice-modal" class="hidden" role="dialog" aria-label="Final Skyforge Choice">
-    <div class="ending-shell">
-      <div class="vic-tag">⚡ OBSIDIAN TITAN (M1A-01) DEFEATED · "M1A-09… NOW YOU CHOOSE."</div>
-      <h2>The Fate of the Skyforge</h2>
-      <p class="ending-lead" id="ending-lead">The truth about all nine ships lies before you. Decide Aether-9's destiny:</p>
-      <div class="ending-grid" id="ending-grid"></div>
-      <div class="ending-epilogue hidden" id="ending-epilogue">
-        <div class="vic-tag" id="end-ep-tag"></div>
-        <h3 id="end-ep-title"></h3>
-        <p id="end-ep-text"></p>
-        <button type="button" class="play-cta" id="btn-end-continue"><span>🚀 CONTINUE ON AETHER-9</span><small id="end-ep-sub">Return to World</small></button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ARK-STYLE SURVIVOR INVENTORY & FIELD CRAFTING MODAL [I] -->
-  <div id="inventory-modal" class="hidden" role="dialog" aria-label="Survivor Inventory and Crafting">
-    <div class="sb-shell inv-shell">
-      <div class="sb-header">
-        <div>
-          <span class="sb-tag">UNIT M1A-09 · SURVIVOR INVENTORY &amp; FIELD FABRICATOR</span>
-          <h2>🎒 Inventory, Loadout &amp; Crafting</h2>
-        </div>
-        <div class="sb-stats-pill">
-          <span>Level: <strong id="inv-lvl">1</strong></span>
-          <span>·</span>
-          <span>Max O₂: <strong id="inv-max-o2">100</strong></span>
-          <span>·</span>
-          <span>Safe Depth: <strong id="inv-safe-d">-22m</strong></span>
-          <button type="button" class="hud-btn" id="btn-close-inv">✕ CLOSE [I / ESC]</button>
-        </div>
-      </div>
-      <div class="inv-columns">
-        <section class="inv-col">
-          <h3>⚙️ Suit &amp; Tech Upgrades</h3>
-          <div class="inv-gear-list" id="inv-gear-list"></div>
-        </section>
-        <section class="inv-col">
-          <h3>📦 Backpack Resources &amp; Consumables</h3>
-          <div class="inv-grid" id="inv-items-grid"></div>
-        </section>
-        <section class="inv-col">
-          <h3>🔧 Field Crafting &amp; Structures</h3>
-          <div class="inv-craft-list" id="inv-craft-list"></div>
-        </section>
-      </div>
-    </div>
-  </div>
-
-  <!-- ARK-STYLE PROGRESSIVE FOG-OF-WAR WORLD MAP MODAL [M] -->
-  <div id="map-modal" class="hidden" role="dialog" aria-label="Progressive Fog-of-War World Map">
-    <div class="sb-shell map-shell">
-      <div class="sb-header">
-        <div>
-          <span class="sb-tag">EXOPLANET AETHER-9 · BATHYMETRIC &amp; ISLAND CHART</span>
-          <h2>🗺️ World Map — <span id="map-pct">8%</span> Explored</h2>
-        </div>
-        <div class="sb-stats-pill">
-          <span id="map-coords">POS: 0, 42</span>
-          <span>·</span>
-          <span id="map-depth-lbl">SURFACE</span>
-          <button type="button" class="hud-btn" id="btn-close-map">✕ CLOSE [M / ESC]</button>
-        </div>
-      </div>
-      <div class="map-body">
-        <div class="map-canvas-wrap">
-          <span class="map-cardinal n">N</span>
-          <span class="map-cardinal s">S</span>
-          <span class="map-cardinal w">W</span>
-          <span class="map-cardinal e">E</span>
-          <canvas id="world-map-canvas" width="512" height="512"></canvas>
-        </div>
-        <div class="map-side">
-          <h3>🧭 Chart Legend</h3>
-          <div class="map-legend">
-            <div><span class="ml-dot" style="background:#ffffff;border:2px solid #38bdf8"></span> You (Heading)</div>
-            <div><span class="ml-dot" style="background:#38bdf8"></span> Starship / Blueprints</div>
-            <div><span class="ml-dot" style="background:#fb923c"></span> Helios-9 / Sunken Wrecks</div>
-            <div><span class="ml-dot" style="background:#34d399"></span> Submerged Alien Base / Base</div>
-            <div><span class="ml-dot" style="background:#2dd4bf"></span> Coral Pier &amp; Cave Tunnels</div>
-            <div><span class="ml-dot" style="background:#c084fc"></span> Ancient Archive Ruins</div>
-            <div><span class="ml-dot" style="background:#eab965"></span> ATLAS Auto-Miners</div>
-          </div>
-          <h3>📍 Discovered Sectors</h3>
-          <div class="map-poi-list" id="map-poi-list"></div>
-          <p class="map-tip">Explore Eden Island and dive deeper into the ocean to clear the Fog-of-War permanently (saved in Local &amp; Cloud Save).</p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- PHYSICAL WORKBENCH CRAFTING MODAL (FABRICATOR & ARMORY BENCH [E]) -->
-  <div id="workbench-modal" class="hidden" role="dialog" aria-label="Sci-Fi Workbench Crafting">
-    <div class="sb-shell wb-shell">
-      <div class="sb-header">
-        <div>
-          <span class="sb-tag" id="wb-tag">STARPORT ENGINEERING · WORKBENCH</span>
-          <h2 id="wb-title">⚔️ Armory Workbench</h2>
-        </div>
-        <div class="sb-stats-pill">
-          <span id="wb-res-line">W:0 · S:0 · M:0 · C:0 · B:0</span>
-          <button type="button" class="hud-btn" id="btn-close-wb">✕ CLOSE [ESC]</button>
-        </div>
-      </div>
-      <div class="wb-grid" id="wb-recipes-grid"></div>
-    </div>
-  </div>
-
-  <!-- AAA MAIN MENU / PAUSE OVERLAY -->
-  <div id="main-menu">
-    <div class="menu-shell">
-      <div class="menu-left">
-        <span class="ov-tag">MIA FUTURE 3D LAB · OCEAN FRONTIER EDITION</span>
-        <h1>AETHER-9:<br /><em>OCEAN FRONTIER</em></h1>
-        <p class="lead"><strong>ATLAS × Subnautica × Sci-Fi Survival</strong> in your browser! Build modular surface outposts &amp; automated mining rigs, dive <strong>-38m</strong> into kelp forests, caves &amp; abyssal trenches, bio-scan migrating whales &amp; stealth past the <strong>Abyssal Leviathan</strong>, conquer the 4-floor Archive, and launch into the skies!</p>
-
-        <div id="load-progress-wrap">
-          <div class="lp-lbl"><span id="load-txt">Loading Models, Ocean Floor &amp; Marine Fauna...</span><span id="load-pct">0%</span></div>
-          <div class="lp-track"><div id="load-bar" style="width:8%"></div></div>
-        </div>
-
-        <div class="menu-btns">
-          <button type="button" class="play-cta hidden" id="btn-continue">
-            <span>▶ CONTINUE EXPEDITION</span>
-            <small id="continue-meta">Day 1 · ACT 1/6</small>
-          </button>
-          <button type="button" class="play-cta" id="btn-new-game" disabled>
-            <span>🚀 LAUNCH NEW EXPEDITION</span>
-            <small>Surface Base · Deep Ocean Diving · Marine Fauna · Sky-Fortress</small>
-          </button>
-          <div class="menu-quick-row">
-            <button type="button" class="hud-btn" id="btn-save">💾 SAVE NOW</button>
-            <button type="button" class="hud-btn" id="btn-cam">🎥 3RD [V]</button>
-            <button type="button" class="hud-btn" id="btn-trailer">🎬 TRAILER [C]</button>
-          </div>
-          <button type="button" class="hud-btn gold big-btn" id="btn-ov-cloud">☁️ Sign in with Google (Free Cloud Save)</button>
-        </div>
-
-        <div class="ov-foot">Click Launch for instant Mouse Look · Auto-saves locally &amp; syncs via Google Cloud on miafuture.com</div>
-      </div>
-
-      <div class="menu-right">
-        <div class="menu-tabs">
-          <button type="button" class="mtab active" data-tab="controls">Controls</button>
-          <button type="button" class="mtab" data-tab="settings">Graphics &amp; Audio</button>
-          <button type="button" class="mtab" data-tab="codex">Field Guide</button>
-        </div>
-
-        <div class="mtab-pane active" id="pane-controls">
-          <div class="ctrl-list">
-            <div class="ctrl-row"><kbd>MOUSE</kbd><span><strong>Instant Camera Look &amp; Crosshair Aim</strong></span></div>
-            <div class="ctrl-row"><kbd>W A S D</kbd><span>Move / Swim 3D · <kbd>SHIFT</kbd> Sprint / Fast Swim / Boost</span></div>
-            <div class="ctrl-row"><kbd>SPACE / CTRL</kbd><span>Jetpack / Ascend Underwater · <kbd>CTRL / Z</kbd> Dive Deeper</span></div>
-            <div class="ctrl-row"><kbd>Q / N</kbd><span><strong>3D Sonar Pulse</strong> · Toggle <strong>Dive Lamp [N]</strong> (OFF = Stealth vs Leviathan!)</span></div>
-            <div class="ctrl-row"><kbd>E</kbd><span><strong>Bio-Scan Fauna · Open Sunken Chests · Fish · Cook · Puzzles</strong></span></div>
-            <div class="ctrl-row"><kbd>I / M</kbd><span><strong>ARK Inventory &amp; Crafting [I]</strong> · <strong>Fog-of-War World Map [M]</strong></span></div>
-            <div class="ctrl-row"><kbd>1 – 0</kbd><span><strong>Quick-Slots:</strong> 5 Weapons [1-5] · Pick/Base/Turret [6-8] · Ration [9] · Med/O₂ [0]</span></div>
-            <div class="ctrl-row"><kbd>J / L / K</kbd><span><strong>Signal Board [J]</strong> · <strong>Codex/Bio [L]</strong> · <strong>Audio Mute [K]</strong></span></div>
-            <div class="ctrl-row"><kbd>F / R / V</kbd><span>Launch/Land Starship · Eat Hyper-Ration · 1st/3rd Camera</span></div>
-          </div>
-        </div>
-
-        <div class="mtab-pane" id="pane-settings">
-          <div class="set-group">
-            <label>Graphics Quality Preset</label>
-            <div class="preset-row">
-              <button type="button" class="preset-btn active" data-quality="ultra">HIGH (STUDIO)<small>GTAO + Bloom + Full Flora</small></button>
-              <button type="button" class="preset-btn" data-quality="balanced">BALANCED<small>Crisp 60 FPS + Shadows</small></button>
-              <button type="button" class="preset-btn" data-quality="eco">LOW (MAX FPS)<small>Lightweight · No Post-FX</small></button>
-            </div>
-          </div>
-          <div class="set-group">
-            <label>Master Studio Audio <strong id="val-vol">80%</strong></label>
-            <input type="range" id="set-vol" min="0" max="100" value="80" />
-          </div>
-          <div class="set-group">
-            <label>Mouse Look Sensitivity <strong id="val-sens">1.0x</strong></label>
-            <input type="range" id="set-sens" min="40" max="200" value="100" />
-          </div>
-          <div class="set-group">
-            <label>Field of View (FOV) <strong id="val-fov">64°</strong></label>
-            <input type="range" id="set-fov" min="54" max="82" value="64" />
-          </div>
-        </div>
-
-        <div class="mtab-pane" id="pane-codex">
-          <div class="codex-item"><strong>Deep Ocean Exploration (-38m) &amp; Alien Base</strong><span>Swim out past the reef into the East Kelp Forest, West Bioluminescent Cave, 2 Sunken Wrecks, and the North-Northeast Abyssal Trench (-30m) hiding a Submerged Alien Base!</span></div>
-          <div class="codex-item"><strong>Hybrid Marine Fauna &amp; Leviathan Stealth</strong><span>Bio-scan [E] Whales, Sea Turtles, Reef Schools, Void Medusae, Reef Sharks &amp; the 26m Abyssal Leviathan to unlock Bio-Fins (+30% swim) &amp; Acoustic Cloak (-35% detection). Turn OFF Lamp [N] to slip past!</span></div>
-          <div class="codex-item"><strong>ATLAS Surface Auto-Miners &amp; Modular Bases</strong><span>Salvage the Auto-Miner Blueprint from the East Kelp Wreck to deploy automated drilling rigs [0] on land for passive Metal, Stone &amp; Crystal!</span></div>
-          <div class="codex-item"><strong>4-Floor Archive &amp; Floating Sky-Fortress (54m)</strong><span>Explore the 4-floor labyrinth beneath the Ancient Ruins, uncover The Ninth Attempt, repair your Starship, and build your aerial citadel above the clouds!</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <script type="module" src="/play/main.js?v=20261228v19"></script>
+  <script type="module" src="/play/v2_main.js?v=2.0.0"></script>
 </body>
 </html>

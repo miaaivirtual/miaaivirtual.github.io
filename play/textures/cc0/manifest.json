@@ -1,41 +1,45 @@
 {
   "hdri_ok": true,
+  "hdris": {
+    "day": { "source": "blue_lagoon_sunny", "file": "tropical_day_1k.hdr", "license": "CC0 (Poly Haven)" },
+    "sunset": { "source": "coastal_sunset", "file": "coastal_sunset_1k.hdr", "license": "CC0 (Poly Haven)" },
+    "night": { "source": "blue_lagoon_night", "file": "tropical_night_1k.hdr", "license": "CC0 (Poly Haven)" }
+  },
   "sets": {
     "sand": {
       "source": "coast_sand_01",
-      "files": {
-        "diff": "sand_diff.jpg",
-        "nor": "sand_nor.jpg",
-        "rough": "sand_rough.jpg",
-        "ao": "sand_ao.jpg"
-      }
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "sand_diff.jpg", "nor": "sand_nor.jpg", "rough": "sand_rough.jpg", "ao": "sand_ao.jpg" }
     },
     "rock": {
       "source": "rock_face",
-      "files": {
-        "diff": "rock_diff.jpg",
-        "nor": "rock_nor.jpg",
-        "rough": "rock_rough.jpg",
-        "ao": "rock_ao.jpg"
-      }
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "rock_diff.jpg", "nor": "rock_nor.jpg", "rough": "rock_rough.jpg", "ao": "rock_ao.jpg" }
     },
     "grass": {
       "source": "aerial_grass_rock",
-      "files": {
-        "diff": "grass_diff.jpg",
-        "nor": "grass_nor.jpg",
-        "rough": "grass_rough.jpg",
-        "ao": "grass_ao.jpg"
-      }
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "grass_diff.jpg", "nor": "grass_nor.jpg", "rough": "grass_rough.jpg", "ao": "grass_ao.jpg" }
     },
     "metal": {
       "source": "metal_plate",
-      "files": {
-        "diff": "metal_diff.jpg",
-        "nor": "metal_nor.jpg",
-        "rough": "metal_rough.jpg",
-        "ao": "metal_ao.jpg"
-      }
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "metal_diff.jpg", "nor": "metal_nor.jpg", "rough": "metal_rough.jpg", "ao": "metal_ao.jpg" }
+    },
+    "bark": {
+      "source": "bark_brown_02",
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "bark_diff.jpg", "nor": "bark_nor.jpg", "rough": "bark_rough.jpg", "ao": "bark_ao.jpg" }
+    },
+    "wood_planks": {
+      "source": "brown_planks_04",
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "wood_planks_diff.jpg", "nor": "wood_planks_nor.jpg", "rough": "wood_planks_rough.jpg", "ao": "wood_planks_ao.jpg" }
+    },
+    "thatch": {
+      "source": "bamboo_wall_02",
+      "license": "CC0 (Poly Haven)",
+      "files": { "diff": "thatch_diff.jpg", "nor": "thatch_nor.jpg", "rough": "thatch_rough.jpg", "ao": "thatch_ao.jpg" }
     }
   }
 }

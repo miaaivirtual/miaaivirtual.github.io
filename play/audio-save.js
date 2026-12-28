@@ -41,9 +41,15 @@ export class GameAudio {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
       this.ctx = new AC();
+      this.muffleFilter = this.ctx.createBiquadFilter();
+      this.muffleFilter.type = 'lowpass';
+      this.muffleFilter.frequency.value = 18000;
+      this.muffleFilter.Q.value = 0.7;
+
       this.masterGain = this.ctx.createGain();
       this.masterGain.gain.value = this.muted ? 0 : this.volume;
-      this.masterGain.connect(this.ctx.destination);
+      this.masterGain.connect(this.muffleFilter);
+      this.muffleFilter.connect(this.ctx.destination);
 
       this.ambGain = this.ctx.createGain();
       this.ambGain.gain.value = 0.34;
@@ -277,6 +283,64 @@ export class GameAudio {
       osc.connect(g); g.connect(this.masterGain);
       osc.start(now); osc.stop(now + 2.55);
     } catch {}
+  }
+  setUnderwaterMuffle(underwater) {
+    if (!this.ctx || !this.muffleFilter) return;
+    const freq = underwater ? 540 : 18000;
+    this.muffleFilter.frequency.setTargetAtTime(freq, this.ctx.currentTime, 0.14);
+  }
+  axeChop() {
+    this.play('hit', 0.62, 1.15, 1.32);
+    this.playTone(135, 0.08);
+  }
+  treeFall() {
+    this.play('explosion', 0.52, 0.58, 0.68);
+    this.playTone(88, 0.42);
+  }
+  rockCrack() {
+    this.play('hit', 0.66, 1.48, 1.72);
+    this.playTone(620, 0.07);
+  }
+  rockShatter() {
+    this.play('explosion', 0.56, 1.12, 1.28);
+    this.play('hit', 0.55, 1.4, 1.6);
+  }
+  butcherSlice() {
+    this.play('hit', 0.50, 0.92, 1.08);
+    this.play('harvest', 0.36, 1.10, 1.25);
+  }
+  cookSizzle() {
+    this.play('harvest', 0.46, 0.78, 0.92);
+    this.playTone(523.25, 0.18);
+    setTimeout(() => this.playTone(659.25, 0.24), 110);
+  }
+  waterSplash() {
+    this.play('explosion', 0.36, 1.55, 1.85);
+    this.underwaterBubble();
+  }
+  echoBeep() {
+    this.playTone(740, 0.10);
+    setTimeout(() => this.playTone(987.77, 0.14), 85);
+  }
+  snapBuild() {
+    this.play('hit', 0.42, 1.25, 1.40);
+    this.playTone(440, 0.12);
+    setTimeout(() => this.playTone(659.25, 0.16), 65);
+  }
+  prowlerGrowl() {
+    this.playTone(92, 0.42);
+    setTimeout(() => this.playTone(68, 0.48), 120);
+  }
+  introAlarm() {
+    this.playTone(880, 0.20);
+    setTimeout(() => this.playTone(660, 0.24), 220);
+  }
+  introBoom() {
+    this.play('explosion', 0.95, 0.55, 0.65);
+    this.play('breach', 0.75, 0.85, 0.95);
+  }
+  uiClick() {
+    this.playTone(560, 0.05);
   }
   leviathanRoar() {
     if (this.muted || this.volume <= 0.01) return;

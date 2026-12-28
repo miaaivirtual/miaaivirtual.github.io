@@ -78,6 +78,106 @@ export const ASSET_MANIFEST = {
   reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.72, rotY: Math.PI },
 };
 
+// Ocean Frontier V2 — Chapter 1 ("A Praia") Stylized Studio Pack (Blender 5.2 + Poly Haven CC0 + Draco/WebP)
+export const CH1_ASSET_MANIFEST = {
+  // Normal-Transferred Tropical Trees, Stumps & Flora
+  ch1_palm_tree:        { url: '/play/models/ch1/palm_tree_stylized.glb',   targetH: 9.20, rotY: 0, pbrMetal: 0.02, pbrRough: 0.56 },
+  ch1_stump_palm:       { url: '/play/models/ch1/tree_stump_palm.glb',      targetH: 1.05, rotY: 0, pbrMetal: 0.02, pbrRough: 0.78 },
+  ch1_jungle_tree:      { url: '/play/models/ch1/jungle_tree_stylized.glb', targetH: 10.4, rotY: 0, pbrMetal: 0.02, pbrRough: 0.58 },
+  ch1_stump_jungle:     { url: '/play/models/ch1/tree_stump_jungle.glb',    targetH: 1.25, rotY: 0, pbrMetal: 0.02, pbrRough: 0.78 },
+  ch1_bush_fiber:       { url: '/play/models/ch1/bush_fiber.glb',           targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.54 },
+  ch1_flower_tropical:  { url: '/play/models/ch1/flower_tropical.glb',      targetH: 0.85, rotY: 0, pbrMetal: 0.02, pbrRough: 0.45, noShadow: true },
+  ch1_mushroom_biolum:  { url: '/play/models/ch1/mushroom_biolum.glb',      targetH: 0.95, rotY: 0, pbrMetal: 0.04, pbrRough: 0.36, noShadow: true },
+
+  // 5 Hand-Held Tools & Weapons (+Z Forward)
+  ch1_tool_beam:        { url: '/play/models/ch1/tool_salvage_beam.glb',    targetH: 0.28, rotY: 0, pbrMetal: 0.38, pbrRough: 0.34 },
+  ch1_tool_hatchet:     { url: '/play/models/ch1/tool_stone_hatchet.glb',   targetH: 0.68, rotY: 0, pbrMetal: 0.04, pbrRough: 0.68 },
+  ch1_tool_pickaxe:     { url: '/play/models/ch1/tool_stone_pickaxe.glb',   targetH: 0.76, rotY: 0, pbrMetal: 0.06, pbrRough: 0.66 },
+  ch1_tool_spear:       { url: '/play/models/ch1/tool_stone_spear.glb',     targetH: 1.75, rotY: 0, pbrMetal: 0.06, pbrRough: 0.64 },
+  ch1_tool_torch:       { url: '/play/models/ch1/tool_torch.glb',           targetH: 0.82, rotY: 0, pbrMetal: 0.02, pbrRough: 0.74 },
+
+  // Campfire + 3-Stage Progressive Cracking Coastal Rocks
+  ch1_campfire:         { url: '/play/models/ch1/campfire.glb',             targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.80 },
+  ch1_rock_0:           { url: '/play/models/ch1/rock_stage_0.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
+  ch1_rock_1:           { url: '/play/models/ch1/rock_stage_1.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
+  ch1_rock_2:           { url: '/play/models/ch1/rock_stage_2.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
+
+  // 9 Physical 3D Loot Drops (ZERO squares/orbs!)
+  ch1_drop_log:         { url: '/play/models/ch1/drop_log.glb',             targetH: 0.42, rotY: 0, noShadow: true },
+  ch1_drop_stone:       { url: '/play/models/ch1/drop_stone.glb',           targetH: 0.34, rotY: 0, noShadow: true },
+  ch1_drop_fiber:       { url: '/play/models/ch1/drop_fiber.glb',           targetH: 0.34, rotY: 0, noShadow: true },
+  ch1_drop_coconut:     { url: '/play/models/ch1/drop_coconut.glb',         targetH: 0.32, rotY: 0, noShadow: true },
+  ch1_drop_meat_raw:    { url: '/play/models/ch1/drop_meat_raw.glb',        targetH: 0.18, rotY: 0, noShadow: true },
+  ch1_drop_meat_cooked: { url: '/play/models/ch1/drop_meat_cooked.glb',     targetH: 0.18, rotY: 0, noShadow: true },
+  ch1_drop_hide:        { url: '/play/models/ch1/drop_hide.glb',            targetH: 0.30, rotY: 0, noShadow: true },
+  ch1_drop_bone:        { url: '/play/models/ch1/drop_bone.glb',            targetH: 0.22, rotY: 0, noShadow: true },
+  ch1_drop_echo_shard:  { url: '/play/models/ch1/drop_echo_shard.glb',      targetH: 0.44, rotY: 0, noShadow: true },
+
+  // 8 Stylized Modular Shelter Pieces (4m Grid x 3m Floor Height)
+  ch1_foundation:       { url: '/play/models/ch1/ch1_foundation.glb',       targetH: 0.72, rotY: 0 },
+  ch1_wall:             { url: '/play/models/ch1/ch1_wall.glb',             targetH: 3.00, rotY: 0 },
+  ch1_doorway:          { url: '/play/models/ch1/ch1_doorway.glb',          targetH: 3.00, rotY: 0 },
+  ch1_window:           { url: '/play/models/ch1/ch1_window.glb',           targetH: 3.00, rotY: 0 },
+  ch1_roof:             { url: '/play/models/ch1/ch1_roof.glb',             targetH: 1.55, rotY: 0 },
+  ch1_floor:            { url: '/play/models/ch1/ch1_floor.glb',            targetH: 0.30, rotY: 0 },
+  ch1_ramp:             { url: '/play/models/ch1/ch1_ramp.glb',             targetH: 3.85, rotY: 0 },
+  ch1_bedroll:          { url: '/play/models/ch1/ch1_bedroll.glb',          targetH: 0.44, rotY: 0 },
+
+  // Hero Landmarks & Rigged Animated Fauna (6 Skeletal Clips Each: idle/walk/run/attack/hit/death)
+  ch1_coastal_cave:     { url: '/play/models/ch1/coastal_cave.glb',         targetH: 10.8, rotY: 0 },
+  ch1_horizon_obelisk:  { url: '/play/models/ch1/horizon_obelisk.glb',      targetH: 52.0, rotY: 0 },
+  ch1_shore_crab:       { url: '/play/models/ch1/fauna_shore_crab.glb',     targetH: 0.62, rotY: 0 },
+  ch1_night_prowler:    { url: '/play/models/ch1/fauna_night_prowler.glb',  targetH: 1.38, rotY: 0 },
+};
+
+/**
+ * Unified Fortnite x ARK x Subnautica Stylized Studio Material Pass.
+ * Harmonizes roughness, anisotropy, IBL energy, and ACES-safe emissive response across ALL models.
+ */
+export function stylizeMaterial(m, cfg = {}) {
+  if (!m) return m;
+  let out = m;
+  if (m.isMeshPhysicalMaterial && (!m.transmission || m.transmission <= 0.02)) {
+    out = new THREE.MeshStandardMaterial({
+      name: m.name,
+      color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+      map: m.map || null,
+      normalMap: m.normalMap || null,
+      normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
+      roughnessMap: m.roughnessMap || null,
+      metalnessMap: m.metalnessMap || null,
+      aoMap: m.aoMap || null,
+      emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000),
+      emissiveMap: m.emissiveMap || null,
+      emissiveIntensity: Math.min(3.0, m.emissiveIntensity ?? 1.0),
+      roughness: Math.max(0.22, Number.isFinite(m.roughness) ? m.roughness : 0.64),
+      metalness: Math.min(0.92, Math.max(0.0, Number.isFinite(m.metalness) ? m.metalness : 0.16)),
+      side: m.side,
+      transparent: m.transparent,
+      opacity: m.opacity,
+      alphaTest: m.alphaTest,
+      vertexColors: m.vertexColors,
+    });
+    m.dispose();
+  } else {
+    if (typeof out.roughness === 'number') out.roughness = Math.min(0.90, Math.max(0.22, out.roughness));
+    if (typeof out.metalness === 'number') out.metalness = Math.min(0.92, Math.max(0.0, out.metalness));
+  }
+  if (!out.roughnessMap && !out.metalnessMap) {
+    if (typeof cfg.pbrMetal === 'number') out.metalness = cfg.pbrMetal;
+    if (typeof cfg.pbrRough === 'number') out.roughness = cfg.pbrRough;
+  }
+  for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
+    if (tx) tx.anisotropy = 8;
+  }
+  out.envMapIntensity = 1.16;
+  if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
+    out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
+    out.toneMapped = true;
+  }
+  return out;
+}
+
 function normalizeModelRoot(rawScene, cfg) {
   rawScene.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(rawScene);
@@ -104,7 +204,7 @@ function normalizeModelRoot(rawScene, cfg) {
     'underwater_cave_tunnel', 'reef_arch', 'hydrothermal_vent', 'treasure_chest_abyss',
     'sunken_wreck', 'alien_underwater_base', 'submarine_deep_scout', 'crystal_cluster',
   ]);
-  const wantShadow = !cfg.alignTop && !noShadowKeys.has(cfg._key);
+  const wantShadow = !cfg.alignTop && !cfg.noShadow && !noShadowKeys.has(cfg._key);
   rawScene.traverse((obj) => {
     if (obj.isMesh || obj.isSkinnedMesh) {
       // Sanitize degenerate/zero/NaN normals from Draco/Meshopt decimation -> prevents WebGL PBR NaN blackout!
@@ -142,53 +242,7 @@ function normalizeModelRoot(rawScene, cfg) {
       // Enable GPU frustum culling on ALL static meshes (massive 3x-5x FPS boost!); only disable on SkinnedMesh!
       obj.frustumCulled = !obj.isSkinnedMesh;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      const cleanMats = mats.map((m) => {
-        if (!m) return m;
-        // Convert Tripo KHR_materials_volume MeshPhysicalMaterial (zero transmission) -> fast, NaN-free MeshStandardMaterial!
-        let out = m;
-        if (m.isMeshPhysicalMaterial && (!m.transmission || m.transmission <= 0.02)) {
-          out = new THREE.MeshStandardMaterial({
-            name: m.name,
-            color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
-            map: m.map || null,
-            normalMap: m.normalMap || null,
-            normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
-            roughnessMap: m.roughnessMap || null,
-            metalnessMap: m.metalnessMap || null,
-            aoMap: m.aoMap || null,
-            emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000),
-            emissiveMap: m.emissiveMap || null,
-            emissiveIntensity: Math.min(3.0, m.emissiveIntensity ?? 1.0),
-            roughness: Math.max(0.18, Number.isFinite(m.roughness) ? m.roughness : 0.65),
-            metalness: Math.min(0.95, Math.max(0.0, Number.isFinite(m.metalness) ? m.metalness : 0.2)),
-            side: m.side,
-            transparent: m.transparent,
-            opacity: m.opacity,
-            alphaTest: m.alphaTest,
-            vertexColors: m.vertexColors,
-          });
-          m.dispose();
-        } else {
-          if (typeof out.roughness === 'number') out.roughness = Math.max(0.18, out.roughness);
-          if (typeof out.metalness === 'number') out.metalness = Math.min(0.95, Math.max(0.0, out.metalness));
-        }
-        // Calibrate Tripo models missing metallicRoughness maps so hulls/tech gleam instead of matte chalk!
-        if (!out.roughnessMap && !out.metalnessMap) {
-          if (typeof cfg.pbrMetal === 'number') out.metalness = cfg.pbrMetal;
-          if (typeof cfg.pbrRough === 'number') out.roughness = cfg.pbrRough;
-        }
-        // Razor-sharp anisotropic filtering on ALL embedded PBR maps!
-        for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
-          if (tx) tx.anisotropy = 8;
-        }
-        out.envMapIntensity = 1.18;
-        if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
-          // Keep GLB emissives ACES-tone-mapped & capped so monolith crystals keep rich color instead of clipping pure white!
-          out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
-          out.toneMapped = true;
-        }
-        return out;
-      });
+      const cleanMats = mats.map((m) => stylizeMaterial(m, cfg));
       obj.material = Array.isArray(obj.material) ? cleanMats : cleanMats[0];
     }
   });
@@ -196,7 +250,7 @@ function normalizeModelRoot(rawScene, cfg) {
   return wrapper;
 }
 
-export async function loadAllDracoAssets(onProgress) {
+export async function loadAllDracoAssets(onProgress, manifestOverride = null) {
   const draco = new DRACOLoader();
   draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
   draco.preload();
@@ -204,15 +258,16 @@ export async function loadAllDracoAssets(onProgress) {
   const loader = new GLTFLoader();
   loader.setDRACOLoader(draco);
 
-  const keys = Object.keys(ASSET_MANIFEST);
+  const manifest = manifestOverride || ASSET_MANIFEST;
+  const keys = Object.keys(manifest);
   let loaded = 0;
   const templates = {};
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=6.4b`;
+  const cacheBust = `?v=2.0.0`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
-    const cfg = { ...ASSET_MANIFEST[key], _key: key };
+    const cfg = { ...manifest[key], _key: key };
     loader.load(
       cfg.url + cacheBust,
       (gltf) => {
@@ -385,4 +440,8 @@ export async function loadAllDracoAssets(onProgress) {
       };
     },
   };
+}
+
+export async function loadCh1Assets(onProgress) {
+  return loadAllDracoAssets(onProgress, CH1_ASSET_MANIFEST);
 }

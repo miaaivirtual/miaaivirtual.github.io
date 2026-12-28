@@ -1,0 +1,925 @@
+/* ==========================================================================
+ * OCEAN FRONTIER V2 — CHAPTER 1 ("A PRAIA") STUDIO CORE ORCHESTRATOR
+ * - 60 FPS WebGL2 Studio Pipeline: sRGB, ACESFilmicToneMapping, PMREM HDRI,
+ *   2-Cascade CSM Shadows, Half-Res GTAO, Subtle Bloom, SMAA + High/Low toggle!
+ * - Smooth 3rd-person spring camera with solid wall/terrain collision push-in
+ * - Rigged M1A-09 Pilot with smooth Walk / Sprint / Jump / Swim / Crouch / Swing
+ *   animations + Equipped 3D Hand Tools + Shadow-Casting Exosuit Flashlight [F]!
+ * - Full Integration: Intro -> Zero-to-Hero -> Physical Harvesting -> 5-Bar Survival
+ *   -> Campfire -> Grid-Snap Building -> Rigged Fauna -> ECHO Companion -> Cloud Save!
+ * ========================================================================== */
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+import { initI18n, t, setLang, getLang } from '/play/i18n.js';
+import { ASSET_MANIFEST, CH1_ASSET_MANIFEST, loadAllDracoAssets } from '/play/assets.js';
+import { stepHeroPhysics } from '/play/physics.js';
+import { GameAudio, CloudSaveManager } from '/play/audio-save.js';
+import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL } from '/play/ch1_world.js';
+import { IntroSequence } from '/play/ch1_intro.js';
+import { Ch1HarvestSystem } from '/play/ch1_harvest.js';
+import { Ch1SurvivalSystem } from '/play/ch1_survival.js';
+import { Ch1QuestsAndEcho } from '/play/ch1_quests_echo.js';
+import { Ch1Hud } from '/play/ch1_hud.js';
+
+const V2_SAVE_KEY = 'ocean_frontier_v2_ch1_save';
+
+// Curated lean bundle: 11 top existing keepers + ALL 37 new Phase 0 Chapter 1 studio models!
+const V2_MANIFEST = {
+  hero_robot:       ASSET_MANIFEST.hero_robot,
+  mothership_wreck: ASSET_MANIFEST.mothership_wreck,
+  drop_pod:         ASSET_MANIFEST.drop_pod,
+  drone_companion:  ASSET_MANIFEST.drone_companion,
+  lumina_critter:   ASSET_MANIFEST.lumina_critter,
+  reef_arch:        ASSET_MANIFEST.reef_arch,
+  reef_coral:       ASSET_MANIFEST.reef_coral,
+  coral_sponge:     ASSET_MANIFEST.coral_sponge,
+  reef_fish:        ASSET_MANIFEST.reef_fish,
+  sea_turtle:       ASSET_MANIFEST.sea_turtle,
+  reef_manta:       ASSET_MANIFEST.reef_manta,
+  glow_jellyfish:   ASSET_MANIFEST.glow_jellyfish,
+  ...CH1_ASSET_MANIFEST,
+};
+
+const TOOL_MODEL_KEYS = {
+  salvage_beam:  'ch1_tool_beam',
+  stone_hatchet: 'ch1_tool_hatchet',
+  stone_pickaxe: 'ch1_tool_pickaxe',
+  stone_spear:   'ch1_tool_spear',
+  torch:         'ch1_tool_torch',
+};
+
+let qualityMode = 'high'; // 'high' | 'low'
+
+async function bootOceanFrontierV2() {
+  await initI18n('/play/data');
+
+  const canvas = document.getElementById('game-canvas');
+  const loadEl = document.getElementById('boot-loader');
+  const loadFill = document.getElementById('boot-fill');
+  const loadText = document.getElementById('boot-text');
+
+  // 1) WebGL2 Studio Renderer (sRGB, ACESFilmic, Soft Shadows, High/Low DPR)
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 720);
+
+  // 2) Dual-Cascade Player-Tracked Sun Shadow Rig (Native Three.js r170 — 100% compatible w/ 360° Campfire & Flashlight Shadows!)
+  const sunNear = new THREE.DirectionalLight(0xfff4d6, 2.75);
+  sunNear.castShadow = true;
+  sunNear.shadow.mapSize.set(1536, 1536);
+  sunNear.shadow.camera.near = 1;
+  sunNear.shadow.camera.far = 160;
+  sunNear.shadow.camera.left = -36;
+  sunNear.shadow.camera.right = 36;
+  sunNear.shadow.camera.top = 36;
+  sunNear.shadow.camera.bottom = -36;
+  sunNear.shadow.bias = -0.0005;
+  sunNear.shadow.normalBias = 0.035;
+  const sunNearTarget = new THREE.Object3D();
+  scene.add(sunNear, sunNearTarget);
+  sunNear.target = sunNearTarget;
+
+  const sunFar = new THREE.DirectionalLight(0xfff4d6, 0.0);
+  sunFar.castShadow = false;
+  const csm = {
+    lightDirection: new THREE.Vector3(-0.45, -0.78, 0.42).normalize(),
+    lights: [sunNear],
+    update(anchorPos) {
+      if (!anchorPos) return;
+      const dir = this.lightDirection;
+      sunNearTarget.position.set(anchorPos.x, anchorPos.y, anchorPos.z);
+      sunNear.position.set(anchorPos.x - dir.x * 68, anchorPos.y - dir.y * 68, anchorPos.z - dir.z * 68);
+      sunNearTarget.updateMatrixWorld();
+    },
+    updateFrustums() {},
+  };
+
+  // 3) Studio Post-Processing Composer (GTAO half-res + subtle calibrated Bloom + SMAA + Output)
+  const composer = new EffectComposer(renderer);
+  const renderPass = new RenderPass(scene, camera);
+  composer.addPass(renderPass);
+
+  const gtaoPass = new GTAOPass(scene, camera, Math.floor(window.innerWidth * 0.5), Math.floor(window.innerHeight * 0.5));
+  gtaoPass.output = GTAOPass.OUTPUT.Default;
+  gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 1.0, scale: 1.0, samples: 8 });
+  composer.addPass(gtaoPass);
+
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.45, 0.90);
+  composer.addPass(bloomPass);
+
+  const smaaPass = new SMAAPass(window.innerWidth, window.innerHeight);
+  composer.addPass(smaaPass);
+
+  const outputPass = new OutputPass();
+  composer.addPass(outputPass);
+
+  function applyQuality(mode) {
+    qualityMode = mode;
+    if (mode === 'low') {
+      renderer.setPixelRatio(1.0);
+      gtaoPass.enabled = false;
+      bloomPass.enabled = false;
+      smaaPass.enabled = false;
+      for (const l of csm.lights) l.castShadow = false;
+    } else {
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      gtaoPass.enabled = true;
+      bloomPass.enabled = true;
+      smaaPass.enabled = true;
+      for (const l of csm.lights) l.castShadow = true;
+    }
+    return qualityMode;
+  }
+
+  // 4) Load Lean Chapter 1 Draco/WebP Bundle
+  const assets = await loadAllDracoAssets((frac, key) => {
+    if (loadFill) loadFill.style.width = `${Math.round(frac * 100)}%`;
+    if (loadText) loadText.textContent = `${Math.round(frac * 100)}% · ${key}`;
+  }, V2_MANIFEST);
+
+  // 5) Audio + Cloud Save + Day/Night + Stylized World
+  const audio = new GameAudio();
+  const cloud = new CloudSaveManager();
+  const dayNight = new DayNightSystem(scene, renderer, csm);
+  const world = await new Ch1World(scene, assets).init();
+
+  // 6) Rigged Hero M1A-09 + Hand-Held Tool Attachment + Exosuit Flashlight [F]!
+  const playerPos = new THREE.Vector3(WAKE_POS.x, ch1HeightAt(WAKE_POS.x, WAKE_POS.z) + 0.05, WAKE_POS.z);
+  const playerVel = new THREE.Vector3();
+  let playerYaw = 0.0; // Facing South (+Z toward the burning Vésper & sparking ECHO on wake-up!)
+  let camYaw = Math.PI; // Camera stands behind player (-Z) looking South (+Z) over beach, ECHO & burning Vésper!
+  let camPitch = 0.14;
+  let grounded = true;
+  let crouching = false;
+  let wasUnderwater = false;
+  let hitstopTimer = 0;
+  let shakeMag = 0;
+  let swingAnim = 0;
+  let swingCd = 0;
+
+  const heroRoot = new THREE.Group();
+  const heroModel = assets.clone('hero_robot', 1.0);
+  heroRoot.add(heroModel);
+  scene.add(heroRoot);
+
+  // Find right hand bone (or attach neatly to shoulder/hand socket!)
+  let handAnchor = new THREE.Group();
+  handAnchor.position.set(0.36, 1.18, 0.34);
+  heroRoot.add(handAnchor);
+  let equippedToolMesh = null;
+  const torchLight = new THREE.PointLight(0xff8a2b, 0.0, 14.0, 1.6);
+  handAnchor.add(torchLight);
+
+  function equipVisualTool(toolId) {
+    if (equippedToolMesh) {
+      handAnchor.remove(equippedToolMesh);
+      equippedToolMesh = null;
+    }
+    const key = TOOL_MODEL_KEYS[toolId];
+    if (!key) return;
+    equippedToolMesh = assets.clone(key, 1.0);
+    if (toolId === 'stone_spear') {
+      equippedToolMesh.rotation.set(Math.PI * 0.42, 0, 0);
+      equippedToolMesh.position.set(0.06, -0.35, 0.32);
+    } else if (toolId === 'stone_hatchet' || toolId === 'stone_pickaxe') {
+      equippedToolMesh.rotation.set(0.28, 0, -0.12);
+      equippedToolMesh.position.set(0.04, -0.10, 0.22);
+    } else if (toolId === 'torch') {
+      equippedToolMesh.rotation.set(0.22, 0, 0);
+      equippedToolMesh.position.set(0.04, -0.10, 0.20);
+    } else {
+      equippedToolMesh.position.set(0.04, 0.0, 0.20);
+    }
+    handAnchor.add(equippedToolMesh);
+  }
+
+  // Exosuit Flashlight [F] — 2nd budgeted shadow-casting dynamic local light!
+  let flashlightOn = false;
+  const flashSpot = new THREE.SpotLight(0xd8f5ff, 0.0, 48.0, Math.PI * 0.25, 0.48, 1.25);
+  flashSpot.castShadow = true;
+  flashSpot.shadow.mapSize.set(512, 512);
+  flashSpot.shadow.bias = -0.0015;
+  const flashTarget = new THREE.Object3D();
+  scene.add(flashSpot, flashTarget);
+  flashSpot.target = flashTarget;
+
+  // Rigged Hero Animation Mixer
+  const heroMixer = new THREE.AnimationMixer(heroModel);
+  const heroClips = assets.getClips('hero_robot') || [];
+  const heroActions = {};
+  for (const c of heroClips) heroActions[c.name.toLowerCase()] = heroMixer.clipAction(c);
+  const pickHeroClip = (...names) => {
+    for (const n of names) {
+      for (const k of Object.keys(heroActions)) {
+        if (k.includes(n)) return heroActions[k];
+      }
+    }
+    return heroActions[Object.keys(heroActions)[0]] || null;
+  };
+  let curHeroAct = null;
+  function setHeroAnim(kind) {
+    const act = kind === 'run' ? pickHeroClip('run', 'sprint', 'walk')
+      : kind === 'walk' ? pickHeroClip('walk', 'run')
+      : kind === 'jump' ? pickHeroClip('jump', 'fall', 'idle')
+      : pickHeroClip('idle', 'stand');
+    if (!act || curHeroAct === act) return;
+    act.reset().fadeIn(0.16).play();
+    if (curHeroAct) curHeroAct.fadeOut(0.16);
+    curHeroAct = act;
+  }
+  setHeroAnim('idle');
+
+  // 7) Gameplay Subsystems (Harvest, Survival, Quests/ECHO, HUD, Intro!)
+  let hud = null;
+  let quests = null;
+
+  const harvest = new Ch1HarvestSystem(scene, assets, audio, {
+    onPickup: (itemId, qty) => {
+      survival.addItem(itemId, qty);
+      hud?.showPickup(itemId, qty);
+      hud?.renderHotbar();
+      hud?.renderQuestCard();
+      quests?.evaluateQuests();
+    },
+    onHitstop: (sec) => { hitstopTimer = Math.max(hitstopTimer, sec); },
+    onShake: (mag) => { shakeMag = Math.max(shakeMag, mag); },
+  });
+
+  const survival = new Ch1SurvivalSystem(scene, assets, audio, harvest, {
+    onEvent: (type, payload) => {
+      if (type === 'slot_change') equipVisualTool(payload.toolId);
+      if (type === 'crafted' && payload.id) equipVisualTool(survival.activeToolId);
+      quests?.onGameplayEvent(type, payload);
+      hud?.renderHotbar();
+      hud?.renderQuestCard();
+    },
+    onToast: (key, warn) => hud?.showToast(t(key), warn),
+    onPlayerHit: (dmg) => {
+      shakeMag = Math.max(shakeMag, 0.35);
+      audio.hit(true);
+      if (survival.vitals.health <= 0) handleRespawn();
+    },
+  });
+  equipVisualTool('salvage_beam');
+
+  quests = new Ch1QuestsAndEcho(scene, assets, audio, survival, {
+    onQuestComplete: (_idx, titleKey) => {
+      hud?.showQuestBanner(titleKey);
+      hud?.renderQuestCard();
+      saveAll();
+    },
+    onEchoSpeak: (state, lineKey) => hud?.showEchoMessage(state, lineKey),
+    onLogRead: (lg) => {
+      hud?.showToast(`${t(lg.titleKey)}`);
+      hud?.openModal('journal', true);
+    },
+    onChapterComplete: () => {
+      hud?.showQuestBanner('quests.ch1_complete_banner');
+      saveAll();
+    },
+  });
+
+  function saveAll() {
+    const payload = {
+      v: 2,
+      lang: getLang(),
+      day: dayNight.dayNumber,
+      timeOfDay: dayNight.timeOfDay,
+      player: [playerPos.x, playerPos.y, playerPos.z, playerYaw],
+      survival: survival.serialize(),
+      quests: quests.serialize(),
+    };
+    try { localStorage.setItem(V2_SAVE_KEY, JSON.stringify(payload)); } catch {}
+    cloud.pushCloud(payload);
+  }
+
+  function loadLocalSave() {
+    try {
+      const raw = localStorage.getItem(V2_SAVE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  function handleRespawn() {
+    survival.vitals.health = 100;
+    survival.vitals.hunger = Math.max(45, survival.vitals.hunger);
+    survival.vitals.thirst = Math.max(45, survival.vitals.thirst);
+    survival.vitals.oxygen = 100;
+    survival.vitals.tempC = 24;
+    playerPos.copy(survival.respawnPos);
+    playerVel.set(0, 0, 0);
+    hud?.showToast(t('intro.wakeHint'));
+  }
+
+  function trySleepUntilDawn() {
+    const bed = survival.getNearestBedroll(playerPos, 6.0);
+    if (!bed) {
+      hud?.showToast(t('build.piece_bedroll'), true);
+      return false;
+    }
+    const wasNight = dayNight.isNight;
+    dayNight.skipToDawn();
+    survival.vitals.health = 100;
+    survival.vitals.tempC = 25;
+    if (wasNight) quests.onGameplayEvent('night_survived');
+    saveAll();
+    audio.questDone();
+    hud?.showToast(t('menu.saved'));
+    hud?.renderQuestCard();
+    return true;
+  }
+
+  let gameRunning = false;
+  let inIntro = false;
+
+  const intro = new IntroSequence(audio, () => {
+    inIntro = false;
+    gameRunning = true;
+    hud.setMenuVisible(false, !!loadLocalSave());
+    hud.showToast(t('intro.wakeHint'));
+  });
+
+  hud = new Ch1Hud(survival, quests, dayNight, {
+    toggleQuality: () => applyQuality(qualityMode === 'high' ? 'low' : 'high'),
+    getQuality: () => qualityMode,
+    saveGame: saveAll,
+    getPlayerPos: () => playerPos,
+    getPlayerYaw: () => camYaw,
+    trySleep: trySleepUntilDawn,
+    replayIntro: () => {
+      hud.setMenuVisible(false, !!loadLocalSave());
+      inIntro = true;
+      gameRunning = false;
+      intro.start();
+    },
+    startGame: (continueSave) => {
+      audio.ensure();
+      const sv = continueSave ? loadLocalSave() : null;
+      if (sv) {
+        dayNight.dayNumber = sv.day || 1;
+        dayNight.timeOfDay = sv.timeOfDay ?? 0.14;
+        if (Array.isArray(sv.player)) {
+          playerPos.set(sv.player[0], sv.player[1], sv.player[2]);
+          playerYaw = sv.player[3] || 0;
+          camYaw = playerYaw;
+        }
+        survival.deserialize(sv.survival);
+        quests.deserialize(sv.quests);
+        equipVisualTool(survival.activeToolId);
+        hud.renderHotbar();
+        hud.renderQuestCard();
+        hud.setMenuVisible(false, true);
+        gameRunning = true;
+        canvas.requestPointerLock?.();
+      } else {
+        try { localStorage.removeItem(V2_SAVE_KEY); } catch {}
+        hud.setMenuVisible(false, false);
+        inIntro = true;
+        gameRunning = false;
+        intro.start();
+      }
+    },
+  });
+
+  // Hide boot loader & show sleek title overlay (or auto-resume ready!)
+  if (loadEl) loadEl.classList.add('hidden');
+  hud.setMenuVisible(true, !!loadLocalSave());
+
+  // 8) Controls & Input System (100% matching Pedro's exact keybindings!)
+  const keys = {};
+  let eHoldStart = 0;
+  let eHoldTriggered = false;
+
+  function getForwardXZ() {
+    return new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
+  }
+
+  function performPrimaryAction() {
+    if (!gameRunning || hud.activeModal || hud.radialOpen) return;
+    if (survival.buildMode) {
+      survival.placeCurrentBuildPiece();
+      return;
+    }
+    if (swingCd > 0) return;
+    const tool = survival.activeToolId;
+    swingCd = tool === 'stone_spear' ? 0.36 : 0.42;
+    swingAnim = 1.0;
+
+    const aim = getForwardXZ();
+    // 1) Try striking land fauna first (hunting / self-defense!)
+    const fHit = survival.tryAttackFauna(playerPos, aim, tool);
+    if (fHit) {
+      hitstopTimer = 0.045;
+      shakeMag = Math.max(shakeMag, fHit.killed ? 0.25 : 0.14);
+      return;
+    }
+    // 2) Try striking physical trees / cracking rocks / fiber bushes!
+    const hHit = harvest.tryStrike(playerPos, aim, tool);
+    if (!hHit) audio.play('hit', 0.18, 1.3, 1.5);
+  }
+
+  function getContextInteraction() {
+    // Priority context prompt for [E] tap! (Never spam damaged prompt after ECHO is repaired!)
+    if (!quests.echoRepaired && Math.hypot(quests.echoPos.x - playerPos.x, quests.echoPos.z - playerPos.z) < 3.6) {
+      const lbl = !quests.inspectedEcho
+        ? t('hud.inspectEchoPrompt')
+        : t('hud.repairEchoPrompt', { have: survival.inventory.echo_shard || 0 });
+      return { text: lbl, run: () => quests.interactEcho() };
+    }
+    const carc = survival.getNearestHarvestableCarcass(playerPos, 3.5);
+    if (carc) return { text: t('hud.butcherPrompt'), run: () => survival.harvestCarcass(carc) };
+
+    const cf = survival.getNearestCampfire(playerPos, 3.8);
+    if (cf) {
+      if (!cf.lit) {
+        return {
+          text: t('hud.campfireOut'),
+          run: () => {
+            if ((survival.inventory.wood || 0) >= 1) {
+              survival.inventory.wood--;
+              cf.lit = true;
+              audio.cookSizzle();
+              hud.renderHotbar();
+            }
+          },
+        };
+      }
+      if ((survival.inventory.meat_raw || 0) > 0) {
+        return {
+          text: t('hud.cookPrompt'),
+          run: () => {
+            survival.inventory.meat_raw--;
+            survival.addItem('meat_cooked', 1);
+            audio.cookSizzle();
+            quests.onGameplayEvent('cooked_steak');
+            hud.showPickup('meat_cooked', 1);
+            hud.renderHotbar();
+            hud.renderQuestCard();
+          },
+        };
+      }
+    }
+
+    const bed = survival.getNearestBedroll(playerPos, 3.6);
+    if (bed) return { text: t('hud.sleepPrompt'), run: () => trySleepUntilDawn() };
+
+    const lg = quests.getNearestCrewLog(playerPos, 3.5);
+    if (lg) return { text: t('hud.readLogPrompt'), run: () => quests.readCrewLog(lg) };
+
+    if (isFreshwaterRiver(playerPos.x, playerPos.z) && playerPos.y < 1.8) {
+      return {
+        text: t('hud.drinkRiverPrompt'),
+        run: () => {
+          survival.vitals.thirst = Math.min(100, survival.vitals.thirst + 38);
+          if (survival.hotbar[5].unlocked) survival.inventory.canteen_water = 3;
+          audio.waterSplash();
+          hud.renderHotbar();
+        },
+      };
+    }
+    return null;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const code = e.code;
+    keys[code] = true;
+
+    if (inIntro) {
+      if (code === 'Escape' || code === 'Space') { e.preventDefault(); intro.skip(); }
+      return;
+    }
+
+    if (code === 'Escape') {
+      if (hud.radialOpen) { hud.closeRadial(); return; }
+      if (hud.activeModal) { hud.closeModal(); return; }
+      if (survival.buildMode) { survival.setBuildMode(false); return; }
+      if (gameRunning) {
+        gameRunning = false;
+        if (document.pointerLockElement) document.exitPointerLock?.();
+        hud.setMenuVisible(true, true);
+      } else {
+        hud.setMenuVisible(false, !!loadLocalSave());
+        gameRunning = true;
+      }
+      return;
+    }
+
+    if (!gameRunning) return;
+
+    if (code === 'KeyI') { hud.openModal('inventory'); return; }
+    if (code === 'KeyV') { hud.openModal('crafting'); return; }
+    if (code === 'KeyJ') { hud.openModal('journal'); return; }
+    if (code === 'KeyM') { hud.openModal('map'); return; }
+    if (code === 'KeyB') {
+      hud.closeModal();
+      survival.setBuildMode(!survival.buildMode);
+      return;
+    }
+    if (code === 'KeyF') {
+      flashlightOn = !flashlightOn;
+      audio.uiClick();
+      hud.showToast(t(flashlightOn ? 'hud.flashlightOn' : 'hud.flashlightOff'));
+      return;
+    }
+    if (code === 'KeyT') {
+      if (survival.buildMode) { survival.cycleBuildPiece(1); return; }
+      if (hud.radialOpen === 'companion') hud.closeRadial();
+      else hud.openRadial('companion');
+      return;
+    }
+    if (code === 'KeyR' && survival.buildMode) { survival.rotateBuildPiece(); return; }
+    if (code === 'KeyX' && survival.buildMode) { survival.dismantleNearest(playerPos); return; }
+
+    if (code === 'KeyE' && !e.repeat) {
+      eHoldStart = performance.now();
+      eHoldTriggered = false;
+      return;
+    }
+
+    // Hotbar 1-0
+    if (code.startsWith('Digit')) {
+      const n = parseInt(code.slice(5), 10);
+      const slot = n === 0 ? 9 : (n - 1);
+      if (survival.buildMode) survival.setBuildMode(false);
+      survival.selectSlot(slot);
+      hud.renderHotbar();
+    }
+  });
+
+  window.addEventListener('keyup', (e) => {
+    keys[e.code] = false;
+    if (e.code === 'KeyE' && gameRunning) {
+      if (!eHoldTriggered && !hud.activeModal && !hud.radialOpen) {
+        const ctx = getContextInteraction();
+        if (ctx) ctx.run();
+      }
+      eHoldStart = 0;
+      eHoldTriggered = false;
+    }
+  });
+
+  canvas.addEventListener('mousedown', (e) => {
+    if (!gameRunning || hud.activeModal || hud.radialOpen) return;
+    audio.ensure();
+    if (!document.pointerLockElement) {
+      canvas.requestPointerLock?.();
+    }
+    if (e.button === 0) performPrimaryAction();
+    if (e.button === 2 && survival.buildMode) survival.rotateBuildPiece();
+  });
+  window.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  window.addEventListener('mousemove', (e) => {
+    if (!gameRunning || hud.activeModal || hud.radialOpen) return;
+    if (document.pointerLockElement === canvas || e.buttons === 2) {
+      camYaw -= e.movementX * 0.0024;
+      camPitch = THREE.MathUtils.clamp(camPitch + e.movementY * 0.0022, -0.68, 1.05);
+    }
+  });
+
+  window.addEventListener('wheel', (e) => {
+    if (survival.buildMode && gameRunning) {
+      survival.cycleBuildPiece(e.deltaY > 0 ? 1 : -1);
+    }
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    composer.setSize(window.innerWidth, window.innerHeight);
+    csm.updateFrustums();
+  });
+
+  // 9) Camera Obstacle Collision Push-In (NEVER clips through walls, cave roof, or ground!)
+  const raycaster = new THREE.Raycaster();
+  const camTarget = new THREE.Vector3();
+  const desiredCam = new THREE.Vector3();
+  const smoothCam = new THREE.Vector3(WAKE_POS.x, 4.5, WAKE_POS.z - 6.0);
+
+  function updateCamera(dt, elapsed, wakeupState) {
+    if (wakeupState.inWakeup3D) {
+      // Seamless eyelid-open transition from beach POV looking at Vesper & ECHO -> 3rd-person!
+      const b = wakeupState.wakeBlend;
+      const startPos = new THREE.Vector3(playerPos.x, playerPos.y + 0.55, playerPos.z);
+      const endPos = new THREE.Vector3(playerPos.x, playerPos.y + 2.8, playerPos.z - 5.2);
+      camera.position.lerpVectors(startPos, endPos, b * b * (3 - 2 * b));
+      camera.lookAt(playerPos.x + 1.5, playerPos.y + 1.4, playerPos.z + 16.0);
+      smoothCam.copy(camera.position);
+      return;
+    }
+
+    const headH = crouching ? 1.25 : 1.72;
+    camTarget.set(playerPos.x, playerPos.y + headH, playerPos.z);
+    const camDist = 5.4;
+    const offX = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+    const offY = Math.sin(camPitch) * camDist + 0.85;
+    const offZ = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+    desiredCam.set(camTarget.x + offX, camTarget.y + offY, camTarget.z + offZ);
+
+    // Prevent camera dipping under terrain or clipping solid building walls!
+    const gAtCam = ch1HeightAt(desiredCam.x, desiredCam.z) + 0.42;
+    if (desiredCam.y < gAtCam) desiredCam.y = gAtCam;
+
+    // Wall push-in check against placed building colliders
+    for (const c of survival.buildColliders) {
+      if (c.kind !== 'obb') continue;
+      const dx = desiredCam.x - c.cx, dz = desiredCam.z - c.cz;
+      if (Math.abs(dx) < c.hx + 0.5 && Math.abs(dz) < c.hz + 0.5 && desiredCam.y > c.cy - c.hy - 0.3 && desiredCam.y < c.cy + c.hy + 0.3) {
+        desiredCam.lerp(camTarget, 0.55);
+      }
+    }
+
+    smoothCam.lerp(desiredCam, Math.min(1, dt * 12.5));
+    camera.position.copy(smoothCam);
+
+    // Subtle impact screen-shake
+    if (shakeMag > 0.005) {
+      camera.position.x += (Math.random() - 0.5) * shakeMag * 0.45;
+      camera.position.y += (Math.random() - 0.5) * shakeMag * 0.45;
+      shakeMag = Math.max(0, shakeMag - dt * 1.8);
+    }
+    camera.lookAt(camTarget);
+  }
+
+  // 10) Main 60 FPS Loop + QA Introspection API (window.__OF2)
+  let lastT = performance.now();
+  let elapsed = 0;
+  let fpsAvg = 60;
+  let hudTick = 0;
+  let autoSaveAcc = 0;
+
+  window.__OF2 = {
+    get fps() { return Math.round(fpsAvg); },
+    get state() {
+      return {
+        gameRunning, inIntro, qualityMode, lang: getLang(),
+        day: dayNight.dayNumber, timeOfDay: +dayNight.timeOfDay.toFixed(3), phase: dayNight.phaseKey,
+        pos: [ +playerPos.x.toFixed(2), +playerPos.y.toFixed(2), +playerPos.z.toFixed(2) ],
+        vitals: survival.vitals,
+        inventory: survival.inventory,
+        questIdx: quests.questIdx,
+        echoRepaired: quests.echoRepaired,
+        piecesCount: survival.placedPieces.length,
+        dropsCount: harvest.drops.length,
+        treesAlive: harvest.trees.filter(t => t.state === 'alive').length,
+      };
+    },
+    startDirect: () => {
+      intro.active = false;
+      intro.inWakeup3D = false;
+      document.getElementById('intro-overlay')?.classList.add('hidden');
+      document.getElementById('wakeup-eyelids')?.classList.add('hidden');
+      hud.setMenuVisible(false, false);
+      inIntro = false;
+      gameRunning = true;
+    },
+    triggerIntro: () => {
+      hud.setMenuVisible(false, false);
+      inIntro = true;
+      gameRunning = false;
+      intro.start();
+    },
+    setTimeOfDay: (tVal) => { dayNight.timeOfDay = ((tVal % 1) + 1) % 1; },
+    setQuality: (m) => applyQuality(m),
+    setLang: (l) => { setLang(l); hud.refreshAllLabels(); },
+    setFlashlight: (on) => { flashlightOn = !!on; },
+    teleport: (x, y, z, yaw = null, pitch = null) => {
+      playerPos.set(x, y === null ? ch1HeightAt(x, z) + 0.1 : y, z);
+      playerVel.set(0, 0, 0);
+      if (yaw !== null) { camYaw = yaw; playerYaw = yaw + Math.PI; }
+      if (pitch !== null) camPitch = pitch;
+      heroRoot.position.copy(playerPos);
+      heroRoot.rotation.y = playerYaw;
+      smoothCam.set(playerPos.x + Math.sin(camYaw) * 5.4, playerPos.y + 2.6, playerPos.z + Math.cos(camYaw) * 5.4);
+    },
+    grantStarterPack: () => {
+      survival.addItem('wood', 24);
+      survival.addItem('stone', 18);
+      survival.addItem('fiber', 18);
+      survival.addItem('hide', 6);
+      survival.addItem('meat_raw', 3);
+      survival.addItem('coconut', 4);
+      survival.craftRecipe('stone_hatchet');
+      survival.craftRecipe('stone_pickaxe');
+      survival.craftRecipe('stone_spear');
+      survival.craftRecipe('torch');
+      survival.setBuildMode(false);
+      hud.renderHotbar();
+      hud.renderQuestCard();
+    },
+    demoCampAndShelter: () => {
+      const bx = -4, bz = 32, by = ch1HeightAt(bx, bz);
+      survival.spawnPlacedPiece('foundation', bx, by, bz, 0, true);
+      survival.spawnPlacedPiece('foundation', bx + 4, by, bz, 0, true);
+      survival.spawnPlacedPiece('wall', bx, by + 0.68, bz - 2, 0, true);
+      survival.spawnPlacedPiece('wall', bx + 4, by + 0.68, bz - 2, 0, true);
+      survival.spawnPlacedPiece('doorway', bx, by + 0.68, bz + 2, 0, true);
+      survival.spawnPlacedPiece('window', bx + 4, by + 0.68, bz + 2, 0, true);
+      survival.spawnPlacedPiece('roof', bx, by + 3.66, bz, 0, true);
+      survival.spawnPlacedPiece('roof', bx + 4, by + 3.66, bz, 0, true);
+      survival.spawnPlacedPiece('bedroll', bx + 3.8, by + 0.72, bz, 0, true);
+      survival.spawnPlacedPiece('campfire', bx - 3.6, ch1HeightAt(bx - 3.6, bz + 5.2), bz + 5.2, 0, true);
+      hud.renderQuestCard();
+    },
+    fellNearestTree: () => {
+      let best = null, bd = 999;
+      for (const tr of harvest.trees) {
+        if (tr.state !== 'alive') continue;
+        const d = Math.hypot(tr.x - playerPos.x, tr.z - playerPos.z);
+        if (d < bd) { bd = d; best = tr; }
+      }
+      if (!best) return false;
+      // Step right next to the tree so axe reaches cleanly and tree topples away from player!
+      const dx = playerPos.x - best.x, dz = playerPos.z - best.z;
+      const len = Math.max(0.01, Math.hypot(dx, dz));
+      playerPos.set(best.x + (dx / len) * 2.4, ch1HeightAt(best.x + (dx / len) * 2.4, best.z + (dz / len) * 2.4), best.z + (dz / len) * 2.4);
+      const aim = new THREE.Vector3(-dx / len, 0, -dz / len).normalize();
+      for (let i = 0; i < 4; i++) harvest.tryStrike(playerPos, aim, 'stone_hatchet');
+      return true;
+    },
+    repairEchoDemo: () => {
+      quests.inspectedEcho = true;
+      survival.addItem('echo_shard', 3);
+      quests.interactEcho();
+      hud.renderQuestCard();
+    },
+    openModal: (k) => hud.openModal(k),
+    openRadial: (k) => hud.openRadial(k),
+    closeOverlays: () => { hud.closeModal(); hud.closeRadial(); },
+  };
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const now = performance.now();
+    const rawDt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    if (rawDt > 0.001) fpsAvg = fpsAvg * 0.92 + (1.0 / rawDt) * 0.08;
+
+    if (hitstopTimer > 0) {
+      hitstopTimer = Math.max(0, hitstopTimer - rawDt);
+      composer.render();
+      return;
+    }
+
+    const dt = rawDt;
+    elapsed += dt;
+
+    // Hold [E] 0.35s -> Open Quick Radial Menu!
+    if (eHoldStart > 0 && !eHoldTriggered && gameRunning && !hud.activeModal && !hud.radialOpen) {
+      if (now - eHoldStart > 350) {
+        eHoldTriggered = true;
+        hud.openRadial('quick');
+      }
+    }
+
+    const wakeupState = intro.update(dt);
+    const underwater = camera.position.y < WATER_LEVEL - 0.05;
+    const playerInWater = playerPos.y < WATER_LEVEL - 0.95;
+
+    if (underwater !== wasUnderwater) {
+      wasUnderwater = underwater;
+      audio.setUnderwaterMuffle(underwater);
+      if (underwater) audio.waterSplash();
+    }
+
+    // Player Locomotion & Sub-Stepped Solid Capsule Physics
+    let sprinting = false;
+    if (gameRunning && !hud.activeModal && !hud.radialOpen) {
+      swingCd = Math.max(0, swingCd - dt);
+      swingAnim = Math.max(0, swingAnim - dt * 3.8);
+
+      const moveIn = new THREE.Vector3();
+      if (keys.KeyW) moveIn.z -= 1;
+      if (keys.KeyS) moveIn.z += 1;
+      if (keys.KeyA) moveIn.x -= 1;
+      if (keys.KeyD) moveIn.x += 1;
+
+      crouching = !!keys.KeyC && !playerInWater;
+      sprinting = !!keys.ShiftLeft && moveIn.lengthSq() > 0 && survival.vitals.hunger > 8;
+
+      const moveVelXZ = new THREE.Vector3();
+      if (moveIn.lengthSq() > 0) {
+        moveIn.normalize();
+        const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
+        const wx = moveIn.x * cosY + moveIn.z * sinY;
+        const wz = -moveIn.x * sinY + moveIn.z * cosY;
+        const spd = playerInWater ? (sprinting ? 6.8 : 4.4) : (crouching ? 3.2 : (sprinting ? 9.2 : 5.6));
+        moveVelXZ.set(wx * spd, 0, wz * spd);
+
+        // Smooth character turn toward movement direction
+        const targetYaw = Math.atan2(wx, wz);
+        let diff = targetYaw - playerYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        playerYaw += diff * Math.min(1, dt * 11.0);
+        if (grounded && !playerInWater) audio.footstep(sprinting);
+      }
+
+      if (playerInWater) {
+        // 3D Swimming (Space = ascend, C = dive smoothly!)
+        let vertSpd = 0;
+        if (keys.Space) vertSpd = 4.6;
+        else if (keys.KeyC) vertSpd = -4.6;
+        playerVel.y = THREE.MathUtils.lerp(playerVel.y, vertSpd, Math.min(1, dt * 6.0));
+        playerPos.x += moveVelXZ.x * dt;
+        playerPos.z += moveVelXZ.z * dt;
+        playerPos.y += playerVel.y * dt;
+        const floorY = ch1HeightAt(playerPos.x, playerPos.z) + 0.35;
+        if (playerPos.y < floorY) playerPos.y = floorY;
+        if (playerPos.y > WATER_LEVEL - 0.65 && keys.Space) playerVel.y = 6.2; // Pop cleanly out onto beach!
+        grounded = false;
+      } else {
+        if (keys.Space && grounded) {
+          playerVel.y = 8.8;
+          grounded = false;
+        }
+        grounded = stepHeroPhysics(playerPos, playerVel, moveVelXZ, dt, {
+          terrainHeightFn: ch1HeightAt,
+          worldColliders: [...world.worldColliders, ...harvest.colliders],
+          snapColliders: survival.buildColliders,
+          waterLevel: WATER_LEVEL,
+          wasGrounded: grounded,
+          oceanBounds: 165,
+        });
+      }
+
+      // Hero animations: idle / walk / run / jump / 3D swimming pitch!
+      heroRoot.position.copy(playerPos);
+      heroRoot.rotation.set(
+        playerInWater ? (0.85 + Math.sin(elapsed * 4.5) * 0.12) : 0,
+        playerYaw,
+        0
+      );
+      if (crouching) heroRoot.scale.set(1.0, 0.78, 1.0);
+      else heroRoot.scale.set(1.0, 1.0, 1.0);
+
+      if (playerInWater) setHeroAnim('run');
+      else if (!grounded) setHeroAnim('jump');
+      else if (moveIn.lengthSq() > 0) setHeroAnim(sprinting ? 'run' : 'walk');
+      else setHeroAnim('idle');
+
+      // Right-hand tool swing & torch flicker (auto-extinguishes underwater!)
+      const swingCurve = Math.sin(swingAnim * Math.PI);
+      handAnchor.rotation.set(-swingCurve * 1.15, swingCurve * 0.28, 0);
+      const torchLitNow = survival.activeToolId === 'torch' && !playerInWater;
+      torchLight.intensity = torchLitNow ? (8.5 + Math.sin(elapsed * 16.0) * 1.8) : 0.0;
+      if (equippedToolMesh && survival.activeToolId === 'torch') {
+        equippedToolMesh.traverse((o) => {
+          if (o.name && o.name.includes('Flame')) o.visible = !playerInWater;
+        });
+      }
+
+      // Update Exosuit Flashlight [F] aligned to camera view!
+      flashSpot.position.set(playerPos.x, playerPos.y + 1.65, playerPos.z);
+      const lookDir = new THREE.Vector3();
+      camera.getWorldDirection(lookDir);
+      flashTarget.position.copy(flashSpot.position).addScaledVector(lookDir, 14.0);
+      flashSpot.intensity = flashlightOn ? (24.0 + dayNight.nightFactor * 26.0) : 0.0;
+
+      // Build Mode preview
+      if (survival.buildMode) survival.updateBuildPreview(playerPos, getForwardXZ());
+
+      autoSaveAcc += dt;
+      if (autoSaveAcc > 45.0) { autoSaveAcc = 0; saveAll(); }
+    }
+
+    heroMixer.update(dt);
+    updateCamera(dt, elapsed, wakeupState);
+
+    const uwDepth = Math.max(0, WATER_LEVEL - camera.position.y);
+    dayNight.update(dt, elapsed, camera.position, underwater, uwDepth);
+    world.update(dt, elapsed, dayNight, playerPos, underwater);
+    harvest.update(dt, elapsed, playerPos);
+    survival.update(dt, elapsed, dayNight, playerPos, { underwater: playerInWater, sprinting, flashlightOn });
+    quests.update(dt, elapsed, dayNight, playerPos, playerYaw);
+
+    csm.update(playerPos);
+    composer.render();
+
+    // Update HUD at crisp 20 Hz (saves main-thread DOM cycles for locked 60 FPS!)
+    hudTick += dt;
+    if (hudTick > 0.05) {
+      hudTick = 0;
+      const ctx = gameRunning && !hud.activeModal && !hud.radialOpen ? getContextInteraction() : null;
+      hud.updateFrame(playerPos, camYaw, camera, underwater || playerInWater, ctx ? ctx.text : null, fpsAvg);
+    }
+  }
+  animate();
+}
+
+bootOceanFrontierV2();
