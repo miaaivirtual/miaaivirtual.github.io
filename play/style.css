@@ -709,6 +709,38 @@ body.ora-hud-glitch .hud-top, body.ora-hud-glitch .hud-bottom { animation: oraFl
 }
 .snap-st-btn:hover { border-color: var(--cyan); background: rgba(56,189,248,0.18); color: #fff; }
 
+#coastal-waypoint {
+  position: fixed; z-index: 16; pointer-events: none;
+  display: none; flex-direction: column; align-items: center; gap: 3px;
+  transform: translate(-50%, -50%);
+  --wp-col: #38bdf8;
+  transition: opacity 0.18s ease;
+}
+#coastal-waypoint.show { display: flex; }
+#coastal-waypoint.offscreen { opacity: 0.72; }
+#coastal-waypoint .wp-diamond {
+  width: 14px; height: 14px; transform: rotate(45deg);
+  border: 2px solid var(--wp-col);
+  background: rgba(8, 16, 28, 0.72);
+  box-shadow: 0 0 12px var(--wp-col), inset 0 0 6px var(--wp-col);
+  animation: wpPulse 2.1s ease-in-out infinite;
+}
+#coastal-waypoint .wp-dist {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 800;
+  color: #fff; text-shadow: 0 1px 6px rgba(0,0,0,0.85);
+  background: rgba(8, 15, 28, 0.72); backdrop-filter: blur(6px);
+  padding: 1px 7px; border-radius: 99px; border: 1px solid rgba(255,255,255,0.18);
+}
+#coastal-waypoint .wp-lbl {
+  font-family: 'Inter', sans-serif; font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em;
+  color: var(--wp-col); text-shadow: 0 1px 6px rgba(0,0,0,0.9);
+  white-space: nowrap;
+}
+@keyframes wpPulse {
+  0%, 100% { transform: rotate(45deg) scale(1); }
+  50%      { transform: rotate(45deg) scale(1.16); }
+}
+
 @media (max-width: 960px) {
   .hud-top { grid-template-columns: auto 1fr auto; }
   .obj-tracker, .radar-wrap, .ctrl-strip, .compass-pill, .hud-bot-spacer { display: none; }

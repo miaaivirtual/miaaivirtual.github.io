@@ -156,6 +156,56 @@ export class GameAudio {
       osc.start(); osc.stop(c.currentTime + dur + 0.02);
     } catch {}
   }
+  corePickup(n = 1) {
+    const notes = [440, 554.37, 659.25, 880];
+    const base = notes[Math.min(notes.length - 1, Math.max(0, n - 1))];
+    this.playTone(base, 0.24);
+    setTimeout(() => this.playTone(base * 1.25, 0.32), 90);
+    setTimeout(() => this.playTone(base * 1.5, 0.44), 190);
+  }
+  relayChime(locked = false, allSolved = false) {
+    if (allSolved) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => this.playTone(f, 0.42), i * 85));
+    } else if (locked) {
+      this.playTone(587.33, 0.28);
+      setTimeout(() => this.playTone(880, 0.38), 110);
+    } else {
+      this.playTone(310, 0.16);
+    }
+  }
+  beaconClimax() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Deep sub-bass orbital ignition wave + soaring major-9 sci-fi harmonic crescendo!
+      const sub = c.createOscillator(), sg = c.createGain();
+      sub.type = 'sine';
+      sub.frequency.setValueAtTime(62, now);
+      sub.frequency.exponentialRampToValueAtTime(110, now + 1.8);
+      sub.frequency.exponentialRampToValueAtTime(48, now + 3.4);
+      sg.gain.setValueAtTime(0.001, now);
+      sg.gain.linearRampToValueAtTime(0.42, now + 0.35);
+      sg.gain.exponentialRampToValueAtTime(0.001, now + 3.5);
+      sub.connect(sg); sg.connect(this.masterGain);
+      sub.start(now); sub.stop(now + 3.55);
+
+      const chord = [261.63, 392.0, 493.88, 587.33, 783.99, 1046.5];
+      chord.forEach((freq, i) => {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = i % 2 === 0 ? 'triangle' : 'sine';
+        const st = now + 0.15 + i * 0.16;
+        osc.frequency.setValueAtTime(freq, st);
+        g.gain.setValueAtTime(0.001, st);
+        g.gain.linearRampToValueAtTime(0.16, st + 0.35);
+        g.gain.exponentialRampToValueAtTime(0.001, st + 2.6);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(st); osc.stop(st + 2.65);
+      });
+    } catch {}
+    this.questDone();
+  }
   underwaterBubble() {
     if (this.muted || this.volume <= 0.01) return;
     const c = this.ensure();

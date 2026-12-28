@@ -38,6 +38,7 @@ import { WorldMapSystem } from './world_map.js';
 import { CraftingSystem } from './crafting.js';
 import { ObsidianBossArena, ARENA_CENTER } from './boss_arena.js';
 import { StudioParticleSystem } from './particles.js';
+import { CoastalVerticalSlice } from './coastal_slice.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -231,7 +232,7 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null, craftingSystem = null, bossArena = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null, worldMap = null, craftingSystem = null, bossArena = null, coastalSlice = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
 let prevOnGround = true, coyoteTimer = 0, camSpringDist = 6.4, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false, mapRevealAcc = 0;
@@ -265,7 +266,7 @@ const ui = {
   btnCam: document.getElementById('btn-cam'), btnTrailer: document.getElementById('btn-trailer'),
   btnAudio: document.getElementById('btn-audio'), btnMenu: document.getElementById('btn-menu'),
   btnSave: document.getElementById('btn-save'), btnCloud: document.getElementById('btn-cloud'), btnOvCloud: document.getElementById('btn-ov-cloud'),
-  worldHud: document.getElementById('world-hud'), reticle: document.getElementById('reticle'),
+  worldHud: document.getElementById('world-hud'), coastalWp: document.getElementById('coastal-waypoint'), reticle: document.getElementById('reticle'),
   hitMarker: document.getElementById('hit-marker'), targetLock: document.getElementById('target-lock-hud'),
   buildPill: document.getElementById('build-status-pill'), lockHint: document.getElementById('lock-hint'),
   flightHud: document.getElementById('flight-hud'), flightAlt: document.getElementById('flight-alt'),
@@ -612,6 +613,7 @@ function serializeSave() {
     marineFauna: marineFauna ? marineFauna.serialize() : null,
     worldMap: worldMap ? worldMap.serialize() : null,
     crafting: craftingSystem ? craftingSystem.serialize() : null,
+    coastalSlice: coastalSlice ? coastalSlice.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -684,6 +686,10 @@ function hydrateSave(data) {
     applyCraftingUpgrades();
     updateWeaponSlotsUI();
     if (hero) setHeroWeaponVisual(hero, craftingSystem.activeWeaponId);
+  }
+  if (coastalSlice) {
+    coastalSlice.hydrate(data.coastalSlice || null);
+    if (coastalSlice.overdriveCrafted) state.maxEnergy = Math.max(state.maxEnergy, 140);
   }
   if (typeof state.inv.medgel !== 'number') state.inv.medgel = 1;
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
@@ -1769,6 +1775,21 @@ function updateQuests() {
     pct = 100; stat = 'ALL ACTS COMPLETE';
   }
 
+  if (coastalSlice && !coastalSlice.beaconIgnited) {
+    const cs = coastalSlice.getActiveStepInfo();
+    ui.qBadge.textContent = cs.badge;
+    ui.mqTitle.textContent = cs.title;
+    ui.mqDesc.textContent = cs.desc;
+    ui.mqFill.style.width = `${Math.min(100, Math.max(0, cs.progressPct))}%`;
+    ui.mqStat.textContent = cs.stat;
+    const modsTotal = Math.min(3, state.inv.modules + state.shipRepair);
+    ui.sqModC.textContent = `${modsTotal}/3`; ui.sqMod.classList.toggle('done', modsTotal >= 3);
+    const fDone = Math.min(3, state.totalFarmed.cooked);
+    ui.sqFishC.textContent = `${fDone}/3`; ui.sqFish.classList.toggle('done', fDone >= 3);
+    ui.sqRingsC.textContent = `${state.ringsCleared}/6`; ui.sqRings.classList.toggle('done', state.ringsCleared >= 6);
+    return;
+  }
+
   ui.qBadge.textContent = ch <= 6 ? `ACT ${ch}/6` : 'MASTER';
   ui.mqTitle.textContent = title; ui.mqDesc.textContent = desc;
   ui.mqFill.style.width = `${Math.min(100, Math.max(0, pct))}%`; ui.mqStat.textContent = stat;
@@ -1893,6 +1914,7 @@ ui.btnNewGame.addEventListener('click', () => {
   if (marineFauna) { marineFauna.hydrate({ scanned: [], unlocks: [] }); updateJournalButtonBadge(); }
   if (worldMap) worldMap.reset();
   if (craftingSystem) { craftingSystem.hydrate(null, false); applyCraftingUpgrades(); updateWeaponSlotsUI(); }
+  if (coastalSlice) coastalSlice.hydrate(null);
   if (bossArena) bossArena.resetArena();
   updateRailUnlockUI(); updateShipDamageVisual(); selectTool('carbine');
   ui.menu.classList.add('hidden');
@@ -2212,6 +2234,50 @@ function snapCameraNow() {
 /* -------------------- INTERACT [E]: LORE, DUNGEON, PUZZLES, FISHING, COOKING, SHIP REPAIR, MODULES! -------------------- */
 function handleInteract(shiftHeld = false) {
   const dg = world.dungeon;
+
+  // 000) 5-Minute Coastal Ignition Protocol Vertical Slice (Cores, Overdrive Forge, Relays & Beacon Climax!)
+  if (!state.inDungeon && !oceanSystem?.inAlienBase && coastalSlice) {
+    const cRes = coastalSlice.handleInteract(state.pos);
+    if (cRes) {
+      if (cRes.action === 'core_collected') {
+        state.inv.crystal += 6; state.inv.alloy += 6;
+        grantXP(65);
+        showCinematicBanner(`COASTAL CORE ${cRes.count}/3 RECOVERED`, cRes.core.name.toUpperCase(), cRes.count >= 3 ? 'ALL 3 CORES FOUND! ENTER SURVIVAL DOME & FORGE OVERDRIVE [E]!' : `+65 XP · +6 METAL · +6 CRYSTAL · FOLLOW WAYPOINT!`);
+        triggerSave(true); updateHUD();
+      } else if (cRes.action === 'overdrive_crafted') {
+        state.maxEnergy = Math.max(state.maxEnergy, 140);
+        state.energy = state.maxEnergy;
+        grantXP(150);
+        showCinematicBanner('JETPACK MK.II OVERDRIVE INSTALLED!', '+40% MAX ENERGY · OVERCLOCK THRUSTERS', '+150 XP · NEXT: ALIGN THE 2 COASTAL CONDUIT RELAYS [E]!');
+        triggerSave(true); updateHUD();
+      } else if (cRes.action === 'relay_rotated') {
+        if (cRes.allSolved) {
+          grantXP(120);
+          showCinematicBanner('COASTAL CONDUITS SYNCHRONIZED!', 'IGNITION BEACON ENERGIZED', '+120 XP · ACTIVATE THE HELIOS-9 BEACON ON THE COASTAL HEADLAND [E]!');
+        } else if (cRes.locked) {
+          toast(`⚡ ${cRes.relay.name} LOCKED ON BEACON! Align the second relay!`, 'green');
+        } else {
+          toast(`🔧 Rotated ${cRes.relay.name} — aim plasma tether at the Coastal Beacon!`, 'gold', 'crelay');
+        }
+        triggerSave(true); updateHUD();
+      } else if (cRes.action === 'relay_already_locked') {
+        toast(`✅ ${cRes.relay.name} is already locked onto the Beacon!`, 'green', 'crelay');
+      } else if (cRes.action === 'beacon_not_ready') {
+        audio.blocked();
+        toast(cRes.msg, 'gold', 'cbeacon');
+      } else if (cRes.action === 'beacon_ignited') {
+        state.shake = 0.65;
+        state.inv.modules += 1;
+        state.inv.alloy += 20;
+        state.inv.crystal += 15;
+        grantXP(350);
+        const mm = Math.floor(cRes.elapsedSec / 60), ss = String(cRes.elapsedSec % 60).padStart(2, '0');
+        showCinematicBanner('🌟 HELIOS-9 COASTAL BEACON IGNITED!', `DEEP OCEAN FRONTIER UNLOCKED (${mm}m ${ss}s)`, '+1 STARSHIP MODULE · +350 XP · +20 METAL · +15 CRYSTAL · FREE EXPLORATION OPEN!');
+        triggerSave(true); updateHUD();
+      }
+      return;
+    }
+  }
 
   // 00) Survival Habitat Dome Pre-Installed Machines (Fabricator, Armory, Med-Bay, Forge, Signal) & Boss Arena Obelisk!
   if (!state.inDungeon && !oceanSystem?.inAlienBase) {
@@ -3012,6 +3078,7 @@ function drawRadar() {
     plot(WRECK_POS.x, WRECK_POS.z, '#fb923c', 4.4);
     plot(RUINS_POS.x, RUINS_POS.z, '#c084fc', 4.4);
     plot(PIER_POS.x, PIER_POS.z, '#2dd4bf', 4.0);
+    if (coastalSlice) coastalSlice.getRadarMarkers().forEach((cm) => plot(cm.x, cm.z, cm.col, cm.r));
     world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 3.8); });
     if (loreSystem) loreSystem.getUncollectedSurfacePositions().forEach((lp) => plot(lp.x, lp.z, '#c084fc', 2.6));
     if (oceanSystem) oceanSystem.getRadarMarkers().forEach((om) => plot(om.x, om.z, om.col, om.r));
@@ -3937,6 +4004,10 @@ function updateWorldEntities(dt, t) {
     const bm = beams[i]; bm.life -= dt; bm.mat.opacity = Math.max(0, bm.life / bm.maxLife);
     if (bm.life <= 0) { scene.remove(bm.mesh); bm.mat.dispose(); beams.splice(i, 1); }
   }
+  if (coastalSlice) {
+    coastalSlice.update(dt, t, camera, state.pos, state.inDungeon || oceanSystem?.inAlienBase || state.paused ? null : ui.coastalWp);
+    if ((state.inDungeon || oceanSystem?.inAlienBase || state.paused) && ui.coastalWp) ui.coastalWp.classList.remove('show');
+  }
   particles.update(dt, state.pos, !!oceanSystem?.isUnderwater);
   if (state.inDungeon && dungeonArchive) {
     dungeonArchive.update(dt, t, state.pos, questBoard?.hasUnlock('oxygen_module'), (dmg, label) => {
@@ -4077,7 +4148,8 @@ function updateHUD() {
   let prompt = '';
   const dg = world.dungeon;
   if (!state.inDungeon && !oceanSystem?.inAlienBase) {
-    if (craftingSystem) prompt = craftingSystem.getPrompt(state.pos, structures);
+    if (coastalSlice) prompt = coastalSlice.getPrompt(state.pos);
+    if (!prompt && craftingSystem) prompt = craftingSystem.getPrompt(state.pos, structures);
     if (!prompt && bossArena) prompt = bossArena.getObeliskPrompt(state.pos, state.bossSpawned, state.bossDefeated);
   }
   if (!prompt && loreSystem) {
@@ -4212,6 +4284,11 @@ async function boot() {
   await craftingSystem.init();
   craftingSystem.onCraft = () => { applyCraftingUpgrades(); updateWeaponSlotsUI(); };
   bossArena = new ObsidianBossArena(scene, heightAt, world.colliders, assets);
+  coastalSlice = new CoastalVerticalSlice(scene, heightAt, world.textures, world.colliders, POD_POS);
+  coastalSlice.onAudioCore   = (n) => audio.corePickup(n);
+  coastalSlice.onAudioRelay  = (locked, all) => audio.relayChime(locked, all);
+  coastalSlice.onAudioClimax = () => audio.beaconClimax();
+  coastalSlice.onParticles   = (p, hex, cnt) => particles.emitSparks(p, hex, cnt);
   if (ui.btnCloseWb) ui.btnCloseWb.addEventListener('click', () => openWorkbench(null));
   document.querySelectorAll('.snap-st-btn').forEach((b) => b.addEventListener('click', () => selectTool(b.dataset.st)));
   if (ui.btnInv) ui.btnInv.addEventListener('click', () => openInventory(true));
@@ -4299,6 +4376,8 @@ async function boot() {
   fauna = createFaunaSystem(scene, assets);
   puzzles = createLaserPuzzles(scene, world.vault.pos, world.colliders);
 
+  // Dedicated Coastal Vertical Slice Sentinel Stalker guarding Core #2 at the East Coastal Shrine!
+  spawnEnemy('stalker', 23.0, 22.0);
   // Diverse Ground Monsters, Venom Spiders, Nexus-9 Stalkers & Hostile Aerial Sky-Interceptors (kept inland off Starter Beach!)
   spawnEnemy('drone', 24, 6);
   spawnEnemy('drone', -28, 6);
@@ -4327,7 +4406,7 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    renderer, scene, camera, composer, csm, gtaoPass, gradePass, smaaPass, particles, sunLight, hemiLight, bloomPass, settings, applyQualityPreset, applyCSMToObject,
+    renderer, scene, camera, composer, csm, gtaoPass, gradePass, smaaPass, particles, coastalSlice, sunLight, hemiLight, bloomPass, settings, applyQualityPreset, applyCSMToObject,
     getPerfStats() {
       const sz = new THREE.Vector2();
       renderer.getDrawingBufferSize(sz);
