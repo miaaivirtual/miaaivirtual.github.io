@@ -44,6 +44,13 @@ export const ASSET_MANIFEST = {
   alien_underwater_base: { url: '/play/models/alien_underwater_base.glb', targetH: 15.5, rotY: 0 },
   treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.45, rotY: 0 },
   hydrothermal_vent:     { url: '/play/models/hydrothermal_vent.glb',     targetH: 5.20, rotY: 0 },
+
+  // Ocean Frontier Stage B — Hybrid Realistic + Alien Marine Fauna (Blender 5.2 Draco, 0 Tripo credits!)
+  abyss_whale:           { url: '/play/models/abyss_whale.glb',           targetH: 3.40, rotY: 0 },
+  reef_shark:            { url: '/play/models/reef_shark.glb',            targetH: 1.55, rotY: 0 },
+  sea_turtle:            { url: '/play/models/sea_turtle.glb',            targetH: 0.95, rotY: 0 },
+  glow_jellyfish:        { url: '/play/models/glow_jellyfish.glb',        targetH: 2.25, rotY: 0 },
+  abyss_leviathan:       { url: '/play/models/abyss_leviathan.glb',       targetH: 3.60, rotY: 0 },
 };
 
 function normalizeModelRoot(rawScene, cfg) {

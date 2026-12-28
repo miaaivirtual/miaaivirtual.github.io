@@ -488,24 +488,24 @@ export class SnapBuildingSystem {
   /* -------------------- STRICT PLACEMENT VALIDATOR -------------------- */
   validatePlacement(tipo, placement, inv, playerPos, inDungeon, starportPad, worldColliders) {
     const def = this.pieceMap.get(tipo);
-    if (!def || !placement) return { ok: false, reason: 'PEÇA INVÁLIDA' };
-    if (inDungeon) return { ok: false, reason: 'PROIBIDO CONSTRUIR NA MASMORRA' };
+    if (!def || !placement) return { ok: false, reason: 'INVALID PIECE' };
+    if (inDungeon) return { ok: false, reason: 'BUILDING DISABLED IN ARCHIVE' };
 
     const { x, y, z, rot, snapped } = placement;
     const onSky = y > 46 && Math.hypot(x - SKY_PLATFORM_POS.x, z - SKY_PLATFORM_POS.z) < SKY_PLATFORM_RADIUS - 1.5;
 
     // 1) Require socket snap for non-terrain pieces
     if (!snapped && !def.allowTerrain) {
-      return { ok: false, reason: 'APROXIMA DE UM ENCAIXE (1,5m)' };
+      return { ok: false, reason: 'MOVE CLOSER TO A SNAP SOCKET (1.5m)' };
     }
     if (!snapped && !onSky) {
-      if (y < 0.65) return { ok: false, reason: 'DEMASIADO PERTO DA ÁGUA' };
-      if (Math.hypot(x, z) > 78) return { ok: false, reason: 'FORA DOS LIMITES DA ILHA' };
-      if (starportPad && Math.hypot(x - starportPad.x, z - starportPad.z) < 10.5) return { ok: false, reason: 'ÁREA DO STARPORT PAD' };
-      if (slopeAt(x, z) > 0.52) return { ok: false, reason: 'TERRENO DEMASIADO ÍNGREME' };
+      if (y < 0.65) return { ok: false, reason: 'TOO CLOSE TO WATER' };
+      if (Math.hypot(x, z) > 78) return { ok: false, reason: 'OUTSIDE ISLAND BOUNDS' };
+      if (starportPad && Math.hypot(x - starportPad.x, z - starportPad.z) < 10.5) return { ok: false, reason: 'STARPORT PAD ZONE' };
+      if (slopeAt(x, z) > 0.52) return { ok: false, reason: 'TERRAIN TOO STEEP' };
     }
     if (y > 46 && !onSky) {
-      return { ok: false, reason: 'FORA DO DECK DA FORTALEZA AÉREA' };
+      return { ok: false, reason: 'OUTSIDE SKY-FORTRESS DECK' };
     }
 
     // 2) No duplicate / overlap with existing piece of same category in same slot
@@ -514,7 +514,7 @@ export class SnapBuildingSystem {
       if (dx < 0.45 && dy < 0.45 && dz < 0.45) {
         // Exact same slot (allow wall/door/window only if perpendicular rot!)
         if (p.tipo === tipo || (def.category === this.pieceMap.get(p.tipo)?.category && normRot(p.rot) % 180 === normRot(rot) % 180)) {
-          return { ok: false, reason: 'SOBREPOSIÇÃO COM PEÇA EXISTENTE' };
+          return { ok: false, reason: 'OVERLAPPING EXISTING PIECE' };
         }
       }
       // Prevent two 4x4 cell pieces (fundacao/chao/rampa/telhado) colliding in same cell
@@ -523,7 +523,7 @@ export class SnapBuildingSystem {
         if (dx < 2.2 && dz < 2.2 && dy < 0.55) {
           // Exception: ramp CAN sit on top of foundation (y + 0.70) or flush on top of chao (same y)!
           const isRampOnDeck = (tipo === 'rampa' && ((p.tipo === 'fundacao' && y >= p.y + 0.20) || (p.tipo === 'chao' && Math.abs(y - p.y) < 0.35)));
-          if (!isRampOnDeck) return { ok: false, reason: 'SOBREPOSIÇÃO COM PEÇA EXISTENTE' };
+          if (!isRampOnDeck) return { ok: false, reason: 'OVERLAPPING EXISTING PIECE' };
         }
       }
     }
@@ -539,7 +539,7 @@ export class SnapBuildingSystem {
       const ca = Math.cos(-c.yaw), sa = Math.sin(-c.yaw);
       const lx = dx * ca + dz * sa, lz = -dx * sa + dz * ca;
       if (Math.abs(lx) < c.hx + 0.36 && Math.abs(lz) < c.hz + 0.36) {
-        return { ok: false, reason: 'HERÓI DENTRO DA PEÇA (AFASTA-TE)' };
+        return { ok: false, reason: 'PLAYER BLOCKING PIECE (STEP BACK)' };
       }
     }
 
@@ -547,14 +547,14 @@ export class SnapBuildingSystem {
     const stabMap = this.computeStabilityMap(cand);
     const stab = stabMap.get(-999);
     if (stab === undefined || stab > (this.spec.maxStability || 4)) {
-      return { ok: false, reason: `SEM ESTABILIDADE (MÁX ${this.spec.maxStability || 4} PEÇAS)` };
+      return { ok: false, reason: `UNSTABLE (MAX ${this.spec.maxStability || 4} PIECES FROM SUPPORT)` };
     }
 
     // 5) Resource check
     const cost = this.getPieceCost(tipo);
     for (const k of ['wood', 'stone', 'alloy', 'crystal']) {
       if ((inv[k] || 0) < (cost[k] || 0)) {
-        return { ok: false, reason: `RECURSOS INSUFICIENTES (${this.formatCost(cost)})` };
+        return { ok: false, reason: `INSUFFICIENT RESOURCES (${this.formatCost(cost)})` };
       }
     }
 
@@ -562,7 +562,7 @@ export class SnapBuildingSystem {
       ok: true,
       stability: stab,
       cost,
-      reason: `${def.name.toUpperCase()} (${this.currentMaterialDef.label}) · ${snapped ? 'ENCAIXADO' : 'GRELHA 4m'} · ESTAB. ${4 - stab}/4 · ${this.formatCost(cost)}`,
+      reason: `${def.name.toUpperCase()} (${this.currentMaterialDef.label}) · ${snapped ? 'SNAPPED' : '4m GRID'} · STAB ${4 - stab}/4 · ${this.formatCost(cost)}`,
     };
   }
 
@@ -668,7 +668,7 @@ export class SnapBuildingSystem {
   }
 
   tryPlaceCurrent(inv, playerPos, inDungeon, starportPad, worldColliders) {
-    if (!this.active || !this.ghostSnap) return { ok: false, reason: 'MODO CONSTRUÇÃO INATIVO' };
+    if (!this.active || !this.ghostSnap) return { ok: false, reason: 'BUILD MODE INACTIVE' };
     const def = this.currentPieceDef;
     const v = this.validatePlacement(def.id, this.ghostSnap, inv, playerPos, inDungeon, starportPad, worldColliders);
     if (!v.ok) return v;

@@ -210,6 +210,43 @@ export class GameAudio {
       osc.start(now); osc.stop(now + 1.95);
     } catch {}
   }
+  whaleSong() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(142, now);
+      osc.frequency.exponentialRampToValueAtTime(215, now + 0.85);
+      osc.frequency.exponentialRampToValueAtTime(118, now + 2.4);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.16, now + 0.45);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 2.5);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 2.55);
+    } catch {}
+  }
+  leviathanRoar() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      for (const [type, f0, f1, peak] of [['sawtooth', 96, 36, 0.28], ['triangle', 62, 28, 0.32]]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + 1.6);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(peak, now + 0.14);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.75);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now); osc.stop(now + 1.8);
+      }
+    } catch {}
+  }
 }
 
 export class CloudSaveManager {

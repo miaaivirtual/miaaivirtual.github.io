@@ -7,7 +7,7 @@
   "dismantleRefund": 0.75,
   "materials": {
     "wood": {
-      "label": "Madeira",
+      "label": "Wood",
       "hpMult": 1.0,
       "costResource": "wood",
       "color": "#c8925a",
@@ -27,7 +27,7 @@
       "emissive": "#000000"
     },
     "crystal": {
-      "label": "Cristal",
+      "label": "Crystal",
       "hpMult": 2.4,
       "costResource": "crystal",
       "color": "#5cc8ff",
@@ -41,8 +41,8 @@
   "pieces": [
     {
       "id": "fundacao",
-      "name": "Fundação",
-      "short": "Fundação",
+      "name": "Foundation",
+      "short": "Found.",
       "icon": "⬛",
       "category": "base",
       "isGroundSupport": true,
@@ -74,8 +74,8 @@
     },
     {
       "id": "chao",
-      "name": "Chão / Teto",
-      "short": "Chão/Teto",
+      "name": "Floor / Ceiling",
+      "short": "Floor",
       "icon": "⬜",
       "category": "floor",
       "isGroundSupport": false,
@@ -107,8 +107,8 @@
     },
     {
       "id": "parede",
-      "name": "Parede",
-      "short": "Parede",
+      "name": "Wall",
+      "short": "Wall",
       "icon": "🧱",
       "category": "wall",
       "isGroundSupport": false,
@@ -127,8 +127,8 @@
     },
     {
       "id": "porta",
-      "name": "Parede c/ Porta",
-      "short": "Porta",
+      "name": "Doorway Wall",
+      "short": "Door",
       "icon": "🚪",
       "category": "wall",
       "isGroundSupport": false,
@@ -148,8 +148,8 @@
     },
     {
       "id": "janela",
-      "name": "Parede c/ Janela",
-      "short": "Janela",
+      "name": "Window Wall",
+      "short": "Window",
       "icon": "🪟",
       "category": "wall",
       "isGroundSupport": false,
@@ -168,8 +168,8 @@
     },
     {
       "id": "meia_parede",
-      "name": "Meia Parede",
-      "short": "Guarda",
+      "name": "Half Wall / Rail",
+      "short": "Rail",
       "icon": "🚧",
       "category": "rail",
       "isGroundSupport": false,
@@ -184,8 +184,8 @@
     },
     {
       "id": "pilar",
-      "name": "Pilar",
-      "short": "Pilar",
+      "name": "Pillar",
+      "short": "Pillar",
       "icon": "🏛️",
       "category": "pillar",
       "isGroundSupport": true,
@@ -204,8 +204,8 @@
     },
     {
       "id": "rampa",
-      "name": "Rampa / Escada",
-      "short": "Rampa",
+      "name": "Ramp / Stairs",
+      "short": "Ramp",
       "icon": "📐",
       "category": "ramp",
       "isGroundSupport": false,
@@ -221,8 +221,8 @@
     },
     {
       "id": "telhado",
-      "name": "Telhado Inclinado",
-      "short": "Telhado",
+      "name": "Sloped Roof",
+      "short": "Roof",
       "icon": "🏠",
       "category": "roof",
       "isGroundSupport": false,
@@ -240,8 +240,8 @@
     },
     {
       "id": "passadico",
-      "name": "Passadiço",
-      "short": "Passadiço",
+      "name": "Catwalk Bridge",
+      "short": "Catwalk",
       "icon": "🌉",
       "category": "catwalk",
       "isGroundSupport": false,

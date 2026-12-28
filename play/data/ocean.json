@@ -9,7 +9,7 @@
   "biomes": [
     {
       "id": "coral_shallows",
-      "name": "RECIFE DE CORAL RASO",
+      "name": "SHALLOW CORAL REEF",
       "minDepth": 0,
       "maxDepth": 10,
       "fogColor": "#0c5a72",
@@ -18,7 +18,7 @@
     },
     {
       "id": "kelp_forest",
-      "name": "FLORESTA DE ALGAS GIGANTES",
+      "name": "GIANT KELP FOREST",
       "minDepth": 10,
       "maxDepth": 21,
       "fogColor": "#083846",
@@ -27,7 +27,7 @@
     },
     {
       "id": "abyss_trench",
-      "name": "FOSSA DO ABISMO · PRESSÃO ELEVADA",
+      "name": "ABYSSAL TRENCH",
       "minDepth": 21,
       "maxDepth": 45,
       "fogColor": "#031018",
@@ -41,38 +41,38 @@
     { "cx": -92, "cz": 44,  "radius": 24, "count": 38 }
   ],
   "caveArches": [
-    { "x": -108, "z": -12, "yaw": 0.4,  "scale": 1.35, "label": "GRUTA BIOLUMINESCENTE (ENTRADA)" },
-    { "x": -118, "z": -24, "yaw": 0.9,  "scale": 1.55, "label": "GRUTA BIOLUMINESCENTE (CÂMARA)" },
-    { "x": -126, "z": -38, "yaw": 1.3,  "scale": 1.45, "label": "GRUTA BIOLUMINESCENTE (NÚCLEO)" }
+    { "x": -108, "z": -12, "yaw": 0.4,  "scale": 1.35, "label": "BIOLUMINESCENT CAVE (ENTRANCE)" },
+    { "x": -118, "z": -24, "yaw": 0.9,  "scale": 1.55, "label": "BIOLUMINESCENT CAVE (CHAMBER)" },
+    { "x": -126, "z": -38, "yaw": 1.3,  "scale": 1.45, "label": "BIOLUMINESCENT CAVE (CORE)" }
   ],
   "wrecks": [
     {
       "id": "wreck_kelp",
-      "name": "NAUFRÁGIO DA CORVETA VANGUARD-4",
+      "name": "SUNKEN CORVETTE VANGUARD-4",
       "x": 104,
       "z": 24,
       "yaw": 0.72,
       "scale": 1.15,
-      "hint": "Este da Ilha · Floresta de Algas (-14m)"
+      "hint": "East Coast · Giant Kelp Forest (-14m)"
     },
     {
       "id": "wreck_cave",
-      "name": "NAUFRÁGIO DO EXPLORADOR NEREUS-7",
+      "name": "SUNKEN EXPLORER NEREUS-7",
       "x": -118,
       "z": -26,
       "yaw": -1.15,
       "scale": 1.25,
-      "hint": "Oeste da Ilha · Gruta Bioluminescente (-21m)"
+      "hint": "West Coast · Bioluminescent Cave (-21m)"
     }
   ],
   "alienBase": {
     "id": "abyss_alien_base",
-    "name": "BASE ALIENÍGENA SUBMERSA · SETOR ABISSAL",
+    "name": "SUBMERGED ALIEN BASE · ABYSSAL SECTOR",
     "x": 28,
     "z": -138,
     "yaw": 0.12,
     "scale": 1.35,
-    "hint": "Norte-Nordeste da Ilha · Fossa do Abismo (-30m)",
+    "hint": "North-Northeast · Abyssal Trench (-30m)",
     "rewardXp": 300,
     "rewardAlloy": 30,
     "rewardCrystal": 25
@@ -87,8 +87,8 @@
     {
       "id": "bp_auto_miner",
       "blueprint": "auto_miner",
-      "name": "BLUEPRINT: EXTRATOR AUTOMÁTICO DE MINA (ATLAS)",
-      "desc": "Permite construir Extratores de Minério [0] na superfície para farmar Ferro, Pedra e Cristal passivamente!",
+      "name": "BLUEPRINT: ATLAS AUTO-MINER RIG",
+      "desc": "Deploy automated surface mining drills [0] to passively extract Metal, Stone, and Crystal every 18s!",
       "x": 108,
       "z": 20,
       "reward": { "alloy": 12, "crystal": 6, "xp": 90 }
@@ -96,8 +96,8 @@
     {
       "id": "bp_o2_tank_2",
       "blueprint": "o2_tank_2",
-      "name": "BLUEPRINT: TANQUE DE OXIGÉNIO MK.II (160 O₂)",
-      "desc": "Aumenta a capacidade de oxigénio de mergulho de 100 para 160 (+60% tempo debaixo de água)!",
+      "name": "BLUEPRINT: OXYGEN TANK MK.II (160 O2)",
+      "desc": "Expands scuba oxygen reserves from 100 to 160 (+60% deeper dive endurance)!",
       "x": 92,
       "z": -38,
       "reward": { "alloy": 10, "crystal": 8, "xp": 95 }
@@ -105,8 +105,8 @@
     {
       "id": "bp_pressure_suit",
       "blueprint": "pressure_suit_1",
-      "name": "BLUEPRINT: FATO DE PRESSÃO MK.I (ATÉ -42m)",
-      "desc": "Anula o dreno extremo de pressão abaixo dos -22m — essencial para explorar a Fossa do Abismo e a Base Alienígena!",
+      "name": "BLUEPRINT: PRESSURE SUIT MK.I (-42m)",
+      "desc": "Eliminates crushing pressure drain below -22m — required to explore the Abyssal Trench & Alien Base!",
       "x": -122,
       "z": -28,
       "reward": { "alloy": 14, "crystal": 10, "xp": 120 }
@@ -114,26 +114,26 @@
     {
       "id": "bp_abyss_lantern",
       "blueprint": "abyss_sonar",
-      "name": "BLUEPRINT: FAROL ABISSAL & SONAR PORTÁTIL [Q]",
-      "desc": "Duplica o alcance do farol subaquático nas profundezas negras e ativa o pulso de Sonar [Q] para revelar tesouros e ameaças!",
+      "name": "BLUEPRINT: ABYSSAL LAMP & 3D SONAR [Q]",
+      "desc": "Doubles helmet dive-lamp reach in the black trench and activates 3D Sonar Pulse [Q] to ping chests & anomalies!",
       "x": 28,
       "z": -130,
       "reward": { "alloy": 18, "crystal": 16, "xp": 150 }
     }
   ],
   "seaOres": [
-    { "x": 98,  "z": 12,   "kind": "alloy",   "label": "Filão de Ferro Submarino" },
-    { "x": 102, "z": 32,   "kind": "crystal", "label": "Quartzo Marinho" },
-    { "x": 86,  "z": -28,  "kind": "alloy",   "label": "Minério de Titânio Raso" },
-    { "x": -102,"z": -16,  "kind": "crystal", "label": "Cristal Bioluminescente" },
-    { "x": -115,"z": -32,  "kind": "alloy",   "label": "Liga de Naufrágio" },
-    { "x": 18,  "z": -120, "kind": "crystal", "label": "Cristal Abissal" },
-    { "x": 38,  "z": -126, "kind": "alloy",   "label": "Minério Hidrotermal" },
-    { "x": 26,  "z": -148, "kind": "crystal", "label": "Núcleo Precursor" }
+    { "x": 98,  "z": 12,   "kind": "alloy",   "label": "Submarine Iron Vein" },
+    { "x": 102, "z": 32,   "kind": "crystal", "label": "Marine Quartz" },
+    { "x": 86,  "z": -28,  "kind": "alloy",   "label": "Shallow Titanium Ore" },
+    { "x": -102,"z": -16,  "kind": "crystal", "label": "Bioluminescent Crystal" },
+    { "x": -115,"z": -32,  "kind": "alloy",   "label": "Wreckage Alloy" },
+    { "x": 18,  "z": -120, "kind": "crystal", "label": "Abyssal Crystal" },
+    { "x": 38,  "z": -126, "kind": "alloy",   "label": "Hydrothermal Ore" },
+    { "x": 26,  "z": -148, "kind": "crystal", "label": "Precursor Core" }
   ],
   "guardians": [
-    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 90,  "label": "SENTINELA ABISSAL" },
-    { "type": "stalker_sea", "x": -114, "z": -22,  "patrolR": 10.0, "hp": 110, "label": "PREDADOR DA GRUTA" },
-    { "type": "stalker_sea", "x": 28,   "z": -132, "patrolR": 12.0, "hp": 150, "label": "GUARDIÃO DA BASE ALIENÍGENA" }
+    { "type": "stalker_sea", "x": 100,  "z": 28,   "patrolR": 9.0,  "hp": 90,  "label": "ABYSSAL SENTINEL" },
+    { "type": "stalker_sea", "x": -114, "z": -22,  "patrolR": 10.0, "hp": 110, "label": "CAVE STALKER" },
+    { "type": "stalker_sea", "x": 28,   "z": -132, "patrolR": 12.0, "hp": 150, "label": "ALIEN BASE GUARDIAN" }
   ]
 }

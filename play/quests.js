@@ -107,7 +107,7 @@ export class QuestBoardSystem {
     }
 
     const title = forceElite
-      ? `CONTRATO DE ELITE · ${tpl.name.toUpperCase()}`
+      ? `ELITE CONTRACT · ${tpl.name.toUpperCase()}`
       : `${tpl.name}: ${zoneName}`;
     const desc = `${tpl.verb} ${qty} ${target.label} (${zoneName})`;
 

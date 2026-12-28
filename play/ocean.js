@@ -51,6 +51,7 @@ export class OceanExplorationSystem {
     this.pressureAtm = 1.0;
     this.highPressure = false;
     this.oxygen = 100;
+    this.extraMaxO2 = 0;
     this.lampOn = true;
     this.rumbleCd = 0;
     this.bubbleCd = 0;
@@ -102,7 +103,7 @@ export class OceanExplorationSystem {
   }
 
   get maxOxygen() {
-    return this.blueprints.has('o2_tank_2') ? (this.spec?.tankMk2O2 || 160) : (this.spec?.baseO2 || 100);
+    return (this.blueprints.has('o2_tank_2') ? (this.spec?.tankMk2O2 || 160) : (this.spec?.baseO2 || 100)) + (this.extraMaxO2 || 0);
   }
 
   get safeDepth() {
@@ -413,7 +414,7 @@ export class OceanExplorationSystem {
 
   /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS (UNLOCKED BY BLUEPRINT!) -------------------- */
   placeAutoMiner(x, y, z) {
-    if (this.autoMiners.length >= 6) return { ok: false, reason: 'MÁXIMO DE 6 EXTRATORES ATINGIDO!' };
+    if (this.autoMiners.length >= 6) return { ok: false, reason: 'MAXIMUM OF 6 AUTO-MINERS REACHED!' };
     const mg = new THREE.Group();
     mg.position.set(x, y, z);
     const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.28 });
@@ -460,10 +461,10 @@ export class OceanExplorationSystem {
       const d = playerPos.distanceTo(this.alienBase.pos);
       if (d < bestD) { bestD = d; bestName = this.alienBase.name; bestPos = this.alienBase.pos; }
     }
-    if (!bestName) return { found: false, msg: '📡 SONAR [Q]: Todos os Blueprints & Base Alienígena já descobertos!' };
+    if (!bestName) return { found: false, msg: '📡 SONAR [Q]: All Blueprints & Submerged Alien Base already discovered!' };
     const dx = bestPos.x - playerPos.x, dz = bestPos.z - playerPos.z;
-    const dir = (dz < -12 ? 'N' : (dz > 12 ? 'S' : '')) + (dx > 12 ? 'E' : (dx < -12 ? 'O' : ''));
-    return { found: true, dist: Math.round(bestD), dir: dir || 'PRÓXIMO', name: bestName, msg: `📡 SONAR [Q]: ${bestName} a ${Math.round(bestD)}m (${dir || 'PERTO'})!` };
+    const dir = (dz < -12 ? 'N' : (dz > 12 ? 'S' : '')) + (dx > 12 ? 'E' : (dx < -12 ? 'W' : ''));
+    return { found: true, dist: Math.round(bestD), dir: dir || 'NEARBY', name: bestName, msg: `📡 SONAR [Q]: ${bestName} — ${Math.round(bestD)}m (${dir || 'NEARBY'})!` };
   }
 
   /* -------------------- INTERACT [E] UNDERWATER (CHESTS, ORES, ALIEN BASE!) -------------------- */
@@ -471,19 +472,19 @@ export class OceanExplorationSystem {
     // 1) Blueprint Treasure Chests
     for (const ch of this.chests) {
       if (!ch.opened && playerPos.distanceTo(ch.pos) < 5.0) {
-        return `💎 [E] ABRIR COFRE SUBMERSO · ${ch.name}`;
+        return `💎 [E] OPEN SUNKEN CHEST · ${ch.name}`;
       }
     }
     // 2) Monumental Underwater Alien Base!
     if (this.alienBase && playerPos.distanceTo(this.alienBase.portalPos) < 12.0) {
       return this.alienBaseDiscovered
-        ? '🏛️ [E] ANALISAR PORTAL DA BASE ALIENÍGENA SUBMERSA (DESCOBERTA!)'
-        : '🏛️ [E] INVESTIGAR BASE ALIENÍGENA SUBMERSA (-30m ABISMO)!';
+        ? '🏛️ [E] INSPECT SUBMERGED ALIEN BASE PORTAL (DISCOVERED)'
+        : '🏛️ [E] INVESTIGATE SUBMERGED ALIEN BASE (-30m ABYSS)!';
     }
     // 3) Underwater Ore Nodes
     for (const o of this.seaOres) {
       if (o.alive && playerPos.distanceTo(o.pos) < 4.8) {
-        return `⛏️ [E] EXTRAIR ${o.label.toUpperCase()}`;
+        return `⛏️ [E] HARVEST ${o.label.toUpperCase()}`;
       }
     }
     return '';
@@ -605,7 +606,7 @@ export class OceanExplorationSystem {
         const pressureMult = this.highPressure ? 2.15 : 1.0;
         const drain = (1.9 + this.depth * 0.045) * pressureMult;
         this.oxygen = Math.max(0, this.oxygen - drain * dt);
-        if (this.oxygen <= 0 && onDamage) onDamage(6.5 * dt, 'O₂ CRÍTICO!');
+        if (this.oxygen <= 0 && onDamage) onDamage(6.5 * dt, 'CRITICAL O2!');
       }
       // Subtle ambient scuba bubbles + haunting abyssal rumble below -18m!
       this.bubbleCd -= dt;

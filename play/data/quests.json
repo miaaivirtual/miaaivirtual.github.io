@@ -6,35 +6,35 @@
   "qtyCapMult": 3.0,
   "conditionBonus": 0.25,
   "zones": {
-    "prado":     { "name": "Prado Aether",       "x":   0, "z":  10, "r": 26 },
-    "vale":      { "name": "Vale de Cristais",   "x":  32, "z":   8, "r": 24 },
-    "cemiterio": { "name": "Cemitério de Mechs", "x": -38, "z":   4, "r": 24 },
-    "destrocos": { "name": "Destroços Helios-9", "x": -38, "z": -30, "r": 22 },
-    "cais":      { "name": "Cais de Pesca",      "x":  12, "z":  78, "r": 20 },
-    "recife":    { "name": "Recife de Corais",   "x":  12, "z":  80, "r": 22 },
-    "ruinas":    { "name": "Ruínas Antigas",     "x":  38, "z": -18, "r": 20 },
-    "monte":     { "name": "Monte Obsidiana",    "x":   0, "z": -56, "r": 24 },
-    "fortaleza": { "name": "Fortaleza Aérea 54m","x":   0, "z": -14, "r": 24, "minY": 46 }
+    "prado":     { "name": "Aether Meadow",      "x":   0, "z":  10, "r": 26 },
+    "vale":      { "name": "Crystal Valley",     "x":  32, "z":   8, "r": 24 },
+    "cemiterio": { "name": "Mech Graveyard",     "x": -38, "z":   4, "r": 24 },
+    "destrocos": { "name": "Helios-9 Wreckage",  "x": -38, "z": -30, "r": 22 },
+    "cais":      { "name": "Coral Fishing Pier", "x":  12, "z":  78, "r": 20 },
+    "recife":    { "name": "Coral Reef Shallows","x":  12, "z":  80, "r": 22 },
+    "ruinas":    { "name": "Ancient Ruins",      "x":  38, "z": -18, "r": 20 },
+    "monte":     { "name": "Obsidian Peak",      "x":   0, "z": -56, "r": 24 },
+    "fortaleza": { "name": "Sky-Fortress 54m",   "x":   0, "z": -14, "r": 24, "minY": 46 }
   },
   "conditions": [
-    { "id": "noite",              "label": "Noite",             "icon": "🌙", "desc": "Completar sob o céu noturno" },
-    { "id": "tempestade_ionica",  "label": "Tempestade Iónica", "icon": "⚡", "desc": "Descargas atmosféricas ativas" },
-    { "id": "sem_jetpack",        "label": "Sem Jetpack",       "icon": "🥾", "desc": "Sem usar propulsores durante a tarefa" },
-    { "id": "contra_relogio",     "label": "Contra o Relógio",  "icon": "⏱️", "desc": "Limite de 120 s após aceitar", "timerSec": 120 },
-    { "id": "inimigo_elite",      "label": "Inimigo de Elite",  "icon": "💀", "desc": "Hostis reforçados na área" },
-    { "id": "nevoeiro",           "label": "Nevoeiro Denso",    "icon": "🌫️", "desc": "Visibilidade reduzida na ilha" }
+    { "id": "noite",              "label": "Night Ops",     "icon": "🌙", "desc": "Complete under nightfall" },
+    { "id": "tempestade_ionica",  "label": "Ion Storm",     "icon": "⚡", "desc": "Atmospheric lightning active" },
+    { "id": "sem_jetpack",        "label": "No Jetpack",    "icon": "🥾", "desc": "Complete without thrusters" },
+    { "id": "contra_relogio",     "label": "Timed Run",     "icon": "⏱️", "desc": "120s countdown upon accept", "timerSec": 120 },
+    { "id": "inimigo_elite",      "label": "Elite Threat",  "icon": "💀", "desc": "Reinforced hostiles in sector" },
+    { "id": "nevoeiro",           "label": "Dense Fog",     "icon": "🌫️", "desc": "Low-visibility conditions" }
   ],
   "templates": [
     {
       "id": "recolha",
-      "name": "Recolha",
-      "verb": "Recolhe",
+      "name": "Harvest",
+      "verb": "Gather",
       "trackEvent": "farm",
       "targets": [
-        { "id": "crystal", "label": "cristais" },
-        { "id": "alloy",   "label": "unidades de metal" },
-        { "id": "stone",   "label": "blocos de pedra" },
-        { "id": "wood",    "label": "troncos de madeira" }
+        { "id": "crystal", "label": "energy crystals" },
+        { "id": "alloy",   "label": "metal alloys" },
+        { "id": "stone",   "label": "stone blocks" },
+        { "id": "wood",    "label": "alien timber logs" }
       ],
       "zones": ["vale", "prado", "cemiterio", "monte"],
       "baseQty": 6,
@@ -43,8 +43,8 @@
     },
     {
       "id": "caca",
-      "name": "Caça",
-      "verb": "Elimina",
+      "name": "Hunt",
+      "verb": "Eliminate",
       "trackEvent": "kill",
       "targets": [
         { "id": "beast",   "label": "Chitin Ravagers" },
@@ -58,11 +58,11 @@
     },
     {
       "id": "defesa",
-      "name": "Defesa",
-      "verb": "Defende o setor abatendo",
+      "name": "Defense",
+      "verb": "Defend sector by clearing",
       "trackEvent": "kill",
       "targets": [
-        { "id": "any_hostile", "label": "invasores hostis" }
+        { "id": "any_hostile", "label": "hostile raiders" }
       ],
       "zones": ["prado", "ruinas", "monte", "fortaleza"],
       "baseQty": 3,
@@ -71,11 +71,11 @@
     },
     {
       "id": "resgate",
-      "name": "Resgate",
-      "verb": "Localiza e escaneia",
+      "name": "Rescue",
+      "verb": "Locate & scan",
       "trackEvent": "visit_zone",
       "targets": [
-        { "id": "signal_drone", "label": "sinal de drone perdido" }
+        { "id": "signal_drone", "label": "lost recon drone signal" }
       ],
       "zones": ["cemiterio", "destrocos", "ruinas", "vale"],
       "baseQty": 1,
@@ -84,11 +84,11 @@
     },
     {
       "id": "entrega",
-      "name": "Entrega",
-      "verb": "Transporta bateria frágil até",
+      "name": "Delivery",
+      "verb": "Deliver fragile power cell to",
       "trackEvent": "deliver_zone",
       "targets": [
-        { "id": "battery_cell", "label": "o recetor orbital" }
+        { "id": "battery_cell", "label": "the orbital relay" }
       ],
       "zones": ["fortaleza", "ruinas", "cais"],
       "baseQty": 1,
@@ -97,11 +97,11 @@
     },
     {
       "id": "construcao",
-      "name": "Construção",
-      "verb": "Ergue",
+      "name": "Outpost Build",
+      "verb": "Construct",
       "trackEvent": "build_piece",
       "targets": [
-        { "id": "any_piece", "label": "peças modulares de posto avançado" }
+        { "id": "any_piece", "label": "modular outpost pieces" }
       ],
       "zones": ["prado", "monte", "fortaleza", "cais"],
       "baseQty": 3,
@@ -110,11 +110,11 @@
     },
     {
       "id": "pesca",
-      "name": "Pesca",
-      "verb": "Apanha",
+      "name": "Fishing",
+      "verb": "Catch",
       "trackEvent": "fish",
       "targets": [
-        { "id": "reef_fish", "label": "peixes bioluminescentes" }
+        { "id": "reef_fish", "label": "bioluminescent reef fish" }
       ],
       "zones": ["cais", "recife"],
       "baseQty": 2,
@@ -123,11 +123,11 @@
     },
     {
       "id": "expedicao",
-      "name": "Expedição",
-      "verb": "Conclui uma incursão na",
+      "name": "Expedition",
+      "verb": "Complete a dive inside",
       "trackEvent": "dungeon_clear",
       "targets": [
-        { "id": "ancient_vault", "label": "Masmorra Antiga" }
+        { "id": "ancient_vault", "label": "the Submerged Archive" }
       ],
       "zones": ["ruinas"],
       "baseQty": 1,
@@ -138,121 +138,121 @@
   "fixedMissions": [
     {
       "id": "primeira_luz",
-      "title": "Primeira Luz",
-      "desc": "Constrói um Solar Beacon [8] para ativar o Quadro de Sinais.",
+      "title": "First Light",
+      "desc": "Build a Solar Beacon [8] to bring the Signal Board online.",
       "goal": 1,
-      "rewardLabel": "Quadro de Sinais + 15 Metal",
+      "rewardLabel": "Signal Board + 15 Metal",
       "reward": { "alloy": 15, "xp": 60 },
       "unlock": "signal_board"
     },
     {
       "id": "numero_de_serie",
-      "title": "Número de Série",
-      "desc": "Recolhe 4 unidades de metal/peças no Cemitério de Mechs ou destroços.",
+      "title": "Serial Number",
+      "desc": "Recover 4 alloy parts from the Mech Graveyard or wreckage.",
       "goal": 4,
-      "rewardLabel": "Melhoria Jetpack I (+35 Energia)",
+      "rewardLabel": "Jetpack Upgrade I (+35 Energy)",
       "reward": { "crystal": 8, "xp": 75 },
       "unlock": "jetpack_1"
     },
     {
       "id": "canto_do_recife",
-      "title": "Canto do Recife",
-      "desc": "Captura ou escaneia 5 peixes bioluminescentes no Cais de Pesca [E].",
+      "title": "Song of the Reef",
+      "desc": "Catch 5 bioluminescent fish at the Coral Fishing Pier [E].",
       "goal": 5,
-      "rewardLabel": "Lanterna de Recife (+1 Peixe extra)",
+      "rewardLabel": "Reef Lantern (+1 Bonus Fish)",
       "reward": { "crystal": 8, "xp": 65 },
       "unlock": "reef_lantern"
     },
     {
       "id": "migracao",
-      "title": "Migração",
-      "desc": "Escaneia [E] 2 Lumina Stags vivos sem os abater.",
+      "title": "Migration",
+      "desc": "Bio-scan [E] 2 living Lumina Stags peacefully.",
       "goal": 2,
-      "rewardLabel": "Veado Domesticado (+Recursos passivos)",
+      "rewardLabel": "Tamed Stag (+Passive Resources)",
       "reward": { "wood": 12, "xp": 70 },
       "unlock": "tamed_stag"
     },
     {
       "id": "fome_de_cristal",
-      "title": "Fome de Cristal",
-      "desc": "Cozinha 3 Hyper-Rations no Plasma Nano-Forge [6] + [E].",
+      "title": "Crystal Hunger",
+      "desc": "Cook 3 Hyper-Rations at a Plasma Nano-Forge [6] + [E].",
       "goal": 3,
-      "rewardLabel": "Nano-Forge II (2x Rações)",
+      "rewardLabel": "Nano-Forge II (2x Rations)",
       "reward": { "rations": 2, "xp": 75 },
       "unlock": "nano_forge_2"
     },
     {
       "id": "ceu_limpo",
-      "title": "Céu Limpo",
-      "desc": "Abate 5 inimigos aéreos (Sky-Interceptors/Drones) ou com Torreta.",
+      "title": "Clear Skies",
+      "desc": "Shoot down 5 aerial hostiles (Sky-Interceptors/Drones) or use Turrets.",
       "goal": 5,
-      "rewardLabel": "Canhão Antiaéreo (+35% Dano Torreta)",
+      "rewardLabel": "AA Cannon (+35% Turret Damage)",
       "reward": { "alloy": 18, "crystal": 10, "xp": 95 },
       "unlock": "aa_cannon"
     },
     {
       "id": "caixa_negra",
-      "title": "Caixa Negra",
-      "desc": "Explora de perto os Destroços da USV Helios-9 para recolher a Caixa Negra.",
+      "title": "Black Box",
+      "desc": "Investigate the USV Helios-9 Wreckage up close to recover its Black Box.",
       "goal": 1,
-      "rewardLabel": "Módulo de Oxigénio + 12 Metal",
+      "rewardLabel": "Oxygen Module + 12 Metal",
       "reward": { "alloy": 12, "crystal": 6, "xp": 70 },
       "unlock": "oxygen_module"
     },
     {
       "id": "vozes_no_vale",
-      "title": "Vozes no Vale",
-      "desc": "Recolhe 3 depósitos de Cristal no Vale de Cristais (Leste).",
+      "title": "Voices in the Valley",
+      "desc": "Mine 3 Crystal clusters inside Crystal Valley (East).",
       "goal": 3,
-      "rewardLabel": "Railgun II (+40% Dano Railgun)",
+      "rewardLabel": "Railgun II (+40% Railgun Damage)",
       "reward": { "crystal": 12, "xp": 90 },
       "unlock": "railgun_2"
     },
     {
       "id": "ponte_para_o_ceu",
-      "title": "Ponte para o Céu",
-      "desc": "Constrói 8 peças modulares com encaixe ([4] + [T]).",
+      "title": "Bridge to the Sky",
+      "desc": "Snap-build 8 modular structures ([4] + [T]).",
       "goal": 8,
-      "rewardLabel": "Gancho Magnético (+80% Alcance Loot)",
+      "rewardLabel": "Magnet Hook (+80% Loot Pickup Range)",
       "reward": { "wood": 14, "alloy": 14, "xp": 85 },
       "unlock": "magnet_hook"
     },
     {
       "id": "lar",
-      "title": "Lar",
-      "desc": "Constrói uma casa com ≥4 paredes, ≥1 telhado, ≥1 fundação e 1 Nano-Forge.",
+      "title": "Home Base",
+      "desc": "Build a shelter with ≥4 walls, ≥1 roof, ≥1 foundation & 1 Nano-Forge.",
       "goal": 4,
-      "rewardLabel": "Ponto de Renascimento na tua Base!",
+      "rewardLabel": "Home Respawn Beacon!",
       "reward": { "alloy": 16, "crystal": 10, "xp": 110 },
       "unlock": "home_respawn"
     },
     {
       "id": "noite_vermelha",
-      "title": "Noite Vermelha",
-      "desc": "Abate 3 inimigos perto do teu Solar Beacon para o defender.",
+      "title": "Red Night",
+      "desc": "Eliminate 3 hostiles near your Solar Beacon to defend your base.",
       "goal": 3,
-      "rewardLabel": "Projeto Torreta II (Cadência Rápida)",
+      "rewardLabel": "Turret Mk.II Blueprint (Rapid Fire)",
       "reward": { "alloy": 20, "crystal": 12, "xp": 115 },
       "unlock": "turret_2"
     },
     {
       "id": "a_oitava",
-      "title": "A Oitava",
-      "desc": "Desbloqueia e saqueia o cofre selado no fundo da Masmorra Antiga.",
+      "title": "The Eighth",
+      "desc": "Unlock the sealed vault inside the Submerged Archive & meet M1A-08.",
       "goal": 1,
-      "rewardLabel": "Drone Companheiro (Combate & Apoio)",
+      "rewardLabel": "Companion Drone (Orbital Support)",
       "reward": { "alloy": 25, "crystal": 20, "xp": 160 },
       "unlock": "companion_drone"
     }
   ],
   "badges": [
-    { "id": "b_survivor",  "icon": "🔥", "name": "Sobrevivente Helios-9", "desc": "Lançaste a expedição em Aether-9.", "sceneTitle": "CHEGADA A AETHER-9", "sceneText": "A cápsula de emergência abriu na praia sob um pôr do sol estranho. Oito camas vazias na nave-mãe..." },
-    { "id": "b_beacon",    "icon": "📡", "name": "Primeira Luz",          "desc": "Ergueste um Solar Beacon e ligaste o Quadro de Sinais.", "sceneTitle": "SINAL ATIVO", "sceneText": "O feixe dourado do Beacon rasgou a atmosfera — e um sinal anómalo começou a transmitir contratos." },
-    { "id": "b_architect", "icon": "🏠", "name": "Arquiteto Modular",     "desc": "Construíste uma base completa (Lar).", "sceneTitle": "ABRIGO NO EXOPLANETA", "sceneText": "Paredes blindadas, telhado inclinado e Plasma Forge acesa. Pela primeira vez, esta ilha sente-se tua." },
-    { "id": "b_angler",    "icon": "🎣", "name": "Mestre do Recife",      "desc": "Completaste Canto do Recife (5 peixes).", "sceneTitle": "LUZES SOB A MARÉ", "sceneText": "No cais de madeira sobre corais bioluminescentes, os peixes brilham ao ritmo de uma frequência antiga." },
-    { "id": "b_pilot",     "icon": "✈️", "name": "Piloto da Skyforge",    "desc": "Reparaste a Aether-Wing (3/3) e descolaste.", "sceneTitle": "DESCOLAGEM VERTICAL", "sceneText": "Os dois pós-combustores rugiram sobre a praia e a Fortaleza Aérea surgiu por cima das nuvens." },
-    { "id": "b_dungeon",   "icon": "🏛️", "name": "Eco da Masmorra",       "desc": "Quebraste o selo dos 4 Obeliscos na Masmorra.", "sceneTitle": "OS OBELISCOS CEDERAM", "sceneText": "Quatro circuitos ciano convergiram no cofre central — não para manter alguém fora, mas para conter a Forja." },
-    { "id": "b_contract5", "icon": "⚡", "name": "Mercenário de Elite",   "desc": "Concluíste um Contrato de Elite no Quadro de Sinais.", "sceneTitle": "CONTRATO DE ELITE CONCLUÍDO", "sceneText": "Sob condições extremas, o sinal 08 reconheceu a tua capacidade e enviou tecnologia restrita." },
-    { "id": "b_titan",     "icon": "👑", "name": "Queda do Titã",         "desc": "Derrotaste o Obsidian Titan Warden.", "sceneTitle": "O SILÊNCIO DO TITÃ", "sceneText": "O colosso de 7,4 metros caiu sobre a arena de obsidiana — e nas últimas faíscas pronunciou o teu código." }
+    { "id": "b_survivor",  "icon": "🔥", "name": "Helios-9 Survivor",   "desc": "Launched your expedition on Aether-9.", "sceneTitle": "LANDFALL ON AETHER-9", "sceneText": "The emergency drop-pod opened under an alien sunset. Eight stasis beds in the wreck — seven empty..." },
+    { "id": "b_beacon",    "icon": "📡", "name": "First Light",         "desc": "Constructed a Solar Beacon and activated the Signal Board.", "sceneTitle": "SIGNAL ONLINE", "sceneText": "The golden beacon pierced the clouds — and an anomalous carrier wave began broadcasting contracts." },
+    { "id": "b_architect", "icon": "🏗️", "name": "Master Architect",    "desc": "Built a complete snap-grid home with walls, roof & forge.", "sceneTitle": "SANCTUARY BUILT", "sceneText": "Your modular shelter hums with power against the alien night — a true frontier outpost." },
+    { "id": "b_chef",      "icon": "🍳", "name": "Frontier Chef",       "desc": "Cooked 3 Hyper-Rations in the Plasma Nano-Forge.", "sceneTitle": "PLASMA CUISINE", "sceneText": "Bioluminescent reef fish and wild cuts synthesized into high-energy survival rations." },
+    { "id": "b_pilot",     "icon": "✈️", "name": "Ace Pilot",           "desc": "Repaired your Aether-Wing Starship and launched skyward.", "sceneTitle": "LIFTOFF ACHIEVED", "sceneText": "Twin plasma afterburners roared across the coral lagoon as the Aether-Wing broke into open sky." },
+    { "id": "b_elite",     "icon": "⭐", "name": "Elite Contractor",    "desc": "Completed your first Golden Elite Contract on the Signal Board.", "sceneTitle": "ELITE CLEARANCE", "sceneText": "Against harsh conditions and stacked odds, Unit M1A-09 proved unmatched in the field." },
+    { "id": "b_explorer",  "icon": "🏛️", "name": "Archive Delver",      "desc": "Conquered the Submerged Archive beneath the Ancient Ruins.", "sceneTitle": "THE TRUTH BELOW", "sceneText": "Beyond laser mirrors, flooded cisterns, and inverted gravity waited Unit M1A-08." },
+    { "id": "b_titan",     "icon": "👑", "name": "Skyforge Sovereign",  "desc": "Defeated the Obsidian Titan Warden (M1A-01).", "sceneTitle": "THE NINTH CHOICE", "sceneText": "As M1A-01 fell whispering your serial number, the fate of Aether-9 passed into your hands." }
   ]
 }

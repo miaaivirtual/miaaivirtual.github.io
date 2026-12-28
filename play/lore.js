@@ -212,8 +212,8 @@ export class LoreStorySystem {
     }
     if (!best) return '';
     return best.collected
-      ? `📻 [E] OUVIR REGISTO #${best.def.num} (${best.def.location})`
-      : `✨ [E] APANHAR REGISTO #${best.def.num} · ${best.def.location.toUpperCase()}`;
+      ? `📻 [E] REPLAY LOG #${best.def.num} (${best.def.location})`
+      : `✨ [E] COLLECT MEMORY LOG #${best.def.num} · ${best.def.location.toUpperCase()}`;
   }
 
   tryInteract(playerPos, inDungeon, activeFloorId) {
@@ -267,7 +267,7 @@ export class LoreStorySystem {
       if (list.length && this.onTransmission) {
         const msg = list[this.nightSignalIdx % list.length];
         this.nightSignalIdx++;
-        this.onTransmission('sinal08', 'SINAL 08 · FREQUÊNCIA NOTURNA', msg);
+        this.onTransmission('sinal08', 'SIGNAL 08 · NIGHT FREQUENCY', msg);
       }
     }
 

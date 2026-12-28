@@ -29,6 +29,7 @@ import { QuestBoardSystem } from './quests.js';
 import { DungeonArchiveSystem } from './dungeon.js';
 import { LoreStorySystem } from './lore.js';
 import { OceanExplorationSystem } from './ocean.js';
+import { MarineFaunaSystem } from './marine_fauna.js';
 
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
@@ -94,7 +95,7 @@ const state = {
   shake: 0, fishingT: 0,
 };
 
-let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null;
+let assets = null, world = null, hero = null, starship = null, fauna = null, puzzles = [], snapBuild = null, questBoard = null, dungeonArchive = null, loreSystem = null, oceanSystem = null, marineFauna = null;
 let shipPos = new THREE.Vector3(-14, heightAt(-14, 38) + 0.48, 38);
 let shipYaw = 0.65, shipPitch = 0, shipRoll = 0, shipSpeed = 0;
 let prevOnGround = true, lookedDismantlePiece = null, companionMesh = null, companionFireCd = 0, stagGiftAcc = 0, isNightNow = false;
@@ -135,6 +136,15 @@ const ui = {
   flightSpd: document.getElementById('flight-spd'), flightRings: document.getElementById('flight-rings'),
   diveHud: document.getElementById('dive-hud'), diveBiome: document.getElementById('dive-biome'),
   diveDepth: document.getElementById('dive-depth'), diveAtm: document.getElementById('dive-atm'),
+  diveLampBadge: document.getElementById('dive-lamp-badge'),
+  telemetryStrip: document.getElementById('telemetry-strip'),
+  cmpLeft: document.getElementById('cmp-left'), cmpCenter: document.getElementById('cmp-center'), cmpRight: document.getElementById('cmp-right'),
+  leviathanAlert: document.getElementById('leviathan-alert'),
+  o2Arc: document.getElementById('o2-arc'), o2SubDepth: document.getElementById('o2-sub-depth'),
+  objTracker: document.getElementById('obj-tracker'), btnObjToggle: document.getElementById('btn-obj-toggle'),
+  sqXeno: document.getElementById('sq-xeno'), sqXenoC: document.getElementById('sq-xeno-c'),
+  xenoCount: document.getElementById('xeno-count'), xenoTabC: document.getElementById('xeno-tab-c'), logsTabC: document.getElementById('logs-tab-c'),
+  xenoMilestones: document.getElementById('xeno-milestones'), xenoSpeciesGrid: document.getElementById('xeno-species-grid'),
   o2Lbl: document.getElementById('lbl-o2'), slotMiner: document.getElementById('slot-miner'), minerCost: document.getElementById('miner-cost'),
   toasts: document.getElementById('toast-box'), interact: document.getElementById('interact-prompt'),
   banner: document.getElementById('cinematic-banner'), cbSub: document.getElementById('cb-sub'),
@@ -432,6 +442,7 @@ function serializeSave() {
     quests: questBoard ? questBoard.serialize() : null,
     lore: loreSystem ? loreSystem.serialize() : null,
     ocean: oceanSystem ? oceanSystem.serialize() : null,
+    marineFauna: marineFauna ? marineFauna.serialize() : null,
     structures: structures.map((s) => ({ type: s.type, x: s.pos.x, y: s.pos.y, z: s.pos.z, yaw: s.mesh.rotation.y })),
     car: hoverCar ? [hoverCarPos.x, hoverCarPos.z, hoverCarYaw] : null,
   };
@@ -491,14 +502,19 @@ function hydrateSave(data) {
     oceanSystem.hydrate(data.ocean);
     updateMinerSlotUI();
   }
+  if (marineFauna && data.marineFauna) {
+    marineFauna.hydrate(data.marineFauna);
+    if (oceanSystem) oceanSystem.extraMaxO2 = marineFauna.bonusMaxO2;
+    updateJournalButtonBadge();
+  }
   if (Array.isArray(data.car) && !hoverCar) spawnHoverCarAt(data.car[0], data.car[1], data.car[2] || Math.PI);
   checkVaultUnlock(true); updateRailUnlockUI(); updateShipDamageVisual();
   return true;
 }
 
 const cloudSave = new CloudSaveManager((st, label) => {
-  const txt = st === 'signed-in' ? `☁️ ${label}` : (st === 'syncing' ? '☁️ Syncing...' : '☁️ CLOUD SAVE');
-  if (ui.btnCloud) { ui.btnCloud.textContent = txt; ui.btnCloud.classList.toggle('cloud-ok', st === 'signed-in'); }
+  const txt = st === 'signed-in' ? `☁️ ON` : (st === 'syncing' ? '☁️ ...' : '☁️');
+  if (ui.btnCloud) { ui.btnCloud.textContent = txt; ui.btnCloud.title = st === 'signed-in' ? `Cloud Save: ${label}` : 'Google Cloud Save'; ui.btnCloud.classList.toggle('cloud-ok', st === 'signed-in'); }
   if (ui.btnOvCloud) ui.btnOvCloud.textContent = st === 'signed-in' ? `☁️ Connected: ${label}` : '☁️ Sign in with Google (Free Cloud Save)';
   if (st === 'signed-in' && state.ready && !state.started) {
     cloudSave.pullCloud().then((remote) => {
@@ -590,7 +606,7 @@ function syncBuildQuests() {
 }
 
 function formatRewardText(rew) {
-  const map = { wood: 'W', stone: 'S', alloy: 'Metal', crystal: 'Cristal', rations: 'Rações', xp: 'XP' };
+  const map = { wood: 'Wood', stone: 'Stone', alloy: 'Metal', crystal: 'Crystal', rations: 'Rations', xp: 'XP' };
   return Object.entries(rew || {}).map(([k, v]) => `+${v} ${map[k] || k}`).join(' · ');
 }
 
@@ -613,13 +629,12 @@ function openSignalBoard(show, tab = null) {
 
 function renderSignalBoardUI() {
   if (!questBoard || !questBoard.spec) return;
-  // 1) Compact HUD Tracked Contract Card
   const tc = questBoard.getTrackedContract();
   if (tc && ui.tcCard) {
     ui.tcTitle.textContent = tc.title;
     ui.tcDesc.textContent = tc.desc;
     ui.tcConds.textContent = tc.conditions.map((c) => `${c.icon} ${c.label}`).join(' · ') || `📍 ${tc.zoneName}`;
-    ui.tcProg.textContent = tc.completed ? '✓ RECLAMAR [J]' : `${tc.progress}/${tc.qty}`;
+    ui.tcProg.textContent = tc.completed ? '✓ CLAIM [J]' : `${tc.progress}/${tc.qty}`;
     ui.tcCard.classList.toggle('elite', !!tc.isElite);
     ui.tcCard.classList.toggle('ready', !!tc.completed);
   }
@@ -628,19 +643,17 @@ function renderSignalBoardUI() {
     || questBoard.spec.fixedMissions.some((m) => (questBoard.fixedProgress[m.id] || 0) >= m.goal && !questBoard.fixedClaimed[m.id]);
   if (ui.btnSignals) {
     ui.btnSignals.classList.toggle('pulse-ready', anyReady);
-    ui.btnSignals.textContent = anyReady ? '📡 SINAIS [J] ●' : '📡 SINAIS [J]';
+    ui.btnSignals.textContent = anyReady ? '📡 SIGNALS [J] ●' : '📡 SIGNALS [J]';
   }
 
   if (ui.sbDoneCount) ui.sbDoneCount.textContent = questBoard.completedInfinite;
   if (ui.sbNextElite) {
     const rem = 5 - (questBoard.completedInfinite % 5);
-    ui.sbNextElite.textContent = `em ${rem}`;
+    ui.sbNextElite.textContent = `in ${rem}`;
   }
 
-  // Only rebuild heavy modal DOM if modal is currently open!
   if (!ui.sbModal || ui.sbModal.classList.contains('hidden')) return;
 
-  // Tab 1: 3 Infinite Contracts
   if (ui.sbContractsGrid) {
     ui.sbContractsGrid.innerHTML = '';
     questBoard.board.forEach((c) => {
@@ -660,9 +673,9 @@ function renderSignalBoardUI() {
         </div>
         <div class="sb-actions">
           ${c.completed
-            ? `<button type="button" class="sb-btn claim" data-act="claim">✓ RECLAMAR RECOMPENSA</button>`
-            : `<button type="button" class="sb-btn" data-act="track">${c.uid === questBoard.trackedId ? '🎯 A SEGUIR' : '▶ ACEITAR / SEGUIR'} (${c.progress}/${c.qty})</button>`}
-          <button type="button" class="sb-btn sub" data-act="reroll" title="Gerar novo contrato">↻</button>
+            ? `<button type="button" class="sb-btn claim" data-act="claim">✓ CLAIM REWARD</button>`
+            : `<button type="button" class="sb-btn" data-act="track">${c.uid === questBoard.trackedId ? '🎯 TRACKING' : '▶ ACCEPT / TRACK'} (${c.progress}/${c.qty})</button>`}
+          <button type="button" class="sb-btn sub" data-act="reroll" title="Roll new contract">↻</button>
         </div>
       `;
       card.querySelector('[data-act="claim"]')?.addEventListener('click', () => {
@@ -672,7 +685,7 @@ function renderSignalBoardUI() {
       card.querySelector('[data-act="track"]')?.addEventListener('click', () => {
         questBoard.acceptContract(c.uid);
         audio.mineTick();
-        toast(`📡 Contrato ativo: ${c.title}`, c.isElite ? 'gold' : 'green');
+        toast(`📡 Tracking contract: ${c.title}`, c.isElite ? 'gold' : 'green');
         renderSignalBoardUI();
       });
       card.querySelector('[data-act="reroll"]')?.addEventListener('click', () => {
@@ -684,7 +697,6 @@ function renderSignalBoardUI() {
     });
   }
 
-  // Tab 2: 12 Fixed Island Missions
   if (ui.sbFixedList) {
     ui.sbFixedList.innerHTML = '';
     questBoard.spec.fixedMissions.forEach((m) => {
@@ -700,7 +712,7 @@ function renderSignalBoardUI() {
         </div>
         <div style="font-size:11.5px;color:#cbd5e1">${m.desc}</div>
         <div class="sb-reward">🎁 ${m.rewardLabel}</div>
-        ${ready ? `<button type="button" class="sb-btn claim" data-claim-fixed="${m.id}">✓ RECLAMAR MELHORIA</button>` : ''}
+        ${ready ? `<button type="button" class="sb-btn claim" data-claim-fixed="${m.id}">✓ CLAIM UPGRADE</button>` : ''}
       `;
       item.querySelector('[data-claim-fixed]')?.addEventListener('click', () => {
         const res = questBoard.claimFixedMission(m.id, state.inv, grantXP);
@@ -710,7 +722,6 @@ function renderSignalBoardUI() {
     });
   }
 
-  // Tab 3: Badges (Insígnias + Rever Cena!)
   if (ui.sbBadgesGrid) {
     ui.sbBadgesGrid.innerHTML = '';
     questBoard.spec.badges.forEach((b) => {
@@ -721,11 +732,11 @@ function renderSignalBoardUI() {
         <div class="badge-ico">${earned ? b.icon : '🔒'}</div>
         <h4>${earned ? b.name : '???'}</h4>
         <p>${b.desc}</p>
-        ${earned ? `<button type="button" class="sb-btn" data-replay="${b.id}">▶ Rever Cena</button>` : ''}
+        ${earned ? `<button type="button" class="sb-btn" data-replay="${b.id}">▶ Replay Scene</button>` : ''}
       `;
       card.querySelector('[data-replay]')?.addEventListener('click', () => {
         openSignalBoard(false);
-        showCinematicBanner('MEMÓRIA DE INSÍGNIA', b.sceneTitle, b.sceneText);
+        showCinematicBanner('BADGE MEMORY', b.sceneTitle, b.sceneText);
         audio.questDone();
       });
       ui.sbBadgesGrid.appendChild(card);
@@ -733,19 +744,25 @@ function renderSignalBoardUI() {
   }
 }
 
-/* -------------------- V5 PHASE 4: DIÁRIO [L], M1A-08 (3 PERGUNTAS) & 3 FINAIS -------------------- */
+/* -------------------- CODEX [L]: MEMORY LOGS (12) + XENOBIOLOGY DATABASE (6) -------------------- */
 function updateJournalButtonBadge() {
-  if (!ui.btnJournal || !loreSystem?.spec) return;
-  const n = loreSystem.collected.size, tot = loreSystem.spec.logs.length;
-  ui.btnJournal.textContent = `📖 DIÁRIO (${n}/${tot}) [L]`;
+  const nL = loreSystem?.collected?.size || 0;
+  const nX = marineFauna?.scanned?.size || 0;
+  if (ui.btnJournal) ui.btnJournal.textContent = `📖 CODEX [L]`;
+  if (ui.sqXenoC) ui.sqXenoC.textContent = `${nX}/6`;
+  if (ui.sqXeno) ui.sqXeno.classList.toggle('done', nX >= 6);
 }
 
-function openJournal(show) {
+function openJournal(show, tab = null) {
   if (!ui.journalModal || !loreSystem?.spec) return;
   ui.journalModal.classList.toggle('hidden', !show);
   if (show) {
     state.paused = true;
     if (document.pointerLockElement) document.exitPointerLock();
+    if (tab) {
+      document.querySelectorAll('.jr-tab').forEach((b) => b.classList.toggle('active', b.dataset.jrtab === tab));
+      document.querySelectorAll('.jr-pane').forEach((p) => p.classList.toggle('active', p.id === `jr-pane-${tab}`));
+    }
     renderJournalUI();
   } else if (state.started && ui.menu.classList.contains('hidden')) {
     state.paused = false;
@@ -757,19 +774,54 @@ function renderJournalUI() {
   if (!loreSystem?.spec) return;
   const logs = loreSystem.spec.logs;
   const n = loreSystem.collected.size;
+  const xN = marineFauna?.scanned?.size || 0;
+  const xTot = marineFauna?.spec?.species?.length || 6;
+
   if (ui.jrCount) ui.jrCount.textContent = `${n}/${logs.length}`;
-  if (ui.jrOraStatus) ui.jrOraStatus.textContent = loreSystem.oraBetrayed ? 'ORA: ⚠️ TRAIÇÃO (Controlo Revogado)' : 'ORA: Ativa';
+  if (ui.logsTabC) ui.logsTabC.textContent = `${n}/${logs.length}`;
+  if (ui.xenoCount) ui.xenoCount.textContent = `${xN}/${xTot}`;
+  if (ui.xenoTabC) ui.xenoTabC.textContent = `${xN}/${xTot}`;
+  if (ui.jrOraStatus) ui.jrOraStatus.textContent = loreSystem.oraBetrayed ? 'ORA: ⚠️ OVERRIDE (Compromised)' : 'ORA: Online';
   if (ui.jrM08Status) {
     ui.jrM08Status.textContent = loreSystem.eighthMet
-      ? `M1A-08: 💜 Encontrada (${loreSystem.eighthScore}/3 · ${loreSystem.eighthAid.toUpperCase()})`
-      : 'M1A-08: Sinal 08 (Andar 4)';
+      ? `M1A-08: 💜 Allied (${loreSystem.eighthScore}/3 · ${loreSystem.eighthAid.toUpperCase()})`
+      : 'M1A-08: Signal 08 (Floor 4)';
   }
+
+  // Render Xenobiology Milestones & Species Cards!
+  if (marineFauna?.spec && ui.xenoMilestones && ui.xenoSpeciesGrid) {
+    ui.xenoMilestones.innerHTML = '';
+    for (const ms of marineFauna.spec.milestones || []) {
+      const done = marineFauna.hasUnlock(ms.unlockId);
+      const pill = document.createElement('div');
+      pill.className = 'xm-pill' + (done ? ' unlocked' : '');
+      pill.innerHTML = `<strong>${done ? '✅' : '🔒'} ${ms.scansNeeded}/${xTot} · ${ms.name}</strong><span>${ms.desc}</span>`;
+      ui.xenoMilestones.appendChild(pill);
+    }
+    ui.xenoSpeciesGrid.innerHTML = '';
+    for (const sp of marineFauna.spec.species || []) {
+      const scanned = marineFauna.scanned.has(sp.id);
+      const card = document.createElement('div');
+      card.className = 'jr-card ' + (scanned ? 'found' : 'locked');
+      card.innerHTML = scanned
+        ? `<div class="jr-head"><span>🧬 ${sp.name.toUpperCase()}</span><span class="xeno-threat ${sp.threat}">${sp.threat}</span></div>
+           <div class="xeno-sci">${sp.sciName} · ${sp.category}</div>
+           <div class="jr-loc">🌊 ${sp.biome}</div>
+           <div class="jr-txt">${sp.summary}</div>
+           <div class="sb-reward">🔬 ${sp.techNote}</div>`
+        : `<div class="jr-head"><span>🔒 UNSCANNED SPECIES</span><span class="xeno-threat ${sp.threat}">${sp.threat}</span></div>
+           <div class="jr-loc">🌊 Habitat: ${sp.biome}</div>
+           <div class="jr-txt">Swim close underwater and press [E] to Bio-Scan this marine organism.</div>`;
+      ui.xenoSpeciesGrid.appendChild(card);
+    }
+  }
+
   if (ui.jrStoryStrip) {
     const endDef = loreSystem.endingChosen ? loreSystem.spec.endings[loreSystem.endingChosen] : null;
     const actMem = loreSystem.spec.actMemories[String(Math.min(6, state.storyChapter))];
     ui.jrStoryStrip.innerHTML = endDef
-      ? `<strong>${endDef.icon} FINAL ESCOLHIDO — ${endDef.name} (${endDef.subtitle}):</strong> ${endDef.epilogue}`
-      : `<strong>${actMem?.title || 'A Nona Tentativa'}:</strong> ${actMem?.text || ''} ${loreSystem.infiniteMode ? ' · <em>⚠️ MODO INFINITO ATIVO (Helios-10 a aproximar-se)</em>' : ''}`;
+      ? `<strong>${endDef.icon} ENDING CHOSEN — ${endDef.name} (${endDef.subtitle}):</strong> ${endDef.epilogue}`
+      : `<strong>${actMem?.title || 'The Ninth Attempt'}:</strong> ${actMem?.text || ''} ${loreSystem.infiniteMode ? ' · <em>⚠️ INFINITE MODE ACTIVE (USV Helios-10 inbound)</em>' : ''}`;
   }
   if (ui.jrLogsGrid) {
     ui.jrLogsGrid.innerHTML = '';
@@ -778,12 +830,12 @@ function renderJournalUI() {
       const card = document.createElement('div');
       card.className = 'jr-card ' + (found ? 'found' : 'locked');
       card.innerHTML = found
-        ? `<div class="jr-head"><span>REGISTO #${lg.num} · ${lg.speaker}</span><button type="button" class="sb-btn sub" data-play="${lg.id}">▶ Ouvir</button></div>
+        ? `<div class="jr-head"><span>LOG #${lg.num} · ${lg.speaker}</span><button type="button" class="sb-btn sub" data-play="${lg.id}">▶ Play</button></div>
            <div class="jr-loc">📍 ${lg.location}</div>
            <div class="jr-txt">${lg.text}</div>`
-        : `<div class="jr-head"><span>🔒 REGISTO #${lg.num}</span><span>POR DESCOBRIR</span></div>
-           <div class="jr-loc">📍 Pista: ${lg.location}</div>
-           <div class="jr-txt">Sinal encriptado — procura o cilindro luminoso neste local.</div>`;
+        : `<div class="jr-head"><span>🔒 LOG #${lg.num}</span><span>UNDISCOVERED</span></div>
+           <div class="jr-loc">📍 Hint: ${lg.location}</div>
+           <div class="jr-txt">Encrypted signal — locate the glowing memory cylinder here.</div>`;
       card.querySelector('[data-play]')?.addEventListener('click', () => {
         loreSystem.playMotif(lg.motif);
         showLoreComm('log', lg.speaker, lg.text, 5000);
@@ -826,15 +878,15 @@ function renderEighthStep() {
     state.paused = false;
     requestLockSafe();
     const aidTxt = res.score >= 3
-      ? 'ALIANÇA TOTAL (3/3): Drone Companheiro + Escudo do Titan reduzido em 25%!'
-      : (res.score >= 1 ? `APOIO TÁTICO (${res.score}/3): Drone Companheiro desbloqueado!` : 'AVISO SOLITÁRIO (0/3): A verdade foi revelada · +160 XP!');
-    showCinematicBanner('UNIDADE M1A-08 ENCONTRADA!', 'A VERDADE SOBRE A NONA TENTATIVA', aidTxt);
+      ? 'FULL ALLIANCE (3/3): Companion Drone + Obsidian Titan Shield reduced by 25%!'
+      : (res.score >= 1 ? `TACTICAL SUPPORT (${res.score}/3): Companion Drone unlocked!` : 'LONE WARNING (0/3): The truth is revealed · +160 XP!');
+    showCinematicBanner('UNIT M1A-08 FOUND!', 'THE TRUTH OF THE NINTH ATTEMPT', aidTxt);
     updateJournalButtonBadge();
     triggerSave(true);
     return;
   }
   eighthState.answered = false;
-  ui.eighthTitle.textContent = `A Oitava · Pergunta ${eighthState.idx + 1} de ${qs.length}`;
+  ui.eighthTitle.textContent = `The Eighth · Question ${eighthState.idx + 1} of ${qs.length}`;
   ui.eighthPrompt.textContent = q.prompt;
   ui.eighthReply.classList.add('hidden');
   ui.btnEighthNext.classList.add('hidden');
@@ -850,7 +902,7 @@ function renderEighthStep() {
       ui.eighthOpts.querySelectorAll('button').forEach((b) => { b.disabled = true; });
       ui.eighthReply.textContent = `M1A-08: ${opt.reply}`;
       ui.eighthReply.classList.remove('hidden');
-      ui.eighthStepLbl.textContent = eighthState.idx + 1 >= qs.length ? 'Concluir Aliança' : 'Próxima Pergunta';
+      ui.eighthStepLbl.textContent = eighthState.idx + 1 >= qs.length ? 'Seal Alliance' : 'Next Question';
       ui.btnEighthNext.classList.remove('hidden');
     });
     ui.eighthOpts.appendChild(btn);
@@ -865,9 +917,9 @@ function openEndingChoiceModal() {
   ui.endingGrid.classList.remove('hidden');
   ui.endingEpilogue.classList.add('hidden');
   const aidNote = loreSystem.eighthMet
-    ? `A Unidade M1A-08 (${loreSystem.eighthScore}/3 respostas) está na frequência contigo.`
-    : 'Descobre os 12 Registos e a M1A-08 no Andar 4 do Arquivo Submerso para conhecer toda a verdade.';
-  ui.endingLead.textContent = `O Obsidian Titan (M1A-01) caiu sussurrando o teu nome. ${aidNote} Escolhe o destino da Skyforge:`;
+    ? `Unit M1A-08 (${loreSystem.eighthScore}/3 answers) stands on your frequency.`
+    : 'Locate all 12 Memory Logs and Unit M1A-08 on Floor 4 of the Submerged Archive for the full truth.';
+  ui.endingLead.textContent = `The Obsidian Titan (M1A-01) fell whispering your serial number. ${aidNote} Choose the Skyforge's fate:`;
   ui.endingGrid.innerHTML = '';
   ['forjar', 'silenciar', 'guardar'].forEach((eid) => {
     const ed = loreSystem.spec.endings[eid];
@@ -879,7 +931,7 @@ function openEndingChoiceModal() {
         <h3>${ed.icon} ${ed.name}</h3>
       </div>
       <p>${ed.choiceDesc}</p>
-      <div class="sb-reward">▶ ESCOLHER ${ed.name}</div>
+      <div class="sb-reward">▶ CHOOSE ${ed.name}</div>
     `;
     card.addEventListener('click', () => chooseEnding(eid));
     ui.endingGrid.appendChild(card);
@@ -894,11 +946,11 @@ function chooseEnding(endingId) {
   ui.endingGrid.classList.add('hidden');
   ui.endingEpilogue.classList.remove('hidden');
   ui.endEpTag.textContent = `${ed.icon} ${ed.tag} · ${ed.subtitle}`;
-  ui.endEpTitle.textContent = `FINAL: ${ed.name}`;
+  ui.endEpTitle.textContent = `ENDING: ${ed.name}`;
   ui.endEpText.textContent = ed.epilogue;
-  ui.endEpSub.textContent = endingId === 'guardar' ? '⚠️ Modo Infinito · Helios-10 em Aproximação!' : 'Continuar Exploração & Construção';
+  ui.endEpSub.textContent = endingId === 'guardar' ? '⚠️ Infinite Mode · USV Helios-10 Approaching!' : 'Continue Exploring & Building';
   if (endingId === 'guardar') {
-    showLoreComm('ora_glitch', '⚠️ ALERTA ORBITAL', 'USV HELIOS-10 DETETADA EM APROXIMAÇÃO — MODO INFINITO DESBLOQUEADO!', 9000);
+    showLoreComm('ora_glitch', '⚠️ ORBITAL ALERT', 'USV HELIOS-10 DETECTED ON APPROACH — INFINITE MODE UNLOCKED!', 9000);
   }
   triggerSave(true);
   return ed;
@@ -934,22 +986,22 @@ function updateMinerSlotUI() {
   if (!ui.slotMiner) return;
   const hasBp = !!oceanSystem?.hasBlueprint('auto_miner');
   ui.slotMiner.classList.toggle('locked', !hasBp);
-  if (ui.minerCost) ui.minerCost.textContent = hasBp ? '12M·8S·6C' : 'Naufrágio';
+  if (ui.minerCost) ui.minerCost.textContent = hasBp ? '12M·8S' : 'Wreck';
 }
 
 function tryDeployAutoMiner() {
   if (!oceanSystem?.hasBlueprint('auto_miner')) {
-    toast('🤿 Descobre o Blueprint «Extrator de Mina» no Naufrágio a Este (Floresta de Algas, -14m)!', 'red');
+    toast('🤿 Recover the Auto-Miner Blueprint from the East Kelp Wreck (-14m) first!', 'red');
     audio.blocked();
     return;
   }
   if (state.inDungeon || state.pos.y < WATER_LEVEL - 0.35) {
-    toast('⚠️ Extratores Automáticos só podem ser colocados em terra firme na superfície!', 'red');
+    toast('⚠️ ATLAS Auto-Miners can only be deployed on dry island terrain!', 'red');
     audio.blocked();
     return;
   }
   if (state.inv.alloy < 12 || state.inv.stone < 8 || state.inv.crystal < 6) {
-    toast('⚙️ Precisas de 12 Metal · 8 Pedra · 6 Cristal para construir um Extrator de Mina!', 'red');
+    toast('⚙️ Need 12 Metal · 8 Stone · 6 Crystal to deploy an Auto-Miner Rig!', 'red');
     audio.blocked();
     return;
   }
@@ -957,7 +1009,7 @@ function tryDeployAutoMiner() {
   const mx = state.pos.x + fwd.x * 4.5, mz = state.pos.z + fwd.z * 4.5;
   const my = heightAt(mx, mz);
   if (my < 0.85) {
-    toast('⚠️ Aponta para terreno seco na ilha para colocar o Extrator de Mina!', 'red');
+    toast('⚠️ Aim at dry island ground to deploy the Auto-Miner Rig!', 'red');
     audio.blocked();
     return;
   }
@@ -966,7 +1018,7 @@ function tryDeployAutoMiner() {
   state.inv.alloy -= 12; state.inv.stone -= 8; state.inv.crystal -= 6;
   audio.buildComplete(); grantXP(45);
   emitSparks(new THREE.Vector3(mx, my + 1.5, mz), 0x34d399, 20);
-  toast(`⚙️ Extrator Automático #${res.count} online! (+2M·+2S·+1C a cada 18s!)`, 'green');
+  toast(`⚙️ ATLAS Auto-Miner #${res.count} online! (+2M · +2S · +1C every 18s!)`, 'green');
   triggerSave(true);
 }
 
@@ -974,7 +1026,7 @@ function updateShipDamageVisual() {
   if (!starship) return;
   const fixed = state.shipRepair >= 3;
   starship.dmgCore.visible = !fixed;
-  ui.shipStat.textContent = fixed ? `SHIP READY · RINGS ${state.ringsCleared}/6` : `SHIP REPAIR ${state.shipRepair}/3`;
+  ui.shipStat.textContent = fixed ? `SHIP OK · ${state.ringsCleared}/6` : `SHIP ${state.shipRepair}/3`;
 }
 
 function refreshSnapBarUI() {
@@ -1239,8 +1291,10 @@ function toggleTrailerCam() {
 }
 function toggleAudioMute() {
   const on = audio.toggleMute();
-  ui.btnAudio.textContent = on ? 'AUDIO [M]' : 'MUTED [M]';
-  ui.btnAudio.classList.toggle('active', !on);
+  if (ui.btnAudio) {
+    ui.btnAudio.textContent = on ? '🔊' : '🔇';
+    ui.btnAudio.classList.toggle('active', !on);
+  }
 }
 
 document.querySelectorAll('.mtab').forEach((btn) => btn.addEventListener('click', () => {
@@ -1285,7 +1339,8 @@ ui.btnNewGame.addEventListener('click', () => {
   world.skyRings.forEach((r) => { r.cleared = false; r.mat.color.setHex(0x38bdf8); });
   if (dungeonArchive) dungeonArchive.exitArchive();
   if (loreSystem) { loreSystem.hydrate({ collected: [], seenActs: [], nightSignalIdx: 0, oraBetrayed: false, eighthMet: false, eighthScore: 0, eighthAid: 'none', endingChosen: null, infiniteMode: false }); updateJournalButtonBadge(); }
-  if (oceanSystem) { oceanSystem.hydrate({ blueprints: [], openedChests: [], alienBaseDiscovered: false, autoMiners: [] }); updateMinerSlotUI(); }
+  if (oceanSystem) { oceanSystem.hydrate({ blueprints: [], openedChests: [], alienBaseDiscovered: false, autoMiners: [] }); oceanSystem.extraMaxO2 = 0; updateMinerSlotUI(); }
+  if (marineFauna) { marineFauna.hydrate({ scanned: [], unlocks: [] }); updateJournalButtonBadge(); }
   updateRailUnlockUI(); updateShipDamageVisual(); selectTool('rifle');
   ui.menu.classList.add('hidden');
   ui.storyIntro.classList.remove('hidden');
@@ -1333,7 +1388,7 @@ window.addEventListener('keydown', (e) => {
   } else if (e.code === 'KeyN' && oceanSystem) {
     oceanSystem.lampOn = !oceanSystem.lampOn;
     audio.mineTick();
-    toast(oceanSystem.lampOn ? '🔦 Farol Subaquático LIGADO' : '🌑 Farol Subaquático DESLIGADO (Furtivo!)', 'gold', 'lamp');
+    toast(oceanSystem.lampOn ? '🔦 Dive Lamp ON (Attracts Leviathan!)' : '🌑 Dive Lamp OFF (Stealth Mode!)', 'gold', 'lamp');
   } else if (e.code === 'KeyT' && snapBuild) {
     if (!snapBuild.active) selectTool('snap_base');
     else { snapBuild.cyclePiece(1); refreshSnapBarUI(); audio.mineTick(); }
@@ -1352,16 +1407,16 @@ window.addEventListener('keydown', (e) => {
         emitSparks(new THREE.Vector3(res.piece.x, res.piece.y + 1.0, res.piece.z), 0xeab965, 16);
         audio.mineTick();
         const refTxt = snapBuild.formatCost(res.refund);
-        toast(`🔨 Desmontado ${res.def?.name || res.piece.tipo} (+75%: ${refTxt})`, 'gold');
+        toast(`🔨 Dismantled ${res.def?.name || res.piece.tipo} (+75%: ${refTxt})`, 'gold');
         triggerSave(true);
       }
     } else {
-      toast('🎯 Aponta para uma peça construída (≤ 14m) e prime [X] para desmontar!', 'red');
+      toast('🎯 Aim at a built structure (≤ 14m) and press [X] to dismantle!', 'red');
       audio.blocked();
     }
   } else if (e.code === 'KeyB' && state.inDungeon && dungeonArchive) {
     const mk = dungeonArchive.dropFloorMarker(state.pos.x, state.pos.z);
-    if (mk) { audio.mineTick(); toast('📍 Marca luminosa colocada no chão do labirinto (visível no Mapa)!', 'gold', 'marker'); triggerSave(true); }
+    if (mk) { audio.mineTick(); toast('📍 Luminous floor marker placed (visible on Archive Map)!', 'gold', 'marker'); triggerSave(true); }
   } else if (e.code === 'KeyE') {
     if (!e.repeat) handleInteract(e.shiftKey);
   }
@@ -1520,8 +1575,31 @@ function handleInteract(shiftHeld = false) {
     if (lRes) {
       if (lRes.isNew) grantXP(35);
       updateJournalButtonBadge();
-      showLoreComm('log', `REGISTO #${lRes.log.num} · ${lRes.log.speaker}`, lRes.log.text, 7500);
-      showCinematicBanner(`REGISTO #${lRes.log.num} (${lRes.totalFound}/${lRes.totalLogs})`, lRes.log.location.toUpperCase(), `${lRes.log.text} · Abre o Diário [L]!`);
+      showLoreComm('log', `MEMORY LOG #${lRes.log.num} · ${lRes.log.speaker}`, lRes.log.text, 7500);
+      showCinematicBanner(`MEMORY LOG #${lRes.log.num} (${lRes.totalFound}/${lRes.totalLogs})`, lRes.log.location.toUpperCase(), `${lRes.log.text} · Open Codex [L]!`);
+      triggerSave(true);
+      return;
+    }
+  }
+
+  // 0A) Stage B Scientific Bio-Scan of Hybrid Marine Fauna (Whales, Turtles, Sharks, Medusae, Schools, Leviathan!)
+  if (!state.inDungeon && marineFauna && oceanSystem?.isUnderwater) {
+    const bRes = marineFauna.handleBioScan(state.pos, true);
+    if (bRes) {
+      const sp = bRes.species;
+      fireInstantBeam(state.pos.clone().add(new THREE.Vector3(0, 1.4, 0)), bRes.targetPos, 0x34d399, 0.14);
+      emitSparks(bRes.targetPos, 0x34d399, 20);
+      audio.scanFauna();
+      grantXP(sp.scanXp || 75);
+      if (oceanSystem) {
+        oceanSystem.extraMaxO2 = marineFauna.bonusMaxO2;
+        if (bRes.milestones.some((m) => m.unlockId === 'abyss_master')) {
+          oceanSystem.oxygen = oceanSystem.maxOxygen;
+          grantXP(250);
+        }
+      }
+      updateJournalButtonBadge();
+      showCinematicBanner(`XENOBIOLOGY LOGGED (${bRes.totalScanned}/6)`, `${sp.name.toUpperCase()} (${sp.threat})`, `${sp.techNote} · Open Codex [L]!`);
       triggerSave(true);
       return;
     }
@@ -1538,7 +1616,7 @@ function handleInteract(shiftHeld = false) {
         grantXP(ch.reward?.xp || 100);
         audio.questDone();
         updateMinerSlotUI();
-        showCinematicBanner('TECNOLOGIA SUBMERSA DESCOBERTA!', ch.name, ch.desc);
+        showCinematicBanner('SUBMERGED TECH RECOVERED!', ch.name, ch.desc);
         triggerSave(true);
       } else if (oRes.action === 'alien_base') {
         audio.questDone();
@@ -1546,17 +1624,17 @@ function handleInteract(shiftHeld = false) {
           state.inv.alloy += oRes.base.rewardAlloy || 30;
           state.inv.crystal += oRes.base.rewardCrystal || 25;
           grantXP(oRes.base.rewardXp || 300);
-          showCinematicBanner('DESCOBERTA ABISSAL (-30m)!', 'BASE ALIENÍGENA SUBMERSA ENCONTRADA', '«ESTRUTURA PRECURSORA INTACTA NAS PROFUNDEZAS · +300 XP · +30 METAL · +25 CRISTAL!»');
+          showCinematicBanner('ABYSSAL DISCOVERY (-30m)!', 'SUBMERGED ALIEN BASE FOUND', '"INTACT PRECURSOR FACILITY IN THE TRENCH · +300 XP · +30 METAL · +25 CRYSTAL!"');
           triggerSave(true);
         } else {
-          toast('🏛️ Base Alienígena Submersa registada! A energia do portal pulsa nas profundezas...', 'gold', 'ab');
+          toast('🏛️ Submerged Alien Base cataloged! Portal energy hums across the abyss...', 'gold', 'ab');
         }
       } else if (oRes.action === 'sea_ore') {
         const k = oRes.ore.kind;
         state.inv[k] = (state.inv[k] || 0) + 4;
         if (k in state.totalFarmed) state.totalFarmed[k] += 4;
         audio.orbPickup(); grantXP(25);
-        toast(`⛏️ Extraído +4 ${oRes.ore.label}!`, 'green', 'seaore');
+        toast(`⛏️ Harvested +4 ${oRes.ore.label}!`, 'green', 'seaore');
       }
       return;
     }
@@ -1572,7 +1650,7 @@ function handleInteract(shiftHeld = false) {
       const dp = world.dungeon.doorPos;
       state.pos.set(dp.x - 2.5, heightAt(dp.x - 2.5, dp.z + 3.5) + 0.1, dp.z + 3.5);
       snapCameraNow();
-      audio.shipLaunch(); toast('🌅 Regressaste à superfície de Aether-9!', 'gold');
+      audio.shipLaunch(); toast('🌅 Returned to the surface of Aether-9!', 'gold');
     } else if (res.action === 'switch_floor') {
       const sp = dungeonArchive.enterFloor(res.targetFloor);
       state.pos.copy(sp); state.camYaw = 0; state.camPitch = 0.08;
@@ -1581,12 +1659,12 @@ function handleInteract(shiftHeld = false) {
       audio.shipLaunch();
       const fDef = dungeonArchive.activeFloor.def;
       const floorDesc = {
-        1: 'REGRESSASTE À ANTECÂMARA',
-        2: 'CISTERNA INUNDADA · ATENÇÃO AO OXIGÉNIO E ENGUIAS! RESOLVE COMPORTAS (4) E CANTO DOS CRISTAIS!',
-        3: 'O BERÇÁRIO · CÁPSULAS M1A & STALKERS NAS SOMBRAS! RESOLVE PESOS (3 PLACAS) E SOMBRA (M1A)!',
-        4: 'O NÚCLEO · GRAVIDADE INSTÁVEL! INVERTE A SALA, APAGA A GRELHA 3×3 E ENCONTRA A M1A-08!',
+        1: 'RETURNED TO THE ANTECHAMBER',
+        2: 'FLOODED CISTERN · WATCH OXYGEN & EELS! SOLVE FLOODGATES (4) & CRYSTAL SONG!',
+        3: 'THE NURSERY · M1A STASIS PODS & STALKERS! SOLVE WEIGHTS (3 PLATES) & SHADOW (M1A)!',
+        4: 'THE CORE · UNSTABLE GRAVITY! INVERT ROOM, CLEAR 3x3 GRID & MEET UNIT M1A-08!',
       };
-      showCinematicBanner('ELEVADOR DO ARQUIVO SUBMERSO', fDef.shortName, floorDesc[fDef.id] || fDef.name);
+      showCinematicBanner('SUBMERGED ARCHIVE LIFT', fDef.shortName, floorDesc[fDef.id] || fDef.name);
     } else if (res.action === 'meet_eighth') {
       openEighthDialogue();
     } else if (res.action === 'checkpoint') {
@@ -1595,10 +1673,10 @@ function handleInteract(shiftHeld = false) {
       toast(res.msg, 'green', 'cp');
     } else if (res.action === 'shortcut_opened') {
       audio.puzzleLock(); triggerSave(true);
-      showCinematicBanner('ATALHO DESBLOQUEADO', 'CORREDOR DIRETO ABERTO', res.msg);
+      showCinematicBanner('SHORTCUT UNLOCKED', 'DIRECT CORRIDOR OPENED', res.msg);
     } else if (res.action === 'mural') {
       audio.scanFauna();
-      showCinematicBanner(res.title, 'PISTA DA SEQUÊNCIA DOS OBELISCOS', res.msg);
+      showCinematicBanner(res.title, 'OBELISK SEQUENCE CLUE', res.msg);
     } else if (res.action === 'melody_demo') {
       toast(res.msg, 'gold', 'melody');
     } else if (res.action === 'step_ok') {
@@ -1614,13 +1692,13 @@ function handleInteract(shiftHeld = false) {
       audio.questDone(); state.shake = 0.35; grantXP(90);
       if (res.puzzle === 'obelisks') state.inv.crystal += 10;
       if (res.puzzle === 'floodgates') state.inv.alloy += 12;
-      showCinematicBanner('QUEBRA-CABEÇAS RESOLVIDO!', res.title, res.msg);
+      showCinematicBanner('PUZZLE SOLVED!', res.title, res.msg);
       triggerSave(true);
     } else if (res.action === 'vault_looted') {
       state.inv.modules++; state.inv.alloy += 25; state.inv.crystal += 20;
       grantXP(240); audio.questDone();
       if (questBoard) questBoard.onEvent('dungeon_clear');
-      showCinematicBanner('ARQUIVO SUBMERSO CONQUISTADO!', 'HYPER-NAV MATRIX RECUPERADA', '+1 MÓDULO DE NAVE · +25 METAL · +20 CRISTAL · +240 XP');
+      showCinematicBanner('SUBMERGED ARCHIVE CONQUERED!', 'HYPER-NAV MATRIX RECOVERED', '+1 SHIP MODULE · +25 METAL · +20 CRYSTAL · +240 XP');
       triggerSave(true);
     }
     return;
@@ -1635,7 +1713,7 @@ function handleInteract(shiftHeld = false) {
     spawnDungeonFloorEnemies(1);
     snapCameraNow();
     audio.shipLaunch();
-    showCinematicBanner('O ARQUIVO SUBMERSO', 'ANDAR 1 · ANTECÂMARA (LABIRINTO 72×72m)', 'EXPLORA OS 3 MURAIS, RESOLVE OBELISCOS & 5 ESPELHOS · [B] MARCA NO CHÃO!');
+    showCinematicBanner('THE SUBMERGED ARCHIVE', 'FLOOR 1 · ANTECHAMBER (72x72m LABYRINTH)', 'FIND ALL 3 MURALS, SOLVE OBELISKS & 5 MIRRORS · [B] DROP FLOOR MARKER!');
     return;
   }
 
@@ -1795,7 +1873,7 @@ function handleSnapBuildClick() {
   grantXP(18);
   syncBuildQuests();
   if (questBoard) questBoard.onEvent('build_piece', { amt: 1, x: res.piece.x, z: res.piece.z, y: res.piece.y });
-  toast(`✓ ${res.def.name} (${snapBuild.currentMaterialDef.label}) encaixada!`, 'green');
+  toast(`✓ ${res.def.name} (${snapBuild.currentMaterialDef.label}) snapped!`, 'green');
   triggerSave(true);
 }
 
@@ -1962,16 +2040,16 @@ function updateMiningBeam(dt) {
 /* -------------------- RADAR MINIMAP -------------------- */
 const rCtx = ui.radar.getContext('2d');
 function drawRadar() {
-  const W = 146, cx = 73, cy = 73, scale = 0.85;
+  const W = 126, cx = 63, cy = 63, scale = 0.72;
   rCtx.clearRect(0, 0, W, W);
   rCtx.strokeStyle = 'rgba(56,189,248,0.18)'; rCtx.lineWidth = 1;
-  [26, 52].forEach((r) => { rCtx.beginPath(); rCtx.arc(cx, cy, r, 0, Math.PI * 2); rCtx.stroke(); });
+  [22, 44].forEach((r) => { rCtx.beginPath(); rCtx.arc(cx, cy, r, 0, Math.PI * 2); rCtx.stroke(); });
 
   const px = state.inShip ? shipPos.x : (state.inCar ? hoverCarPos.x : state.pos.x);
   const pz = state.inShip ? shipPos.z : (state.inCar ? hoverCarPos.z : state.pos.z);
-  const plot = (wx, wz, col, rad = 3) => {
+  const plot = (wx, wz, col, rad = 2.8) => {
     const dx = (wx - px) * scale, dz = (wz - pz) * scale;
-    if (dx * dx + dz * dz > 66 * 66) return;
+    if (dx * dx + dz * dz > 56 * 56) return;
     rCtx.fillStyle = col; rCtx.beginPath(); rCtx.arc(cx + dx, cy + dz, rad, 0, Math.PI * 2); rCtx.fill();
   };
 
@@ -1979,20 +2057,21 @@ function drawRadar() {
     dungeonArchive.drawMap(rCtx, W, state.pos, state.yaw);
     return;
   } else {
-    plot(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.z, '#67e8f9', 6); // 54m Sky-Fortress!
-    plot(WRECK_POS.x, WRECK_POS.z, '#fb923c', 5);               // Helios-9 Wreck!
-    plot(RUINS_POS.x, RUINS_POS.z, '#c084fc', 5);               // Ancient Ruins + Dungeon!
-    plot(PIER_POS.x, PIER_POS.z, '#2dd4bf', 4.5);               // Coral Fishing Pier!
-    world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 4.2); });
-    if (loreSystem) loreSystem.getUncollectedSurfacePositions().forEach((lp) => plot(lp.x, lp.z, '#c084fc', 3.0));
+    plot(SKY_PLATFORM_POS.x, SKY_PLATFORM_POS.z, '#67e8f9', 5.2);
+    plot(WRECK_POS.x, WRECK_POS.z, '#fb923c', 4.4);
+    plot(RUINS_POS.x, RUINS_POS.z, '#c084fc', 4.4);
+    plot(PIER_POS.x, PIER_POS.z, '#2dd4bf', 4.0);
+    world.dataCores.forEach((d) => { if (!d.collected) plot(d.pos.x, d.pos.z, '#facc15', 3.8); });
+    if (loreSystem) loreSystem.getUncollectedSurfacePositions().forEach((lp) => plot(lp.x, lp.z, '#c084fc', 2.6));
     if (oceanSystem) oceanSystem.getRadarMarkers().forEach((om) => plot(om.x, om.z, om.col, om.r));
-    lootCrates.forEach((lc) => plot(lc.pos.x, lc.pos.z, '#f472b6', 3.4));
-    structures.forEach((s) => plot(s.pos.x, s.pos.z, '#34d399', 3.4));
-    if (snapBuild) snapBuild.pieces.forEach((sp) => plot(sp.x, sp.z, '#34d399', 2.4));
-    if (!state.inShip) plot(shipPos.x, shipPos.z, '#38bdf8', 4.8);
-    enemies.forEach((e) => { if (!e.isDungeon) plot(e.pos.x, e.pos.z, '#f43f5e', e.type === 'titan' ? 6 : 3.2); });
+    if (marineFauna) marineFauna.getRadarMarkers().forEach((fm) => plot(fm.x, fm.z, fm.col, fm.r));
+    lootCrates.forEach((lc) => plot(lc.pos.x, lc.pos.z, '#f472b6', 3.0));
+    structures.forEach((s) => plot(s.pos.x, s.pos.z, '#34d399', 3.0));
+    if (snapBuild) snapBuild.pieces.forEach((sp) => plot(sp.x, sp.z, '#34d399', 2.0));
+    if (!state.inShip) plot(shipPos.x, shipPos.z, '#38bdf8', 4.2);
+    enemies.forEach((e) => { if (!e.isDungeon) plot(e.pos.x, e.pos.z, '#f43f5e', e.type === 'titan' ? 5.2 : 2.8); });
   }
-  rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.arc(cx, cy, 3.8, 0, Math.PI * 2); rCtx.fill();
+  rCtx.fillStyle = '#ffffff'; rCtx.beginPath(); rCtx.arc(cx, cy, 3.4, 0, Math.PI * 2); rCtx.fill();
 }
 
 /* -------------------- MAIN 60 FPS SIMULATION LOOP -------------------- */
@@ -2166,7 +2245,7 @@ function updatePlayer(dt, t) {
     if (inSwimWater) {
       // ===== OCEAN FRONTIER STAGE A: SMOOTH 3D SCUBA DIVING & SWIMMING! =====
       const fastSwim = (keys.ShiftLeft || keys.ShiftRight) && state.energy > 4;
-      const swimSpd = fastSwim ? 12.2 : 7.8;
+      const swimSpd = (fastSwim ? 12.2 : 7.8) * (marineFauna ? marineFauna.swimSpeedMult : 1.0);
       if (fastSwim && moving) state.energy = Math.max(0, state.energy - 11 * dt);
       else state.energy = Math.min(state.maxEnergy, state.energy + 12 * dt);
 
@@ -2489,7 +2568,7 @@ function updateWorldEntities(dt, t) {
     stagGiftAcc += dt;
     if (stagGiftAcc > 24) {
       stagGiftAcc = 0; state.inv.wood += 2; state.inv.crystal += 1;
-      toast('🦌 Veado Domesticado trouxe +2 Madeira · +1 Cristal!', 'green');
+      toast('🦌 Tamed Stag brought +2 Wood · +1 Crystal!', 'green');
     }
   }
   if (companionMesh && !state.inShip) {
@@ -2684,41 +2763,94 @@ function updateWorldEntities(dt, t) {
       if (state.hp <= 0) triggerDeathSequence();
     });
   }
+  if (marineFauna) {
+    const pSpd = Math.hypot(state.vel.x, state.vel.y, state.vel.z);
+    marineFauna.update(dt, t, state.pos, !!oceanSystem?.isUnderwater, !!oceanSystem?.lampOn, pSpd, state.inDungeon, (dmg, label) => {
+      state.hp = Math.max(0, state.hp - dmg);
+      if (label) {
+        audio.hit(false);
+        state.shake = Math.max(state.shake, dmg > 20 ? 0.45 : 0.2);
+        spawnFloatingText(state.pos.clone().add(new THREE.Vector3(0, 2.0, 0)), label, 'hurt');
+      }
+      if (state.hp <= 0) triggerDeathSequence();
+    });
+  }
 }
 
+const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 function updateHUD() {
   ui.hpBar.style.width = `${(state.hp / state.maxHp) * 100}%`; ui.hpTxt.textContent = Math.ceil(state.hp);
   ui.shBar.style.width = `${(state.shield / state.maxShield) * 100}%`; ui.shTxt.textContent = Math.ceil(state.shield);
   ui.foodBar.style.width = `${(state.food / state.maxFood) * 100}%`; ui.foodTxt.textContent = Math.ceil(state.food);
+
+  // Live Heading Compass (0° = North/-Z, 90° = East/+X, 180° = South/+Z, 270° = West/-X)
+  if (ui.cmpCenter) {
+    let deg = ((-state.camYaw * 180 / Math.PI) % 360 + 360) % 360;
+    const idx = Math.round(deg / 45) % 8;
+    ui.cmpCenter.textContent = `${CARDINALS[idx]} · ${String(Math.round(deg) % 360).padStart(3, '0')}°`;
+    if (ui.cmpLeft) ui.cmpLeft.textContent = CARDINALS[(idx + 7) % 8];
+    if (ui.cmpRight) ui.cmpRight.textContent = CARDINALS[(idx + 1) % 8];
+  }
+
   const showCisternO2 = state.inDungeon && dungeonArchive && dungeonArchive.activeFloorId === 2;
   const showOceanO2   = !state.inDungeon && oceanSystem && oceanSystem.isUnderwater;
   if (ui.o2Row) {
     ui.o2Row.classList.toggle('hidden', !(showCisternO2 || showOceanO2));
+    let curO2 = 100, maxO2 = 100, isDanger = false;
     if (showCisternO2) {
-      if (ui.o2Lbl) ui.o2Lbl.textContent = 'OXYGEN O₂ (CISTERNA)';
-      ui.o2Bar.style.width = `${(dungeonArchive.oxygen / dungeonArchive.maxOxygen) * 100}%`;
-      ui.o2Txt.textContent = Math.ceil(dungeonArchive.oxygen);
+      curO2 = dungeonArchive.oxygen; maxO2 = dungeonArchive.maxOxygen;
+      isDanger = curO2 / maxO2 < 0.28;
+      if (ui.o2Lbl) ui.o2Lbl.textContent = 'CISTERN';
+      if (ui.o2SubDepth) ui.o2SubDepth.textContent = 'FLOODED';
     } else if (showOceanO2) {
-      if (ui.o2Lbl) ui.o2Lbl.textContent = oceanSystem.highPressure ? '⚠️ O₂ (PRESSÃO 2×!)' : 'OXYGEN O₂ (MERGULHO)';
-      ui.o2Bar.style.width = `${(oceanSystem.oxygen / oceanSystem.maxOxygen) * 100}%`;
-      ui.o2Txt.textContent = `${Math.ceil(oceanSystem.oxygen)}/${oceanSystem.maxOxygen}`;
+      curO2 = oceanSystem.oxygen; maxO2 = oceanSystem.maxOxygen;
+      isDanger = oceanSystem.highPressure || (curO2 / maxO2 < 0.28);
+      if (ui.o2Lbl) ui.o2Lbl.textContent = oceanSystem.highPressure ? '2x ATM!' : 'O₂';
+      if (ui.o2SubDepth) ui.o2SubDepth.textContent = `-${Math.round(oceanSystem.depth)}m`;
     }
+    const pct = Math.max(0, Math.min(1, curO2 / Math.max(1, maxO2)));
+    ui.o2Txt.textContent = Math.ceil(curO2);
+    if (ui.o2Bar) ui.o2Bar.style.width = `${pct * 100}%`;
+    if (ui.o2Arc) ui.o2Arc.style.strokeDashoffset = (226.2 * (1 - pct)).toFixed(1);
+    ui.o2Row.classList.toggle('danger', isDanger);
   }
   if (ui.diveHud && oceanSystem) {
+    ui.diveHud.classList.toggle('hidden', !showOceanO2);
     ui.diveHud.classList.toggle('show', !!showOceanO2);
-    ui.diveHud.classList.toggle('danger', !!oceanSystem.highPressure);
+    // Avoid redundant depth & ship-repair text while diving -> keeps top telemetry strip ultra-compact with ZERO overlap!
+    if (ui.phase) ui.phase.classList.toggle('hidden', !!showOceanO2);
+    if (ui.shipStat) ui.shipStat.classList.toggle('hidden', !!showOceanO2);
+    const sepDive = document.getElementById('t-sep-dive');
+    if (sepDive) sepDive.classList.toggle('hidden', !showOceanO2);
+    if (ui.telemetryStrip) {
+      ui.telemetryStrip.classList.toggle('diving', !!showOceanO2);
+      ui.telemetryStrip.classList.toggle('danger', !!oceanSystem.highPressure || (marineFauna && marineFauna.levAlertState !== 'patrol'));
+    }
     document.body.classList.toggle('underwater-tint', !!showOceanO2);
     if (showOceanO2) {
       const bm = oceanSystem.getDepthAtmosphere();
-      ui.diveBiome.textContent = oceanSystem.highPressure ? `⚠️ PRESSÃO ALTA (MÁX -${oceanSystem.safeDepth}m)` : bm.name;
+      if (ui.diveBiome) ui.diveBiome.textContent = oceanSystem.highPressure ? `HIGH PRESSURE (MAX -${oceanSystem.safeDepth}m)` : bm.name;
       ui.diveDepth.textContent = `-${Math.round(oceanSystem.depth)}m`;
       ui.diveAtm.textContent = `${oceanSystem.pressureAtm.toFixed(1)} ATM`;
+      if (ui.diveLampBadge) {
+        ui.diveLampBadge.textContent = oceanSystem.lampOn ? '🔦 LAMP' : '🌑 STEALTH';
+        ui.diveLampBadge.classList.toggle('stealth', !oceanSystem.lampOn);
+      }
+    }
+  }
+  if (ui.leviathanAlert && marineFauna) {
+    const showLev = showOceanO2 && (marineFauna.levAlertState !== 'patrol' || marineFauna.levDist < 38);
+    ui.leviathanAlert.classList.toggle('hidden', !showLev);
+    if (showLev) {
+      ui.leviathanAlert.textContent = marineFauna.levAlertState === 'patrol'
+        ? `🐉 ABYSSAL LEVIATHAN NEARBY (${Math.round(marineFauna.levDist)}m) · LAMP ${oceanSystem.lampOn ? 'ON [N]!' : 'OFF (STEALTH)'}`
+        : `⚠️ LEVIATHAN ${marineFauna.levAlertState.toUpperCase()} (${Math.round(marineFauna.levDist)}m) — TURN OFF LAMP [N] TO BREAK LOCK!`;
     }
   }
   ui.enBar.style.width = `${(state.energy / state.maxEnergy) * 100}%`; ui.enTxt.textContent = Math.ceil(state.energy);
   const needXP = state.level * 100;
-  ui.xpBar.style.width = `${(state.xp / needXP) * 100}%`; ui.xpTxt.textContent = `${state.xp} / ${needXP}`;
-  ui.rationsTxt.textContent = `${state.inv.rations} RATIONS [R]`;
+  ui.xpBar.style.width = `${(state.xp / needXP) * 100}%`; ui.xpTxt.textContent = `${state.xp}/${needXP}`;
+  ui.rationsTxt.textContent = `${state.inv.rations} RATION${state.inv.rations === 1 ? '' : 'S'}`;
   ui.lvlTxt.textContent = `LVL ${state.level}`;
 
   ui.rWood.textContent = state.inv.wood; ui.rStone.textContent = state.inv.stone;
@@ -2732,13 +2864,16 @@ function updateHUD() {
   if (loreSystem) {
     prompt = loreSystem.getPrompt(state.pos, state.inDungeon, dungeonArchive?.activeFloorId || 0);
   }
+  if (!prompt && !state.inDungeon && marineFauna) {
+    prompt = marineFauna.getPrompt(state.pos, !!showOceanO2);
+  }
   if (!prompt && !state.inDungeon && oceanSystem) {
     prompt = oceanSystem.getPrompt(state.pos);
   }
   if (!prompt && state.inDungeon && dungeonArchive) {
     prompt = dungeonArchive.getPrompt(state.pos, !!questBoard?.hasUnlock('companion_drone'));
   } else if (!prompt && !state.inShip) {
-    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTRAR NO ARQUIVO SUBMERSO (Labirinto Gigante · 4 Andares · 8 Puzzles!)';
+    if (state.pos.distanceTo(dg.doorPos) < 6.5) prompt = '🏛️ [E] ENTER SUBMERGED ARCHIVE (4-Floor Labyrinth · 8 Puzzles!)';
     else if (starship && shipPos.distanceTo(state.pos) < 10.0) {
       prompt = state.shipRepair < 3
         ? `🔧 [E] REPAIR STARSHIP (${state.shipRepair}/3 · Need 1 Module or 15M+8C)`
@@ -2746,7 +2881,7 @@ function updateHUD() {
     } else {
       for (const s of structures) {
         if (s.type === 'beacon' && s.pos.distanceTo(state.pos) < 6.5) {
-          prompt = '📡 [E] ABRIR QUADRO DE SINAIS (Contratos Infinitos & Missões!)';
+          prompt = '📡 [E] OPEN SIGNAL BOARD (Infinite Contracts & Missions!)';
           break;
         }
         if (s.type === 'forge' && s.pos.distanceTo(state.pos) < 6.5) {
@@ -2772,7 +2907,7 @@ function updateHUD() {
     }
     if (!prompt && lookedDismantlePiece && snapBuild?.active) {
       const pDef = snapBuild.pieceMap.get(lookedDismantlePiece.tipo);
-      prompt = `🔨 [X] DESMONTAR ${(pDef?.name || lookedDismantlePiece.tipo).toUpperCase()} (+75% Recursos)`;
+      prompt = `🔨 [X] DISMANTLE ${(pDef?.name || lookedDismantlePiece.tipo).toUpperCase()} (+75% Refund)`;
     }
   }
   ui.interact.textContent = prompt; ui.interact.classList.toggle('show', !!prompt);
@@ -2821,11 +2956,34 @@ async function boot() {
   oceanSystem.onAudioSonar  = () => audio.sonarPing();
   oceanSystem.onMinerHarvest = (yieldObj) => {
     state.inv.alloy += yieldObj.alloy; state.inv.stone += yieldObj.stone; state.inv.crystal += yieldObj.crystal;
-    toast(`⚙️ Minas Automáticas (${yieldObj.miners}): +${yieldObj.alloy} Metal · +${yieldObj.stone} Pedra · +${yieldObj.crystal} Cristal`, 'green', 'miner');
+    toast(`⚙️ ATLAS Auto-Miners (${yieldObj.miners}): +${yieldObj.alloy} Metal · +${yieldObj.stone} Stone · +${yieldObj.crystal} Crystal`, 'green', 'miner');
   };
   updateMinerSlotUI();
+  marineFauna = new MarineFaunaSystem(scene, assets, heightAt);
+  await marineFauna.init();
+  marineFauna.onWhaleSong = () => audio.whaleSong();
+  marineFauna.onLeviathanRoar = (wasLit) => {
+    audio.leviathanRoar();
+    state.shake = Math.max(state.shake, 0.35);
+    toast(wasLit ? '🐉 ABYSSAL LEVIATHAN SPOTTED YOUR DIVE LAMP! Press [N] to go Stealth!' : '🐉 Abyssal Leviathan roar echoing in the trench!', 'red', 'lev');
+  };
+  marineFauna.onMilestoneUnlock = (ms) => {
+    audio.questDone();
+    showCinematicBanner('🧬 XENOBIOLOGY BREAKTHROUGH!', ms.name.toUpperCase(), ms.desc);
+  };
   if (ui.btnJournal) ui.btnJournal.addEventListener('click', () => openJournal(true));
   if (ui.btnCloseJournal) ui.btnCloseJournal.addEventListener('click', () => openJournal(false));
+  if (ui.btnObjToggle && ui.objTracker) {
+    ui.btnObjToggle.addEventListener('click', () => {
+      const c = ui.objTracker.classList.toggle('collapsed');
+      ui.btnObjToggle.textContent = c ? '▸' : '▾';
+    });
+  }
+  document.querySelectorAll('.jr-tab').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('.jr-tab').forEach((b) => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('.jr-pane').forEach((p) => p.classList.toggle('active', p.id === `jr-pane-${btn.dataset.jrtab}`));
+    renderJournalUI();
+  }));
   if (ui.btnEighthNext) ui.btnEighthNext.addEventListener('click', () => { eighthState.idx++; renderEighthStep(); });
   if (ui.btnEndCont) ui.btnEndCont.addEventListener('click', () => { ui.endingModal.classList.add('hidden'); state.paused = false; requestLockSafe(); });
   updateJournalButtonBadge();
@@ -2837,17 +2995,17 @@ async function boot() {
   questBoard.onNotify = (kind, payload) => {
     if (kind === 'badge') {
       audio.questDone();
-      showCinematicBanner('🏅 NOVA INSÍGNIA DESBLOQUEADA!', `${payload.icon} ${payload.name.toUpperCase()}`, payload.desc);
+      showCinematicBanner('🏅 NEW BADGE UNLOCKED!', `${payload.icon} ${payload.name.toUpperCase()}`, payload.desc);
     } else if (kind === 'contract_ready') {
       audio.questDone();
-      toast(`📡 Contrato concluído: ${payload.title}! Prime [J] para reclamar recompensa!`, 'gold');
+      toast(`📡 Contract complete: ${payload.title}! Press [J] to claim reward!`, 'gold');
     } else if (kind === 'fixed_ready') {
       audio.questDone();
-      toast(`⭐ Missão pronta: ${payload.title}! Abre [J] → Missões para reclamar ${payload.rewardLabel}!`, 'gold');
+      toast(`⭐ Mission ready: ${payload.title}! Open [J] → Missions to claim ${payload.rewardLabel}!`, 'gold');
     } else if (kind === 'contract_claimed') {
-      toast(`🎁 Contrato reclamado: ${formatRewardText(payload.reward)}`, 'green');
+      toast(`🎁 Contract claimed: ${formatRewardText(payload.reward)}`, 'green');
     } else if (kind === 'fixed_claimed') {
-      showCinematicBanner('MISSÃO CONCLUÍDA!', payload.title.toUpperCase(), `DESBLOQUEADO: ${payload.rewardLabel}`);
+      showCinematicBanner('MISSION COMPLETE!', payload.title.toUpperCase(), `UNLOCKED: ${payload.rewardLabel}`);
     }
   };
   if (ui.btnSignals) ui.btnSignals.addEventListener('click', () => openSignalBoard(true, 'contracts'));
@@ -2901,7 +3059,7 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
-    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, keys,
+    state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, keys,
     openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner,
     demoOceanDive(x = 100, y = -9.5, z = 28, yaw = -0.35, pitch = 0.08) {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);

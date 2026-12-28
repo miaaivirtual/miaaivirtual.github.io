@@ -9,8 +9,8 @@
     {
       "id": 1,
       "key": "antecamara",
-      "name": "ARQUIVO SUBMERSO · ANDAR 1: ANTECÂMARA",
-      "shortName": "ANDAR 1 · ANTECÂMARA",
+      "name": "SUBMERGED ARCHIVE · FLOOR 1: ANTECHAMBER",
+      "shortName": "FLOOR 1 · ANTECHAMBER",
       "seed": 10901,
       "originY": -120.0,
       "fogColor": "#0a1714",
@@ -28,13 +28,13 @@
       "shortcutWall": { "a": [4, 6], "b": [4, 5], "triggerCell": [4, 5] },
       "checkpointCell": [4, 7],
       "rooms": [
-        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Entrada & Gravação" },
-        { "id": "mural_1", "cells": [[1, 6]],         "label": "Mural Partido I/III" },
-        { "id": "mural_2", "cells": [[7, 6]],         "label": "Mural Partido II/III" },
-        { "id": "mural_3", "cells": [[1, 2]],         "label": "Mural Partido III/III" },
-        { "id": "obelisks","cells": [[2, 4], [3, 4], [2, 3], [3, 3]], "label": "Câmara dos Obeliscos" },
-        { "id": "mirrors", "cells": [[5, 2], [6, 2], [5, 1], [6, 1]], "label": "Sala dos 5 Espelhos" },
-        { "id": "lift",    "cells": [[4, 0], [4, 1]], "label": "Elevador p/ Cisterna" }
+        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Entry & Save Point" },
+        { "id": "mural_1", "cells": [[1, 6]],         "label": "Fractured Mural I/III" },
+        { "id": "mural_2", "cells": [[7, 6]],         "label": "Fractured Mural II/III" },
+        { "id": "mural_3", "cells": [[1, 2]],         "label": "Fractured Mural III/III" },
+        { "id": "obelisks","cells": [[2, 4], [3, 4], [2, 3], [3, 3]], "label": "Obelisk Chamber" },
+        { "id": "mirrors", "cells": [[5, 2], [6, 2], [5, 1], [6, 1]], "label": "Hall of 5 Mirrors" },
+        { "id": "lift",    "cells": [[4, 0], [4, 1]], "label": "Cistern Lift" }
       ],
       "enemies": [
         { "type": "drone", "cell": [2, 6] },
@@ -47,22 +47,22 @@
           "centerCell": [2.5, 3.5],
           "sequence": ["rubi", "ouro", "ciano", "esmeralda"],
           "murals": [
-            { "id": "m1", "cell": [1, 6], "part": "I/III",   "clue": "1.º RUBI (Vermelho) — «A primeira faísca acordou a ilha»" },
-            { "id": "m2", "cell": [7, 6], "part": "II/III",  "clue": "2.º OURO (Âmbar) — «Depois veio a ordem da Forja»" },
-            { "id": "m3", "cell": [1, 2], "part": "III/III", "clue": "3.º CIANO · 4.º ESMERALDA — «Água e vida fecharam o selo»" }
+            { "id": "m1", "cell": [1, 6], "part": "I/III",   "clue": "1st RUBY (Red) — \"The first spark awakened the island\"" },
+            { "id": "m2", "cell": [7, 6], "part": "II/III",  "clue": "2nd GOLD (Amber) — \"Then came the Forge directive\"" },
+            { "id": "m3", "cell": [1, 2], "part": "III/III", "clue": "3rd CYAN · 4th EMERALD — \"Water and life closed the seal\"" }
           ]
         },
         "mirrors": {
           "originCell": [5.5, 1.5],
-          "description": "Roda os 5 Espelhos [E] para conduzir o feixe laser até aos 2 Recetores simultaneamente."
+          "description": "Rotate all 5 Mirrors [E] to guide the laser beam into both Receivers simultaneously."
         }
       }
     },
     {
       "id": 2,
       "key": "cisterna",
-      "name": "ARQUIVO SUBMERSO · ANDAR 2: CISTERNA INUNDADA",
-      "shortName": "ANDAR 2 · CISTERNA",
+      "name": "SUBMERGED ARCHIVE · FLOOR 2: FLOODED CISTERN",
+      "shortName": "FLOOR 2 · CISTERN",
       "seed": 20902,
       "originY": -165.0,
       "fogColor": "#061828",
@@ -83,10 +83,10 @@
       "checkpointCell": [4, 7],
       "airVents": [[4, 7], [1, 5], [7, 5], [2, 2], [6, 2], [4, 1]],
       "rooms": [
-        { "id": "start",      "cells": [[4, 8], [4, 7]], "label": "Elevador & Ar Comprimido" },
-        { "id": "floodgates", "cells": [[1, 4], [2, 4], [1, 3], [2, 3]], "label": "Câmara das Comportas (0–8)" },
-        { "id": "crystalsong","cells": [[6, 3], [7, 3], [6, 2], [7, 2]], "label": "Anfiteatro do Canto" },
-        { "id": "vault",      "cells": [[4, 0], [4, 1]], "label": "Cofre do Arquivo Submerso" }
+        { "id": "start",      "cells": [[4, 8], [4, 7]], "label": "Lift & Air Pocket" },
+        { "id": "floodgates", "cells": [[1, 4], [2, 4], [1, 3], [2, 3]], "label": "Floodgate Chamber (0-8)" },
+        { "id": "crystalsong","cells": [[6, 3], [7, 3], [6, 2], [7, 2]], "label": "Crystal Song Amphitheater" },
+        { "id": "vault",      "cells": [[4, 0], [4, 1]], "label": "Archive Vault" }
       ],
       "enemies": [
         { "type": "eel", "cell": [2, 6] },
@@ -107,10 +107,10 @@
         "crystalsong": {
           "centerCell": [6.5, 2.5],
           "notes": [
-            { "id": "rubi",      "label": "RUBI ▲",      "color": "#f43f5e", "freq": 261.63 },
-            { "id": "ouro",      "label": "OURO ●",      "color": "#eab965", "freq": 329.63 },
-            { "id": "ciano",     "label": "CIANO ◆",     "color": "#38bdf8", "freq": 392.00 },
-            { "id": "esmeralda", "label": "ESMERALDA ★", "color": "#34d399", "freq": 493.88 }
+            { "id": "rubi",      "label": "RUBY ▲",    "color": "#f43f5e", "freq": 261.63 },
+            { "id": "ouro",      "label": "GOLD ●",    "color": "#eab965", "freq": 329.63 },
+            { "id": "ciano",     "label": "CYAN ◆",    "color": "#38bdf8", "freq": 392.00 },
+            { "id": "esmeralda", "label": "EMERALD ★", "color": "#34d399", "freq": 493.88 }
           ],
           "rounds": [
             [0, 2, 1],
@@ -123,8 +123,8 @@
     {
       "id": 3,
       "key": "bercario",
-      "name": "ARQUIVO SUBMERSO · ANDAR 3: O BERÇÁRIO",
-      "shortName": "ANDAR 3 · BERÇÁRIO",
+      "name": "SUBMERGED ARCHIVE · FLOOR 3: THE NURSERY",
+      "shortName": "FLOOR 3 · NURSERY",
       "seed": 30903,
       "originY": -210.0,
       "fogColor": "#0c0716",
@@ -142,11 +142,11 @@
       "shortcutWall": { "a": [4, 6], "b": [4, 5], "triggerCell": [4, 5] },
       "checkpointCell": [4, 7],
       "rooms": [
-        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Entrada do Berçário" },
-        { "id": "pods",    "cells": [[4, 4], [4, 3]], "label": "Cápsulas M1A (Registo #11)" },
-        { "id": "weights", "cells": [[1, 4], [2, 4], [1, 3], [2, 3]], "label": "Câmara dos Pesos (3 Placas)" },
-        { "id": "shadow",  "cells": [[6, 3], [7, 3], [6, 2], [7, 2]], "label": "Santuário da Sombra (M1A)" },
-        { "id": "lift",    "cells": [[4, 0], [4, 1]], "label": "Elevador p/ o Núcleo" }
+        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Nursery Entry" },
+        { "id": "pods",    "cells": [[4, 4], [4, 3]], "label": "M1A Stasis Pods (Log #11)" },
+        { "id": "weights", "cells": [[1, 4], [2, 4], [1, 3], [2, 3]], "label": "Pressure Plates (3 Plates)" },
+        { "id": "shadow",  "cells": [[6, 3], [7, 3], [6, 2], [7, 2]], "label": "Shadow Sanctuary (M1A)" },
+        { "id": "lift",    "cells": [[4, 0], [4, 1]], "label": "Core Lift" }
       ],
       "enemies": [
         { "type": "stalker", "cell": [2, 6] },
@@ -156,20 +156,20 @@
       "puzzles": {
         "weights": {
           "centerCell": [1.5, 3.5],
-          "description": "3 placas de pressão e 2 caixotes no chão — encontra o 3.º caixote escondido no teto (Jetpack!) ou chama o Drone Companheiro!"
+          "description": "3 pressure plates and 2 floor crates — locate the 3rd crate hidden on the ceiling ledge (Jetpack!) or summon your Companion Drone!"
         },
         "shadow": {
           "centerCell": [6.5, 2.5],
           "targetGlyph": "M1A",
-          "description": "Roda as 3 Estátuas Antigas até a sombra projetada formar o símbolo M1A na parede!"
+          "description": "Rotate all 3 Ancient Statues until the projected shadow forms the M1A symbol on the north wall!"
         }
       }
     },
     {
       "id": 4,
       "key": "nucleo",
-      "name": "ARQUIVO SUBMERSO · ANDAR 4: O NÚCLEO",
-      "shortName": "ANDAR 4 · NÚCLEO",
+      "name": "SUBMERGED ARCHIVE · FLOOR 4: THE CORE",
+      "shortName": "FLOOR 4 · THE CORE",
       "seed": 40904,
       "originY": -255.0,
       "fogColor": "#0a1020",
@@ -187,9 +187,9 @@
       "checkpointCell": [4, 7],
       "eighthCell": [4, 0],
       "rooms": [
-        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Câmara de Estabilização" },
-        { "id": "gravity", "cells": [[2, 4], [3, 4], [2, 3], [3, 3]], "label": "Sala da Gravidade & Grelha 3×3" },
-        { "id": "eighth",  "cells": [[4, 0], [4, 1], [5, 0], [5, 1]], "label": "Santuário da Unidade M1A-08" }
+        { "id": "start",   "cells": [[4, 8], [4, 7]], "label": "Stabilization Chamber" },
+        { "id": "gravity", "cells": [[2, 4], [3, 4], [2, 3], [3, 3]], "label": "Gravity Inversion & 3x3 Grid" },
+        { "id": "eighth",  "cells": [[4, 0], [4, 1], [5, 0], [5, 1]], "label": "Sanctuary of Unit M1A-08" }
       ],
       "enemies": [
         { "type": "stalker", "cell": [6, 5] },
@@ -200,11 +200,11 @@
         "gravity": {
           "centerCell": [2.5, 3.5],
           "solutionClicks": [4, 0, 8],
-          "description": "Inverte a Gravidade no interruptor e apaga todas as 9 luzes da grelha 3×3 (tocar numa inverte as vizinhas)!"
+          "description": "Flip the Gravity Inverter [E] first, then extinguish all 9 lights on the 3x3 grid (toggling one flips its neighbors)!"
         },
         "eighth": {
           "centerCell": [4.5, 0.5],
-          "description": "Encontra a Unidade M1A-08 e responde às 3 perguntas sobre os registos!"
+          "description": "Meet Unit M1A-08 and answer her 3 questions about the memory logs!"
         }
       }
     }

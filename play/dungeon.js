@@ -459,7 +459,7 @@ export class DungeonArchiveSystem {
     return floorState;
   }
 
-  /* -------------------- FLOOR 3 PUZZLES (BERÇÁRIO): STASIS PODS, PESOS (3 PLATES) & SOMBRA (M1A) -------------------- */
+  /* -------------------- FLOOR 3 PUZZLES (NURSERY): STASIS PODS, WEIGHTS (3 PLATES) & SHADOW (M1A) -------------------- */
   buildFloor3Puzzles(f, cPos, wallMat, floorMat, goldMat) {
     const pDef = f.def.puzzles;
     const oy = f.originY;
@@ -517,9 +517,9 @@ export class DungeonArchiveSystem {
     });
 
     const crateDefs = [
-      { id: 'c1', label: 'Caixote Magnético #1', lx: -4.4, ly: 0.55, lz: 4.2, hidden: false },
-      { id: 'c2', label: 'Caixote Magnético #2', lx:  4.4, ly: 0.55, lz: 4.2, hidden: false },
-      { id: 'c3', label: 'Caixote Escondido (Teto!)', lx: 0.0, ly: 3.98, lz: -4.6, hidden: true },
+      { id: 'c1', label: 'Magnetic Crate #1', lx: -4.4, ly: 0.55, lz: 4.2, hidden: false },
+      { id: 'c2', label: 'Magnetic Crate #2', lx:  4.4, ly: 0.55, lz: 4.2, hidden: false },
+      { id: 'c3', label: 'Hidden Ceiling Crate', lx: 0.0, ly: 3.98, lz: -4.6, hidden: true },
     ];
     const crates = [];
     for (const cd of crateDefs) {
@@ -599,9 +599,9 @@ export class DungeonArchiveSystem {
     };
 
     const statueDefs = [
-      { idx: 0, glyph: 'M', lx: -4.0, startStep: 1, label: 'Estátua da Sombra I (M)' },
-      { idx: 1, glyph: '1', lx:  0.0, startStep: 2, label: 'Estátua da Sombra II (1)' },
-      { idx: 2, glyph: 'A', lx:  4.0, startStep: 3, label: 'Estátua da Sombra III (A)' },
+      { idx: 0, glyph: 'M', lx: -4.0, startStep: 1, label: 'Shadow Statue I (M)' },
+      { idx: 1, glyph: '1', lx:  0.0, startStep: 2, label: 'Shadow Statue II (1)' },
+      { idx: 2, glyph: 'A', lx:  4.0, startStep: 3, label: 'Shadow Statue III (A)' },
     ];
     const statues = [];
     for (const sd of statueDefs) {
@@ -647,7 +647,7 @@ export class DungeonArchiveSystem {
     f.puzzles.shadow.refresh();
   }
 
-  /* -------------------- FLOOR 4 PUZZLES (NÚCLEO): GRAVIDADE + GRELHA 3x3 & A OITAVA (M1A-08!) -------------------- */
+  /* -------------------- FLOOR 4 PUZZLES (THE CORE): GRAVITY + 3x3 GRID & THE EIGHTH (M1A-08!) -------------------- */
   buildFloor4Puzzles(f, cPos, wallMat, floorMat, goldMat) {
     const pDef = f.def.puzzles;
     const oy = f.originY;
@@ -1179,102 +1179,102 @@ export class DungeonArchiveSystem {
     const f = this.activeFloor;
     if (!f) return '';
     if (playerPos.distanceTo(f.exitPos) < 4.2) {
-      if (f.id === 1) return '🌅 [E] SAIR DO ARQUIVO SUBMERSO P/ A SUPERFÍCIE';
-      return `⬆️ [E] SUBIR ELEVADOR P/ ANDAR ${f.id - 1}`;
+      if (f.id === 1) return '🌅 [E] EXIT SUBMERGED ARCHIVE TO SURFACE';
+      return `⬆️ [E] ASCEND LIFT TO FLOOR ${f.id - 1}`;
     }
     if (playerPos.distanceTo(f.checkpointPos) < 3.8) {
-      return `💾 [E] PONTO DE GRAVAÇÃO (${f.def.shortName})`;
+      return `💾 [E] SAVE CHECKPOINT (${f.def.shortName})`;
     }
     if (!f.shortcutUnlocked && f.shortcutTriggerPos && playerPos.distanceTo(f.shortcutTriggerPos) < 4.2) {
-      return '🔓 [E] ABRIR ATALHO DO LABIRINTO POR DENTRO!';
+      return '🔓 [E] UNLOCK LABYRINTH SHORTCUT FROM INSIDE!';
     }
     if (f.id === 1) {
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
         return f.liftUnlocked
-          ? '⬇️ [E] DESCER PARA ANDAR 2: CISTERNA INUNDADA!'
-          : '🔒 ELEVADOR SELADO — Resolve os 5 Espelhos (e Obeliscos) para abrir!';
+          ? '⬇️ [E] DESCEND TO FLOOR 2: FLOODED CISTERN!'
+          : '🔒 LIFT SEALED — Solve the 5 Mirrors (& Obelisks) to unlock!';
       }
       const mural = this.pickNearest(playerPos, f.puzzles.obelisks.murals, 4.2);
-      if (mural) return `📜 [E] LER MURAL ANTIGO (${mural.part})`;
+      if (mural) return `📜 [E] READ ANCIENT MURAL (${mural.part})`;
       if (!f.puzzles.obelisks.solved) {
         const ob = this.pickNearest(playerPos, f.puzzles.obelisks.nodes, 3.6);
-        if (ob) return `🔮 [E] ATIVAR OBELISCO ${ob.label} (Ordem ${f.puzzles.obelisks.entered.length + 1}/4)`;
+        if (ob) return `🔮 [E] ACTIVATE OBELISK ${ob.label} (Order ${f.puzzles.obelisks.entered.length + 1}/4)`;
       }
       if (!f.puzzles.mirrors.solved) {
         const mr = this.pickNearest(playerPos, f.puzzles.mirrors.mirrors, 3.6);
-        if (mr) return `🪞 [E] RODAR ${mr.label.toUpperCase()} (45°)`;
+        if (mr) return `🪞 [E] ROTATE ${mr.label.toUpperCase()} (45°)`;
       }
     } else if (f.id === 2) {
       const fg = f.puzzles.floodgates;
       if (!fg.solved) {
         const dA = playerPos.distanceTo(fg.valveA.pos);
         const dB = playerPos.distanceTo(fg.valveB.pos);
-        if (dA < 3.8 && dA <= dB) return `🚰 [E] VÁLVULA A (+5) · Tanque: ${fg.level}/8 (Alvo: 4)`;
-        if (dB < 3.8) return `🚰 [E] VÁLVULA B (-3) · Tanque: ${fg.level}/8 (Alvo: 4)`;
+        if (dA < 3.8 && dA <= dB) return `🚰 [E] VALVE A (+5) · Tank: ${fg.level}/8 (Target: 4)`;
+        if (dB < 3.8) return `🚰 [E] VALVE B (-3) · Tank: ${fg.level}/8 (Target: 4)`;
       }
       const cs = f.puzzles.crystalsong;
       if (!cs.solved) {
         const dCond = playerPos.distanceTo(cs.conductorPos);
         const nearCr = this.pickNearest(playerPos, cs.crystals, 3.4);
         const dCr = nearCr ? playerPos.distanceTo(nearCr.pos) : 999;
-        if (dCond < 3.8 && dCond <= dCr) return `🎵 [E] OUVIR MELODIA DOS CRISTAIS (Ronda ${cs.roundIdx + 1}/3 · ${cs.rounds[cs.roundIdx].length} notas)`;
-        if (nearCr) return `💎 [E] TOCAR CRISTAL ${nearCr.label}`;
+        if (dCond < 3.8 && dCond <= dCr) return `🎵 [E] LISTEN TO CRYSTAL MELODY (Round ${cs.roundIdx + 1}/3 · ${cs.rounds[cs.roundIdx].length} notes)`;
+        if (nearCr) return `💎 [E] STRIKE CRYSTAL ${nearCr.label}`;
       }
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 3.8) {
         return f.vaultUnlocked
-          ? '⬇️ [E] DESCER PARA ANDAR 3: O BERÇÁRIO (CÁPSULAS M1A)!'
-          : '🔒 ELEVADOR P/ ANDAR 3 SELADO — Resolve Comportas (4) + Canto dos Cristais!';
+          ? '⬇️ [E] DESCEND TO FLOOR 3: THE NURSERY (M1A PODS)!'
+          : '🔒 LIFT TO FLOOR 3 SEALED — Solve Floodgates (4) & Crystal Song!';
       }
       if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.2) {
-        if (!f.vaultUnlocked) return '🔒 COFRE SELADO — Resolve as Comportas (4) e o Canto dos Cristais!';
-        if (!f.vaultLooted) return '🏆 [E] RECLAMAR HYPER-NAV MATRIX + TESOURO DO ARQUIVO SUBMERSO!';
+        if (!f.vaultUnlocked) return '🔒 VAULT SEALED — Solve Floodgates (4) & Crystal Song!';
+        if (!f.vaultLooted) return '🏆 [E] CLAIM HYPER-NAV MATRIX + ARCHIVE TREASURE!';
       }
     } else if (f.id === 3) {
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
         return f.liftUnlocked
-          ? '⬇️ [E] DESCER PARA ANDAR 4: O NÚCLEO (UNIDADE M1A-08)!'
-          : '🔒 ELEVADOR P/ O NÚCLEO SELADO — Resolve Pesos (3 Placas) & Sombra (M1A)!';
+          ? '⬇️ [E] DESCEND TO FLOOR 4: THE CORE (UNIT M1A-08)!'
+          : '🔒 CORE LIFT SEALED — Solve Weights (3 Plates) & Shadow (M1A)!';
       }
       const wp = f.puzzles.weights;
       if (!wp.solved) {
         if (wp.carryingId) {
           const pl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.4);
-          if (pl) return `📦 [E] COLOCAR CAIXOTE NA PLACA #${pl.idx + 1}`;
-          return '📦 [E] POUSAR CAIXOTE NO CHÃO';
+          if (pl) return `📦 [E] PLACE CRATE ON PLATE #${pl.idx + 1}`;
+          return '📦 [E] DROP CRATE ON FLOOR';
         }
         const availCrates = wp.crates.filter((c) => !c.carried && c.plateIdx < 0);
         const cr = this.pickNearest(playerPos, availCrates, 3.6);
-        if (cr) return `📦 [E] PEGAR ${cr.label.toUpperCase()}`;
+        if (cr) return `📦 [E] PICK UP ${cr.label.toUpperCase()}`;
         if (hasCompanionDrone) {
           const emptyPl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.2);
-          if (emptyPl) return `🤖 [E] CHAMAR DRONE COMPANHEIRO PARA FIXAR PLACA #${emptyPl.idx + 1}!`;
+          if (emptyPl) return `🤖 [E] CALL COMPANION DRONE TO HOLD PLATE #${emptyPl.idx + 1}!`;
         }
       }
       const sp = f.puzzles.shadow;
       if (!sp.solved) {
         const st = this.pickNearest(playerPos, sp.statues, 3.4);
-        if (st) return `🗿 [E] RODAR ${st.label.toUpperCase()} (Alinha sombra M1A)`;
+        if (st) return `🗿 [E] ROTATE ${st.label.toUpperCase()} (Align M1A shadow)`;
       }
     } else if (f.id === 4) {
       const gp = f.puzzles.gravity;
       if (!gp.solved) {
         if (playerPos.distanceTo(gp.switchPos) < 3.8) {
-          return gp.inverted ? '🔄 [E] RESTAURAR GRAVIDADE NORMAL' : '🔄 [E] INVERTER GRAVIDADE DA SALA (ATIVA GRELHA 3×3)!';
+          return gp.inverted ? '🔄 [E] RESTORE NORMAL GRAVITY' : '🔄 [E] INVERT ROOM GRAVITY (ACTIVATE 3x3 GRID)!';
         }
         const tl = this.pickNearest(playerPos, gp.tiles, 2.2);
         if (tl) {
           return gp.inverted
-            ? `💡 [E] ALTERNAR LUZ (${tl.r + 1},${tl.c + 1}) · Apaga todas as 9 luzes!`
-            : '⚠️ INVERTE A GRAVIDADE NO INTERRUPTOR PRIMEIRO!';
+            ? `💡 [E] TOGGLE LIGHT (${tl.r + 1},${tl.c + 1}) · Extinguish all 9 lights!`
+            : '⚠️ ACTIVATE THE GRAVITY INVERTER SWITCH FIRST!';
         }
       }
       const ep = f.puzzles.eighth;
       if (ep.met && playerPos.distanceTo(ep.warpPos) < 3.6) {
-        return '🌅 [E] TELETRANSPORTE DIRETO P/ A SUPERFÍCIE!';
+        return '🌅 [E] DIRECT WARP TO ISLAND SURFACE!';
       }
       if (playerPos.distanceTo(ep.pos) < 5.0) {
-        if (!ep.unlocked) return '🔒 SANTUÁRIO DA M1A-08 SELADO — Resolve a Grelha 3×3 da Gravidade!';
-        return ep.met ? '💜 [E] CONVERSAR DE NOVO COM A UNIDADE M1A-08' : '💜 [E] ENCONTRAR A OITAVA (UNIDADE M1A-08)!';
+        if (!ep.unlocked) return '🔒 M1A-08 SANCTUARY SEALED — Solve the 3x3 Gravity Grid!';
+        return ep.met ? '💜 [E] SPEAK AGAIN WITH UNIT M1A-08' : '💜 [E] MEET THE EIGHTH (UNIT M1A-08)!';
       }
     }
     return '';
@@ -1291,26 +1291,26 @@ export class DungeonArchiveSystem {
     }
     // 2) Checkpoint Save
     if (playerPos.distanceTo(f.checkpointPos) < 3.8) {
-      return { action: 'checkpoint', msg: `💾 Progresso gravado no ${f.def.shortName}!` };
+      return { action: 'checkpoint', msg: `💾 Progress saved at ${f.def.shortName}!` };
     }
     // 3) Unlock Shortcut Gate from Inside!
     if (!f.shortcutUnlocked && f.shortcutTriggerPos && playerPos.distanceTo(f.shortcutTriggerPos) < 4.2) {
       this.unlockShortcut(f.id);
-      return { action: 'shortcut_opened', msg: `🔓 Atalho do ${f.def.shortName} aberto permanentemente!` };
+      return { action: 'shortcut_opened', msg: `🔓 ${f.def.shortName} shortcut permanently unlocked!` };
     }
 
     if (f.id === 1) {
       // Lift down to Floor 2
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
         if (f.liftUnlocked) return { action: 'switch_floor', targetFloor: 2 };
-        return { action: 'blocked', msg: '🔒 Elevador selado! Alinha os 5 Espelhos até acender ambos os Recetores!' };
+        return { action: 'blocked', msg: '🔒 Lift sealed! Align the 5 Mirrors to energize both Receivers!' };
       }
       // Read 3 Split Stone Murals (nearest!)
       const m = this.pickNearest(playerPos, f.puzzles.obelisks.murals, 4.2);
       if (m) {
         m.read = true;
         m.glow.material.color.setHex(0x34d399);
-        return { action: 'mural', title: `MURAL ANTIGO (${m.part})`, msg: m.clue };
+        return { action: 'mural', title: `ANCIENT MURAL (${m.part})`, msg: m.clue };
       }
       // Puzzle 1: Obelisks sequence (nearest!)
       const obP = f.puzzles.obelisks;
@@ -1324,14 +1324,14 @@ export class DungeonArchiveSystem {
             if (obP.entered.length === obP.sequence.length) {
               obP.solved = true;
               this.checkFloor1Lift();
-              return { action: 'puzzle_solved', puzzle: 'obelisks', title: 'OBELISCOS ALINHADOS!', msg: 'Sequência do mural confirmada! (+80 XP · +10 Cristal)' };
+              return { action: 'puzzle_solved', puzzle: 'obelisks', title: 'OBELISKS ALIGNED!', msg: 'Mural sequence confirmed! (+80 XP · +10 Crystal)' };
             }
-            return { action: 'step_ok', msg: `✨ Obelisco ${o.label} correto (${obP.entered.length}/4)!` };
+            return { action: 'step_ok', msg: `✨ Obelisk ${o.label} locked (${obP.entered.length}/4)!` };
           } else {
             obP.entered = [];
             for (const n of obP.nodes) { n.active = false; n.ring.visible = false; }
             if (this.onSpawnPenaltyDrone) this.onSpawnPenaltyDrone(o.pos.x, o.pos.z, f.originY);
-            return { action: 'puzzle_error', msg: '⚠️ ORDEM ERRADA! Som desafinado — Drone de segurança libertado! Lê os 3 murais!' };
+            return { action: 'puzzle_error', msg: '⚠️ WRONG ORDER! Dissonant alarm — Security Drone released! Read all 3 murals!' };
           }
         }
       }
@@ -1344,9 +1344,9 @@ export class DungeonArchiveSystem {
           const justSolved = mP.refresh();
           if (justSolved) {
             this.checkFloor1Lift();
-            return { action: 'puzzle_solved', puzzle: 'mirrors', title: '2 RECETORES ILUMINADOS!', msg: 'Feixe laser alinhado pelos 5 espelhos — Elevador p/ Andar 2 (Cisterna) DESBLOQUEADO!' };
+            return { action: 'puzzle_solved', puzzle: 'mirrors', title: 'BOTH RECEIVERS ENERGIZED!', msg: 'Laser routed through all 5 mirrors — Lift to Floor 2 (Cistern) UNLOCKED!' };
           }
-          return { action: 'step_ok', msg: `🪞 Rodado ${mr.label} (${mr.aligned() ? 'FEIXE CONECTADO!' : 'ajusta ângulo'})` };
+          return { action: 'step_ok', msg: `🪞 Rotated ${mr.label} (${mr.aligned() ? 'BEAM LOCKED!' : 'adjust angle'})` };
         }
       }
     } else if (f.id === 2) {
@@ -1363,16 +1363,16 @@ export class DungeonArchiveSystem {
           else      fg.valveB.wheel.rotation.z -= Math.PI / 2;
           if (next < fg.min || next > fg.max) {
             fg.level = 0; fg.syncVisual();
-            return { action: 'puzzle_error', msg: `⚠️ PRESSÃO FORA DOS LIMITES (${next})! Tanque reiniciado a 0/8! (Dica: +5, -3, +5, -3)` };
+            return { action: 'puzzle_error', msg: `⚠️ PRESSURE OUT OF BOUNDS (${next})! Tank reset to 0/8! (Hint: +5, -3, +5, -3)` };
           }
           fg.level = next;
           if (fg.level === fg.target) {
             fg.solved = true; fg.syncVisual();
             this.checkFloor2Vault();
-            return { action: 'puzzle_solved', puzzle: 'floodgates', title: 'COMPORTAS EQUILIBRADAS (4/8)!', msg: 'Nível hidráulico estabilizado! (+90 XP · +12 Metal)' };
+            return { action: 'puzzle_solved', puzzle: 'floodgates', title: 'FLOODGATES BALANCED (4/8)!', msg: 'Hydraulic pressure stabilized! (+90 XP · +12 Metal)' };
           }
           fg.syncVisual();
-          return { action: 'step_ok', msg: `🚰 Nível do tanque: ${fg.level}/8 (Alvo exato: 4)` };
+          return { action: 'step_ok', msg: `🚰 Tank level: ${fg.level}/8 (Exact target: 4)` };
         }
       }
       // Puzzle 4: Crystal Song (nearest across conductor + 4 crystals -> ZERO crystal-stealing!)
@@ -1384,7 +1384,7 @@ export class DungeonArchiveSystem {
         if (dCond < 3.8 && dCond <= dCr) {
           this.playCrystalMelodyDemo(cs);
           const seqNames = cs.rounds[cs.roundIdx].map((idx) => cs.crystals[idx].label).join(' → ');
-          return { action: 'melody_demo', msg: `🎵 Melodia Ronda ${cs.roundIdx + 1}/3: ${seqNames}` };
+          return { action: 'melody_demo', msg: `🎵 Melody Round ${cs.roundIdx + 1}/3: ${seqNames}` };
         }
         if (cr) {
           cr.flashT = 0.45;
@@ -1399,26 +1399,26 @@ export class DungeonArchiveSystem {
               if (cs.roundIdx >= cs.rounds.length) {
                 cs.solved = true;
                 this.checkFloor2Vault();
-                return { action: 'puzzle_solved', puzzle: 'crystalsong', title: 'CANTO DOS CRISTAIS COMPLETO!', msg: 'As 3 melodias ressoaram — Cofre & Elevador p/ Andar 3 (Berçário) DESBLOQUEADOS!' };
+                return { action: 'puzzle_solved', puzzle: 'crystalsong', title: 'CRYSTAL SONG COMPLETE!', msg: 'All 3 melodies resonated — Archive Vault & Floor 3 Lift UNLOCKED!' };
               }
-              return { action: 'step_ok', msg: `✨ Ronda ${cs.roundIdx}/3 completa! Toca o pedestal [E] para ouvir a ronda seguinte!` };
+              return { action: 'step_ok', msg: `✨ Round ${cs.roundIdx}/3 complete! Activate conductor [E] for the next melody!` };
             }
-            return { action: 'step_ok', msg: `💎 Nota ${cr.label} correta (${cs.entered.length}/${seq.length})` };
+            return { action: 'step_ok', msg: `💎 Note ${cr.label} matched (${cs.entered.length}/${seq.length})` };
           } else {
             cs.entered = [];
             if (this.onAudioTone) this.onAudioTone(135, 0.40);
-            return { action: 'puzzle_error', msg: `⚠️ Nota errada! Ronda ${cs.roundIdx + 1} reiniciada — prime [E] no pedestal central para ouvir de novo!` };
+            return { action: 'puzzle_error', msg: `⚠️ Wrong note! Round ${cs.roundIdx + 1} reset — press [E] at center pedestal to listen again!` };
           }
         }
       }
-      // Descent Lift to Floor 3 (Berçário)!
+      // Descent Lift to Floor 3 (Nursery)!
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 3.8) {
         if (f.vaultUnlocked) return { action: 'switch_floor', targetFloor: 3 };
-        return { action: 'blocked', msg: '🔒 Elevador selado! Resolve Comportas (4/8) e Canto dos Cristais primeiro!' };
+        return { action: 'blocked', msg: '🔒 Lift sealed! Solve Floodgates (4/8) & Crystal Song first!' };
       }
       // Claim Archive Core Vault!
       if (f.vaultPos && playerPos.distanceTo(f.vaultPos) < 4.2) {
-        if (!f.vaultUnlocked) return { action: 'blocked', msg: '🔒 Resolve as Comportas (4/8) e o Canto dos Cristais para abrir o Cofre!' };
+        if (!f.vaultUnlocked) return { action: 'blocked', msg: '🔒 Solve Floodgates (4/8) & Crystal Song to unseal the Vault!' };
         if (!f.vaultLooted) {
           f.vaultLooted = true;
           if (f.vaultChest) f.vaultChest.visible = false;
@@ -1426,10 +1426,10 @@ export class DungeonArchiveSystem {
         }
       }
     } else if (f.id === 3) {
-      // Lift down to Floor 4 (O Núcleo)
+      // Lift down to Floor 4 (The Core)
       if (f.liftPos && playerPos.distanceTo(f.liftPos) < 4.6) {
         if (f.liftUnlocked) return { action: 'switch_floor', targetFloor: 4 };
-        return { action: 'blocked', msg: '🔒 Elevador p/ O Núcleo selado! Resolve Pesos (3 placas) e Sombra (M1A)!' };
+        return { action: 'blocked', msg: '🔒 Core Lift sealed! Solve Weights (3 plates) & Shadow (M1A)!' };
       }
       // Puzzle 5: Weights (3 plates + 2 floor crates + 1 ceiling crate via Jetpack OR Companion Drone!)
       const wp = f.puzzles.weights;
@@ -1444,19 +1444,19 @@ export class DungeonArchiveSystem {
             const done = wp.refresh();
             if (done) {
               this.checkFloor3Lift();
-              return { action: 'puzzle_solved', puzzle: 'weights', title: 'PLACAS DE PRESSÃO FIXADAS (3/3)!', msg: 'Os 3 pesos trancaram o mecanismo do Berçário! (+100 XP · +15 Metal)' };
+              return { action: 'puzzle_solved', puzzle: 'weights', title: 'PRESSURE PLATES LOCKED (3/3)!', msg: 'All 3 weights engaged the Nursery mechanism! (+100 XP · +15 Metal)' };
             }
-            return { action: 'step_ok', msg: `📦 Caixote colocado na Placa #${pl.idx + 1}! (Dica: procura o 3.º caixote no teto com o Jetpack!)` };
+            return { action: 'step_ok', msg: `📦 Crate placed on Plate #${pl.idx + 1}! (Hint: find the 3rd crate on the ceiling ledge with Jetpack!)` };
           } else if (cr) {
             cr.carried = false; wp.carryingId = null;
             cr.mesh.position.set(playerPos.x, f.originY + 0.55, playerPos.z);
-            return { action: 'step_ok', msg: '📦 Caixote pousado no chão.' };
+            return { action: 'step_ok', msg: '📦 Crate placed on the floor.' };
           }
         } else {
           const cr = this.pickNearest(playerPos, wp.crates.filter((c) => !c.carried && c.plateIdx < 0), 3.6);
           if (cr) {
             cr.carried = true; wp.carryingId = cr.id;
-            return { action: 'step_ok', msg: `📦 A carregar ${cr.label}! Leva-o até uma Placa de Pressão [E]!` };
+            return { action: 'step_ok', msg: `📦 Carrying ${cr.label}! Bring it to a Pressure Plate [E]!` };
           }
           if (hasCompanionDrone) {
             const pl = this.pickNearest(playerPos, wp.plates.filter((p) => p.crateId === null && !p.droneAnchored), 3.2);
@@ -1465,9 +1465,9 @@ export class DungeonArchiveSystem {
               const done = wp.refresh();
               if (done) {
                 this.checkFloor3Lift();
-                return { action: 'puzzle_solved', puzzle: 'weights', title: 'DRONE ANCORADO · 3/3 PLACAS!', msg: 'O teu Drone Companheiro manteve a 3.ª placa carregada!' };
+                return { action: 'puzzle_solved', puzzle: 'weights', title: 'DRONE ANCHORED · 3/3 PLATES!', msg: 'Your Companion Drone anchored the 3rd pressure plate!' };
               }
-              return { action: 'step_ok', msg: `🤖 Drone Companheiro ancorado na Placa #${pl.idx + 1}!` };
+              return { action: 'step_ok', msg: `🤖 Companion Drone anchored on Plate #${pl.idx + 1}!` };
             }
           }
         }
@@ -1481,9 +1481,9 @@ export class DungeonArchiveSystem {
           const done = sp.refresh();
           if (done) {
             this.checkFloor3Lift();
-            return { action: 'puzzle_solved', puzzle: 'shadow', title: 'SÍMBOLO «M1A» PROJETADO!', msg: 'As 3 estátuas alinharam a sombra M1A na parede! (+100 XP · +12 Cristal)' };
+            return { action: 'puzzle_solved', puzzle: 'shadow', title: '"M1A" SHADOW ALIGNED!', msg: 'All 3 statues projected the M1A symbol onto the wall! (+100 XP · +12 Crystal)' };
           }
-          return { action: 'step_ok', msg: `🗿 Rodada ${st.label} (${st.aligned() ? 'SOMBRA ALINHADA ✓' : 'continua a rodar'})` };
+          return { action: 'step_ok', msg: `🗿 Rotated ${st.label} (${st.aligned() ? 'SHADOW ALIGNED ✓' : 'keep turning'})` };
         }
       }
     } else if (f.id === 4) {
@@ -1493,29 +1493,29 @@ export class DungeonArchiveSystem {
         if (playerPos.distanceTo(gp.switchPos) < 3.8) {
           gp.inverted = !gp.inverted;
           gp.syncVisual();
-          return { action: 'step_ok', msg: gp.inverted ? '🔄 GRAVIDADE INVERTIDA! O teto ativou a Grelha 3×3 — apaga todas as 9 luzes!' : '🔄 Gravidade restaurada ao normal.' };
+          return { action: 'step_ok', msg: gp.inverted ? '🔄 GRAVITY INVERTED! Ceiling 3x3 Light Grid active — extinguish all 9 lights!' : '🔄 Gravity restored to normal.' };
         }
         const tl = this.pickNearest(playerPos, gp.tiles, 2.2);
         if (tl) {
           if (!gp.inverted) {
-            return { action: 'blocked', msg: '⚠️ Ativa primeiro o Interruptor de Gravidade (pedestal azul) para inverter a sala!' };
+            return { action: 'blocked', msg: '⚠️ Activate the Gravity Inverter switch (blue pedestal) first!' };
           }
           const done = gp.toggleTile(tl.idx);
           const litN = gp.lights.filter(Boolean).length;
           if (done) {
             this.checkFloor4Sanctuary();
-            return { action: 'puzzle_solved', puzzle: 'gravity', title: 'GRELHA 3×3 APAGADA · NÚCLEO ABERTO!', msg: 'A barreira do Santuário dissolveu-se — a Unidade M1A-08 espera por ti a Norte!' };
+            return { action: 'puzzle_solved', puzzle: 'gravity', title: '3x3 GRID EXTINGUISHED · CORE UNSEALED!', msg: 'The Sanctuary barrier dissolved — Unit M1A-08 awaits to the North!' };
           }
-          return { action: 'step_ok', msg: `💡 Luz (${tl.r + 1},${tl.c + 1}) alternada · Restam ${litN} luzes acesas!` };
+          return { action: 'step_ok', msg: `💡 Light (${tl.r + 1},${tl.c + 1}) toggled · ${litN} lights remaining!` };
         }
       }
-      // Puzzle 8: A Oitava (Unit M1A-08 Sanctuary!) + Direct Surface Warp!
+      // Puzzle 8: The Eighth (Unit M1A-08 Sanctuary!) + Direct Surface Warp!
       const ep = f.puzzles.eighth;
       if (ep.met && playerPos.distanceTo(ep.warpPos) < 3.6) {
         return { action: 'exit_to_surface' };
       }
       if (playerPos.distanceTo(ep.pos) < 5.0) {
-        if (!ep.unlocked) return { action: 'blocked', msg: '🔒 Resolve a Grelha 3×3 da Gravidade para abrir o Santuário da M1A-08!' };
+        if (!ep.unlocked) return { action: 'blocked', msg: '🔒 Solve the 3x3 Gravity Grid to open Unit M1A-08 Sanctuary!' };
         return { action: 'meet_eighth' };
       }
     }
@@ -1630,7 +1630,7 @@ export class DungeonArchiveSystem {
       } else {
         const rate = (f.def.oxygenDrain || 2.4) * (hasOxygenModule ? 0.48 : 1.0);
         this.oxygen = Math.max(0, this.oxygen - rate * dt);
-        if (this.oxygen <= 0 && onPlayerShock) onPlayerShock(4 * dt, 'O₂ CRÍTICO!');
+        if (this.oxygen <= 0 && onPlayerShock) onPlayerShock(4 * dt, 'CRITICAL O2!');
       }
 
       // Crystal flash decay
