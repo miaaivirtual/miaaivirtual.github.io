@@ -198,3 +198,90 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 #death-cause { margin: 0 0 24px; font-size: 15px; color: #fecaca; line-height: 1.5; }
 .death-btn { border: 1px solid rgba(248,113,113,0.7); border-radius: 12px; padding: 13px 28px; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #b91c1c, #dc2626); cursor: pointer; box-shadow: 0 8px 24px rgba(185,28,28,0.45); transition: transform 0.14s ease, filter 0.14s ease; }
 .death-btn:hover { transform: translateY(-2px); filter: brightness(1.14); }
+
+/* PILOT GENDER TOGGLE PILL */
+.pilot-toggle { width: 100%; border-color: rgba(45, 212, 191, 0.42); background: rgba(45, 212, 191, 0.10); color: #ccfbf1; letter-spacing: 0.02em; }
+.pilot-toggle:hover { background: rgba(45, 212, 191, 0.22); border-color: var(--teal); }
+
+/* MANDATORY DEEP-SEA PRESSURE WARNING BANNER */
+#pressure-warn {
+  position: fixed; top: 68px; left: 50%; transform: translateX(-50%); z-index: 30;
+  padding: 9px 20px; border-radius: 10px; font-family: 'JetBrains Mono', monospace;
+  font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: #fee2e2;
+  background: rgba(153, 27, 27, 0.88); border: 1px solid #f87171;
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.65); animation: pressurePulse 0.85s infinite;
+}
+@keyframes pressurePulse { 0%,100% { transform: translateX(-50%) scale(1); opacity: 0.92; } 50% { transform: translateX(-50%) scale(1.03); opacity: 1; } }
+
+/* STAR CITIZEN x ARK LONGNECK OPTICAL SNIPER SCOPE OVERLAY [RMB] */
+#sniper-scope {
+  position: fixed; inset: 0; z-index: 25; pointer-events: none;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 50%, transparent 33%, rgba(2, 10, 18, 0.72) 39%, #02060d 45%);
+}
+.scope-ring {
+  position: relative; width: min(68vmin, 620px); height: min(68vmin, 620px); border-radius: 50%;
+  border: 2px solid rgba(56, 189, 248, 0.62);
+  box-shadow: 0 0 36px rgba(56, 189, 248, 0.22), inset 0 0 55px rgba(4, 16, 28, 0.72);
+}
+.scope-line-h { position: absolute; left: 4%; right: 4%; top: 50%; height: 1px; background: linear-gradient(90deg, rgba(56,189,248,0.65), rgba(56,189,248,0.16) 44%, transparent 48%, transparent 52%, rgba(56,189,248,0.16) 56%, rgba(56,189,248,0.65)); }
+.scope-line-v { position: absolute; top: 4%; bottom: 4%; left: 50%; width: 1px; background: linear-gradient(180deg, rgba(56,189,248,0.65), rgba(56,189,248,0.16) 44%, transparent 48%, transparent 52%, rgba(56,189,248,0.16) 56%, rgba(56,189,248,0.65)); }
+.scope-dot { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%; transform: translate(-50%,-50%); background: #ef4444; box-shadow: 0 0 10px #ef4444; }
+.scope-ticks-h { position: absolute; left: 26%; right: 26%; top: calc(50% - 5px); height: 10px; display: flex; justify-content: space-between; align-items: center; }
+.scope-ticks-h span { width: 1px; height: 10px; background: rgba(56, 189, 248, 0.72); }
+.scope-ticks-v { position: absolute; top: 26%; bottom: 26%; left: calc(50% - 5px); width: 10px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+.scope-ticks-v span { height: 1px; width: 10px; background: rgba(56, 189, 248, 0.72); }
+.scope-readout-left, .scope-readout-right {
+  position: absolute; top: 54%; display: flex; flex-direction: column; gap: 3px;
+  font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 800; color: #38bdf8;
+  text-shadow: 0 1px 6px #000;
+}
+.scope-readout-left { left: 10%; align-items: flex-start; }
+.scope-readout-right { right: 10%; align-items: flex-end; color: #fde68a; }
+.scope-badge { font-size: 9px; letter-spacing: 0.14em; color: #94a3b8; }
+.scope-hint {
+  position: fixed; bottom: 92px; left: 50%; transform: translateX(-50%);
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em;
+  color: #bae6fd; background: rgba(4,12,24,0.78); padding: 5px 14px; border-radius: 999px;
+  border: 1px solid rgba(56,189,248,0.35);
+}
+
+/* 4-SLOT PAPER-DOLL MODULAR ARMOR PANEL INSIDE INVENTORY [I] */
+.equip-panel {
+  margin-bottom: 16px; padding: 14px; border-radius: 14px;
+  background: linear-gradient(145deg, rgba(14, 34, 58, 0.72), rgba(7, 16, 28, 0.86));
+  border: 1px solid rgba(56, 189, 248, 0.32);
+}
+.equip-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+.equip-head h3 { margin: 0; font-size: 13px; color: var(--teal); letter-spacing: 0.03em; }
+.equip-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.stat-pill {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 700;
+  padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(125,211,252,0.24); color: #e2e8f0;
+}
+.stat-pill.good { color: #4ade80; border-color: rgba(74,222,128,0.45); }
+.stat-pill.dive { color: #38bdf8; border-color: rgba(56,189,248,0.52); }
+.equip-slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.equip-slot {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 9px 7px; border-radius: 12px; text-align: center;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
+}
+.equip-slot.filled { border-color: rgba(45, 212, 191, 0.55); background: rgba(45, 212, 191, 0.08); }
+.equip-slot-lbl { font-family: 'JetBrains Mono', monospace; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); }
+.equip-slot img { width: 46px; height: 46px; border-radius: 9px; object-fit: cover; border: 1px solid rgba(56,189,248,0.35); }
+.equip-slot-empty { width: 46px; height: 46px; border-radius: 9px; display: grid; place-items: center; font-size: 11px; color: #64748b; border: 1px dashed rgba(148,163,184,0.35); }
+.equip-slot strong { font-size: 11px; line-height: 1.25; color: var(--text); }
+.equip-slot .mini-btn { padding: 4px 9px; font-size: 10px; margin-top: 2px; }
+.craft-section-hdr { margin: 14px 0 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--cyan); border-bottom: 1px solid rgba(56,189,248,0.20); padding-bottom: 4px; }
+.craft-section-hdr:first-child { margin-top: 0; }
+.equip-gear-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+.gear-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px; border-radius: 9px;
+  background: rgba(255,255,255,0.05); border: 1px solid rgba(125,211,252,0.22);
+  color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
+}
+.gear-chip:hover { border-color: var(--cyan); background: rgba(56,189,248,0.16); }
+.gear-chip.active { border-color: var(--teal); background: rgba(45,212,191,0.20); color: #5eead4; }
+.gear-chip img { width: 24px; height: 24px; border-radius: 5px; }

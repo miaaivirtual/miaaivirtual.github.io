@@ -232,6 +232,23 @@ export class Ch1VfxSystem {
     this.spawnBurst(toPos, 'splash', 8);
   }
 
+  /* 2B-2) SUPERSONIC LONGNECK SNIPER TRACER + GOLDEN MUZZLE SPARKS */
+  spawnSniperTracer(fromPos, toPos) {
+    const dir = new THREE.Vector3().subVectors(toPos, fromPos);
+    const len = Math.max(0.5, dir.length());
+    const mid = new THREE.Vector3().addVectors(fromPos, toPos).multiplyScalar(0.5);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xfffbeb, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+    const grp = new THREE.Group();
+    const core = new THREE.Mesh(this.beamGeo, coreMat); core.scale.set(0.45, 0.45, len);
+    const glow = new THREE.Mesh(this.beamGeo, glowMat); glow.scale.set(1.75, 1.75, len);
+    grp.add(core, glow); grp.position.copy(mid); grp.lookAt(toPos);
+    this.group.add(grp);
+    this.beams.push({ grp, coreMat, glowMat, age: 0, life: 0.22 });
+    this.spawnBurst(fromPos, 'spark', 10);
+    this.spawnBurst(toPos, 'spark', 14);
+  }
+
   /* 2C) VISCERAL DIRECTIONAL ARTERIAL BLOOD SPRAY + PERSISTENT GROUND BLOOD SPLATTER POOLS! */
   spawnBloodSpray(pos, dirVec = null, count = 20, kind = 'blood', groundY = null) {
     const mat = kind === 'ichor' ? this.mats.ichor : this.mats.blood;

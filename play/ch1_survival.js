@@ -12,17 +12,58 @@
 import * as THREE from 'three';
 import { ch1HeightAt, isFreshwaterRiver, WATER_LEVEL, WAKE_POS } from '/play/ch1_world.js';
 
+export const EQUIPMENT_CATALOG = {
+  // Tier 1: ARK Chitin & Hide Survival Set (42% Armor, +9°C Cold Resist)
+  armor_chitin_head:  { id: 'armor_chitin_head',  slot: 'head',  tier: 1, modelKey: 'armor_chitin_head',  icon: 'armor_chitin_head',  armor: 10, coldResist: 2 },
+  armor_chitin_torso: { id: 'armor_chitin_torso', slot: 'torso', tier: 1, modelKey: 'armor_chitin_torso', icon: 'armor_chitin_torso', armor: 16, coldResist: 3 },
+  armor_chitin_legs:  { id: 'armor_chitin_legs',  slot: 'legs',  tier: 1, modelKey: 'armor_chitin_legs',  icon: 'armor_chitin_legs',  armor: 10, coldResist: 2 },
+  armor_chitin_feet:  { id: 'armor_chitin_feet',  slot: 'feet',  tier: 1, modelKey: 'armor_chitin_feet',  icon: 'armor_chitin_feet',  armor: 6,  coldResist: 2 },
+
+  // Tier 2: Subnautica x ARK Hydro Scuba Set (Mandatory for Deep Reef & Sunken Temple!)
+  dive_mask:          { id: 'dive_mask',          slot: 'head',  tier: 2, modelKey: 'armor_scuba_head',   icon: 'dive_mask',          armor: 4,  coldResist: 2, o2Bonus: 1.0, depthBonus: 5.5 },
+  dive_tank:          { id: 'dive_tank',          slot: 'torso', tier: 2, modelKey: 'armor_scuba_torso',  icon: 'dive_tank',          armor: 6,  coldResist: 3, o2Bonus: 1.5, depthBonus: 27.0 },
+  dive_legs:          { id: 'dive_legs',          slot: 'legs',  tier: 2, modelKey: 'armor_scuba_legs',   icon: 'dive_legs',          armor: 10, coldResist: 6, depthBonus: 4.0 },
+  swim_fins:          { id: 'swim_fins',          slot: 'feet',  tier: 2, modelKey: 'armor_scuba_feet',   icon: 'swim_fins',          armor: 2,  coldResist: 1, swimBonus: 0.45 },
+
+  // Tier 3: Star Citizen x ARK Flak Tactical Titanium Set (72% Armor, +14°C Cold, +14% Sprint!)
+  armor_flak_head:    { id: 'armor_flak_head',    slot: 'head',  tier: 3, modelKey: 'armor_flak_head',    icon: 'armor_flak_head',    armor: 18, coldResist: 3, depthBonus: 3.5 },
+  armor_flak_torso:   { id: 'armor_flak_torso',   slot: 'torso', tier: 3, modelKey: 'armor_flak_torso',   icon: 'armor_flak_torso',   armor: 28, coldResist: 5, depthBonus: 4.5 },
+  armor_flak_legs:    { id: 'armor_flak_legs',    slot: 'legs',  tier: 3, modelKey: 'armor_flak_legs',    icon: 'armor_flak_legs',    armor: 16, coldResist: 3 },
+  armor_flak_feet:    { id: 'armor_flak_feet',    slot: 'feet',  tier: 3, modelKey: 'armor_flak_feet',    icon: 'armor_flak_feet',    armor: 10, coldResist: 3, sprintBonus: 0.14 },
+};
+
 export const CRAFT_RECIPES = [
-  { id: 'stone_hatchet', icon: 'stone_hatchet', slot: 1, cost: { wood: 4, stone: 3, fiber: 2 }, unlockSlot: true },
-  { id: 'stone_pickaxe', icon: 'stone_pickaxe', slot: 2, cost: { wood: 4, stone: 3, fiber: 2 }, unlockSlot: true },
-  { id: 'campfire',      icon: 'campfire',      slot: -1, cost: { wood: 6, stone: 4 }, buildable: true },
-  { id: 'stone_spear',   icon: 'stone_spear',   slot: 3, cost: { wood: 5, stone: 3, fiber: 3 }, unlockSlot: true },
-  { id: 'torch',         icon: 'torch',         slot: 4, cost: { wood: 3, fiber: 3 }, unlockSlot: true },
-  { id: 'canteen',       icon: 'canteen',       slot: 5, cost: { hide: 2, fiber: 2 }, unlockSlot: true },
-  { id: 'bedroll',       icon: 'bedroll',       slot: -1, cost: { wood: 4, fiber: 4, hide: 2 }, buildable: true },
-  { id: 'dive_mask',     icon: 'dive_mask',     slot: -1, cost: { copper_ore: 2, quartz: 2, fiber: 3 }, gear: 'dive_mask' },
-  { id: 'swim_fins',     icon: 'swim_fins',     slot: -1, cost: { copper_ore: 2, hide: 2, fiber: 3 }, gear: 'swim_fins' },
-  { id: 'coral_harpoon', icon: 'coral_harpoon', slot: 8, cost: { iron_ore: 3, copper_ore: 2, quartz: 2 }, unlockSlot: true },
+  // Category: Tools & Weapons
+  { id: 'stone_hatchet', icon: 'stone_hatchet', cat: 'tools', slotId: 'stone_hatchet', cost: { wood: 4, stone: 3, fiber: 2 }, unlockSlot: true },
+  { id: 'stone_pickaxe', icon: 'stone_pickaxe', cat: 'tools', slotId: 'stone_pickaxe', cost: { wood: 4, stone: 3, fiber: 2 }, unlockSlot: true },
+  { id: 'campfire',      icon: 'campfire',      cat: 'tools', cost: { wood: 6, stone: 4 }, buildable: true },
+  { id: 'stone_spear',   icon: 'stone_spear',   cat: 'tools', slotId: 'stone_spear',   cost: { wood: 5, stone: 3, fiber: 3 }, unlockSlot: true },
+  { id: 'hunting_bow',   icon: 'hunting_bow',   cat: 'tools', slotId: 'hunting_bow',   cost: { wood: 6, fiber: 6, hide: 2 }, unlockSlot: true, bonusItem: ['arrow_stone', 6] },
+  { id: 'sniper_rifle',  icon: 'sniper_rifle',  cat: 'tools', slotId: 'sniper_rifle',  cost: { iron_ore: 5, copper_ore: 3, quartz: 3, wood: 4 }, unlockSlot: true, bonusItem: ['ammo_rifle', 5] },
+  { id: 'coral_harpoon', icon: 'coral_harpoon', cat: 'tools', slotId: 'coral_harpoon', cost: { iron_ore: 3, copper_ore: 2, quartz: 2 }, unlockSlot: true },
+  { id: 'torch',         icon: 'torch',         cat: 'tools', slotId: 'torch',         cost: { wood: 3, fiber: 3 }, unlockSlot: true },
+  { id: 'canteen',       icon: 'canteen',       cat: 'tools', slotId: 'canteen',       cost: { hide: 2, fiber: 2 }, unlockSlot: true },
+  { id: 'bedroll',       icon: 'bedroll',       cat: 'tools', cost: { wood: 4, fiber: 4, hide: 2 }, buildable: true },
+
+  // Category: Craftable Ammunition (Repeatable!)
+  { id: 'arrow_stone',   icon: 'arrow_stone',   cat: 'ammo',  cost: { wood: 2, stone: 2, fiber: 2 }, grantItem: 'arrow_stone', grantQty: 6 },
+  { id: 'ammo_rifle',    icon: 'ammo_rifle',    cat: 'ammo',  cost: { iron_ore: 2, copper_ore: 1 }, grantItem: 'ammo_rifle', grantQty: 5 },
+
+  // Category: Modular 4-Slot Armor & Mandatory Diving Gear
+  { id: 'armor_chitin_head',  icon: 'armor_chitin_head',  cat: 'armor', cost: { hide: 2, bone: 2, fiber: 2 }, armorId: 'armor_chitin_head' },
+  { id: 'armor_chitin_torso', icon: 'armor_chitin_torso', cat: 'armor', cost: { hide: 3, bone: 3, fiber: 3 }, armorId: 'armor_chitin_torso' },
+  { id: 'armor_chitin_legs',  icon: 'armor_chitin_legs',  cat: 'armor', cost: { hide: 2, bone: 2, fiber: 2 }, armorId: 'armor_chitin_legs' },
+  { id: 'armor_chitin_feet',  icon: 'armor_chitin_feet',  cat: 'armor', cost: { hide: 2, fiber: 2 }, armorId: 'armor_chitin_feet' },
+
+  { id: 'dive_mask',          icon: 'dive_mask',          cat: 'armor', cost: { copper_ore: 2, quartz: 2, fiber: 3 }, armorId: 'dive_mask' },
+  { id: 'dive_tank',          icon: 'dive_tank',          cat: 'armor', cost: { iron_ore: 3, copper_ore: 2, quartz: 2 }, armorId: 'dive_tank' },
+  { id: 'dive_legs',          icon: 'dive_legs',          cat: 'armor', cost: { copper_ore: 2, hide: 3, fiber: 3 }, armorId: 'dive_legs' },
+  { id: 'swim_fins',          icon: 'swim_fins',          cat: 'armor', cost: { copper_ore: 2, hide: 2, fiber: 3 }, armorId: 'swim_fins' },
+
+  { id: 'armor_flak_head',    icon: 'armor_flak_head',    cat: 'armor', cost: { iron_ore: 4, quartz: 2, copper_ore: 2 }, armorId: 'armor_flak_head' },
+  { id: 'armor_flak_torso',   icon: 'armor_flak_torso',   cat: 'armor', cost: { iron_ore: 6, copper_ore: 3, quartz: 2 }, armorId: 'armor_flak_torso' },
+  { id: 'armor_flak_legs',    icon: 'armor_flak_legs',    cat: 'armor', cost: { iron_ore: 4, copper_ore: 2, hide: 2 }, armorId: 'armor_flak_legs' },
+  { id: 'armor_flak_feet',    icon: 'armor_flak_feet',    cat: 'armor', cost: { iron_ore: 3, copper_ore: 2, hide: 2 }, armorId: 'armor_flak_feet' },
 ];
 
 export const BUILD_PIECES = [
@@ -69,25 +110,34 @@ export class Ch1SurvivalSystem {
       tempC: 26.0,
     };
 
-    // Zero-to-Hero Inventory (starts EMPTY!) & Progressive Hotbar (ONLY Slot 0 = Emergency Beam unlocked!)
+    // Zero-to-Hero Inventory (starts EMPTY!) & Progressive 10-Slot Hotbar (1–0)
     this.inventory = {
       wood: 0, stone: 0, fiber: 0, coconut: 0,
       meat_raw: 0, meat_cooked: 0, hide: 0, bone: 0,
       echo_shard: 0, canteen_water: 0,
       iron_ore: 0, copper_ore: 0, quartz: 0,
+      arrow_stone: 0, ammo_rifle: 0,
     };
     this.gear = { dive_mask: false, swim_fins: false };
+    // Star Citizen x ARK 4-Slot Modular Paper-Doll Equipment (EVA Base Suit = 0% Armor, -5.5m Max Depth!)
+    this.equipped = { head: null, torso: null, legs: null, feet: null };
+    this.ownedGear = new Set();
+    this.pressureWarning = false;
+    this.currentDepthM = 0;
+    this.pressureMaxSafe = 5.5;
+    this._pressureBeepTick = 0;
     this.lastDamageCause = 'predator';
     this.hotbar = [
-      { id: 'salvage_beam', icon: 'salvage_beam', unlocked: true,  kind: 'tool' },
+      { id: 'salvage_beam',  icon: 'salvage_beam',  unlocked: true,  kind: 'tool' },
       { id: 'stone_hatchet', icon: 'stone_hatchet', unlocked: false, kind: 'tool' },
       { id: 'stone_pickaxe', icon: 'stone_pickaxe', unlocked: false, kind: 'tool' },
       { id: 'stone_spear',   icon: 'stone_spear',   unlocked: false, kind: 'tool' },
+      { id: 'hunting_bow',   icon: 'hunting_bow',   unlocked: false, kind: 'tool', ammoKey: 'arrow_stone' },
+      { id: 'sniper_rifle',  icon: 'sniper_rifle',  unlocked: false, kind: 'tool', ammoKey: 'ammo_rifle' },
+      { id: 'coral_harpoon', icon: 'coral_harpoon', unlocked: false, kind: 'tool' },
       { id: 'torch',         icon: 'torch',         unlocked: false, kind: 'tool' },
       { id: 'canteen',       icon: 'canteen',       unlocked: false, kind: 'drink' },
-      { id: 'coconut',       icon: 'coconut',       unlocked: false, kind: 'food' },
       { id: 'meat_cooked',   icon: 'meat_cooked',   unlocked: false, kind: 'food' },
-      { id: 'coral_harpoon', icon: 'coral_harpoon', unlocked: false, kind: 'tool' },
     ];
     this.activeSlot = 0;
     this.respawnPos = WAKE_POS.clone();
@@ -139,12 +189,90 @@ export class Ch1SurvivalSystem {
     return (sl && sl.unlocked) ? sl.id : 'salvage_beam';
   }
 
+  getSlotIndex(id) {
+    return this.hotbar.findIndex(s => s.id === id);
+  }
+
+  isToolUnlocked(id) {
+    const sl = this.hotbar.find(s => s.id === id);
+    return !!(sl && sl.unlocked);
+  }
+
+  selectSlotById(id) {
+    const idx = this.getSlotIndex(id);
+    if (idx < 0) return false;
+    return this.selectSlot(idx);
+  }
+
+  unlockAndSelectTool(id) {
+    const idx = this.getSlotIndex(id);
+    if (idx < 0) return false;
+    this.hotbar[idx].unlocked = true;
+    this.activeSlot = idx;
+    this.onEvent('slot_change', { slot: idx, toolId: id });
+    return true;
+  }
+
+  getEquipmentStats() {
+    let armor = 0, coldResist = 0, o2Bonus = 0, depthBonus = 0, swimBonus = 0, sprintBonus = 0;
+    for (const slot of ['head', 'torso', 'legs', 'feet']) {
+      const id = this.equipped[slot];
+      const item = id ? EQUIPMENT_CATALOG[id] : null;
+      if (!item) continue;
+      armor += item.armor || 0;
+      coldResist += item.coldResist || 0;
+      o2Bonus += item.o2Bonus || 0;
+      depthBonus += item.depthBonus || 0;
+      swimBonus += item.swimBonus || 0;
+      sprintBonus += item.sprintBonus || 0;
+    }
+    return {
+      armor: Math.min(78, armor),
+      coldResist,
+      o2Mult: +(1.0 + o2Bonus).toFixed(2),
+      maxSafeDepth: +(5.5 + depthBonus).toFixed(1),
+      swimMult: +(1.0 + swimBonus).toFixed(2),
+      sprintMult: +(1.0 + sprintBonus).toFixed(2),
+    };
+  }
+
+  equipArmor(armorId) {
+    const item = EQUIPMENT_CATALOG[armorId];
+    if (!item) return false;
+    this.ownedGear.add(armorId);
+    this.equipped[item.slot] = armorId;
+    if (armorId === 'dive_mask') this.gear.dive_mask = true;
+    if (armorId === 'swim_fins') this.gear.swim_fins = true;
+    this.audio?.armorEquip?.();
+    this.onEvent('equip_change', { slot: item.slot, armorId, equipped: { ...this.equipped } });
+    return true;
+  }
+
+  unequipSlot(slot) {
+    if (!this.equipped[slot]) return false;
+    this.equipped[slot] = null;
+    this.audio?.uiClick?.();
+    this.onEvent('equip_change', { slot, armorId: null, equipped: { ...this.equipped } });
+    return true;
+  }
+
+  applyPlayerDamage(rawDmg, cause = 'predator') {
+    const stats = this.getEquipmentStats();
+    const finalDmg = Math.max(1, Math.round(rawDmg * (1.0 - stats.armor / 100)));
+    this.vitals.health = Math.max(0, this.vitals.health - finalDmg);
+    this.lastDamageCause = cause;
+    this.onPlayerHit(finalDmg, cause);
+    return finalDmg;
+  }
+
   addItem(itemId, qty = 1) {
     if (this.inventory[itemId] === undefined) this.inventory[itemId] = 0;
     this.inventory[itemId] += qty;
-    // Auto-unlock consumable hotbar slots when player first obtains coconut / cooked steak!
-    if (itemId === 'coconut') this.hotbar[6].unlocked = true;
-    if (itemId === 'meat_cooked') this.hotbar[7].unlocked = true;
+    // Auto-unlock food hotbar slot when player obtains cooked steak or coconuts!
+    if (itemId === 'meat_cooked' || itemId === 'coconut') {
+      const fIdx = this.getSlotIndex('meat_cooked');
+      if (fIdx >= 0) this.hotbar[fIdx].unlocked = true;
+    }
     this.onEvent('item_gain', { itemId, qty, total: this.inventory[itemId] });
   }
 
@@ -166,6 +294,9 @@ export class Ch1SurvivalSystem {
     const sl = this.hotbar[idx];
     if (!sl || !sl.unlocked) return false;
     if (sl.kind === 'food' || sl.kind === 'drink') {
+      if (sl.id === 'meat_cooked' && (this.inventory.meat_cooked || 0) <= 0 && (this.inventory.coconut || 0) > 0) {
+        return this.consumeItem('coconut');
+      }
       return this.consumeItem(sl.id);
     }
     this.activeSlot = idx;
@@ -209,19 +340,32 @@ export class Ch1SurvivalSystem {
       return false;
     }
     this.spendCost(rec.cost);
-    if (rec.unlockSlot && rec.slot >= 0) {
-      this.hotbar[rec.slot].unlocked = true;
-      this.activeSlot = rec.slot;
+    if (rec.unlockSlot && rec.slotId) {
+      const sIdx = this.getSlotIndex(rec.slotId);
+      if (sIdx >= 0) {
+        this.hotbar[sIdx].unlocked = true;
+        this.activeSlot = sIdx;
+      }
       if (rec.id === 'canteen') this.inventory.canteen_water = 2;
+      if (rec.bonusItem) this.addItem(rec.bonusItem[0], rec.bonusItem[1]);
     }
-    if (rec.gear) {
-      this.gear[rec.gear] = true;
+    if (rec.grantItem) {
+      this.addItem(rec.grantItem, rec.grantQty || 1);
+    }
+    if (rec.armorId && EQUIPMENT_CATALOG[rec.armorId]) {
+      this.ownedGear.add(rec.armorId);
+      const eq = EQUIPMENT_CATALOG[rec.armorId];
+      if (rec.armorId === 'dive_mask') this.gear.dive_mask = true;
+      if (rec.armorId === 'swim_fins') this.gear.swim_fins = true;
+      // Auto-equip newly crafted armor piece onto its slot (or upgrade weaker tier!)
+      const cur = this.equipped[eq.slot] ? EQUIPMENT_CATALOG[this.equipped[eq.slot]] : null;
+      if (!cur || eq.tier >= cur.tier) {
+        this.equipArmor(rec.armorId);
+      }
     }
     if (rec.buildable) {
-      // Automatically switch to build mode with the crafted campfire / bedroll selected!
       const bIdx = BUILD_PIECES.findIndex(p => p.id === rec.id);
       if (bIdx >= 0) {
-        // Refund into free placement voucher by placing directly into build mode
         this.inventory[`_voucher_${rec.id}`] = (this.inventory[`_voucher_${rec.id}`] || 0) + 1;
         this.setBuildMode(true, bIdx);
       }
@@ -796,8 +940,28 @@ export class Ch1SurvivalSystem {
     this.vitals.hunger = Math.max(0, this.vitals.hunger - hungerDrain * dt);
     this.vitals.thirst = Math.max(0, this.vitals.thirst - thirstDrain * dt);
 
+    const eqStats = this.getEquipmentStats();
+    const depthM = underwater ? Math.max(0, WATER_LEVEL - playerPos.y) : 0;
+    this.currentDepthM = depthM;
+    this.pressureMaxSafe = eqStats.maxSafeDepth;
+
     if (underwater) {
-      const o2Rate = this.gear.dive_mask ? 2.0 : 4.2;
+      const overDepth = depthM > eqStats.maxSafeDepth;
+      this.pressureWarning = overDepth;
+      let o2Rate = 4.2 / eqStats.o2Mult;
+      if (overDepth) {
+        o2Rate *= 2.6;
+        this._pressureBeepTick -= dt;
+        if (this._pressureBeepTick <= 0) {
+          this._pressureBeepTick = 1.9;
+          this.audio?.pressureAlarm?.();
+        }
+        if (depthM > eqStats.maxSafeDepth + 2.2) {
+          this.lastDamageCause = 'pressure';
+          this.vitals.health = Math.max(0, this.vitals.health - 5.8 * dt);
+          if (this.vitals.health <= 0) this.onPlayerHit(0, 'pressure');
+        }
+      }
       this.vitals.oxygen = Math.max(0, this.vitals.oxygen - o2Rate * dt);
       if (this.vitals.oxygen <= 0) {
         this.lastDamageCause = 'drown';
@@ -805,12 +969,13 @@ export class Ch1SurvivalSystem {
         if (this.vitals.health <= 0) this.onPlayerHit(0, 'drown');
       }
     } else {
+      this.pressureWarning = false;
       this.vitals.oxygen = Math.min(100, this.vitals.oxygen + 28.0 * dt);
     }
 
-    // Temperature: warmed by Campfire (+19°C) or Shelter (+11°C), cooled by Night/Deep Water!
-    let targetTemp = dayNight.ambientTempC;
-    if (underwater) targetTemp = Math.min(targetTemp, 15.0);
+    // Temperature: warmed by Campfire (+19°C), Shelter (+11°C), Armor Thermal Insulation, cooled by Night/Deep Water!
+    let targetTemp = dayNight.ambientTempC + eqStats.coldResist * 0.65;
+    if (underwater) targetTemp = Math.min(targetTemp, 14.5 + eqStats.coldResist * 0.75);
     if (this.isNearLitFire(playerPos, 9.5)) targetTemp = Math.max(targetTemp, 28.5);
     if (this.isInsideShelter(playerPos))    targetTemp = Math.max(targetTemp, 21.5);
     if (this.activeToolId === 'torch')      targetTemp += 5.5;
@@ -988,8 +1153,7 @@ export class Ch1SurvivalSystem {
           if (ly > 0.15) a.pos.set(lx, ly, lz);
           if (Math.hypot(playerPos.x - a.pos.x, playerPos.z - a.pos.z) < a.hitR + 1.35) {
             const biteDmg = a.species === 'night_prowler' ? 16 : 9;
-            this.vitals.health = Math.max(0, this.vitals.health - biteDmg);
-            this.onPlayerHit(biteDmg, a.species);
+            this.applyPlayerDamage(biteDmg, a.species);
           }
         }
       } else if (a.state === 'idle') {
@@ -1052,7 +1216,9 @@ export class Ch1SurvivalSystem {
       vitals: { ...this.vitals },
       inventory: { ...this.inventory },
       gear: { ...this.gear },
-      unlockedSlots: this.hotbar.map(s => s.unlocked),
+      equipped: { ...this.equipped },
+      ownedGear: [...this.ownedGear],
+      unlockedTools: this.hotbar.filter(s => s.unlocked).map(s => s.id),
       activeSlot: this.activeSlot,
       respawn: [this.respawnPos.x, this.respawnPos.y, this.respawnPos.z],
       pieces: this.placedPieces.map(p => ({ id: p.id, x: p.x, y: p.y, z: p.z, yaw: p.yaw })),
@@ -1064,10 +1230,22 @@ export class Ch1SurvivalSystem {
     if (data.vitals) Object.assign(this.vitals, data.vitals);
     if (data.inventory) Object.assign(this.inventory, data.inventory);
     if (data.gear) Object.assign(this.gear, data.gear);
-    if (Array.isArray(data.unlockedSlots)) {
+    if (Array.isArray(data.ownedGear)) {
+      this.ownedGear = new Set(data.ownedGear.filter(id => !!EQUIPMENT_CATALOG[id]));
+    }
+    if (data.equipped && typeof data.equipped === 'object') {
+      for (const s of ['head', 'torso', 'legs', 'feet']) {
+        const id = data.equipped[s];
+        this.equipped[s] = (id && EQUIPMENT_CATALOG[id]) ? id : null;
+        if (this.equipped[s]) this.ownedGear.add(this.equipped[s]);
+      }
+    }
+    if (Array.isArray(data.unlockedTools)) {
+      for (const sl of this.hotbar) sl.unlocked = sl.id === 'salvage_beam' || data.unlockedTools.includes(sl.id);
+    } else if (Array.isArray(data.unlockedSlots)) {
       data.unlockedSlots.forEach((u, i) => { if (this.hotbar[i]) this.hotbar[i].unlocked = !!u; });
     }
-    if (typeof data.activeSlot === 'number') this.activeSlot = data.activeSlot;
+    if (typeof data.activeSlot === 'number' && this.hotbar[data.activeSlot]) this.activeSlot = data.activeSlot;
     if (Array.isArray(data.respawn)) this.respawnPos.set(data.respawn[0], data.respawn[1], data.respawn[2]);
     if (Array.isArray(data.pieces)) {
       for (const p of data.pieces) this.spawnPlacedPiece(p.id, p.x, p.y, p.z, p.yaw, false);

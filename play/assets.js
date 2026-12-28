@@ -157,6 +157,28 @@ export const CH1_ASSET_MANIFEST = {
   ch2_tool_harpoon:     { url: '/play/models/ch1/ch2_tool_harpoon.glb',     targetH: 0.36, rotY: 0 },
   ch2_sunken_temple:    { url: '/play/models/ch1/ch2_sunken_temple.glb',    targetH: 11.4, rotY: 0, noShadow: true },
   ch2_reef_tunnel:      { url: '/play/models/ch1/ch2_reef_tunnel.glb',      targetH: 6.6,  rotY: 0, noShadow: true },
+
+  // Selectable Female Pilot VEX-09 (65-bone Mixamo rig, pixel-baked obsidian/rose-titanium EVA suit + ponytail)
+  hero_pilot_female:    { url: '/play/models/ch1/hero_pilot_female.glb',    targetH: 1.94, rotY: -Math.PI / 2 },
+
+  // Star Citizen x ARK 4-Slot Modular 3D Armor Attachments (rawPivot preserves exact Blender bone-socket origin!)
+  armor_chitin_head:    { url: '/play/models/ch1/armor_chitin_head.glb',    rawPivot: true, noShadow: true },
+  armor_chitin_torso:   { url: '/play/models/ch1/armor_chitin_torso.glb',   rawPivot: true, noShadow: true },
+  armor_chitin_legs:    { url: '/play/models/ch1/armor_chitin_legs.glb',    rawPivot: true, noShadow: true },
+  armor_chitin_feet:    { url: '/play/models/ch1/armor_chitin_feet.glb',    rawPivot: true, noShadow: true },
+  armor_scuba_head:     { url: '/play/models/ch1/armor_scuba_head.glb',     rawPivot: true, noShadow: true },
+  armor_scuba_torso:    { url: '/play/models/ch1/armor_scuba_torso.glb',    rawPivot: true, noShadow: true },
+  armor_scuba_legs:     { url: '/play/models/ch1/armor_scuba_legs.glb',     rawPivot: true, noShadow: true },
+  armor_scuba_feet:     { url: '/play/models/ch1/armor_scuba_feet.glb',     rawPivot: true, noShadow: true },
+  armor_flak_head:      { url: '/play/models/ch1/armor_flak_head.glb',      rawPivot: true, noShadow: true },
+  armor_flak_torso:     { url: '/play/models/ch1/armor_flak_torso.glb',     rawPivot: true, noShadow: true },
+  armor_flak_legs:      { url: '/play/models/ch1/armor_flak_legs.glb',      rawPivot: true, noShadow: true },
+  armor_flak_feet:      { url: '/play/models/ch1/armor_flak_feet.glb',      rawPivot: true, noShadow: true },
+
+  // ARK x Star Citizen Craftable Arsenal: Hunting Bow, Flying 3D Stone Arrow & Longneck Optical Sniper Rifle
+  ch2_weapon_bow:       { url: '/play/models/ch1/ch2_weapon_bow.glb',       rawPivot: true, scale: 0.92, noShadow: true },
+  ch2_proj_arrow:       { url: '/play/models/ch1/ch2_proj_arrow.glb',       rawPivot: true, scale: 0.95, noShadow: true },
+  ch2_weapon_sniper:    { url: '/play/models/ch1/ch2_weapon_sniper.glb',    rawPivot: true, scale: 0.78, noShadow: true },
 };
 
 export const FOLIAGE_WIND_UNIFORM = { value: 0.0 };
@@ -249,21 +271,27 @@ export function stylizeMaterial(m, cfg = {}) {
 
 function normalizeModelRoot(rawScene, cfg) {
   rawScene.updateMatrixWorld(true);
-  const box = new THREE.Box3().setFromObject(rawScene);
-  const size = new THREE.Vector3();
-  const center = new THREE.Vector3();
-  box.getSize(size);
-  box.getCenter(center);
-
   const wrapper = new THREE.Group();
   const inner = new THREE.Group();
-  const h = Math.max(0.001, size.y);
-  const scale = cfg.targetH ? (cfg.targetH / h) : 1.0;
 
-  rawScene.scale.multiplyScalar(scale);
-  // For floating sky_platform, keep deck top cleanly aligned at y=0 (local) so surfaceHeightAt matches exact deck!
-  const yOff = cfg.alignTop ? (-box.max.y * scale + 1.05) : (-box.min.y * scale);
-  rawScene.position.set(-center.x * scale, yOff, -center.z * scale);
+  if (cfg.rawPivot) {
+    const sc = cfg.scale || 1.0;
+    if (sc !== 1.0) rawScene.scale.multiplyScalar(sc);
+  } else {
+    const box = new THREE.Box3().setFromObject(rawScene);
+    const size = new THREE.Vector3();
+    const center = new THREE.Vector3();
+    box.getSize(size);
+    box.getCenter(center);
+
+    const h = Math.max(0.001, size.y);
+    const scale = cfg.targetH ? (cfg.targetH / h) : 1.0;
+
+    rawScene.scale.multiplyScalar(scale);
+    // For floating sky_platform, keep deck top cleanly aligned at y=0 (local) so surfaceHeightAt matches exact deck!
+    const yOff = cfg.alignTop ? (-box.max.y * scale + 1.05) : (-box.min.y * scale);
+    rawScene.position.set(-center.x * scale, yOff, -center.z * scale);
+  }
   inner.add(rawScene);
   if (cfg.rotY) inner.rotation.y = cfg.rotY;
 
@@ -334,7 +362,7 @@ export async function loadAllDracoAssets(onProgress, manifestOverride = null) {
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=2.0.0`;
+  const cacheBust = `?v=2.3.0`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
     const cfg = { ...manifest[key], _key: key };
     loader.load(

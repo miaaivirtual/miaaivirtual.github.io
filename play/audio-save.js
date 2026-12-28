@@ -534,6 +534,84 @@ export class GameAudio {
       }
     } catch {}
   }
+  bowShoot() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Elastic bowstring twang + crisp arrow fletching air-whistle!
+      const tw = c.createOscillator(), tg = c.createGain();
+      tw.type = 'triangle';
+      tw.frequency.setValueAtTime(240, now);
+      tw.frequency.exponentialRampToValueAtTime(92, now + 0.14);
+      tg.gain.setValueAtTime(0.001, now);
+      tg.gain.linearRampToValueAtTime(0.32, now + 0.008);
+      tg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      tw.connect(tg); tg.connect(this.masterGain);
+      tw.start(now); tw.stop(now + 0.20);
+
+      const len = Math.floor(c.sampleRate * 0.20);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(2200, now);
+      flt.frequency.exponentialRampToValueAtTime(980, now + 0.19);
+      flt.Q.value = 3.2;
+      const ng = c.createGain(); ng.gain.value = 0.24;
+      src.connect(flt); flt.connect(ng); ng.connect(this.masterGain);
+      src.start(now);
+    } catch {}
+  }
+  sniperShot() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // High-caliber Longneck supersonic muzzle crack + resonant steel bolt-action chamber!
+      this.play('rail', 0.92, 0.84, 0.92);
+      this.play('explosion', 0.48, 1.35, 1.50);
+      const len = Math.floor(c.sampleRate * 0.28);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.055));
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'highpass'; flt.frequency.value = 950;
+      const g = c.createGain(); g.gain.value = 0.46;
+      src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+      src.start(now);
+      // Metallic bolt-action slide clack 420ms later
+      setTimeout(() => { this.playTone(980, 0.045); setTimeout(() => this.playTone(720, 0.055), 110); }, 420);
+    } catch {}
+  }
+  pressureAlarm() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Deep hull stress groan + double submarine depth klaxon!
+      for (const [delay, freq] of [[0.0, 520], [0.18, 390]]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now + delay);
+        const flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 1100;
+        g.gain.setValueAtTime(0.001, now + delay);
+        g.gain.linearRampToValueAtTime(0.18, now + delay + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.15);
+        osc.connect(flt); flt.connect(g); g.connect(this.masterGain);
+        osc.start(now + delay); osc.stop(now + delay + 0.17);
+      }
+    } catch {}
+  }
+  armorEquip() {
+    this.play('hit', 0.34, 1.35, 1.50);
+    this.playTone(460, 0.07);
+    setTimeout(() => this.playTone(740, 0.11), 65);
+  }
 }
 
 export class CloudSaveManager {

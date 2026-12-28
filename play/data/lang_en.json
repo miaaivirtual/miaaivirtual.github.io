@@ -18,7 +18,10 @@
     "resume": "Resume",
     "saveNow": "Save Progress",
     "saved": "Progress saved.",
-    "skipIntro": "Skip Intro [ESC / Space]"
+    "skipIntro": "Skip Intro [ESC / Space]",
+    "pilot": "Pilot",
+    "pilotMale": "Male (M1A-09)",
+    "pilotFemale": "Female (VEX-09)"
   },
   "intro": {
     "yearBadge": "YEAR 2341 · ORBIT OF PLANET KETH-4",
@@ -67,7 +70,29 @@
     "nightWarning": "Night is falling. Light a campfire or take shelter!",
     "predatorWarning": "ECHO: \"Hostile movement detected in the dark!\"",
     "saltWaterWarning": "Salt water! Find coconuts or fresh river water.",
-    "weatherStorm": "Storm"
+    "weatherStorm": "Storm",
+    "pressureWarn": "CRUSHING PRESSURE ({depth}m / Max {max}m) — EQUIP DIVING GEAR!",
+    "noArrows": "Out of Stone Arrows! Craft more in [V].",
+    "noAmmo": "Out of Sniper Ammo! Craft more in [V].",
+    "scopeZoom": "3.1× OPTICAL SCOPE · [LMB] FIRE · [RMB] EXIT"
+  },
+  "equip": {
+    "title": "Pilot Loadout (Base EVA Flight Suit = 0% Armor)",
+    "head": "Head",
+    "torso": "Torso",
+    "legs": "Legs",
+    "feet": "Feet",
+    "empty": "EVA Suit (0 Arm)",
+    "armorStat": "Armor {val}%",
+    "coldStat": "Cold +{val}°C",
+    "depthStat": "Max Depth -{val}m",
+    "o2Stat": "O₂ ×{val}",
+    "equipBtn": "Equip",
+    "unequipBtn": "Unequip",
+    "equippedTag": "Equipped",
+    "catTools": "Tools & Weapons",
+    "catAmmo": "Ammunition",
+    "catArmor": "Modular Armor & Diving Gear (4 Slots)"
   },
   "events": {
     "storm_incoming": "Tropical squall rolling in — keep campfires under a roof!",
@@ -93,6 +118,7 @@
     "cause_drown": "Oxygen depleted beneath the waves.",
     "cause_cold": "Severe hypothermia in the freezing night.",
     "cause_starve": "Critical exhaustion from hunger or dehydration.",
+    "cause_pressure": "EVA suit crushed by deep-sea pressure — craft diving gear!",
     "respawnBtn": "Respawn at Shelter"
   },
   "items": {
@@ -117,8 +143,22 @@
     "copper_ore": "Copper Ore",
     "quartz": "Luminous Quartz",
     "dive_mask": "Oxygen Dive Mask",
+    "dive_tank": "Pressurized O₂ Tank",
+    "dive_legs": "Thermal Neoprene Legs",
     "swim_fins": "Hydro Swim Fins",
-    "coral_harpoon": "Coral Harpoon"
+    "coral_harpoon": "Coral Harpoon",
+    "hunting_bow": "Hunting Bow",
+    "arrow_stone": "Stone Arrows (×6)",
+    "sniper_rifle": "Longneck Sniper Rifle",
+    "ammo_rifle": ".308 Sniper Ammo (×5)",
+    "armor_chitin_head": "Chitin Helmet",
+    "armor_chitin_torso": "Chitin Cuirass",
+    "armor_chitin_legs": "Chitin Greaves",
+    "armor_chitin_feet": "Chitin Boots",
+    "armor_flak_head": "Flak Tactical Helmet",
+    "armor_flak_torso": "Flak Titanium Chest",
+    "armor_flak_legs": "Flak Exo-Greaves",
+    "armor_flak_feet": "Flak Mag-Boots"
   },
   "itemDesc": {
     "salvage_beam": "Short-range emergency utility cutter. Gathers materials slowly.",
@@ -127,6 +167,11 @@
     "stone_spear": "Crafted melee weapon for hunting and defending against predators.",
     "torch": "Pierces pitch-black nights and keeps shadow prowlers back.",
     "campfire": "Casts warm flickering shadows, cooks meat, and staves off freezing nights.",
+    "wood": "Sturdy timber felled from tropical palms and jungle trees for shelters and tools.",
+    "stone": "Dense coastal rock mined for tools, campfires, arrowheads, and foundations.",
+    "fiber": "Tough plant strands harvested from coastal shrubs for bindings, bows, and armor.",
+    "hide": "Durable animal hide salvaged from local wildlife for canteens, bedrolls, and gear.",
+    "bone": "Hard bone fragments harvested from hunting to reinforce chitin survival armor.",
     "coconut": "Refreshes thirst and light hunger (+25 Thirst, +10 Hunger).",
     "meat_raw": "Uncooked meat. Roast over a lit campfire for strong nutrition.",
     "meat_cooked": "Flame-seared steak (+45 Hunger, +20 Health).",
@@ -136,9 +181,23 @@
     "iron_ore": "Rust-amber metallic veins mined from volcanic rock. Used for advanced tools.",
     "copper_ore": "Oxidized turquoise-bronze mineral essential for dive gear and circuitry.",
     "quartz": "Glowing cyan cave crystal used for pressure optics and harpoon conduits.",
-    "dive_mask": "Doubles underwater oxygen capacity (+100% O₂) for deep ruin expeditions.",
-    "swim_fins": "Boosts underwater swimming speed by +45% across reef currents.",
-    "coral_harpoon": "High-pressure underwater harpoon gun lethal against reef sharks and predators."
+    "dive_mask": "Head · +100% O₂ and raises safe diving depth limit to -11m.",
+    "dive_tank": "Torso · Mandatory for the Sunken Temple! Safe to -38m depth and +150% O₂.",
+    "dive_legs": "Legs · Thermal wetsuit insulation (+10% armor, +6°C deep water warmth).",
+    "swim_fins": "Feet · Boosts underwater swimming speed by +45% across reef currents.",
+    "coral_harpoon": "High-pressure underwater harpoon gun lethal against reef sharks and predators.",
+    "hunting_bow": "ARK-style primitive recurve bow. Fires physical 3D Stone Arrows with arc physics.",
+    "arrow_stone": "Bundle of 6 flint-tipped arrows crafted for the Hunting Bow.",
+    "sniper_rifle": "Precision Longneck sniper rifle with 3.1× Optical Scope [Right Click] and lethal crits.",
+    "ammo_rifle": "Pack of 5 high-velocity metal cartridges for the Longneck Sniper Rifle.",
+    "armor_chitin_head": "Head · Sculpted crab-carapace helmet (+10% armor, +2°C cold resist).",
+    "armor_chitin_torso": "Torso · Layered chitin & hide chestplate (+16% armor, +3°C cold resist).",
+    "armor_chitin_legs": "Legs · Reinforced organic thigh armor (+10% armor, +2°C cold resist).",
+    "armor_chitin_feet": "Feet · Armored hide survival boots (+6% armor, +2°C cold resist).",
+    "armor_flak_head": "Head · Star Citizen titanium helmet with panoramic visor (+18% armor, +3°C cold).",
+    "armor_flak_torso": "Torso · Heavy tactical titanium cuirass with arc core (+28% armor, +5°C cold).",
+    "armor_flak_legs": "Legs · Articulated tactical exo-greaves (+16% armor, +3°C cold).",
+    "armor_flak_feet": "Feet · Magnetic titanium combat boots (+10% armor, +14% sprint speed)."
   },
   "build": {
     "title": "Build Mode [B]",
@@ -269,6 +328,7 @@
     "journal": "J — Journal",
     "flashlight": "F — Flashlight",
     "companion": "T — Companion Orders",
-    "sonar": "Q — 3D Sonar Pulse"
+    "sonar": "Q — 3D Sonar Pulse",
+    "scope": "Right Click — Optical Scope (Sniper)"
   }
 }

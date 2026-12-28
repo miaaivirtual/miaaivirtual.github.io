@@ -8,7 +8,7 @@
  * - Hold [E] Quick Radial + [T] Companion Orders + Diegetic ECHO Radio Box!
  * ========================================================================== */
 import { t, getLang, toggleLang, onLangChange } from '/play/i18n.js';
-import { CRAFT_RECIPES, BUILD_PIECES } from '/play/ch1_survival.js';
+import { CRAFT_RECIPES, BUILD_PIECES, EQUIPMENT_CATALOG } from '/play/ch1_survival.js';
 import { VESPER_POS, CAVE_POS, OBELISK_POS, ESCAPE_POD_POS, ECHO_CRASH_POS, ch1HeightAt } from '/play/ch1_world.js';
 
 export class Ch1Hud {
@@ -66,12 +66,21 @@ export class Ch1Hud {
     this.elRadialTit  = this.$('radial-title');
     this.elRadialGrid = this.$('radial-grid');
     this.elMenu       = this.$('title-menu');
+    this.elPressWarn  = this.$('pressure-warn');
+    this.elScope      = this.$('sniper-scope');
+    this.elScopeDist  = this.$('scope-dist');
+    this.elScopeAmmo  = this.$('scope-ammo');
+    this.elScopeHint  = this.$('scope-hint');
 
     this.$('btn-modal-close')?.addEventListener('click', () => this.closeModal());
     this.$('btn-lang-toggle')?.addEventListener('click', () => { toggleLang(); this.refreshAllLabels(); });
     this.$('btn-qual-toggle')?.addEventListener('click', () => {
       const q = this.actions.toggleQuality?.();
       this.refreshAllLabels(q);
+    });
+    this.$('btn-gender-toggle')?.addEventListener('click', () => {
+      this.actions.toggleGender?.();
+      this.refreshAllLabels();
     });
     this.$('btn-play-start')?.addEventListener('click', () => this.actions.startGame?.(false));
     this.$('btn-play-continue')?.addEventListener('click', () => this.actions.startGame?.(true));
@@ -93,6 +102,12 @@ export class Ch1Hud {
       const q = qualityMode || this.actions.getQuality?.() || 'high';
       qBtn.textContent = `${t('menu.quality')}: ${t(q === 'low' ? 'menu.qualityLow' : 'menu.qualityHigh')}`;
     }
+    const gBtn = this.$('btn-gender-toggle');
+    if (gBtn) {
+      const g = this.actions.getGender?.() || 'male';
+      gBtn.textContent = `${t('menu.pilot')}: ${t(g === 'female' ? 'menu.pilotFemale' : 'menu.pilotMale')}`;
+    }
+    if (this.elScopeHint) this.elScopeHint.textContent = t('hud.scopeZoom');
     this.renderHotbar();
     this.renderQuestCard();
     if (this.activeModal) this.openModal(this.activeModal, true);
@@ -150,10 +165,12 @@ export class Ch1Hud {
       el.type = 'button';
       el.className = `hb-slot${this.survival.activeSlot === idx ? ' active' : ''}`;
       el.title = t(`items.${sl.id}`);
-      const qty = sl.kind === 'food' ? (this.survival.inventory[sl.id] || 0)
-        : (sl.id === 'canteen' ? (this.survival.inventory.canteen_water || 0) : null);
+      const qty = sl.ammoKey ? (this.survival.inventory[sl.ammoKey] || 0)
+        : (sl.kind === 'food' ? ((this.survival.inventory.meat_cooked || 0) || (this.survival.inventory.coconut || 0))
+        : (sl.id === 'canteen' ? (this.survival.inventory.canteen_water || 0) : null));
+      const numLbl = idx === 9 ? '0' : String(idx + 1);
       el.innerHTML = `
-        <span class="hb-num">${idx + 1}</span>
+        <span class="hb-num">${numLbl}</span>
         <img src="/play/assets_2d/icons/${sl.icon}.png" alt="${t(`items.${sl.id}`)}" />
         ${qty !== null ? `<span class="hb-qty">${qty}</span>` : ''}
       `;
@@ -187,52 +204,129 @@ export class Ch1Hud {
 
     if (kind === 'inventory') {
       this.elModalTitle.textContent = t('panels.inventoryTitle');
-      const entries = Object.entries(this.survival.inventory).filter(([k, v]) => !k.startsWith('_') && k !== 'canteen_water' && v > 0);
-      if (entries.length === 0) {
-        this.elModalBody.innerHTML = `<p class="empty-msg">${t('panels.emptyInventory')}</p>`;
-      } else {
-        this.elModalBody.innerHTML = `<div class="inv-grid">${entries.map(([k, v]) => `
-          <div class="inv-card" data-item="${k}">
-            <img src="/play/assets_2d/icons/${k}.png" alt="" />
-            <div class="inv-info">
-              <strong>${t(`items.${k}`)}</strong>
-              <small>${t(`itemDesc.${k}`)}</small>
-            </div>
-            <span class="inv-count">×${v}</span>
-            ${(k === 'coconut' || k === 'meat_cooked') ? `<button class="mini-btn" data-use="${k}">${t('panels.useBtn')}</button>` : ''}
-          </div>
-        `).join('')}</div>`;
-        this.elModalBody.querySelectorAll('[data-use]').forEach(btn => {
-          btn.addEventListener('click', () => {
-            this.survival.consumeItem(btn.getAttribute('data-use'));
-            this.renderHotbar();
-            this.openModal('inventory', true);
-          });
-        });
-      }
-    } else if (kind === 'crafting') {
-      this.elModalTitle.textContent = t('panels.craftingTitle');
-      this.elModalBody.innerHTML = `<div class="craft-list">${CRAFT_RECIPES.map(r => {
-        const can = this.survival.hasCost(r.cost);
-        const owned = (r.unlockSlot && this.survival.hotbar[r.slot]?.unlocked) || (r.gear && this.survival.gear?.[r.gear]);
-        const costsHtml = Object.entries(r.cost).map(([ck, cv]) => {
-          const have = this.survival.inventory[ck] || 0;
-          return `<span class="cost-chip ${have >= cv ? 'ok' : 'no'}">${t(`items.${ck}`)} ${have}/${cv}</span>`;
-        }).join('');
+      const eqStats = this.survival.getEquipmentStats();
+      const slotDefs = [
+        ['head',  t('equip.head')],
+        ['torso', t('equip.torso')],
+        ['legs',  t('equip.legs')],
+        ['feet',  t('equip.feet')],
+      ];
+      const slotsHtml = slotDefs.map(([sk, lbl]) => {
+        const eqId = this.survival.equipped[sk];
+        const eqObj = eqId ? EQUIPMENT_CATALOG[eqId] : null;
         return `
-          <div class="craft-row">
-            <img src="/play/assets_2d/icons/${r.icon}.png" alt="" />
-            <div class="craft-mid">
-              <strong>${t(`items.${r.id}`)}</strong>
-              <small>${t(`itemDesc.${r.id}`)}</small>
-              <div class="cost-row">${costsHtml}</div>
-            </div>
-            <button class="craft-btn ${can && !owned ? 'ready' : ''}" data-craft="${r.id}" ${(!can || owned) ? 'disabled' : ''}>
-              ${owned ? '✓' : t('panels.craftBtn')}
-            </button>
+          <div class="equip-slot ${eqObj ? 'filled' : ''}">
+            <span class="equip-slot-lbl">${lbl}</span>
+            ${eqObj
+              ? `<img src="/play/assets_2d/icons/${eqObj.icon}.png" alt="" />
+                 <strong>${t(`items.${eqId}`)}</strong>
+                 <button class="mini-btn" data-unequip="${sk}">${t('equip.unequipBtn')}</button>`
+              : `<div class="equip-slot-empty">EVA</div>
+                 <strong>${t('equip.empty')}</strong>`
+            }
           </div>
         `;
-      }).join('')}</div>`;
+      }).join('');
+
+      const ownedList = [...this.survival.ownedGear];
+      const gearLockerHtml = ownedList.length > 0 ? `
+        <div class="equip-gear-list">${ownedList.map(gid => {
+          const g = EQUIPMENT_CATALOG[gid];
+          const isAct = this.survival.equipped[g.slot] === gid;
+          return `
+            <button type="button" class="gear-chip ${isAct ? 'active' : ''}" data-equip="${gid}">
+              <img src="/play/assets_2d/icons/${g.icon}.png" alt="" />
+              <span>${t(`items.${gid}`)}${isAct ? ' ✓' : ''}</span>
+            </button>
+          `;
+        }).join('')}</div>
+      ` : '';
+
+      const equipPanelHtml = `
+        <section class="equip-panel">
+          <div class="equip-head">
+            <h3>${t('equip.title')}</h3>
+            <div class="equip-stats">
+              <span class="stat-pill ${eqStats.armor > 0 ? 'good' : ''}">${t('equip.armorStat', { val: eqStats.armor })}</span>
+              <span class="stat-pill">${t('equip.coldStat', { val: eqStats.coldResist })}</span>
+              <span class="stat-pill ${eqStats.maxSafeDepth > 10 ? 'dive' : ''}">${t('equip.depthStat', { val: eqStats.maxSafeDepth })}</span>
+              <span class="stat-pill ${eqStats.o2Mult > 1 ? 'dive' : ''}">${t('equip.o2Stat', { val: eqStats.o2Mult })}</span>
+            </div>
+          </div>
+          <div class="equip-slots">${slotsHtml}</div>
+          ${gearLockerHtml}
+        </section>
+      `;
+
+      const entries = Object.entries(this.survival.inventory).filter(([k, v]) => !k.startsWith('_') && k !== 'canteen_water' && v > 0);
+      const itemsHtml = entries.length === 0
+        ? `<p class="empty-msg">${t('panels.emptyInventory')}</p>`
+        : `<div class="inv-grid">${entries.map(([k, v]) => `
+            <div class="inv-card" data-item="${k}">
+              <img src="/play/assets_2d/icons/${k}.png" alt="" />
+              <div class="inv-info">
+                <strong>${t(`items.${k}`)}</strong>
+                <small>${t(`itemDesc.${k}`)}</small>
+              </div>
+              <span class="inv-count">×${v}</span>
+              ${(k === 'coconut' || k === 'meat_cooked') ? `<button class="mini-btn" data-use="${k}">${t('panels.useBtn')}</button>` : ''}
+            </div>
+          `).join('')}</div>`;
+
+      this.elModalBody.innerHTML = equipPanelHtml + itemsHtml;
+
+      this.elModalBody.querySelectorAll('[data-equip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.survival.equipArmor(btn.getAttribute('data-equip'));
+          this.openModal('inventory', true);
+        });
+      });
+      this.elModalBody.querySelectorAll('[data-unequip]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.survival.unequipSlot(btn.getAttribute('data-unequip'));
+          this.openModal('inventory', true);
+        });
+      });
+      this.elModalBody.querySelectorAll('[data-use]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          this.survival.consumeItem(btn.getAttribute('data-use'));
+          this.renderHotbar();
+          this.openModal('inventory', true);
+        });
+      });
+    } else if (kind === 'crafting') {
+      this.elModalTitle.textContent = t('panels.craftingTitle');
+      const groups = [
+        ['tools', t('equip.catTools')],
+        ['ammo',  t('equip.catAmmo')],
+        ['armor', t('equip.catArmor')],
+      ];
+      this.elModalBody.innerHTML = groups.map(([catKey, catTitle]) => {
+        const list = CRAFT_RECIPES.filter(r => r.cat === catKey);
+        const rowsHtml = list.map(r => {
+          const can = this.survival.hasCost(r.cost);
+          const owned = (r.unlockSlot && this.survival.isToolUnlocked(r.slotId))
+            || (r.armorId && this.survival.ownedGear.has(r.armorId));
+          const costsHtml = Object.entries(r.cost).map(([ck, cv]) => {
+            const have = this.survival.inventory[ck] || 0;
+            return `<span class="cost-chip ${have >= cv ? 'ok' : 'no'}">${t(`items.${ck}`)} ${have}/${cv}</span>`;
+          }).join('');
+          return `
+            <div class="craft-row">
+              <img src="/play/assets_2d/icons/${r.icon}.png" alt="" />
+              <div class="craft-mid">
+                <strong>${t(`items.${r.id}`)}</strong>
+                <small>${t(`itemDesc.${r.id}`)}</small>
+                <div class="cost-row">${costsHtml}</div>
+              </div>
+              <button class="craft-btn ${can && !owned ? 'ready' : ''}" data-craft="${r.id}" ${(!can || owned) ? 'disabled' : ''}>
+                ${owned ? '✓' : t('panels.craftBtn')}
+              </button>
+            </div>
+          `;
+        }).join('');
+        return `<div class="craft-section-hdr">${catTitle}</div><div class="craft-list">${rowsHtml}</div>`;
+      }).join('');
       this.elModalBody.querySelectorAll('[data-craft]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (this.survival.craftRecipe(btn.getAttribute('data-craft'))) {
@@ -264,7 +358,7 @@ export class Ch1Hud {
           <h4>${t('panels.tabLogs')} (${this.quests.readLogIds.size}/${this.quests.logs.length})</h4>
           ${logsHtml}
           <h4>${t('menu.controls')}</h4>
-          <div class="ctrl-grid">${Object.keys({ move:1, sprint:1, jump:1, crouch:1, interact:1, hotbar:1, inventory:1, craft:1, build:1, map:1, journal:1, flashlight:1, companion:1, sonar:1 }).map(k => `<span>${t(`controlsList.${k}`)}</span>`).join('')}</div>
+          <div class="ctrl-grid">${Object.keys({ move:1, sprint:1, jump:1, crouch:1, interact:1, hotbar:1, inventory:1, craft:1, build:1, map:1, journal:1, flashlight:1, companion:1, sonar:1, scope:1 }).map(k => `<span>${t(`controlsList.${k}`)}</span>`).join('')}</div>
         </div>
       `;
     } else if (kind === 'map') {
@@ -295,7 +389,7 @@ export class Ch1Hud {
       const items = [
         { id: 'eat',      lbl: t('radial.eat'),      ico: 'meat_cooked', fn: () => { if (!this.survival.consumeItem('meat_cooked')) this.survival.consumeItem('coconut'); this.renderHotbar(); } },
         { id: 'drink',    lbl: t('radial.drink'),    ico: 'canteen',     fn: () => { if (!this.survival.consumeItem('canteen')) this.survival.consumeItem('coconut'); this.renderHotbar(); } },
-        { id: 'torch',    lbl: t('radial.torch'),    ico: 'torch',       fn: () => this.survival.selectSlot(4) },
+        { id: 'torch',    lbl: t('radial.torch'),    ico: 'torch',       fn: () => this.survival.selectSlotById('torch') },
         { id: 'campfire', lbl: t('radial.campfire'), ico: 'campfire',    fn: () => this.survival.setBuildMode(true, BUILD_PIECES.findIndex(p => p.id === 'campfire')) },
         { id: 'scan',     lbl: t('radial.echoScan'), ico: 'echo_shard',  fn: () => this.quests.triggerEchoScan() },
         { id: 'sleep',    lbl: t('radial.sleep'),    ico: 'bedroll',     fn: () => this.actions.trySleep?.() },
@@ -449,7 +543,7 @@ export class Ch1Hud {
     }
     if (this.elTempVal) this.elTempVal.textContent = `${Math.round(v.tempC)}°C`;
 
-    // Oxygen ring ONLY shown underwater!
+    // Oxygen ring ONLY shown underwater + Mandatory Deep-Sea Crushing Pressure Alert!
     if (this.elO2Wrap) {
       this.elO2Wrap.classList.toggle('hidden', !underwater);
       if (underwater && this.elO2Arc) {
@@ -458,6 +552,16 @@ export class Ch1Hud {
         this.elO2Wrap.classList.toggle('low', v.oxygen < 30);
       }
       if (underwater && this.elO2Val) this.elO2Val.textContent = `${Math.round(v.oxygen)}%`;
+    }
+    if (this.elPressWarn) {
+      const showPress = underwater && this.survival.pressureWarning;
+      this.elPressWarn.classList.toggle('hidden', !showPress);
+      if (showPress) {
+        this.elPressWarn.textContent = t('hud.pressureWarn', {
+          depth: Math.round(this.survival.currentDepthM),
+          max: Math.round(this.survival.pressureMaxSafe),
+        });
+      }
     }
 
     // Build mode bottom pill

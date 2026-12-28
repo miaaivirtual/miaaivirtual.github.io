@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=2.2.0" />
+  <link rel="stylesheet" href="/play/style.css?v=2.3.0" />
   <script type="importmap">
     {
       "imports": {
@@ -52,6 +52,7 @@
           <button type="button" id="btn-lang-toggle" class="cta-pill">Idioma: Português (PT)</button>
           <button type="button" id="btn-qual-toggle" class="cta-pill">Gráficos: Alto (Estúdio)</button>
         </div>
+        <button type="button" id="btn-gender-toggle" class="cta-pill pilot-toggle">Piloto: Homem (M1A-09)</button>
       </div>
       <a class="menu-back" href="/">&larr; miafuture.com</a>
     </div>
@@ -92,6 +93,23 @@
   <div id="hud-root" class="hidden">
     <!-- Reticle -->
     <div id="reticle" aria-hidden="true"><span></span></div>
+
+    <!-- STAR CITIZEN x ARK LONGNECK OPTICAL SNIPER SCOPE OVERLAY [RMB] -->
+    <div id="sniper-scope" class="hidden" aria-hidden="true">
+      <div class="scope-ring">
+        <div class="scope-line-h"></div>
+        <div class="scope-line-v"></div>
+        <div class="scope-dot"></div>
+        <div class="scope-ticks-h"><span></span><span></span><span></span><span></span></div>
+        <div class="scope-ticks-v"><span></span><span></span><span></span><span></span></div>
+        <div class="scope-readout-left"><span class="scope-badge">3.1× OPTIC</span><span id="scope-dist">--- m</span></div>
+        <div class="scope-readout-right"><span class="scope-badge">LONGNECK .308</span><span id="scope-ammo">0</span></div>
+      </div>
+      <div id="scope-hint" class="scope-hint">MIRA ÓTICA 3.1× · [CLIQUE ESQ.] DISPARAR · [RMB] SAIR</div>
+    </div>
+
+    <!-- MANDATORY DEEP-SEA CRUSHING PRESSURE ALERT BANNER -->
+    <div id="pressure-warn" class="hidden">PRESSÃO CRÍTICA — EQUIPA FATO DE MERGULHO!</div>
 
     <!-- 3D Projected World Waypoint -->
     <div id="world-waypoint" class="hidden">
@@ -179,6 +197,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/v2_main.js?v=2.2.0"></script>
+  <script type="module" src="/play/v2_main.js?v=2.3.0"></script>
 </body>
 </html>

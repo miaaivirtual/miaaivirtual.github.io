@@ -18,7 +18,10 @@
     "resume": "Retomar",
     "saveNow": "Gravar Progresso",
     "saved": "Progresso gravado com sucesso.",
-    "skipIntro": "Saltar Abertura [ESC / Espaço]"
+    "skipIntro": "Saltar Abertura [ESC / Espaço]",
+    "pilot": "Piloto",
+    "pilotMale": "Homem (M1A-09)",
+    "pilotFemale": "Mulher (VEX-09)"
   },
   "intro": {
     "yearBadge": "ANO 2341 · ÓRBITA DO PLANETA KETH-4",
@@ -67,7 +70,29 @@
     "nightWarning": "A noite está a cair. Acende uma fogueira ou procura abrigo!",
     "predatorWarning": "ECHO: «Deteto movimento hostil nas sombras!»",
     "saltWaterWarning": "Água salgada! Procura cocos ou água doce do rio.",
-    "weatherStorm": "Tempestade"
+    "weatherStorm": "Tempestade",
+    "pressureWarn": "PRESSÃO CRÍTICA ({depth}m / Máx {max}m) — EQUIPA FATO DE MERGULHO!",
+    "noArrows": "Sem Flechas de Pedra! Fabrica mais em [V].",
+    "noAmmo": "Sem Munição de Sniper! Fabrica mais em [V].",
+    "scopeZoom": "MIRA ÓTICA 3.1× · [CLIQUE ESQ.] DISPARAR · [RMB] SAIR"
+  },
+  "equip": {
+    "title": "Equipamento do Piloto (Fato Base EVA = 0% Defesa)",
+    "head": "Cabeça",
+    "torso": "Tronco",
+    "legs": "Pernas",
+    "feet": "Pés",
+    "empty": "Fato EVA (0 Def)",
+    "armorStat": "Defesa {val}%",
+    "coldStat": "Frio +{val}°C",
+    "depthStat": "Prof. Máx -{val}m",
+    "o2Stat": "O₂ ×{val}",
+    "equipBtn": "Equipar",
+    "unequipBtn": "Remover",
+    "equippedTag": "Equipado",
+    "catTools": "Ferramentas & Armas",
+    "catAmmo": "Munições",
+    "catArmor": "Armaduras & Fato de Mergulho (4 Slots)"
   },
   "events": {
     "storm_incoming": "Tempestade tropical a aproximar-se — protege a fogueira sob um telhado!",
@@ -93,6 +118,7 @@
     "cause_drown": "Oxigénio esgotado debaixo de água.",
     "cause_cold": "Hipotermia severa na noite gélida.",
     "cause_starve": "Exaustão crítica por fome ou desidratação.",
+    "cause_pressure": "Fato EVA esmagado pela pressão abissal — fabrica equipamento de mergulho!",
     "respawnBtn": "Renascer no Abrigo"
   },
   "items": {
@@ -117,8 +143,22 @@
     "copper_ore": "Minério de Cobre",
     "quartz": "Quartzo Luminoso",
     "dive_mask": "Máscara de Oxigénio",
+    "dive_tank": "Tanque Pressurizado O₂",
+    "dive_legs": "Calças de Neoprene",
     "swim_fins": "Barbatanas Hidrodinâmicas",
-    "coral_harpoon": "Arpão de Coral"
+    "coral_harpoon": "Arpão de Coral",
+    "hunting_bow": "Arco de Caça",
+    "arrow_stone": "Flechas de Pedra (×6)",
+    "sniper_rifle": "Esquadra Sniper Longneck",
+    "ammo_rifle": "Munição Sniper .308 (×5)",
+    "armor_chitin_head": "Elmo de Quitina",
+    "armor_chitin_torso": "Couraça de Quitina",
+    "armor_chitin_legs": "Grevas de Quitina",
+    "armor_chitin_feet": "Botas de Quitina",
+    "armor_flak_head": "Capacete Tático Flak",
+    "armor_flak_torso": "Armadura Tática Flak",
+    "armor_flak_legs": "Pernas Exo-Flak",
+    "armor_flak_feet": "Botas Magnéticas Flak"
   },
   "itemDesc": {
     "salvage_beam": "Ferramenta de emergência de curto alcance. Recolhe recursos lentamente.",
@@ -127,6 +167,11 @@
     "stone_spear": "Arma artesanal de defesa e caça contra criaturas hostis.",
     "torch": "Ilumina a noite escura e afasta predadores das sombras.",
     "campfire": "Ilumina com sombras reais, aquece durante a noite e cozinha carne.",
+    "wood": "Troncos resistentes obtidos de palmeiras e árvores tropicais para construção e ferramentas.",
+    "stone": "Rocha costeira densa essencial para ferramentas, fogueiras e fundações.",
+    "fiber": "Fibras flexíveis recolhidas de arbustos tropicais para cordas, arcos e armaduras.",
+    "hide": "Pele resistente de fauna local para cantis, sacos de dormir e proteções de sobrevivência.",
+    "bone": "Ossos duros recuperados da caça para reforçar armas e armaduras de quitina.",
     "coconut": "Hidrata e mata ligeiramente a fome (+25 Sede, +10 Fome).",
     "meat_raw": "Carne crua. Cozinha numa fogueira para recuperar muita fome e vida.",
     "meat_cooked": "Bife quente assado na brasa (+45 Fome, +20 Vida).",
@@ -136,9 +181,23 @@
     "iron_ore": "Veio metálico ferruginoso extraído de rochas vulcânicas. Base para equipamento avançado.",
     "copper_ore": "Minério oxidado verde-bronze essencial para circuitos e equipamento de mergulho.",
     "quartz": "Cristal bioluminescente das grutas e falésias para lentes e armas de energia.",
-    "dive_mask": "Duplica a capacidade de oxigénio subaquático (+100% O₂) para explorar o Templo Submerso.",
-    "swim_fins": "Aumenta drasticamente a velocidade de natação no recife (+45% velocidade).",
-    "coral_harpoon": "Arpão submarino de alta pressão eficaz contra tubarões e predadores abissais."
+    "dive_mask": "Cabeça · +100% O₂ e eleva o limite de profundidade segura para -11m.",
+    "dive_tank": "Tronco · Obrigatório para o Templo Submerso! -38m de pressão segura e +150% O₂.",
+    "dive_legs": "Pernas · Neoprene térmico (+10% defesa, +6°C isolamento em água fria).",
+    "swim_fins": "Pés · Aumenta em +45% a velocidade de natação no recife e correntes.",
+    "coral_harpoon": "Arpão submarino de alta pressão eficaz contra tubarões e predadores abissais.",
+    "hunting_bow": "Arco recurvo artesanal estilo ARK. Dispara Flechas de Pedra com física real.",
+    "arrow_stone": "Lote de 6 flechas com ponta de sílex para o Arco de Caça.",
+    "sniper_rifle": "Carabina de precisão Longneck com Mira Ótica 3.1× [Clique Direito] e alto dano crítico.",
+    "ammo_rifle": "Lote de 5 cartuchos de metal de alta velocidade para a Sniper Longneck.",
+    "armor_chitin_head": "Cabeça · Carapaça de caranguejo (+10% defesa, +2°C frio).",
+    "armor_chitin_torso": "Tronco · Placas sobrepostas de quitina e pele (+16% defesa, +3°C frio).",
+    "armor_chitin_legs": "Pernas · Proteção orgânica reforçada (+10% defesa, +2°C frio).",
+    "armor_chitin_feet": "Pés · Botas de pele e carapaça (+6% defesa, +2°C frio).",
+    "armor_flak_head": "Cabeça · Capacete de titânio Star Citizen com visor panorâmico (+18% defesa, +3°C frio).",
+    "armor_flak_torso": "Tronco · Couraça pesada de titânio com núcleo reator (+28% defesa, +5°C frio).",
+    "armor_flak_legs": "Pernas · Exo-grevas articuladas de combate (+16% defesa, +3°C frio).",
+    "armor_flak_feet": "Pés · Botas magnéticas táticas (+10% defesa, +14% velocidade de corrida)."
   },
   "build": {
     "title": "Modo de Construção [B]",
@@ -269,6 +328,7 @@
     "journal": "J — Diário",
     "flashlight": "F — Lanterna",
     "companion": "T — Ordens de Companheiro",
-    "sonar": "Q — Impulso Sonar 3D"
+    "sonar": "Q — Impulso Sonar 3D",
+    "scope": "Clique Dir. — Mira Ótica (Sniper)"
   }
 }

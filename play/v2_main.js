@@ -24,7 +24,7 @@ import { GameAudio, CloudSaveManager } from '/play/audio-save.js';
 import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL, VESPER_POS, CAVE_POS, REEF_ARCH_POS, REEF_TUNNEL_POS, SUNKEN_TEMPLE_POS } from '/play/ch1_world.js';
 import { IntroSequence } from '/play/ch1_intro.js';
 import { Ch1HarvestSystem } from '/play/ch1_harvest.js';
-import { Ch1SurvivalSystem } from '/play/ch1_survival.js';
+import { Ch1SurvivalSystem, EQUIPMENT_CATALOG } from '/play/ch1_survival.js';
 import { Ch1QuestsAndEcho } from '/play/ch1_quests_echo.js';
 import { Ch1Hud } from '/play/ch1_hud.js';
 import { Ch1VfxSystem } from '/play/ch1_vfx.js';
@@ -54,8 +54,10 @@ const TOOL_MODEL_KEYS = {
   stone_hatchet: 'ch1_tool_hatchet',
   stone_pickaxe: 'ch1_tool_pickaxe',
   stone_spear:   'ch1_tool_spear',
-  torch:         'ch1_tool_torch',
+  hunting_bow:   'ch2_weapon_bow',
+  sniper_rifle:  'ch2_weapon_sniper',
   coral_harpoon: 'ch2_tool_harpoon',
+  torch:         'ch1_tool_torch',
 };
 
 let qualityMode = 'high'; // 'high' | 'low'
@@ -295,17 +297,222 @@ async function bootOceanFrontierV2() {
   let deathCauseKey = 'death.cause_predator';
   let heartbeatTick = 0.0;
   let nightHorrorTick = 12.0;
+  let pilotGender = 'male'; // 'male' (M1A-09) | 'female' (VEX-09)
+  let sniperScopeOn = false;
+  const projectiles = []; // Flying 3D stone arrows with ballistic gravity & hit detection!
 
   const heroRoot = new THREE.Group();
-  const heroModel = assets.clone('hero_robot', 1.0);
-  heroRoot.add(heroModel);
   scene.add(heroRoot);
 
-  // Cache Mixamo skeleton bones for real procedural skeletal death collapse!
-  const heroBones = {};
-  heroModel.traverse((o) => {
-    if (o.isBone) heroBones[o.name.replace(/^mixamorig:?/i, '').toLowerCase()] = o;
-  });
+  let heroModel = null;
+  let heroMixer = null;
+  let heroActions = {};
+  let curHeroAct = null;
+  let heroBones = {};
+  let handSocket = null;
+  let handAnchor = new THREE.Group();
+  let equippedToolMesh = null;
+  const torchLight = new THREE.PointLight(0xff8a2b, 0.0, 14.0, 1.6);
+  let armorSockets = {};
+  let armorVisuals = {};
+
+  function createBoneSocket(bone, baseOffset = [0, 0, 0], extraRot = [0, 0, 0], scaleVec = [1, 1, 1]) {
+    heroRoot.updateMatrixWorld(true);
+    const invHero = new THREE.Matrix4().copy(heroRoot.matrixWorld).invert();
+    const relMat = new THREE.Matrix4().multiplyMatrices(invHero, bone.matrixWorld);
+    const pos = new THREE.Vector3(), quat = new THREE.Quaternion(), scl = new THREE.Vector3();
+    relMat.decompose(pos, quat, scl);
+
+    const sock = new THREE.Group();
+    const qAlign = quat.clone().invert();
+    sock.quaternion.copy(qAlign);
+    const invS = 1.0 / Math.max(0.001, scl.x);
+    sock.scale.set(invS * scaleVec[0], invS * scaleVec[1], invS * scaleVec[2]);
+    // Offset expressed in heroRoot meters (+X right, +Y up, +Z forward) converted cleanly into bone-local space!
+    const offBone = new THREE.Vector3(baseOffset[0], baseOffset[1], baseOffset[2])
+      .applyQuaternion(qAlign)
+      .multiplyScalar(invS);
+    sock.position.copy(offBone);
+    if (extraRot[0] || extraRot[1] || extraRot[2]) {
+      const eQ = new THREE.Quaternion().setFromEuler(new THREE.Euler(extraRot[0], extraRot[1], extraRot[2], 'YXZ'));
+      sock.quaternion.multiply(eQ);
+    }
+    bone.add(sock);
+    return sock;
+  }
+
+  function pickHeroClip(...names) {
+    for (const n of names) {
+      for (const k of Object.keys(heroActions)) {
+        if (k.includes(n)) return heroActions[k];
+      }
+    }
+    return heroActions[Object.keys(heroActions)[0]] || null;
+  }
+
+  function setHeroAnim(kind) {
+    const act = kind === 'run' ? pickHeroClip('run', 'sprint', 'walk')
+      : kind === 'walk' ? pickHeroClip('walk', 'run')
+      : kind === 'jump' ? pickHeroClip('jump', 'fall', 'idle')
+      : pickHeroClip('idle', 'stand');
+    if (!act || curHeroAct === act) return;
+    act.reset().fadeIn(0.16).play();
+    if (curHeroAct) curHeroAct.fadeOut(0.16);
+    curHeroAct = act;
+  }
+
+  function syncEquippedArmorMeshes() {
+    if (!survival || !armorSockets.torso) return;
+    for (const k of Object.keys(armorVisuals)) {
+      const list = armorVisuals[k] || [];
+      for (const m of list) m.parent?.remove(m);
+    }
+    armorVisuals = {};
+
+    const attachTo = (sockKey, modelKey, mirrorX = false) => {
+      const sock = armorSockets[sockKey];
+      if (!sock) return null;
+      const m = assets.clone(modelKey, 1.0);
+      if (mirrorX) m.scale.x *= -1;
+      sock.add(m);
+      return m;
+    };
+
+    for (const slot of ['head', 'torso', 'legs', 'feet']) {
+      const eqId = survival.equipped?.[slot];
+      const eq = eqId ? EQUIPMENT_CATALOG[eqId] : null;
+      if (!eq) continue;
+      const spawned = [];
+      if (slot === 'head') {
+        const m = attachTo('head', eq.modelKey);
+        if (m) spawned.push(m);
+      } else if (slot === 'torso') {
+        const m = attachTo('torso', eq.modelKey);
+        if (m) spawned.push(m);
+      } else if (slot === 'legs') {
+        const ml = attachTo('leftLeg', eq.modelKey, false);
+        const mr = attachTo('rightLeg', eq.modelKey, false);
+        if (ml) spawned.push(ml);
+        if (mr) spawned.push(mr);
+      } else if (slot === 'feet') {
+        const ml = attachTo('leftFoot', eq.modelKey, false);
+        const mr = attachTo('rightFoot', eq.modelKey, false);
+        if (ml) spawned.push(ml);
+        if (mr) spawned.push(mr);
+      }
+      armorVisuals[slot] = spawned;
+    }
+  }
+
+  function equipVisualTool(toolId) {
+    if (equippedToolMesh) {
+      handAnchor.remove(equippedToolMesh);
+      equippedToolMesh = null;
+    }
+    const key = TOOL_MODEL_KEYS[toolId];
+    if (!key) return;
+    equippedToolMesh = assets.clone(key, 1.0);
+    // Calibrated grip inside real mixamorig:RightHand bone socket (sampled at full weight=1.0 idle pose -> exact +Z forward, +Y up!)
+    if (toolId === 'stone_spear') {
+      equippedToolMesh.rotation.set(1.22, 0, -0.04);
+      equippedToolMesh.position.set(0.02, -0.40, 0.14);
+    } else if (toolId === 'hunting_bow') {
+      // Recurve bow held cleanly vertical (+Y stave, +Z nocked flint arrow aiming straight ahead!)
+      equippedToolMesh.rotation.set(0.06, 0.0, -0.10);
+      equippedToolMesh.position.set(0.03, 0.02, 0.06);
+    } else if (toolId === 'sniper_rifle') {
+      // Longneck Sniper receiver & trigger seated directly in palm, fluted barrel + cyan scope aimed straight forward +Z!
+      equippedToolMesh.rotation.set(-0.18, 0.0, 0.0);
+      equippedToolMesh.position.set(0.03, 0.04, 0.24);
+    } else if (toolId === 'coral_harpoon') {
+      equippedToolMesh.rotation.set(-0.08, 0, 0);
+      equippedToolMesh.position.set(0.02, 0.01, 0.16);
+    } else if (toolId === 'stone_hatchet' || toolId === 'stone_pickaxe') {
+      equippedToolMesh.rotation.set(0.32, 0, -0.04);
+      equippedToolMesh.position.set(0.01, -0.14, 0.05);
+    } else if (toolId === 'torch') {
+      equippedToolMesh.rotation.set(0.28, 0, -0.08);
+      equippedToolMesh.position.set(0.01, -0.14, 0.04);
+    } else {
+      // Salvage emergency cutter beam
+      equippedToolMesh.rotation.set(0.04, 0, 0);
+      equippedToolMesh.position.set(0.01, -0.02, 0.11);
+    }
+    handAnchor.add(equippedToolMesh);
+  }
+
+  function buildHeroRig(gender = 'male') {
+    pilotGender = gender === 'female' ? 'female' : 'male';
+    const prevPos = heroRoot.position.clone();
+    const prevRot = heroRoot.rotation.clone();
+    const prevScl = heroRoot.scale.clone();
+
+    if (heroModel) {
+      heroRoot.remove(heroModel);
+      heroModel = null;
+    }
+    heroRoot.position.set(0, 0, 0);
+    heroRoot.rotation.set(0, 0, 0);
+    heroRoot.scale.set(1, 1, 1);
+
+    const modelKey = pilotGender === 'female' ? 'hero_pilot_female' : 'hero_robot';
+    heroModel = assets.clone(modelKey, 1.0);
+    heroRoot.add(heroModel);
+
+    // Bind Mixamo animation mixer & sample FULL weight=1.0 idle pose (arms relaxed, NOT T-pose!) BEFORE mounting sockets!
+    heroMixer = new THREE.AnimationMixer(heroModel);
+    const clips = assets.getClips(modelKey) || [];
+    heroActions = {};
+    curHeroAct = null;
+    for (const c of clips) heroActions[c.name.toLowerCase()] = heroMixer.clipAction(c);
+    const idleAct = pickHeroClip('idle', 'stand');
+    if (idleAct) {
+      idleAct.reset();
+      idleAct.setEffectiveWeight(1.0);
+      idleAct.play();
+      curHeroAct = idleAct;
+      heroMixer.update(0.35);
+    }
+    heroRoot.updateMatrixWorld(true);
+
+    heroBones = {};
+    heroModel.traverse((o) => {
+      if (o.isBone) heroBones[o.name.replace(/^mixamorig:?/i, '').toLowerCase()] = o;
+    });
+
+    // Mount handAnchor DIRECTLY onto real mixamorig:RightHand bone (zero floating weapons!)
+    handAnchor = new THREE.Group();
+    handAnchor.add(torchLight);
+    if (heroBones.righthand) {
+      handSocket = createBoneSocket(heroBones.righthand, [0.0, -0.048, 0.028], [0, 0, 0], [1, 1, 1]);
+      handSocket.add(handAnchor);
+    } else {
+      handSocket = new THREE.Group();
+      handSocket.position.set(0.36, 0.96, 0.20);
+      heroRoot.add(handSocket);
+      handSocket.add(handAnchor);
+    }
+
+    // Mount 4-slot Star Citizen x ARK Modular 3D Armor Sockets DIRECTLY onto live Mixamo bones!
+    // Sized cleanly outside the EVA flight undersuit so Chitin, Scuba & Flak armor pop with bold AAA silhouettes!
+    const isFem = pilotGender === 'female';
+    armorSockets = {};
+    if (heroBones.head)      armorSockets.head      = createBoneSocket(heroBones.head,      [0.0, 0.088, 0.016], [0, 0, 0], isFem ? [1.14, 1.12, 1.16] : [1.24, 1.22, 1.26]);
+    if (heroBones.spine2)    armorSockets.torso     = createBoneSocket(heroBones.spine2,    [0.0, 0.108, 0.006], [0, 0, 0], isFem ? [1.12, 1.10, 1.16] : [1.32, 1.22, 1.32]);
+    if (heroBones.leftupleg) armorSockets.leftLeg   = createBoneSocket(heroBones.leftupleg, [0.0,-0.020, 0.008], [0, 0, 0], isFem ? [1.18, 1.10, 1.20] : [1.32, 1.16, 1.34]);
+    if (heroBones.rightupleg)armorSockets.rightLeg  = createBoneSocket(heroBones.rightupleg,[0.0,-0.020, 0.008], [0, 0, 0], isFem ? [1.18, 1.10, 1.20] : [1.32, 1.16, 1.34]);
+    if (heroBones.leftfoot)  armorSockets.leftFoot  = createBoneSocket(heroBones.leftfoot,  [0.0,-0.072,-0.018], [0, 0, 0], isFem ? [1.14, 1.08, 1.16] : [1.24, 1.14, 1.26]);
+    if (heroBones.rightfoot) armorSockets.rightFoot = createBoneSocket(heroBones.rightfoot, [0.0,-0.072,-0.018], [0, 0, 0], isFem ? [1.14, 1.08, 1.16] : [1.24, 1.14, 1.26]);
+
+    heroRoot.position.copy(prevPos);
+    heroRoot.rotation.copy(prevRot);
+    heroRoot.scale.copy(prevScl);
+
+    if (typeof survival !== 'undefined' && survival) {
+      equipVisualTool(survival.activeToolId);
+      syncEquippedArmorMeshes();
+    }
+  }
 
   // Soft Grounded Hero Contact Shadow Decal (eliminates floating-feet look on sunlit sand & grass!)
   const csCvs = document.createElement('canvas'); csCvs.width = csCvs.height = 64;
@@ -321,40 +528,6 @@ async function bootOceanFrontierV2() {
   const heroContactShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38).rotateX(-Math.PI / 2), heroContactMat);
   scene.add(heroContactShadow);
 
-  // Right-hand tool socket positioned clearly outside right gauntlet (zero shoulder overlap!)
-  let handAnchor = new THREE.Group();
-  handAnchor.position.set(0.46, 0.96, 0.42);
-  heroRoot.add(handAnchor);
-  let equippedToolMesh = null;
-  const torchLight = new THREE.PointLight(0xff8a2b, 0.0, 14.0, 1.6);
-  handAnchor.add(torchLight);
-
-  function equipVisualTool(toolId) {
-    if (equippedToolMesh) {
-      handAnchor.remove(equippedToolMesh);
-      equippedToolMesh = null;
-    }
-    const key = TOOL_MODEL_KEYS[toolId];
-    if (!key) return;
-    equippedToolMesh = assets.clone(key, 1.0);
-    if (toolId === 'stone_spear') {
-      equippedToolMesh.rotation.set(Math.PI * 0.42, 0, 0);
-      equippedToolMesh.position.set(0.06, -0.35, 0.32);
-    } else if (toolId === 'coral_harpoon') {
-      equippedToolMesh.rotation.set(0.04, 0, 0);
-      equippedToolMesh.position.set(0.02, -0.02, 0.28);
-    } else if (toolId === 'stone_hatchet' || toolId === 'stone_pickaxe') {
-      equippedToolMesh.rotation.set(0.28, 0, -0.12);
-      equippedToolMesh.position.set(0.04, -0.10, 0.22);
-    } else if (toolId === 'torch') {
-      equippedToolMesh.rotation.set(0.34, 0, -0.22);
-      equippedToolMesh.position.set(0.08, -0.06, 0.22);
-    } else {
-      equippedToolMesh.position.set(0.04, 0.0, 0.20);
-    }
-    handAnchor.add(equippedToolMesh);
-  }
-
   // Exosuit Flashlight [F] — 2nd budgeted shadow-casting dynamic local light!
   let flashlightOn = false;
   const flashSpot = new THREE.SpotLight(0xd8f5ff, 0.0, 48.0, Math.PI * 0.25, 0.48, 1.25);
@@ -365,31 +538,9 @@ async function bootOceanFrontierV2() {
   scene.add(flashSpot, flashTarget);
   flashSpot.target = flashTarget;
 
-  // Rigged Hero Animation Mixer
-  const heroMixer = new THREE.AnimationMixer(heroModel);
-  const heroClips = assets.getClips('hero_robot') || [];
-  const heroActions = {};
-  for (const c of heroClips) heroActions[c.name.toLowerCase()] = heroMixer.clipAction(c);
-  const pickHeroClip = (...names) => {
-    for (const n of names) {
-      for (const k of Object.keys(heroActions)) {
-        if (k.includes(n)) return heroActions[k];
-      }
-    }
-    return heroActions[Object.keys(heroActions)[0]] || null;
-  };
-  let curHeroAct = null;
-  function setHeroAnim(kind) {
-    const act = kind === 'run' ? pickHeroClip('run', 'sprint', 'walk')
-      : kind === 'walk' ? pickHeroClip('walk', 'run')
-      : kind === 'jump' ? pickHeroClip('jump', 'fall', 'idle')
-      : pickHeroClip('idle', 'stand');
-    if (!act || curHeroAct === act) return;
-    act.reset().fadeIn(0.16).play();
-    if (curHeroAct) curHeroAct.fadeOut(0.16);
-    curHeroAct = act;
-  }
-  setHeroAnim('idle');
+  // Initialize default Male Pilot rig (switched live anytime via Title Menu or __OF2.setGender!)
+  let survival = null;
+  buildHeroRig('male');
 
   // 7) Gameplay Subsystems (VFX, Harvest, Survival, Quests/ECHO, Dynamic Events, HUD, Intro!)
   let hud = null;
@@ -409,11 +560,15 @@ async function bootOceanFrontierV2() {
     onShake: (mag) => { shakeMag = Math.max(shakeMag, mag); },
   });
 
-  const survival = new Ch1SurvivalSystem(scene, assets, audio, harvest, {
+  survival = new Ch1SurvivalSystem(scene, assets, audio, harvest, {
     vfx,
     onEvent: (type, payload) => {
-      if (type === 'slot_change') equipVisualTool(payload.toolId);
+      if (type === 'slot_change') {
+        if (payload.toolId !== 'sniper_rifle' && sniperScopeOn) setSniperScope(false);
+        equipVisualTool(payload.toolId);
+      }
       if (type === 'crafted' && payload.id) equipVisualTool(survival.activeToolId);
+      if (type === 'equip_change') syncEquippedArmorMeshes();
       quests?.onGameplayEvent(type, payload);
       hud?.renderHotbar();
       hud?.renderQuestCard();
@@ -431,24 +586,23 @@ async function bootOceanFrontierV2() {
       if (survival.vitals.health <= 0) {
         const cKey = cause === 'shark' ? 'death.cause_shark'
           : (cause === 'drown' ? 'death.cause_drown'
+          : (cause === 'pressure' ? 'death.cause_pressure'
           : (cause === 'cold' ? 'death.cause_cold'
-          : (cause === 'starve' ? 'death.cause_starve' : 'death.cause_predator')));
+          : (cause === 'starve' ? 'death.cause_starve' : 'death.cause_predator'))));
         triggerPlayerDeath(cKey);
       }
     },
   });
   equipVisualTool('salvage_beam');
+  syncEquippedArmorMeshes();
 
-  // Wire marine ecosystem callbacks (Shark bites, Whale songs, Abyssal Kraken roars!)
+  // Wire marine ecosystem callbacks (Shark bites mitigated by equipped Armor, Whale songs, Abyssal Kraken roars!)
   world.onSharkBite = (dmg, sharkPos) => {
     if (isDying || !gameRunning) return;
-    survival.vitals.health = Math.max(0, survival.vitals.health - dmg);
-    survival.lastDamageCause = 'shark';
+    survival.applyPlayerDamage(dmg, 'shark');
     shakeMag = Math.max(shakeMag, 0.48);
     bloodOverlay = Math.min(1.0, bloodOverlay + 0.72);
-    audio.fleshHit(true);
     vfx.spawnBloodSpray(playerPos.clone().add(new THREE.Vector3(0, 1.0, 0)), new THREE.Vector3().subVectors(playerPos, sharkPos), 26, 'blood', null);
-    if (survival.vitals.health <= 0) triggerPlayerDeath('death.cause_shark');
   };
   world.onWhaleSong = () => audio.whaleSong();
   world.onKrakenRoar = () => { audio.leviathanRoar(); shakeMag = Math.max(shakeMag, 0.24); };
@@ -480,6 +634,7 @@ async function bootOceanFrontierV2() {
     const payload = {
       v: 2,
       lang: getLang(),
+      pilotGender,
       day: dayNight.dayNumber,
       timeOfDay: dayNight.timeOfDay,
       player: [playerPos.x, playerPos.y, playerPos.z, playerYaw],
@@ -510,6 +665,7 @@ async function bootOceanFrontierV2() {
     deathCauseKey = causeKey;
     bloodOverlay = 1.0;
     shakeMag = 0.55;
+    if (sniperScopeOn) setSniperScope(false);
     survival.setBuildMode(false);
     hud?.closeModal();
     hud?.closeRadial();
@@ -584,6 +740,12 @@ async function bootOceanFrontierV2() {
   hud = new Ch1Hud(survival, quests, dayNight, {
     toggleQuality: () => applyQuality(qualityMode === 'high' ? 'low' : 'high'),
     getQuality: () => qualityMode,
+    toggleGender: () => {
+      buildHeroRig(pilotGender === 'male' ? 'female' : 'male');
+      audio.uiClick();
+      return pilotGender;
+    },
+    getGender: () => pilotGender,
     saveGame: saveAll,
     getPlayerPos: () => playerPos,
     getPlayerYaw: () => camYaw,
@@ -598,6 +760,7 @@ async function bootOceanFrontierV2() {
       audio.ensure();
       const sv = continueSave ? loadLocalSave() : null;
       if (sv) {
+        if (sv.pilotGender && sv.pilotGender !== pilotGender) buildHeroRig(sv.pilotGender);
         dayNight.dayNumber = sv.day || 1;
         dayNight.timeOfDay = sv.timeOfDay ?? 0.14;
         if (Array.isArray(sv.player)) {
@@ -608,6 +771,7 @@ async function bootOceanFrontierV2() {
         survival.deserialize(sv.survival);
         quests.deserialize(sv.quests);
         equipVisualTool(survival.activeToolId);
+        syncEquippedArmorMeshes();
         hud.renderHotbar();
         hud.renderQuestCard();
         hud.setMenuVisible(false, true);
@@ -636,6 +800,208 @@ async function bootOceanFrontierV2() {
     return new THREE.Vector3(-Math.sin(camYaw), 0, -Math.cos(camYaw)).normalize();
   }
 
+  const elReticle = document.getElementById('reticle');
+  const elScope = document.getElementById('sniper-scope');
+  const elScopeDist = document.getElementById('scope-dist');
+  const elScopeAmmo = document.getElementById('scope-ammo');
+
+  function setSniperScope(on) {
+    const enable = !!on && survival.activeToolId === 'sniper_rifle' && !survival.buildMode && !isDying;
+    sniperScopeOn = enable;
+    if (elScope) elScope.classList.toggle('hidden', !enable);
+    if (elReticle) elReticle.classList.toggle('hidden', enable);
+    heroRoot.visible = !enable;
+    if (elScopeAmmo) elScopeAmmo.textContent = String(survival.inventory.ammo_rifle || 0);
+    audio.uiClick();
+  }
+
+  function applyRangedFaunaHit(animal, dmg, isCrit, hitPos, dirVec) {
+    animal.hp -= dmg;
+    animal.hitFlash = 0.18;
+    const isProwler = animal.species === 'night_prowler';
+    const kb = isCrit ? 11.0 : 7.5;
+    animal.knockVel.set(dirVec.x * kb, 0, dirVec.z * kb);
+    vfx.triggerHitFlash(animal.mesh, isProwler ? 0xc084fc : 0xdc1420, 0.20);
+    vfx.spawnBloodSpray(hitPos, dirVec, isCrit ? 32 : 22, isProwler ? 'ichor' : 'blood', animal.pos.y);
+    vfx.spawnImpactRing(hitPos, isCrit ? 0xfbbf24 : 0xef4444, isCrit ? 2.4 : 1.6);
+    vfx.spawnFloatingText(
+      new THREE.Vector3(animal.pos.x, animal.pos.y + 1.95, animal.pos.z),
+      isCrit ? `★ -${dmg}` : `-${dmg}`,
+      isCrit ? 'crit' : 'dmg'
+    );
+    audio.fleshHit(animal.hp <= 0 || isCrit);
+    if (animal.hp <= 0) {
+      animal.state = 'dead';
+      animal.burnTimer = 0;
+      survival.playFaunaAnim(animal, 'death', true);
+      if (!animal.actions.death) {
+        animal.mesh.rotation.z = Math.PI * 0.46;
+        animal.pos.y -= 0.15;
+      }
+      vfx.spawnBloodSpray(hitPos, dirVec, 30, isProwler ? 'ichor' : 'blood', animal.pos.y);
+      quests.onGameplayEvent('fauna_killed', { species: animal.species });
+    } else {
+      survival.playFaunaAnim(animal, 'hit', true);
+      if (animal.species === 'deer') { animal.state = 'flee'; animal.timer = 5.0; }
+      else { animal.state = 'chase'; animal.timer = 10.0; }
+    }
+  }
+
+  function fireHuntingBow(handWorld, camAim) {
+    if ((survival.inventory.arrow_stone || 0) <= 0) {
+      audio.blocked();
+      hud.showToast(t('hud.noArrows'), true);
+      return;
+    }
+    survival.inventory.arrow_stone--;
+    hud.renderHotbar();
+    audio.bowShoot();
+    swingCd = 0.56;
+    swingAnim = 0.90;
+    shakeMag = Math.max(shakeMag, 0.10);
+
+    const arrowMesh = assets.clone('ch2_proj_arrow', 1.0);
+    const startPos = handWorld.clone().addScaledVector(camAim, 0.45);
+    const vel = camAim.clone().normalize().multiplyScalar(38.0);
+    vel.y += 1.65; // Crisp parabolic hunting arc compensation!
+    arrowMesh.position.copy(startPos);
+    arrowMesh.lookAt(startPos.clone().add(vel));
+    scene.add(arrowMesh);
+    projectiles.push({
+      mesh: arrowMesh,
+      pos: startPos,
+      vel,
+      age: 0,
+      stuck: false,
+      stuckTimer: 0,
+      stealth: crouching,
+    });
+  }
+
+  function fireSniperRifle(handWorld, camAim) {
+    if ((survival.inventory.ammo_rifle || 0) <= 0) {
+      audio.blocked();
+      hud.showToast(t('hud.noAmmo'), true);
+      return;
+    }
+    survival.inventory.ammo_rifle--;
+    hud.renderHotbar();
+    if (elScopeAmmo) elScopeAmmo.textContent = String(survival.inventory.ammo_rifle || 0);
+    audio.sniperShot();
+    swingCd = 0.92;
+    swingAnim = 1.0;
+    shakeMag = Math.max(shakeMag, sniperScopeOn ? 0.28 : 0.40);
+    camPitch = THREE.MathUtils.clamp(camPitch - 0.032, -0.68, 1.05); // Snappy rifle muzzle recoil kick!
+
+    const rayOrigin = sniperScopeOn ? camera.position.clone() : new THREE.Vector3(playerPos.x, playerPos.y + 1.55, playerPos.z);
+    const muzzlePos = sniperScopeOn ? rayOrigin.clone().addScaledVector(camAim, 1.1).add(new THREE.Vector3(0, -0.14, 0)) : handWorld.clone();
+
+    // Precision 98m hitscan ray-sphere check against ALL Land Fauna & Reef Sharks!
+    let bestAnimal = null, bestShark = null, bestT = 98.0, bestHit = null;
+    for (const a of survival.fauna) {
+      if (a.state === 'dead' || a.tamed || !a.mesh.visible) continue;
+      const center = new THREE.Vector3(a.pos.x, a.pos.y + 0.92, a.pos.z);
+      const toC = center.clone().sub(rayOrigin);
+      const tProj = toC.dot(camAim);
+      if (tProj < 1.2 || tProj > bestT) continue;
+      const perpSq = toC.lengthSq() - tProj * tProj;
+      const rad = a.hitR * 0.92;
+      if (perpSq <= rad * rad) {
+        bestT = tProj;
+        bestAnimal = a;
+        bestShark = null;
+        bestHit = rayOrigin.clone().addScaledVector(camAim, tProj);
+      }
+    }
+    if (world.sharks) {
+      for (const sh of world.sharks) {
+        if (!sh.alive) continue;
+        const toC = sh.mesh.position.clone().sub(rayOrigin);
+        const tProj = toC.dot(camAim);
+        if (tProj < 1.2 || tProj > bestT) continue;
+        const perpSq = toC.lengthSq() - tProj * tProj;
+        if (perpSq <= 2.4 * 2.4) {
+          bestT = tProj;
+          bestShark = sh;
+          bestAnimal = null;
+          bestHit = rayOrigin.clone().addScaledVector(camAim, tProj);
+        }
+      }
+    }
+
+    // Also compute terrain impact distance if no creature hit
+    if (!bestHit) {
+      for (let d = 2.0; d <= 98.0; d += 2.0) {
+        const px = rayOrigin.x + camAim.x * d, py = rayOrigin.y + camAim.y * d, pz = rayOrigin.z + camAim.z * d;
+        if (py <= ch1HeightAt(px, pz)) { bestHit = new THREE.Vector3(px, py, pz); break; }
+      }
+      if (!bestHit) bestHit = rayOrigin.clone().addScaledVector(camAim, 96.0);
+    }
+
+    vfx.spawnSniperTracer(muzzlePos, bestHit);
+
+    if (bestAnimal) {
+      const isCrit = sniperScopeOn || crouching;
+      const dmg = isCrit ? 175 : 115;
+      applyRangedFaunaHit(bestAnimal, dmg, isCrit, bestHit, camAim);
+      hitstopTimer = 0.065;
+    } else if (bestShark) {
+      world.tryStrikeShark(rayOrigin, camAim, 'coral_harpoon', vfx, audio);
+      world.tryStrikeShark(rayOrigin, camAim, 'coral_harpoon', vfx, audio); // Double Longneck impact!
+      hitstopTimer = 0.06;
+    } else {
+      vfx.spawnBurst(bestHit, 'dust', 10);
+    }
+  }
+
+  function updateProjectiles(dt) {
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const pr = projectiles[i];
+      pr.age += dt;
+      if (pr.stuck) {
+        pr.stuckTimer -= dt;
+        if (pr.stuckTimer <= 0) { scene.remove(pr.mesh); projectiles.splice(i, 1); }
+        continue;
+      }
+      if (pr.age > 5.0) { scene.remove(pr.mesh); projectiles.splice(i, 1); continue; }
+
+      const prevPos = pr.pos.clone();
+      pr.vel.y -= 9.6 * dt;
+      pr.pos.addScaledVector(pr.vel, dt);
+      pr.mesh.position.copy(pr.pos);
+      if (pr.vel.lengthSq() > 0.1) pr.mesh.lookAt(pr.pos.clone().add(pr.vel));
+
+      // Continuous hit check against land fauna
+      let hitSomething = false;
+      for (const a of survival.fauna) {
+        if (a.state === 'dead' || a.tamed || !a.mesh.visible) continue;
+        const center = new THREE.Vector3(a.pos.x, a.pos.y + 0.90, a.pos.z);
+        if (pr.pos.distanceTo(center) < a.hitR + 0.55 || prevPos.distanceTo(center) < a.hitR + 0.55) {
+          const isCrit = pr.stealth || Math.random() < 0.35;
+          const dmg = isCrit ? 76 : 48;
+          applyRangedFaunaHit(a, dmg, isCrit, pr.pos.clone(), pr.vel.clone().normalize());
+          hitstopTimer = isCrit ? 0.05 : 0.03;
+          scene.remove(pr.mesh);
+          projectiles.splice(i, 1);
+          hitSomething = true;
+          break;
+        }
+      }
+      if (hitSomething) continue;
+
+      // Ground stick check
+      const gy = ch1HeightAt(pr.pos.x, pr.pos.z);
+      if (pr.pos.y <= gy + 0.08) {
+        pr.pos.y = gy + 0.08;
+        pr.mesh.position.copy(pr.pos);
+        pr.stuck = true;
+        pr.stuckTimer = 3.5;
+        vfx.spawnBurst(pr.pos, 'dust', 5);
+        audio.play('hit', 0.25, 1.4, 1.6);
+      }
+    }
+  }
+
   function performPrimaryAction() {
     if (!gameRunning || hud.activeModal || hud.radialOpen) return;
     if (survival.buildMode) {
@@ -644,13 +1010,27 @@ async function bootOceanFrontierV2() {
     }
     if (swingCd > 0) return;
     const tool = survival.activeToolId;
+    const aim = getForwardXZ();
+    const camAim = new THREE.Vector3();
+    camera.getWorldDirection(camAim);
+    const handWorld = new THREE.Vector3();
+    handAnchor.getWorldPosition(handWorld);
+
+    // Ranged Craftable Arsenal: Hunting Bow (3D Arrow Projectile) & Longneck Sniper Rifle (Hitscan + Optical Scope!)
+    if (tool === 'hunting_bow') {
+      playerYaw = Math.atan2(aim.x, aim.z);
+      fireHuntingBow(handWorld, camAim);
+      return;
+    }
+    if (tool === 'sniper_rifle') {
+      playerYaw = Math.atan2(aim.x, aim.z);
+      fireSniperRifle(handWorld, camAim);
+      return;
+    }
+
     swingCd = tool === 'stone_spear' ? 0.34 : 0.40;
     swingAnim = 1.0;
     swingCombo = (swingCombo + 1) % 3;
-
-    const aim = getForwardXZ();
-    const handWorld = new THREE.Vector3();
-    handAnchor.getWorldPosition(handWorld);
 
     // Trigger signature tool VFX & SFX immediately (Salvage Beam vs Coral Harpoon vs Glowing Melee Slash Arc!)
     if (tool === 'salvage_beam') {
@@ -663,8 +1043,6 @@ async function bootOceanFrontierV2() {
     }
 
     // 0) Try striking patrolling Reef Sharks underwater (Coral Harpoon / Spear!)
-    const camAim = new THREE.Vector3();
-    camera.getWorldDirection(camAim);
     const sHit = world.tryStrikeShark(playerPos, camAim, tool, vfx, audio);
     if (sHit) {
       if (tool === 'coral_harpoon') vfx.spawnHarpoonTracer(handWorld, sHit.hitPos);
@@ -779,7 +1157,7 @@ async function bootOceanFrontierV2() {
         text: t('hud.drinkRiverPrompt'),
         run: () => {
           survival.vitals.thirst = Math.min(100, survival.vitals.thirst + 38);
-          if (survival.hotbar[5].unlocked) survival.inventory.canteen_water = 3;
+          if (survival.isToolUnlocked('canteen')) survival.inventory.canteen_water = 3;
           audio.waterSplash();
           hud.renderHotbar();
         },
@@ -798,6 +1176,7 @@ async function bootOceanFrontierV2() {
     }
 
     if (code === 'Escape') {
+      if (sniperScopeOn) { setSniperScope(false); return; }
       if (hud.radialOpen) { hud.closeRadial(); return; }
       if (hud.activeModal) { hud.closeModal(); return; }
       if (survival.buildMode) { survival.setBuildMode(false); return; }
@@ -814,11 +1193,12 @@ async function bootOceanFrontierV2() {
 
     if (!gameRunning) return;
 
-    if (code === 'KeyI') { hud.openModal('inventory'); return; }
-    if (code === 'KeyV') { hud.openModal('crafting'); return; }
-    if (code === 'KeyJ') { hud.openModal('journal'); return; }
-    if (code === 'KeyM') { hud.openModal('map'); return; }
+    if (code === 'KeyI') { if (sniperScopeOn) setSniperScope(false); hud.openModal('inventory'); return; }
+    if (code === 'KeyV') { if (sniperScopeOn) setSniperScope(false); hud.openModal('crafting'); return; }
+    if (code === 'KeyJ') { if (sniperScopeOn) setSniperScope(false); hud.openModal('journal'); return; }
+    if (code === 'KeyM') { if (sniperScopeOn) setSniperScope(false); hud.openModal('map'); return; }
     if (code === 'KeyB') {
+      if (sniperScopeOn) setSniperScope(false);
       hud.closeModal();
       survival.setBuildMode(!survival.buildMode);
       return;
@@ -877,15 +1257,19 @@ async function bootOceanFrontierV2() {
       canvas.requestPointerLock?.();
     }
     if (e.button === 0) performPrimaryAction();
-    if (e.button === 2 && survival.buildMode) survival.rotateBuildPiece();
+    if (e.button === 2) {
+      if (survival.buildMode) survival.rotateBuildPiece();
+      else if (survival.activeToolId === 'sniper_rifle') setSniperScope(!sniperScopeOn);
+    }
   });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
 
   window.addEventListener('mousemove', (e) => {
     if (!gameRunning || hud.activeModal || hud.radialOpen) return;
     if (document.pointerLockElement === canvas || e.buttons === 2) {
-      camYaw -= e.movementX * 0.0024;
-      camPitch = THREE.MathUtils.clamp(camPitch + e.movementY * 0.0022, -0.68, 1.05);
+      const sens = sniperScopeOn ? 0.00085 : 0.0024;
+      camYaw -= e.movementX * sens;
+      camPitch = THREE.MathUtils.clamp(camPitch + e.movementY * (sniperScopeOn ? 0.00080 : 0.0022), -0.68, 1.05);
     }
   });
 
@@ -908,8 +1292,14 @@ async function bootOceanFrontierV2() {
   const camTarget = new THREE.Vector3();
   const desiredCam = new THREE.Vector3();
   const smoothCam = new THREE.Vector3(WAKE_POS.x, 4.5, WAKE_POS.z - 6.0);
+  let qaCamOverride = null;
 
   function updateCamera(dt, elapsed, wakeupState) {
+    if (qaCamOverride) {
+      camera.position.copy(qaCamOverride.pos);
+      camera.lookAt(qaCamOverride.look);
+      return;
+    }
     if (wakeupState.inWakeup3D) {
       // Seamless eyelid-open transition from beach POV looking at Vesper & ECHO -> 3rd-person!
       const b = wakeupState.wakeBlend;
@@ -936,6 +1326,47 @@ async function bootOceanFrontierV2() {
       camera.position.copy(smoothCam);
       camera.lookAt(playerPos.x, playerPos.y + 0.35, playerPos.z);
       camera.rotation.z += ease * 0.22; // Dramatic Dutch tilt on collapse!
+      return;
+    }
+
+    const targetFov = sniperScopeOn ? 20.0 : 62.0;
+    if (Math.abs(camera.fov - targetFov) > 0.05) {
+      camera.fov += (targetFov - camera.fov) * Math.min(1, dt * 14.0);
+      camera.updateProjectionMatrix();
+    }
+
+    if (sniperScopeOn) {
+      // First-person Longneck Optical Scope ADS camera with live laser rangefinder!
+      const eyeH = crouching ? 1.18 : 1.66;
+      camera.position.set(playerPos.x, playerPos.y + eyeH, playerPos.z);
+      const lookDir = new THREE.Vector3(
+        -Math.sin(camYaw) * Math.cos(camPitch),
+        -Math.sin(camPitch),
+        -Math.cos(camYaw) * Math.cos(camPitch)
+      ).normalize();
+      camera.lookAt(camera.position.clone().addScaledVector(lookDir, 20.0));
+      smoothCam.copy(camera.position);
+      if (shakeMag > 0.005) {
+        camera.position.y += (Math.random() - 0.5) * shakeMag * 0.08;
+        shakeMag = Math.max(0, shakeMag - dt * 2.2);
+      }
+      // Compute crisp live laser rangefinder distance to aimed creature or terrain!
+      if (elScopeDist) {
+        let bestDist = 99.9;
+        for (const a of survival.fauna) {
+          if (a.state === 'dead' || !a.mesh.visible) continue;
+          const toC = new THREE.Vector3(a.pos.x, a.pos.y + 0.9, a.pos.z).sub(camera.position);
+          const tp = toC.dot(lookDir);
+          if (tp > 1.5 && tp < bestDist && (toC.lengthSq() - tp * tp) < (a.hitR * 1.1) ** 2) bestDist = tp;
+        }
+        if (bestDist > 99.0) {
+          for (let d = 3; d <= 96; d += 3) {
+            const tx = camera.position.x + lookDir.x * d, ty = camera.position.y + lookDir.y * d, tz = camera.position.z + lookDir.z * d;
+            if (ty <= ch1HeightAt(tx, tz)) { bestDist = d; break; }
+          }
+        }
+        elScopeDist.textContent = bestDist < 99.0 ? `${bestDist.toFixed(1)} m` : '>100 m';
+      }
       return;
     }
 
@@ -1171,14 +1602,103 @@ async function bootOceanFrontierV2() {
     },
     respawnNow: () => { handleRespawn(); return true; },
     equipHarpoonDemo: () => {
-      survival.gear.dive_mask = true;
-      survival.gear.swim_fins = true;
-      survival.hotbar[8].unlocked = true;
-      survival.activeSlot = 8;
-      equipVisualTool('coral_harpoon');
+      survival.equipArmor('dive_mask');
+      survival.equipArmor('dive_tank');
+      survival.equipArmor('dive_legs');
+      survival.equipArmor('swim_fins');
+      survival.unlockAndSelectTool('coral_harpoon');
       hud.renderHotbar();
       return true;
     },
+    setGender: (g) => {
+      buildHeroRig(g);
+      hud.refreshAllLabels();
+      return pilotGender;
+    },
+    equipFullSet: (tier = 'flak') => {
+      if (tier === 'eva') {
+        for (const s of ['head', 'torso', 'legs', 'feet']) survival.unequipSlot(s);
+      } else if (tier === 'chitin') {
+        survival.equipArmor('armor_chitin_head');
+        survival.equipArmor('armor_chitin_torso');
+        survival.equipArmor('armor_chitin_legs');
+        survival.equipArmor('armor_chitin_feet');
+      } else if (tier === 'scuba') {
+        survival.equipArmor('dive_mask');
+        survival.equipArmor('dive_tank');
+        survival.equipArmor('dive_legs');
+        survival.equipArmor('swim_fins');
+      } else {
+        survival.equipArmor('armor_flak_head');
+        survival.equipArmor('armor_flak_torso');
+        survival.equipArmor('armor_flak_legs');
+        survival.equipArmor('armor_flak_feet');
+      }
+      hud.renderHotbar();
+      return survival.getEquipmentStats();
+    },
+    demoHandGrip: (toolId = 'hunting_bow') => {
+      survival.addItem('arrow_stone', 12);
+      survival.addItem('ammo_rifle', 10);
+      survival.unlockAndSelectTool(toolId);
+      equipVisualTool(toolId);
+      hud.renderHotbar();
+      return survival.activeToolId;
+    },
+    toggleSniperScope: (on = true) => {
+      survival.addItem('ammo_rifle', 10);
+      survival.unlockAndSelectTool('sniper_rifle');
+      equipVisualTool('sniper_rifle');
+      setSniperScope(on);
+      hud.renderHotbar();
+      return sniperScopeOn;
+    },
+    fireBowDemo: () => {
+      survival.addItem('arrow_stone', 12);
+      survival.unlockAndSelectTool('hunting_bow');
+      equipVisualTool('hunting_bow');
+      swingCd = 0;
+      performPrimaryAction();
+      return projectiles.length;
+    },
+    fireSniperDemo: () => {
+      survival.addItem('ammo_rifle', 10);
+      survival.unlockAndSelectTool('sniper_rifle');
+      equipVisualTool('sniper_rifle');
+      swingCd = 0;
+      performPrimaryAction();
+      return survival.inventory.ammo_rifle;
+    },
+    testPressureDive: (withScuba = false) => {
+      dayNight.timeOfDay = 0.22;
+      window.__OF2.equipFullSet(withScuba ? 'scuba' : 'eva');
+      window.__OF2.teleport(REEF_TUNNEL_POS.x + 2.0, -11.5, REEF_TUNNEL_POS.z - 12.0, Math.PI - 0.14, 0.05);
+      return { depth: Math.round(WATER_LEVEL - playerPos.y), stats: survival.getEquipmentStats() };
+    },
+    inspectSockets: () => {
+      heroRoot.updateMatrixWorld(true);
+      const out = { pilotGender, activeTool: survival.activeToolId, equipped: { ...survival.equipped }, stats: survival.getEquipmentStats() };
+      if (heroBones.righthand && handAnchor) {
+        const bp = new THREE.Vector3(), hp = new THREE.Vector3();
+        heroBones.righthand.getWorldPosition(bp);
+        handAnchor.getWorldPosition(hp);
+        out.handBoneDistM = +bp.distanceTo(hp).toFixed(4);
+      }
+      return out;
+    },
+    setCameraClose: (x, y, z, lx, ly, lz) => {
+      qaCamOverride = x === null ? null : { pos: new THREE.Vector3(x, y, z), look: new THREE.Vector3(lx, ly, lz) };
+      if (qaCamOverride) { camera.position.copy(qaCamOverride.pos); camera.lookAt(qaCamOverride.look); }
+    },
+    viewHeroFront: (dist = 2.55, angleDeg = 28, height = 1.18) => {
+      // Positions studio inspection camera cleanly in front-right 3/4 of pilot without altering player pose!
+      const ang = playerYaw + THREE.MathUtils.degToRad(angleDeg);
+      const cx = playerPos.x + Math.sin(ang) * dist;
+      const cz = playerPos.z + Math.cos(ang) * dist;
+      const cy = Math.max(ch1HeightAt(cx, cz) + 0.35, playerPos.y + height);
+      qaCamOverride = { pos: new THREE.Vector3(cx, cy, cz), look: new THREE.Vector3(playerPos.x, playerPos.y + 1.08, playerPos.z) };
+    },
+    clearCameraOverride: () => { qaCamOverride = null; },
     focusCrab: () => {
       const crab = survival.fauna.find(f => f.species === 'shore_crab' && f.state !== 'dead');
       if (!crab) return false;
@@ -1261,13 +1781,15 @@ async function bootOceanFrontierV2() {
       sprinting = !!keys.ShiftLeft && moveIn.lengthSq() > 0 && survival.vitals.hunger > 8;
 
       const moveVelXZ = new THREE.Vector3();
+      const eqStats = survival.getEquipmentStats();
       if (moveIn.lengthSq() > 0) {
         moveIn.normalize();
         const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
         const wx = moveIn.x * cosY + moveIn.z * sinY;
         const wz = -moveIn.x * sinY + moveIn.z * cosY;
-        const finMult = survival.gear?.swim_fins ? 1.45 : 1.0;
-        const spd = playerInWater ? ((sprinting ? 6.8 : 4.4) * finMult) : (crouching ? 3.2 : (sprinting ? 9.2 : 5.6));
+        const spd = playerInWater
+          ? ((sprinting ? 6.8 : 4.4) * eqStats.swimMult)
+          : (crouching ? 3.2 : (sprinting ? (9.2 * eqStats.sprintMult) : 5.6));
         moveVelXZ.set(wx * spd, 0, wz * spd);
 
         // Smooth character turn toward movement direction
@@ -1335,12 +1857,12 @@ async function bootOceanFrontierV2() {
       else if (moveIn.lengthSq() > 0) setHeroAnim(sprinting ? 'run' : 'walk');
       else setHeroAnim('idle');
 
-      // Right-hand 3-stage melee combo swing & torch flicker (auto-extinguishes underwater!)
+      // Right-hand 3-stage melee combo swing directly inside mixamorig:RightHand bone socket!
       const swingCurve = Math.sin(swingAnim * Math.PI);
       const comboRoll = swingCombo === 1 ? -0.45 : (swingCombo === 2 ? 0.38 : 0.0);
-      const thrustZ = (survival.activeToolId === 'stone_spear') ? (swingCurve * 0.42) : 0.0;
-      handAnchor.position.set(0.46, 0.96, 0.42 + thrustZ);
-      handAnchor.rotation.set(-swingCurve * 1.25, swingCurve * (swingCombo === 1 ? -0.35 : 0.35), swingCurve * comboRoll);
+      const thrustZ = (survival.activeToolId === 'stone_spear') ? (swingCurve * 0.32) : 0.0;
+      handAnchor.position.set(0.0, 0.0, thrustZ);
+      handAnchor.rotation.set(-swingCurve * 1.15, swingCurve * (swingCombo === 1 ? -0.32 : 0.32), swingCurve * comboRoll);
       const torchLitNow = survival.activeToolId === 'torch' && !playerInWater;
       torchLight.intensity = torchLitNow ? (8.5 + Math.sin(elapsed * 16.0) * 1.8) : 0.0;
       if (equippedToolMesh && survival.activeToolId === 'torch') {
@@ -1363,7 +1885,10 @@ async function bootOceanFrontierV2() {
       if (autoSaveAcc > 45.0) { autoSaveAcc = 0; saveAll(); }
     }
 
-    if (!isDying) heroMixer.update(dt);
+    if (!isDying && heroMixer) {
+      heroMixer.update(dt);
+    }
+    updateProjectiles(dt);
     updateCamera(dt, elapsed, wakeupState);
 
     // Night Terror Atmosphere & Visceral Blood/Heartbeat Feedback!

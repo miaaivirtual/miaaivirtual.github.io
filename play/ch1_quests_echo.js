@@ -214,8 +214,8 @@ export class Ch1QuestsAndEcho {
     }
     if (this.questIdx === 6) {
       const oreCount = (inv.copper_ore || 0) + (inv.quartz || 0);
-      const hasMask = !!this.survival.gear?.dive_mask;
-      const hasFinsOrHarp = !!this.survival.gear?.swim_fins || !!this.survival.hotbar[8]?.unlocked;
+      const hasMask = !!this.survival.gear?.dive_mask || this.survival.ownedGear?.has('dive_mask');
+      const hasFinsOrHarp = !!this.survival.gear?.swim_fins || this.survival.ownedGear?.has('dive_tank') || this.survival.isToolUnlocked?.('coral_harpoon');
       return {
         idx: 6, titleKey: 'quests.ch2_q1_title', descKey: 'quests.ch2_q1_desc',
         waypoint: new THREE.Vector3(28, 3.0, 46),
