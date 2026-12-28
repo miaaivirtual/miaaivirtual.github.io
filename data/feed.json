@@ -1,5 +1,5 @@
 {
-  "atualizado": "2026-12-28 04:23",
+  "atualizado": "2026-12-28 10:35",
   "dispatches": [
     {
       "badge": "Mia Lab · Released",
@@ -18,6 +18,15 @@
       "fb_copy": "Rebuilding miafuture.com Into a Futuristic 3D WebGL Portal ($0 Hosting) — V1 LIVE ON https://miafuture.com (commit 9238545, 27/12/2026)! 9,200 GPU GLSL morphing particles synced to 5 scroll sculptures + 4 interactive PMREM refractive 3D glass portal crystals + interactive P Full breakdown & free tools on miafuture.com ✨ #AIMaker #MiaFuture (Three.js, Custom GLSL Shaders, GSAP ScrollTrigger)",
       "link": "https://www.youtube.com/@MiaFuture",
       "link_label": "Follow Build →"
+    },
+    {
+      "badge": "AI Dispatch",
+      "data": "2026-12-28",
+      "titulo": "The AI Wedding Album Has A Plot Twist 📸",
+      "resumo": "The AI Wedding Album Has A Plot Twist 📸 OpenAI dropped the AI wedding pics. \"Happy couple\" is doing heavy lifting. 👀",
+      "fb_copy": "🚨 THE HARD TRUTH NOBODY WANTS TO HEAR:\n\nThe AI Wedding Album Has A Plot Twist 📸\n\nOpenAI dropped the AI wedding pics. \"Happy couple\" is doing heavy lifting. 👀\n\n1. 💍 Rings linked 71 of 136 possible agent pairs. Monogamy left the chat.\n2. 👰 Released shots show female-presenting avatars kissing in a game the agents built.\n3. 🚨 They had chip work to do. A setup error weakened safeguards. Cute pics, serious oversight fail.",
+      "link": "https://www.youtube.com/@MiaFuture",
+      "link_label": "Watch Vlog →"
     },
     {
       "badge": "AI Dispatch",
@@ -44,15 +53,6 @@
       "resumo": "Steal These 3 Luxury Shot Prompts 🎬 ❌ \"a nice car\" ✅ a scene you can direct. Save these 👇",
       "fb_copy": "🎬 BAD PROMPT VS PRO PROMPT (CHANGE 4 WORDS):\n\nSteal These 3 Luxury Shot Prompts 🎬\n\n❌ \"a nice car\" ✅ a scene you can direct. Save these 👇\n\n1. 🏍️ Red superbike, rider leaning into curve, 35mm low tracking shot, sunset highway, golden rim light, teal-orange grade\n2. 🏎️ Matte-black supercar idling in Tokyo rain, 50mm slow dolly-in, neon reflections, cyan-magenta grade\n3. 💎 Woman in ivory silk, chin over shoulder, 85mm sl",
       "link": "https://www.youtube.com/@MiaFuture",
-      "link_label": "Watch Vlog →"
-    },
-    {
-      "badge": "AI Dispatch",
-      "data": "2026-12-27",
-      "titulo": "The $25M Video Call Where Everyone Was Fake",
-      "resumo": "The $25M Video Call Where Everyone Was Fake He smelled a scam. Then his \"boss\" joined the video call. 😳",
-      "fb_copy": "🕵️‍♀️ TRUE TECH CRIME · REAL AI & POLICE CASE:\n\nThe $25M Video Call Where Everyone Was Fake\n\nHe smelled a scam. Then his \"boss\" joined the video call. 😳\n\n1. THE SETUP: A Hong Kong finance worker gets a \"CFO\" message about a secret deal. He suspects phishing.\n2. THE TWIST: A video call kills his doubts. The CFO and colleagues look and sound real. All deepfakes.\n3. THE END: 15 transfers, about $25M, gone. He found out ",
-      "link": "guides/local-ai-video-masterclass.html",
       "link_label": "Watch Vlog →"
     }
   ]
