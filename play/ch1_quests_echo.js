@@ -104,13 +104,12 @@ export class Ch1QuestsAndEcho {
       { id: 'log2', titleKey: 'logs.log2_title', textKey: 'logs.log2_text', x: ESCAPE_POD_POS.x - 2.0, z: ESCAPE_POD_POS.z + 4.2 },
       { id: 'log3', titleKey: 'logs.log3_title', textKey: 'logs.log3_text', x: CAVE_POS.x - 4.5,       z: CAVE_POS.z + 1.2 },
     ];
-    const logGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.68, 10);
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.25, roughness: 0.25, metalness: 0.65 });
+    // Real sculpted sci-fi holo-terminal (ZERO raw blue cylinders!)
     for (const lg of logSpots) {
-      const y = Math.max(0.25, ch1HeightAt(lg.x, lg.z)) + 0.55;
-      const m = new THREE.Mesh(logGeo, logMat);
-      m.position.set(lg.x, y, lg.z);
-      m.rotation.z = 0.25;
+      const y = Math.max(0.10, ch1HeightAt(lg.x, lg.z));
+      const m = this.assets.clone('ch1_signal_console', 0.95);
+      m.position.set(lg.x, y - 0.05, lg.z);
+      m.rotation.set(0.06, -0.65, -0.05);
       this.group.add(m);
       this.logs.push({ ...lg, y, mesh: m, read: false });
     }

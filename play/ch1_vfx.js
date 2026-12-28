@@ -34,22 +34,31 @@ export class Ch1VfxSystem {
       document.body.appendChild(this.floatLayer);
     }
 
+    // Soft radial cloud/dust sprite texture (ZERO polygonal dust balls!)
+    const dCvs = document.createElement('canvas'); dCvs.width = dCvs.height = 64;
+    const dCtx = dCvs.getContext('2d');
+    const dGrd = dCtx.createRadialGradient(32, 32, 3, 32, 32, 30);
+    dGrd.addColorStop(0.0, 'rgba(255,250,235,0.88)');
+    dGrd.addColorStop(0.55, 'rgba(225,212,185,0.42)');
+    dGrd.addColorStop(1.0, 'rgba(210,195,165,0.0)');
+    dCtx.fillStyle = dGrd; dCtx.fillRect(0, 0, 64, 64);
+    this.softPuffTex = new THREE.CanvasTexture(dCvs);
+
     // Shared geometries & materials (zero runtime geometry creation!)
-    this.sparkGeo = new THREE.BoxGeometry(0.055, 0.055, 0.24);
+    this.sparkGeo = new THREE.PlaneGeometry(0.08, 0.32);
     this.leafGeo  = new THREE.PlaneGeometry(0.24, 0.14);
-    this.dotGeo   = new THREE.IcosahedronGeometry(0.075, 0);
-    this.dustGeo  = new THREE.IcosahedronGeometry(0.16, 1);
+    this.dotGeo   = new THREE.PlaneGeometry(0.16, 0.16);
 
     this.mats = {
-      spark:   new THREE.MeshBasicMaterial({ color: 0xffb347, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false }),
-      cyan:    new THREE.MeshBasicMaterial({ color: 0x38f2ff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false }),
-      fire:    new THREE.MeshBasicMaterial({ color: 0xff6b1a, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false }),
+      spark:   new THREE.MeshBasicMaterial({ map: this.softPuffTex, color: 0xffb347, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      cyan:    new THREE.MeshBasicMaterial({ map: this.softPuffTex, color: 0x38f2ff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+      fire:    new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xff7a1a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
       leaf:    new THREE.MeshLambertMaterial({ color: 0x4ade80, side: THREE.DoubleSide }),
-      blood:   new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.92 }),
-      ichor:   new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
-      splash:  new THREE.MeshBasicMaterial({ color: 0xd8f8ff, transparent: true, opacity: 0.85, depthWrite: false }),
-      dust:    new THREE.MeshBasicMaterial({ color: 0xd6c49e, transparent: true, opacity: 0.55, depthWrite: false }),
-      build:   new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false }),
+      blood:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xef4444, transparent: true, opacity: 0.92, depthWrite: false }),
+      ichor:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xc084fc, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+      splash:  new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xd8f8ff, transparent: true, opacity: 0.85, depthWrite: false }),
+      dust:    new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xd6c49e, transparent: true, opacity: 0.62, depthWrite: false }),
+      build:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0x4ade80, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
     };
 
     // Curved Crescent Slash Ribbon Geometry (160° bold cinematic sweeping arc around player!)
@@ -174,34 +183,36 @@ export class Ch1VfxSystem {
     this.spawnBurst(toPos, 'cyan', 9);
   }
 
-  /* 3) MATERIAL-SPECIFIC PARTICLE BURSTS (Sparks, Leaves, Blood/Ichor, Fire, Splash, Dust, Build!) */
+  /* 3) MATERIAL-SPECIFIC PARTICLE BURSTS (Soft Volumetric Sprites & Stretched Sparks — ZERO Poly Balls!) */
   spawnBurst(pos, kind = 'spark', count = 10) {
     const mat = this.mats[kind] || this.mats.spark;
+    const isSprite = mat.isSpriteMaterial;
     const isLeaf  = kind === 'leaf';
-    const isSpark = kind === 'spark' || kind === 'cyan' || kind === 'fire' || kind === 'build';
+    const isSpark = kind === 'spark' || kind === 'cyan';
     const isDust  = kind === 'dust';
-    const geo = isLeaf ? this.leafGeo : (isSpark ? this.sparkGeo : (isDust ? this.dustGeo : this.dotGeo));
+    const geo = isLeaf ? this.leafGeo : (isSpark ? this.sparkGeo : this.dotGeo);
 
     for (let i = 0; i < count; i++) {
       if (this.particles.length > 260) break; // Hard 60 FPS cap!
-      const m = new THREE.Mesh(geo, mat);
+      const m = isSprite ? new THREE.Sprite(mat) : new THREE.Mesh(geo, mat);
       m.position.copy(pos);
       const ang = Math.random() * Math.PI * 2;
       const spd = isDust ? (0.8 + Math.random() * 1.4) : (isLeaf ? (1.2 + Math.random() * 2.2) : (2.6 + Math.random() * 4.8));
       const vy  = kind === 'fire' ? (2.2 + Math.random() * 3.2) : (isLeaf ? (0.4 + Math.random() * 1.8) : (2.4 + Math.random() * 4.2));
-      const sc  = isDust ? (0.8 + Math.random() * 0.9) : (0.7 + Math.random() * 0.75);
+      const sc  = isDust ? (0.48 + Math.random() * 0.55) : (isSprite ? (0.24 + Math.random() * 0.24) : (0.7 + Math.random() * 0.75));
       m.scale.setScalar(sc);
       this.group.add(m);
       this.particles.push({
         mesh: m,
+        isSprite,
         vel: new THREE.Vector3(Math.cos(ang) * spd, vy, Math.sin(ang) * spd),
         rot: new THREE.Vector3((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9),
         grav: kind === 'fire' ? -1.8 : (isLeaf ? 2.4 : (isDust ? 1.2 : 14.2)),
         drag: isLeaf ? 2.2 : (isDust ? 3.5 : 0.6),
         age: 0,
-        life: isLeaf ? (1.1 + Math.random() * 0.8) : (isDust ? (0.45 + Math.random() * 0.35) : (0.34 + Math.random() * 0.32)),
+        life: isLeaf ? (1.1 + Math.random() * 0.8) : (isDust ? (0.48 + Math.random() * 0.35) : (0.34 + Math.random() * 0.32)),
         baseScale: sc,
-        orientVel: isSpark,
+        orientVel: isSpark && !isSprite,
       });
     }
   }
@@ -291,14 +302,18 @@ export class Ch1VfxSystem {
       p.vel.x *= damp;
       p.vel.z *= damp;
       p.mesh.position.addScaledVector(p.vel, dt);
-      if (p.orientVel && p.vel.lengthSq() > 0.05) {
-        p.mesh.lookAt(p.mesh.position.clone().add(p.vel));
+      if (p.isSprite) {
+        p.mesh.scale.setScalar(Math.max(0.01, p.baseScale * (p.grav < 2.0 ? (0.85 + (1.0 - f) * 0.75) : f)));
       } else {
-        p.mesh.rotation.x += p.rot.x * dt;
-        p.mesh.rotation.y += p.rot.y * dt;
-        p.mesh.rotation.z += p.rot.z * dt;
+        if (p.orientVel && p.vel.lengthSq() > 0.05) {
+          p.mesh.lookAt(p.mesh.position.clone().add(p.vel));
+        } else {
+          p.mesh.rotation.x += p.rot.x * dt;
+          p.mesh.rotation.y += p.rot.y * dt;
+          p.mesh.rotation.z += p.rot.z * dt;
+        }
+        p.mesh.scale.setScalar(Math.max(0.01, p.baseScale * f));
       }
-      p.mesh.scale.setScalar(Math.max(0.01, p.baseScale * f));
     }
 
     // 4) Expanding water ripple rings

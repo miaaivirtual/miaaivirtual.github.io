@@ -126,15 +126,17 @@ export const CH1_ASSET_MANIFEST = {
   ch1_ramp:             { url: '/play/models/ch1/ch1_ramp.glb',             targetH: 3.85, rotY: 0 },
   ch1_bedroll:          { url: '/play/models/ch1/ch1_bedroll.glb',          targetH: 0.44, rotY: 0 },
 
-  // Hero Landmarks, Bloco B Vésper & Event Props + Rigged Animated Fauna (6 Skeletal Clips Each)
-  ch1_vesper_hero:      { url: '/play/models/ch1/vesper_wreck_hero.glb',    targetH: 15.5, rotY: 0, pbrMetal: 0.52, pbrRough: 0.42 },
-  ch1_vesper_debris:    { url: '/play/models/ch1/vesper_debris_shard.glb',  targetH: 1.75, rotY: 0, pbrMetal: 0.58, pbrRough: 0.48 },
-  ch1_orbital_pod:      { url: '/play/models/ch1/orbital_supply_pod.glb',   targetH: 2.85, rotY: 0, pbrMetal: 0.56, pbrRough: 0.36 },
-  ch1_sunken_crate:     { url: '/play/models/ch1/sunken_supply_crate.glb',  targetH: 0.92, rotY: 0, noShadow: true },
-  ch1_coastal_cave:     { url: '/play/models/ch1/coastal_cave.glb',         targetH: 13.8, rotY: 0 },
+  // Hero Landmarks, AAA Tripo Cruiser Vésper, Event Props & Rigged Animated Fauna (Real Skeletal Clips!)
+  ch1_vesper_hero:      { url: '/play/models/ocean_cruiser_vtol.glb',       targetH: 18.5, rotY: 0, pbrMetal: 0.48, pbrRough: 0.42 },
+  ch1_vesper_debris:    { url: '/play/models/ch1/vesper_debris_shard.glb',  targetH: 2.35, rotY: 0, pbrMetal: 0.52, pbrRough: 0.46 },
+  ch1_orbital_pod:      { url: '/play/models/nano_forge.glb',               targetH: 2.75, rotY: 0, pbrMetal: 0.46, pbrRough: 0.34 },
+  ch1_sunken_crate:     { url: '/play/models/ch1/sunken_supply_crate.glb',  targetH: 1.05, rotY: 0, noShadow: true },
+  ch1_coastal_cave:     { url: '/play/models/ch1/coastal_cave.glb',         targetH: 14.5, rotY: 0 },
   ch1_horizon_obelisk:  { url: '/play/models/ch1/horizon_obelisk.glb',      targetH: 52.0, rotY: 0 },
-  ch1_shore_crab:       { url: '/play/models/ch1/fauna_shore_crab.glb',     targetH: 0.62, rotY: 0 },
-  ch1_night_prowler:    { url: '/play/models/ch1/fauna_night_prowler.glb',  targetH: 1.38, rotY: 0 },
+  ch1_shore_crab:       { url: '/play/models/ch1/fauna_shore_crab.glb',     targetH: 0.68, rotY: 0 },
+  ch1_night_prowler:    { url: '/play/models/stalker_enemy.glb',            targetH: 1.38, rotY: 0 },
+  ch1_hydro_vent:       { url: '/play/models/hydrothermal_vent.glb',        targetH: 2.30, rotY: 0, noShadow: true },
+  ch1_signal_console:   { url: '/play/models/signal_console.glb',           targetH: 1.15, rotY: 0, noShadow: true },
 };
 
 export const FOLIAGE_WIND_UNIFORM = { value: 0.0 };

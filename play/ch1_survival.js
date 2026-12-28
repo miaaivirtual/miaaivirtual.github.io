@@ -47,9 +47,12 @@ export class Ch1SurvivalSystem {
     this.companionOrder = 'follow';
     this._emberTick = 0;
 
-    // Shared grounded stilt material for sloped foundations
-    this._stiltGeo = new THREE.CylinderGeometry(0.14, 0.17, 2.4, 8);
-    this._stiltMat = new THREE.MeshStandardMaterial({ color: 0x6b4728, roughness: 0.88, metalness: 0.04 });
+    // Shared grounded stilt material with real Poly Haven bark PBR (ZERO flat brown cylinders!)
+    const tl = new THREE.TextureLoader();
+    const barkDiff = tl.load('/play/textures/cc0/bark_diff.jpg'); barkDiff.colorSpace = THREE.SRGBColorSpace;
+    const barkNor  = tl.load('/play/textures/cc0/bark_nor.jpg');
+    this._stiltGeo = new THREE.CylinderGeometry(0.14, 0.18, 2.4, 10);
+    this._stiltMat = new THREE.MeshStandardMaterial({ map: barkDiff, normalMap: barkNor, roughness: 0.88, metalness: 0.02 });
 
     this.group = new THREE.Group();
     scene.add(this.group);
@@ -561,21 +564,29 @@ export class Ch1SurvivalSystem {
       hitFlash: 0,
     };
 
-    // Add eerie glowing violet predator eyes to Night Prowlers so they shine out of pitch-black foliage!
-    if (species === 'night_prowler') {
-      const eyeGeo = new THREE.SphereGeometry(0.055, 8, 8);
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xe879f9 });
-      const eL = new THREE.Mesh(eyeGeo, eyeMat); eL.position.set(-0.14, 1.05, 0.72);
-      const eR = new THREE.Mesh(eyeGeo, eyeMat); eR.position.set( 0.14, 1.05, 0.72);
-      mesh.add(eL, eR);
-    }
-
     this.playFaunaAnim(animal, 'idle');
     this.fauna.push(animal);
   }
 
   playFaunaAnim(a, name, loopOnce = false) {
-    const act = a.actions[name] || a.actions[Object.keys(a.actions)[0]];
+    const keys = Object.keys(a.actions);
+    const findKey = (...aliases) => {
+      for (const al of aliases) {
+        if (a.actions[al]) return a.actions[al];
+        const sub = keys.find(k => k.includes(al));
+        if (sub) return a.actions[sub];
+      }
+      return null;
+    };
+    const aliasMap = {
+      idle:   ['idle', 'panther_body', 'stand', 'quadruped'],
+      walk:   ['walk', 'quadruped'],
+      run:    ['run', 'walk', 'quadruped'],
+      attack: ['attack', 'jump', 'run'],
+      hit:    ['hit', 'panther_eye', 'jump'],
+      death:  ['death', 'die'],
+    };
+    const act = findKey(...(aliasMap[name] || [name])) || a.actions[keys[0]];
     if (!act || a.activeAction === act) return;
     act.reset();
     act.setLoop(loopOnce ? THREE.LoopOnce : THREE.LoopRepeat, loopOnce ? 1 : Infinity);

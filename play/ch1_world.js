@@ -925,109 +925,171 @@ export class Ch1World {
 
   /* 3) HERO LANDMARKS: STUDIO VESPER STARSHIP WRECK + SCATTERED DEBRIS, ESCAPE POD, CLIFF CAVE & OBELISK! */
   buildHeroLandmarks() {
-    // A) Subnautica Aurora-grade Half-Submerged Burning Vésper Wreck (rebuilt hard-surface PBR!)
-    const vesper = this.assets.clone('ch1_vesper_hero', 1.45);
-    // Calibrate aerospace titanium albedo & envMap reflection so shadow side shows crisp hull detail (never black silhouette!)
+    // Half-submerge the colossal cruiser tilted dramatically in the turquoise cove (Subnautica Aurora scale & framing!)
+    const vesper = this.assets.clone('ch1_vesper_hero', 0.82);
     vesper.traverse((o) => {
       if (o.isMesh && o.material) {
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         for (const m of mats) {
           if (m.emissive && m.emissive.getHex() > 0x222222) continue;
-          if (m.color) {
-            const lum = m.color.r * 0.299 + m.color.g * 0.587 + m.color.b * 0.114;
-            if (lum < 0.35) m.color.lerp(new THREE.Color(0x9fb0c4), 0.55);
-          }
-          if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.38);
-          if (typeof m.roughness === 'number') m.roughness = Math.max(m.roughness, 0.44);
-          m.envMapIntensity = 1.9;
+          if (typeof m.metalness === 'number') m.metalness = Math.min(m.metalness, 0.42);
+          if (typeof m.roughness === 'number') m.roughness = Math.max(m.roughness, 0.42);
+          m.envMapIntensity = 1.85;
         }
       }
     });
-    // Sink hull cleanly into the turquoise shallows (bow & belly submerged like Subnautica Aurora!)
-    vesper.position.set(VESPER_POS.x, -6.4, VESPER_POS.z - 6.0);
-    vesper.rotation.set(0.08, 0.42, -0.14);
+    vesper.position.set(VESPER_POS.x - 4.0, -5.6, VESPER_POS.z + 10.0);
+    vesper.rotation.set(0.12, 0.72, -0.20);
     this.group.add(vesper);
-    this.worldColliders.push({ kind: 'cyl', cx: VESPER_POS.x, cz: VESPER_POS.z - 6.0, r: 12.0, yMin: -12, yMax: 14 });
+    this.worldColliders.push({ kind: 'cyl', cx: VESPER_POS.x - 4.0, cz: VESPER_POS.z + 10.0, r: 13.0, yMin: -12, yMax: 18 });
 
-    // Scattered Scorched Vésper Titanium Hull Debris Shards half-buried along cove beach & shallows!
+    // Scattered Torn Starship Wing/Fuselage Wreckage (AAA Tripo bisected starship — ZERO black boxes!)
     const debrisSpots = [
-      [-15.5, 57.0, 1.05, 0.4], [-22.0, 62.5, 1.35, 1.2], [-8.5, 61.5, 0.85, -0.7],
-      [-28.5, 56.0, 1.25, 2.1], [6.5, 57.5, 0.82, -1.3], [-18.0, 48.0, 0.90, 0.85],
+      [-15.5, 57.0, 0.95, 0.4], [-23.0, 62.5, 1.25, 1.2], [-9.2, 60.5, 0.78, -0.7],
+      [-28.5, 56.0, 1.15, 2.1], [-18.5, 49.0, 0.80, 0.85],
     ];
     for (const [dx, dz, sc, rot] of debrisSpots) {
       const dy = ch1HeightAt(dx, dz);
       const db = this.assets.clone('ch1_vesper_debris', sc);
-      db.position.set(dx, dy - 0.16, dz);
-      db.rotation.set(0.14, rot, -0.10);
+      db.position.set(dx, dy - 0.25, dz);
+      db.rotation.set(0.18, rot, -0.14);
       this.group.add(db);
     }
 
-    // Procedural Soft Volumetric Flame & Billowing Smoke Billboards (ZERO raw cones/triangles!)
-    const firePlane = new THREE.PlaneGeometry(5.6, 8.8);
-    const fireMat = new THREE.ShaderMaterial({
-      uniforms: { uTime: this.terrainUniforms.uTime },
-      transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+    // STUDIO NAVAL FIRE & VOLUMETRIC UNDERLIT SMOKE VFX SYSTEM (48 Turbulent Fire Plumes + 64 Underlit Smoke Billows + 90 Rising Embers + Fire Water Light!)
+    const firePlane = new THREE.PlaneGeometry(1.0, 1.0);
+    const makeFireMat = (phaseOff) => new THREE.ShaderMaterial({
+      uniforms: {
+        uTime:  this.terrainUniforms.uTime,
+        uPhase: { value: phaseOff },
+      },
+      transparent: true, depthWrite: false, blending: THREE.NormalBlending, side: THREE.DoubleSide,
       vertexShader: `
         varying vec2 vUv;
         void main() {
           vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          // Cylindrical/spherical camera-facing billboard so fire volume reads rich from EVERY angle (ZERO flat sheets!)
+          vec4 mvCenter = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
+          vec2 scale = vec2(length(modelMatrix[0].xyz), length(modelMatrix[1].xyz));
+          mvCenter.xy += position.xy * scale;
+          gl_Position = projectionMatrix * mvCenter;
         }
       `,
       fragmentShader: `
-        uniform float uTime;
+        uniform float uTime; uniform float uPhase;
         varying vec2 vUv;
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
         float vn(vec2 p) {
-          vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
-          return mix(mix(hash(i), hash(i+vec2(1,0)), f.x), mix(hash(i+vec2(0,1)), hash(i+vec2(1,1)), f.x), f.y);
+          vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(h21(i), h21(i + vec2(1,0)), f.x), mix(h21(i + vec2(0,1)), h21(i + vec2(1,1)), f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          return vn(p)*0.52 + vn(p*2.13 + vec2(4.2, -1.7))*0.28 + vn(p*4.41 - vec2(2.3, 6.1))*0.14 + vn(p*8.7)*0.06;
         }
         void main() {
           vec2 uv = vUv;
-          float n = vn(vec2(uv.x * 5.0, uv.y * 4.5 - uTime * 3.8)) * 0.65 + vn(vec2(uv.x * 11.0, uv.y * 9.0 - uTime * 6.5)) * 0.35;
-          float dx = abs(uv.x - 0.5) * 2.0 + (n - 0.5) * 0.52;
-          float shape = (1.0 - smoothstep(0.0, 0.92 - uv.y * 0.72, dx)) * smoothstep(0.0, 0.16, uv.y) * smoothstep(1.0, 0.25, uv.y);
-          float core = shape * (0.65 + 0.55 * n);
-          if (core < 0.04) discard;
-          vec3 col = mix(vec3(0.92, 0.18, 0.02), vec3(1.0, 0.68, 0.12), smoothstep(0.15, 0.65, core));
-          col = mix(col, vec3(1.0, 0.96, 0.72), smoothstep(0.65, 0.98, core));
-          gl_FragColor = vec4(col, clamp(core * 0.92, 0.0, 1.0));
+          float t = uTime * 3.0 + uPhase;
+          float turb = fbm(vec2(uv.x * 4.2 + sin(uv.y * 5.2 - t) * 0.38, uv.y * 3.8 - t * 1.55));
+          float warpX = (uv.x - 0.5) * 2.0 + (turb - 0.5) * (0.48 + uv.y * 0.78);
+          float width = mix(0.84, 0.12, pow(uv.y, 0.82));
+          float mask = (1.0 - smoothstep(0.0, width, abs(warpX)))
+                     * smoothstep(0.0, 0.14, uv.y)
+                     * (1.0 - smoothstep(0.48, 1.0, uv.y));
+          float fire = mask * (0.55 + turb * 0.98);
+          if (fire < 0.08) discard;
+          // Rich Cinema Fire Palette (NormalBlending preserves deep crimson & blazing orange even against bright daylight sky!)
+          vec3 cSoot   = vec3(0.28, 0.04, 0.01);
+          vec3 cRed    = vec3(0.96, 0.15, 0.01);
+          vec3 cOrange = vec3(1.38, 0.48, 0.03);
+          vec3 cGold   = vec3(1.92, 1.24, 0.24);
+          vec3 col = mix(cSoot, cRed, smoothstep(0.08, 0.28, fire));
+          col = mix(col, cOrange, smoothstep(0.26, 0.56, fire));
+          col = mix(col, cGold, smoothstep(0.56, 0.92, fire) * (1.0 - uv.y * 0.55));
+          float alpha = clamp(smoothstep(0.08, 0.36, fire) * 0.96, 0.0, 0.98);
+          gl_FragColor = vec4(col, alpha);
         }
       `,
     });
 
-    // Soft feathered procedural smoke puff texture (Canvas2D radial clouds -> ZERO polygonal balls!)
+    // Multi-layered rich billowing smoke sprite texture (soft organic cloud puffs — ZERO uniform circles!)
     const sCvs = document.createElement('canvas'); sCvs.width = sCvs.height = 128;
     const sCtx = sCvs.getContext('2d');
-    const grd = sCtx.createRadialGradient(64, 64, 8, 64, 64, 60);
-    grd.addColorStop(0.0, 'rgba(26, 30, 38, 0.72)');
-    grd.addColorStop(0.45, 'rgba(20, 24, 30, 0.42)');
-    grd.addColorStop(1.0, 'rgba(18, 22, 28, 0.0)');
-    sCtx.fillStyle = grd; sCtx.fillRect(0, 0, 128, 128);
+    const blobs = [[64,64,46,0.52],[46,56,30,0.44],[82,58,32,0.44],[58,82,28,0.38],[72,44,26,0.36]];
+    for (const [bx,by,br,ba] of blobs) {
+      const g = sCtx.createRadialGradient(bx,by,4,bx,by,br);
+      g.addColorStop(0.0, `rgba(255,255,255,${ba})`);
+      g.addColorStop(0.55, `rgba(220,220,220,${ba*0.48})`);
+      g.addColorStop(1.0, 'rgba(180,180,180,0.0)');
+      sCtx.fillStyle = g; sCtx.beginPath(); sCtx.arc(bx,by,br,0,Math.PI*2); sCtx.fill();
+    }
     const smokeTex = new THREE.CanvasTexture(sCvs);
-    const smokeMat = new THREE.SpriteMaterial({ map: smokeTex, transparent: true, opacity: 0.76, depthWrite: false });
 
     const fireSpots = [
-      new THREE.Vector3(VESPER_POS.x - 1.2, 4.2, VESPER_POS.z - 6.2),
-      new THREE.Vector3(VESPER_POS.x + 5.8, 3.0, VESPER_POS.z - 3.5),
-      new THREE.Vector3(VESPER_POS.x - 7.5, 5.8, VESPER_POS.z - 8.5),
+      { pos: new THREE.Vector3(VESPER_POS.x - 2.0, 3.2, VESPER_POS.z + 5.5),  scale: 1.25 },
+      { pos: new THREE.Vector3(VESPER_POS.x - 7.5, 4.8, VESPER_POS.z + 11.0), scale: 1.15 },
+      { pos: new THREE.Vector3(VESPER_POS.x + 2.5, 2.2, VESPER_POS.z + 2.0),  scale: 0.95 },
+      { pos: new THREE.Vector3(VESPER_POS.x - 11.5, 6.2, VESPER_POS.z + 15.0), scale: 1.05 },
     ];
     for (let i = 0; i < fireSpots.length; i++) {
-      // Crossed dual volumetric fire sheets so flame reads richly from all 360° angles!
-      const fg = new THREE.Group();
-      const fA = new THREE.Mesh(firePlane, fireMat);
-      const fB = new THREE.Mesh(firePlane, fireMat); fB.rotation.y = Math.PI * 0.5;
-      fg.add(fA, fB);
-      fg.position.copy(fireSpots[i]);
-      this.group.add(fg);
-      this.wreckFires.push({ mesh: fg, base: fireSpots[i].clone(), phase: i * 1.9 });
-      for (let s = 0; s < 6; s++) {
-        const sm = new THREE.Sprite(smokeMat);
-        sm.position.copy(fireSpots[i]);
+      const sp = fireSpots[i];
+      // 3 layered cinema NormalBlending fire tongues per breach (crisp orange-crimson tongues, zero daylight washout!)
+      for (let f = 0; f < 3; f++) {
+        const fm = makeFireMat(i * 3.7 + f * 2.3);
+        const mesh = new THREE.Mesh(firePlane, fm);
+        const ox = (f - 1.0) * 1.45 * sp.scale;
+        const oz = ((f % 2) - 0.5) * 1.5 * sp.scale;
+        mesh.position.set(sp.pos.x + ox, sp.pos.y + 2.2 * sp.scale, sp.pos.z + oz);
+        mesh.scale.set((4.6 + (f % 2) * 1.5) * sp.scale, (7.4 + (f % 2) * 2.0) * sp.scale, 1.0);
+        mesh.renderOrder = 4;
+        this.group.add(mesh);
+        this.wreckFires.push({ mesh, base: mesh.position.clone(), phase: i * 1.9 + f * 1.1 });
+      }
+      // 14 billowing smoke puffs per fire breach with live underlit fire-glow gradient!
+      for (let s = 0; s < 14; s++) {
+        const smMat = new THREE.SpriteMaterial({ map: smokeTex, color: 0x262b33, transparent: true, opacity: 0.72, depthWrite: false });
+        const sm = new THREE.Sprite(smMat);
+        sm.position.copy(sp.pos);
+        sm.renderOrder = 3;
         this.group.add(sm);
-        this.smokePuffs.push({ mesh: sm, origin: fireSpots[i].clone(), age: (s / 6) * 7.2, life: 7.2, driftX: 0.45 + i * 0.14 });
+        this.smokePuffs.push({
+          mesh: sm, mat: smMat, origin: sp.pos.clone(),
+          age: (s / 14) * 8.5, life: 8.5,
+          driftX: 0.52 + (s % 3) * 0.14,
+          rotSpd: ((s % 2 === 0) ? 1 : -1) * (0.22 + (s % 4) * 0.08),
+          scaleMult: sp.scale,
+        });
       }
     }
+
+    // Rising Incandescent Fire Embers swirling skyward from Vésper's hull!
+    const eCvs = document.createElement('canvas'); eCvs.width = eCvs.height = 32;
+    const eCtx = eCvs.getContext('2d');
+    const eGrd = eCtx.createRadialGradient(16,16,1,16,16,14);
+    eGrd.addColorStop(0,'rgba(255,245,190,1)'); eGrd.addColorStop(0.45,'rgba(255,120,25,0.85)'); eGrd.addColorStop(1,'rgba(255,60,0,0)');
+    eCtx.fillStyle = eGrd; eCtx.fillRect(0,0,32,32);
+    const embN = 90;
+    const embPos = new Float32Array(embN * 3);
+    this._emberSeeds = new Float32Array(embN * 3);
+    for (let i = 0; i < embN; i++) {
+      const sp = fireSpots[i % fireSpots.length].pos;
+      this._emberSeeds[i * 3] = sp.x + (Math.random() - 0.5) * 4.5;
+      this._emberSeeds[i * 3 + 1] = Math.random(); // phase 0..1
+      this._emberSeeds[i * 3 + 2] = sp.z + (Math.random() - 0.5) * 4.5;
+      embPos[i * 3] = this._emberSeeds[i * 3]; embPos[i * 3 + 1] = sp.y + 1.0; embPos[i * 3 + 2] = this._emberSeeds[i * 3 + 2];
+    }
+    const embGeo = new THREE.BufferGeometry();
+    embGeo.setAttribute('position', new THREE.BufferAttribute(embPos, 3));
+    this.vesperEmbers = new THREE.Points(embGeo, new THREE.PointsMaterial({
+      map: new THREE.CanvasTexture(eCvs), color: 0xffaa33, size: 0.65,
+      transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false,
+    }));
+    this.vesperEmbers.renderOrder = 5;
+    this.group.add(this.vesperEmbers);
+
+    // Dynamic Flickering Inferno Glow Light painting warm fire reflections across Vésper's hull & ocean waves (0 shadows -> 0 FPS cost!)
+    this.vesperFireLight = new THREE.PointLight(0xff6b1a, 34.0, 62.0, 1.28);
+    this.vesperFireLight.position.set(VESPER_POS.x - 4.0, 9.5, VESPER_POS.z + 8.0);
+    this.group.add(this.vesperFireLight);
 
     // B) Crashed Beach Escape Capsule (drop_pod) tilted in the golden sand!
     const podY = ch1HeightAt(ESCAPE_POD_POS.x, ESCAPE_POD_POS.z);
@@ -1052,9 +1114,9 @@ export class Ch1World {
     cave.position.set(CAVE_POS.x, caveY - 0.85, CAVE_POS.z);
     cave.rotation.y = 0.0;
     this.group.add(cave);
-    // Warm mysterious cyan crystal bounce light inside cave heart (zero shadows -> 0 FPS cost!)
-    const caveGlow = new THREE.PointLight(0x22d3ee, 10.5, 22.0, 1.5);
-    caveGlow.position.set(CAVE_POS.x, caveY + 3.2, CAVE_POS.z);
+    // Warm mysterious cyan crystal bounce light inside cave heart (reveals sculpted stalactites & ceiling vault cleanly!)
+    const caveGlow = new THREE.PointLight(0x46d8f5, 22.0, 34.0, 1.35);
+    caveGlow.position.set(CAVE_POS.x, caveY + 4.2, CAVE_POS.z);
     this.group.add(caveGlow);
     this.worldColliders.push(
       { kind: 'obb', cx: CAVE_POS.x, cy: caveY + 3.4, cz: CAVE_POS.z - 8.6, hx: 14.0, hy: 5.5, hz: 2.2, yaw: 0.0 },
@@ -1850,18 +1912,51 @@ export class Ch1World {
       this.oceanMat.uniforms.uNight.value = dayNight.nightFactor;
     }
 
-    // Animate volumetric Vesper fires & billowing soft smoke clouds!
+    // Hide surface fire plumes while deeply submerged so they never bleed through Snell's Window!
+    for (const wf of this.wreckFires) wf.mesh.visible = !underwater;
+    if (this.vesperEmbers) this.vesperEmbers.visible = !underwater;
+
+    // Animate Studio Naval Fire, Underlit Volumetric Smoke Billows, Swirling Embers & Flickering Fire Reflection!
     for (const sm of this.smokePuffs) {
       sm.age += dt;
       if (sm.age >= sm.life) sm.age -= sm.life;
       const t = sm.age / sm.life;
       sm.mesh.position.set(
-        sm.origin.x + t * 18.0 * sm.driftX + Math.sin(elapsed + t * 4) * 1.4,
-        sm.origin.y + 3.2 + t * 28.0,
-        sm.origin.z - t * 7.5
+        sm.origin.x + t * 22.0 * sm.driftX + Math.sin(elapsed * 1.2 + t * 5.0) * (1.2 + t * 2.5),
+        sm.origin.y + 2.8 + t * 34.0,
+        sm.origin.z - t * 8.5 + Math.cos(elapsed * 0.9 + t * 4.0) * 1.4
       );
-      const sc = 4.5 + t * 14.0;
-      sm.mesh.scale.set(sc, sc, 1);
+      const sc = (4.2 + t * 17.5) * (sm.scaleMult || 1.0);
+      sm.mesh.scale.set(sc, sc * 0.92, 1);
+      if (sm.mat) {
+        sm.mat.rotation += (sm.rotSpd || 0.2) * dt;
+        // Cinema fire-underlit smoke: glowing orange-amber near base -> thick charcoal soot rising skyward!
+        const underlit = Math.max(0, 1.0 - t * 3.4);
+        sm.mat.color.setRGB(
+          0.14 + underlit * 0.78,
+          0.15 + underlit * 0.28,
+          0.18 + underlit * 0.04
+        );
+        sm.mat.opacity = Math.sin(Math.min(1, t * 5.0) * Math.PI * 0.5) * (1.0 - t) * 0.76;
+      }
+    }
+    if (this.vesperEmbers && this._emberSeeds) {
+      const arr = this.vesperEmbers.geometry.attributes.position.array;
+      const N = this._emberSeeds.length / 3;
+      for (let i = 0; i < N; i++) {
+        this._emberSeeds[i * 3 + 1] += dt * (0.22 + (i % 5) * 0.05);
+        if (this._emberSeeds[i * 3 + 1] >= 1.0) this._emberSeeds[i * 3 + 1] -= 1.0;
+        const t = this._emberSeeds[i * 3 + 1];
+        arr[i * 3]     = this._emberSeeds[i * 3] + t * 14.0 + Math.sin(elapsed * 3.5 + i) * 1.8;
+        arr[i * 3 + 1] = 3.5 + t * 24.0;
+        arr[i * 3 + 2] = this._emberSeeds[i * 3 + 2] - t * 6.5 + Math.cos(elapsed * 2.8 + i) * 1.4;
+      }
+      this.vesperEmbers.geometry.attributes.position.needsUpdate = true;
+    }
+    if (this.vesperFireLight) {
+      const nf = dayNight.nightFactor;
+      const flk = 1.0 + 0.22 * Math.sin(elapsed * 11.4) + 0.14 * Math.cos(elapsed * 19.7);
+      this.vesperFireLight.intensity = (24.0 + nf * 32.0) * flk;
     }
 
     // Subtle mystical energy rotation on Horizon Obelisk

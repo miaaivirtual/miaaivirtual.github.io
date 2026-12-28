@@ -85,32 +85,39 @@ export class Ch1EventsSystem {
   }
 
   _initReefEvents() {
-    // A) 3 Underwater Breathable O2 Bubble Vents (Subnautica Brain Coral / Thermal Air mechanic!)
+    // A) 3 Underwater Breathable O2 Hydrothermal Vents (AAA Tripo volcanic vents + specular round bubble sprites — ZERO cylinders/icosahedrons!)
     const ventCoords = [
       [14.0, 86.0],
       [22.5, 97.0],
       [-6.0, 92.0],
     ];
-    const bGeo = new THREE.IcosahedronGeometry(0.16, 1);
-    const bMat = new THREE.MeshBasicMaterial({
-      color: 0xa5f3fc, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const baseGeo = new THREE.CylinderGeometry(0.55, 0.85, 0.45, 10);
-    const baseMat = new THREE.MeshStandardMaterial({
-      color: 0x164e63, emissive: 0x06b6d4, emissiveIntensity: 0.85, roughness: 0.65,
+    const bCvs = document.createElement('canvas'); bCvs.width = bCvs.height = 64;
+    const bCtx = bCvs.getContext('2d');
+    const bGrd = bCtx.createRadialGradient(32, 32, 4, 32, 32, 28);
+    bGrd.addColorStop(0.0, 'rgba(220,252,255,0.14)');
+    bGrd.addColorStop(0.66, 'rgba(135,238,255,0.52)');
+    bGrd.addColorStop(0.86, 'rgba(245,255,255,0.95)');
+    bGrd.addColorStop(1.0, 'rgba(180,245,255,0.0)');
+    bCtx.fillStyle = bGrd; bCtx.beginPath(); bCtx.arc(32, 32, 29, 0, Math.PI * 2); bCtx.fill();
+    bCtx.fillStyle = 'rgba(255,255,255,0.95)'; bCtx.beginPath(); bCtx.arc(22, 21, 5.5, 0, Math.PI * 2); bCtx.fill();
+    const bTex = new THREE.CanvasTexture(bCvs);
+    const bMat = new THREE.SpriteMaterial({
+      map: bTex, color: 0xb8f8ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false,
     });
     for (let i = 0; i < ventCoords.length; i++) {
       const [vx, vz] = ventCoords[i];
       const vy = ch1HeightAt(vx, vz);
-      const base = new THREE.Mesh(baseGeo, baseMat);
-      base.position.set(vx, vy + 0.12, vz);
+      const base = this.assets.clone('ch1_hydro_vent', 0.92);
+      base.position.set(vx, vy - 0.15, vz);
+      base.rotation.y = i * 2.1;
       this.group.add(base);
       const bubbles = [];
-      for (let k = 0; k < 10; k++) {
-        const bm = new THREE.Mesh(bGeo, bMat);
-        bm.position.set(vx, vy + 0.4 + k * 0.8, vz);
+      for (let k = 0; k < 12; k++) {
+        const bm = new THREE.Sprite(bMat);
+        bm.position.set(vx, vy + 1.2 + k * 0.65, vz);
+        bm.scale.setScalar(0.32);
         this.group.add(bm);
-        bubbles.push({ mesh: bm, phase: (k / 10) * 1.0, ox: (Math.random() - 0.5) * 0.45, oz: (Math.random() - 0.5) * 0.45 });
+        bubbles.push({ mesh: bm, phase: (k / 12) * 1.0, ox: (Math.random() - 0.5) * 0.55, oz: (Math.random() - 0.5) * 0.55 });
       }
       this.airVents.push({ x: vx, y: vy, z: vz, bubbles });
     }
@@ -436,7 +443,7 @@ export class Ch1EventsSystem {
           Math.min(WATER_LEVEL - 0.25, v.y + 0.35 + h),
           v.z + b.oz + Math.cos(elapsed * 2.1 + h) * 0.22
         );
-        b.mesh.scale.setScalar(0.7 + b.phase * 0.85);
+        b.mesh.scale.setScalar(0.22 + b.phase * 0.28);
       }
       if (underwater && this.survival && Math.hypot(playerPos.x - v.x, playerPos.z - v.z) < 2.8) {
         this.survival.vitals.oxygen = Math.min(100, this.survival.vitals.oxygen + dt * 26.0);

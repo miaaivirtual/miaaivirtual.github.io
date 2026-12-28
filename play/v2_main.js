@@ -913,9 +913,30 @@ async function bootOceanFrontierV2() {
       if (res?.hitPos) vfx.spawnImpactRing(res.hitPos, 0xfbbf24, 2.4);
       return true;
     },
-    teleportVesper: () => window.__OF2.teleport(VESPER_POS.x + 14.0, null, VESPER_POS.z - 16.0, 2.35, 0.14),
-    teleportCave:   () => window.__OF2.teleport(CAVE_POS.x - 5.5, null, CAVE_POS.z + 3.2, -1.35, 0.08),
-    teleportReef:   () => window.__OF2.teleport(REEF_ARCH_POS.x - 3.0, -3.4, REEF_ARCH_POS.z - 7.5, Math.PI, 0.10),
+    teleportVesper: () => window.__OF2.teleport(-6.0, null, 51.0, 2.78, 0.07),
+    teleportCave:   () => window.__OF2.teleport(44.5, null, 8.0, -Math.PI * 0.5, 0.04),
+    teleportReef:   () => window.__OF2.teleport(14.5, -3.5, 81.5, Math.PI - 0.16, -0.05),
+    focusCrab: () => {
+      const crab = survival.fauna.find(f => f.species === 'shore_crab' && f.state !== 'dead');
+      if (!crab) return false;
+      crab.pos.set(-5.0, ch1HeightAt(-5.0, 53.2), 53.2);
+      crab.yaw = Math.PI;
+      crab.state = 'idle'; crab.timer = 99;
+      crab.mesh.position.copy(crab.pos); crab.mesh.rotation.y = crab.yaw;
+      window.__OF2.teleport(-5.8, null, 50.8, 2.95, 0.16);
+      return true;
+    },
+    focusNightProwler: () => {
+      dayNight.timeOfDay = 0.78;
+      const pr = survival.fauna.find(f => f.species === 'night_prowler');
+      if (!pr) return false;
+      pr.state = 'idle'; pr.timer = 99; pr.harvested = false; pr.mesh.visible = true;
+      pr.pos.set(-8.5, ch1HeightAt(-8.5, 36.2), 36.2);
+      pr.yaw = -0.35;
+      pr.mesh.position.copy(pr.pos); pr.mesh.rotation.y = pr.yaw;
+      window.__OF2.teleport(-11.2, null, 39.2, 2.55, 0.12);
+      return true;
+    },
   };
 
   function animate() {
