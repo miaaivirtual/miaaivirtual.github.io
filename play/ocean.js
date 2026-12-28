@@ -30,6 +30,16 @@ export class OceanExplorationSystem {
     this.spec = null;
     this.group = new THREE.Group();
     scene.add(this.group);
+    this.deepGroup = new THREE.Group();
+    this.group.add(this.deepGroup);
+
+    this.kelpInst = null;
+    this.kelpBulbs = null;
+    this.kelpMaxCount = 0;
+    this.seagrassInst = null;
+    this.seagrassMaxCount = 0;
+    this.ventBubbleInst = null;
+    this._vbDummy = new THREE.Object3D();
 
     this.interiorGroup = new THREE.Group();
     this.interiorGroup.visible = false;
@@ -334,6 +344,9 @@ export class OceanExplorationSystem {
     }
     inst.instanceMatrix.needsUpdate = true;
     bulbs.instanceMatrix.needsUpdate = true;
+    this.kelpInst = inst;
+    this.kelpBulbs = bulbs;
+    this.kelpMaxCount = idx;
     this.group.add(inst, bulbs);
   }
 
@@ -412,6 +425,8 @@ export class OceanExplorationSystem {
     }
     sgInst.count = placed;
     sgInst.instanceMatrix.needsUpdate = true;
+    this.seagrassInst = sgInst;
+    this.seagrassMaxCount = placed;
     this.group.add(sgInst);
 
     // 2) 58 Textured Volcanic Reef Rock Outcrops & Coral Bommies (real PBR rock_albedo + rock_normal!)
@@ -468,7 +483,7 @@ export class OceanExplorationSystem {
       const mesh = this.assets.clone('underwater_cave_tunnel', sc);
       mesh.position.set(ct.x, cy - 0.55, ct.z);
       mesh.rotation.y = ct.yaw || 0;
-      this.group.add(mesh);
+      this.deepGroup.add(mesh);
 
       // Solid flanking rocky side-wall OBBs (open 8.8m-wide hollow center swimway!)
       const yaw = ct.yaw || 0;
@@ -499,12 +514,12 @@ export class OceanExplorationSystem {
       const mesh = this.assets.clone('sunken_wreck', w.scale || 1.15);
       mesh.position.set(w.x, wy - 0.35, w.z);
       mesh.rotation.y = w.yaw || 0;
-      this.group.add(mesh);
+      this.deepGroup.add(mesh);
 
       const beaconMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, toneMapped: false });
       const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.32, 10, 8), beaconMat);
       beacon.position.set(w.x, wy + 5.2, w.z);
-      this.group.add(beacon);
+      this.deepGroup.add(beacon);
 
       this.colliders.push({
         id: `wreck_${w.id}`, kind: 'obb', active: true,
@@ -522,7 +537,7 @@ export class OceanExplorationSystem {
     const mesh = this.assets.clone('alien_underwater_base', ab.scale || 1.38);
     mesh.position.set(ab.x, ay - 0.4, ab.z);
     mesh.rotation.y = ab.yaw || 0;
-    this.group.add(mesh);
+    this.deepGroup.add(mesh);
 
     // Animated GLSL Shimmering Emerald Forcefield Curtain inside the open moonpool arch!
     this.forcefieldMat = new THREE.ShaderMaterial({
@@ -547,7 +562,7 @@ export class OceanExplorationSystem {
     mesh.rotation.y = (ab.yaw || 0) + Math.PI;
     const portalCurtain = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 6.2), this.forcefieldMat);
     portalCurtain.position.set(ab.x, ay + 4.3, ab.z + 5.8);
-    this.group.add(portalCurtain);
+    this.deepGroup.add(portalCurtain);
 
     // Haunting emerald vertical spire beacon rising partway through the abyssal trench!
     const spireMat = new THREE.MeshBasicMaterial({
@@ -562,7 +577,7 @@ export class OceanExplorationSystem {
     );
     ring.rotation.x = Math.PI / 2;
     ring.position.set(ab.x, ay + 13.8, ab.z);
-    this.group.add(spire, ring);
+    this.deepGroup.add(spire, ring);
 
     // Solid side/back colliders leaving the front South moonpool archway (z = ab.z + 4..+8) OPEN to swim inside!
     this.colliders.push(
@@ -737,28 +752,38 @@ export class OceanExplorationSystem {
     return this.interiorColliders;
   }
 
-  /* -------------------- 5) 6 HYDROTHERMAL VENTS (O2 REFILL + RISING BUBBLES!) -------------------- */
+  /* -------------------- 5) 6 HYDROTHERMAL VENTS (O2 REFILL + INSTANCED RISING BUBBLES!) -------------------- */
   buildHydrothermalVents() {
     const bubGeo = new THREE.SphereGeometry(0.24, 6, 6);
     const bubMat = new THREE.MeshBasicMaterial({ color: 0x67e8f9, transparent: true, opacity: 0.55, toneMapped: false });
+    const ventList = this.spec.vents || [];
+    const maxBubbles = Math.max(1, ventList.length * 6);
+    this.ventBubbleInst = new THREE.InstancedMesh(bubGeo, bubMat, maxBubbles);
+    this.ventBubbleInst.frustumCulled = false;
 
-    for (const v of this.spec.vents || []) {
+    let bIdx = 0;
+    for (const v of ventList) {
       const vy = this.heightAt(v.x, v.z);
       const mesh = this.assets.clone('hydrothermal_vent', v.scale || 1.1);
       mesh.position.set(v.x, vy - 0.3, v.z);
-      this.group.add(mesh);
+      this.deepGroup.add(mesh);
 
-      const bubbles = [];
       for (let i = 0; i < 6; i++) {
-        const b = new THREE.Mesh(bubGeo, bubMat);
-        b.position.set(v.x + (hash2(i, v.x) - 0.5) * 0.9, vy + 3.4 + i * 1.3, v.z + (hash2(v.z, i) - 0.5) * 0.9);
-        this.group.add(b);
-        bubbles.push({ mesh: b, baseY: vy + 3.2, phase: i * 1.4 });
+        const bx = v.x + (hash2(i, v.x) - 0.5) * 0.9;
+        const bz = v.z + (hash2(v.z, i) - 0.5) * 0.9;
+        this._vbDummy.position.set(bx, vy + 3.4 + i * 1.3, bz);
+        this._vbDummy.scale.setScalar(1);
+        this._vbDummy.updateMatrix();
+        this.ventBubbleInst.setMatrixAt(bIdx, this._vbDummy.matrix);
+        this.ventBubbles.push({ idx: bIdx, x: bx, z: bz, baseY: vy + 3.2, phase: i * 1.4 });
+        bIdx++;
       }
-      this.ventBubbles.push(...bubbles);
       this.colliders.push({ id: `vent_${v.x}_${v.z}`, kind: 'cyl', cx: v.x, cz: v.z, r: 1.55, yMin: vy - 1, yMax: vy + 4.0 });
       this.vents.push({ pos: new THREE.Vector3(v.x, vy + 2.8, v.z) });
     }
+    this.ventBubbleInst.count = bIdx;
+    this.ventBubbleInst.instanceMatrix.needsUpdate = true;
+    this.deepGroup.add(this.ventBubbleInst);
   }
 
   /* -------------------- 6) 4 BLUEPRINT TREASURE CHESTS (UNLOCK REAL TECH!) -------------------- */
@@ -768,7 +793,7 @@ export class OceanExplorationSystem {
       const mesh = this.assets.clone('treasure_chest_abyss', 1.15);
       mesh.position.set(ch.x, cy + 0.05, ch.z);
       mesh.rotation.y = hash2(ch.x, ch.z) * Math.PI * 2;
-      this.group.add(mesh);
+      this.deepGroup.add(mesh);
 
       const beamMat = new THREE.MeshBasicMaterial({
         color: 0x38bdf8, transparent: true, opacity: 0.22,
@@ -776,7 +801,7 @@ export class OceanExplorationSystem {
       });
       const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.14, 2.8, 8, 1, true), beamMat);
       beam.position.set(ch.x, cy + 1.9, ch.z);
-      this.group.add(beam);
+      this.deepGroup.add(beam);
 
       this.chests.push({ ...ch, pos: new THREE.Vector3(ch.x, cy + 0.8, ch.z), mesh, beam, beamMat, opened: false });
     }
@@ -797,7 +822,7 @@ export class OceanExplorationSystem {
       const spire = new THREE.Mesh(new THREE.OctahedronGeometry(0.55, 0), o.kind === 'alloy' ? alloyMat : crysMat);
       spire.scale.set(0.7, 1.75, 0.7); spire.position.y = 0.95;
       g.add(base, spire);
-      this.group.add(g);
+      this.deepGroup.add(g);
       this.seaOres.push({ ...o, pos: new THREE.Vector3(o.x, oy + 0.8, o.z), mesh: g, alive: true, respawnAt: 0 });
     }
   }
@@ -816,7 +841,7 @@ export class OceanExplorationSystem {
       eyeGlow.position.set(0, 0.25, 1.35);
       g.add(kraken, eyeGlow);
       g.position.set(gd.x, gy, gd.z);
-      this.group.add(g);
+      this.deepGroup.add(g);
 
       this.guardians.push({
         ...gd, maxHp: Math.max(240, gd.hp || 240), hp: Math.max(240, gd.hp || 240), mesh: g, kraken, eyeGlow,
@@ -1000,6 +1025,17 @@ export class OceanExplorationSystem {
     return null;
   }
 
+  setQuality(q) {
+    if (this.seagrassInst) {
+      this.seagrassInst.count = q === 'ultra' ? this.seagrassMaxCount : (q === 'balanced' ? Math.min(this.seagrassMaxCount, 2200) : Math.min(this.seagrassMaxCount, 850));
+    }
+    if (this.kelpInst && this.kelpBulbs) {
+      const kCount = q === 'eco' ? Math.round(this.kelpMaxCount * 0.55) : this.kelpMaxCount;
+      this.kelpInst.count = kCount;
+      this.kelpBulbs.count = kCount;
+    }
+  }
+
   /* -------------------- DEPTH BIOME & ATMOSPHERE QUERY -------------------- */
   getDepthAtmosphere() {
     const d = this.depth;
@@ -1077,9 +1113,22 @@ export class OceanExplorationSystem {
     for (const w of this.wrecks) {
       w.beaconMat.color.setHex(Math.sin(t * 4.2) > 0 ? 0xfb923c : 0x7c2d12);
     }
-    for (const b of this.ventBubbles) {
-      const rise = ((t * 1.8 + b.phase) % 8.0);
-      b.mesh.position.y = b.baseY + rise;
+
+    // Diver Underwater State (evaluated early so deep ocean sub-meshes auto-cull cleanly when on dry land!)
+    const headY = playerPos.y + 1.45;
+    this.isUnderwater = !inDungeon && (headY < this.spec.waterLevel - 0.15 || camPos.y < this.spec.waterLevel - 0.08);
+    const showDeep = !inDungeon && (this.isUnderwater || playerPos.y < 0.8 || camPos.y < 1.8 || Math.hypot(playerPos.x, playerPos.z) > 68);
+    this.deepGroup.visible = showDeep;
+
+    if (showDeep && this.ventBubbleInst && this.ventBubbles.length > 0) {
+      for (const b of this.ventBubbles) {
+        const rise = ((t * 1.8 + b.phase) % 8.0);
+        this._vbDummy.position.set(b.x, b.baseY + rise, b.z);
+        this._vbDummy.scale.setScalar(1);
+        this._vbDummy.updateMatrix();
+        this.ventBubbleInst.setMatrixAt(b.idx, this._vbDummy.matrix);
+      }
+      this.ventBubbleInst.instanceMatrix.needsUpdate = true;
     }
 
     const now = performance.now();
@@ -1110,9 +1159,6 @@ export class OceanExplorationSystem {
       }
     }
 
-    // Diver Underwater State
-    const headY = playerPos.y + 1.45;
-    this.isUnderwater = !inDungeon && (headY < this.spec.waterLevel - 0.15 || camPos.y < this.spec.waterLevel - 0.08);
     this.depth = this.isUnderwater ? Math.max(0, -(playerPos.y)) : 0;
     this.pressureAtm = Math.round((1.0 + this.depth / 10.0) * 10) / 10;
     this.highPressure = this.isUnderwater && this.depth > this.safeDepth;

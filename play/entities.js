@@ -514,19 +514,21 @@ export function createFaunaSystem(scene, assets) {
     });
   });
 
-  // Real 3D Tropical Reef Fish (4K PBR Draco reef_fish.glb) circling the Coastal Pier & Shallows!
+  // Real 3D Tropical Reef Fish (InstancedMesh Batch -> 1 single draw call for all 28 fish!)
+  const fishBatch = assets.createInstancedBatch('reef_fish', 28, { castShadow: false, dynamic: true });
   for (let i = 0; i < 28; i++) {
     const sc = 0.72 + (i % 4) * 0.18;
-    const fm = assets.clone('reef_fish', sc);
     const nearPier = i < 16;
     const ang = (i / (nearPier ? 16 : 12)) * Math.PI * 2;
     const rad = nearPier ? (3.8 + (i % 4) * 2.5) : (76 + (i % 4) * 5.0);
     const cx = nearPier ? 12.0 : 0.0;
     const cz = nearPier ? 85.0 : 0.0;
-    fm.position.set(cx + Math.cos(ang) * rad, WATER_LEVEL - 0.55 - (i % 3) * 0.28, cz + Math.sin(ang) * rad);
-    scene.add(fm);
-    fish.push({ mesh: fm, cx, cz, ang, rad, spd: (nearPier ? 0.52 : 0.16) + (i % 3) * 0.05, phase: i, baseDepth: WATER_LEVEL - 0.55 - (i % 3) * 0.28 });
+    const baseDepth = WATER_LEVEL - 0.55 - (i % 3) * 0.28;
+    const idx = fishBatch.addInstance(cx + Math.cos(ang) * rad, baseDepth, cz + Math.sin(ang) * rad, 0, sc);
+    fish.push({ idx, sc, cx, cz, ang, rad, spd: (nearPier ? 0.52 : 0.16) + (i % 3) * 0.05, phase: i, baseDepth });
   }
+  fishBatch.commit();
+  scene.add(fishBatch.group);
 
   function update(dt, t, playerPos) {
     const now = performance.now();
@@ -577,10 +579,13 @@ export function createFaunaSystem(scene, assets) {
 
     for (const f of fish) {
       f.ang += f.spd * dt;
-      f.mesh.position.set(f.cx + Math.cos(f.ang) * f.rad, (f.baseDepth ?? (WATER_LEVEL - 0.55)) + Math.sin(t * 3.2 + f.phase) * 0.12, f.cz + Math.sin(f.ang) * f.rad);
-      f.mesh.rotation.order = 'YXZ';
-      f.mesh.rotation.set(0, Math.atan2(-Math.sin(f.ang), Math.cos(f.ang)) + Math.sin(t * 6.5 + f.phase) * 0.10, 0);
+      const fx = f.cx + Math.cos(f.ang) * f.rad;
+      const fy = (f.baseDepth ?? (WATER_LEVEL - 0.55)) + Math.sin(t * 3.2 + f.phase) * 0.12;
+      const fz = f.cz + Math.sin(f.ang) * f.rad;
+      const fyaw = Math.atan2(-Math.sin(f.ang), Math.cos(f.ang)) + Math.sin(t * 6.5 + f.phase) * 0.10;
+      fishBatch.setInstance(f.idx, fx, fy, fz, fyaw, f.sc);
     }
+    fishBatch.markDirty();
   }
 
   return { mantas, critters, fish, update };

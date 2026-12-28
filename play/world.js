@@ -779,7 +779,9 @@ export function buildExoplanetWorld(scene, assets) {
     hx: 2.05, hy: 1.95, hz: 3.95, yaw: 0.42,
   });
 
-  // 52 Natural Subnautica Reef Corals & Red Coral Sponges (Realistic 0.85m-1.5m Coral Garden Scale!)
+  // 52 Natural Subnautica Reef Corals & Red Coral Sponges (InstancedMesh Batches -> 2 draw calls!)
+  const coralBatch = assets.createInstancedBatch('reef_coral', 32, { castShadow: false });
+  const spongeBatch = assets.createInstancedBatch('coral_sponge', 32, { castShadow: false });
   for (let i = 0; i < 52; i++) {
     const nearPier = i < 32;
     const a = nearPier ? (-Math.PI * 0.25 + (i / 32) * Math.PI * 1.5) : ((i / 20) * Math.PI * 2);
@@ -788,12 +790,12 @@ export function buildExoplanetWorld(scene, assets) {
     if (Math.hypot(cx - subX, cz - subZ) < 4.5) continue;
     const cy = heightAt(cx, cz);
     if (cy > -0.55 || cy < -14.0) continue;
-    const coralKey = (i % 2 === 0) ? 'reef_coral' : 'coral_sponge';
-    const coral = assets.clone(coralKey, 0.72 + (i % 4) * 0.16);
-    coral.position.set(cx, cy - 0.12, cz);
-    coral.rotation.y = i * 1.4;
-    worldGroup.add(coral);
+    const batch = (i % 2 === 0) ? coralBatch : spongeBatch;
+    batch.addInstance(cx, cy - 0.12, cz, i * 1.4, 0.72 + (i % 4) * 0.16);
   }
+  coralBatch.commit();
+  spongeBatch.commit();
+  worldGroup.add(coralBatch.group, spongeBatch.group);
 
   /* 5) 2x WALKABLE SURVIVAL HABITAT DOME (HOLLOW LIFEPOD BASE W/ PRE-INSTALLED MACHINES + TIGHT SOLID COLLIDERS!) */
   const pod = assets.clone('drop_pod', 1.0);
@@ -875,8 +877,11 @@ export function buildExoplanetWorld(scene, assets) {
     { id: 'vault_pR', kind: 'cyl', cx:  4.8, cz: -58, x:  4.8, z: -58, r: 1.9, yMin: vy, yMax: vy + 12.2 }
   );
 
-  /* 6) 68 HARVESTABLE TRIPO ALIEN CANOPY TREES (CHOP FOR WOOD!) */
+  /* 6) 68 HARVESTABLE TRIPO ALIEN CANOPY TREES (INSTANCEDMESH BATCH -> 2 DRAW CALLS!) */
   const resources = [];
+  const treeBatch = assets.createInstancedBatch('alien_tree_a', 72, { castShadow: true, receiveShadow: true });
+  const palmBatch = assets.createInstancedBatch('palm_tree', 48, { castShadow: true, receiveShadow: true });
+  const crystalBatch = assets.createInstancedBatch('crystal_cluster', 40, { castShadow: false, receiveShadow: true });
   const clearZones = [
     [0, 42, 18.0], [padX, padZ, 16.0], [POD_POS.x, POD_POS.z, 15.5], [0, -58, 27.0],
     [WRECK_POS.x, WRECK_POS.z, 21.5], [-24, -18, 9.5], [RUINS_POS.x, RUINS_POS.z, 13.5], [PIER_POS.x, PIER_POS.z, 15.0],
@@ -895,25 +900,28 @@ export function buildExoplanetWorld(scene, assets) {
     }
     const ty = heightAt(tx, tz);
     if (ty < 2.2 || ty > 8.6 || tz > 31 || slopeAt(tx, tz) > 0.34) continue;
-    if (colliders.some((c) => c.kind === 'tree' && Math.hypot(c.x - tx, c.z - tz) < 5.6)) continue;
+    if (colliders.some((c) => c.tag === 'tree' && Math.hypot(c.x - tx, c.z - tz) < 5.6)) continue;
 
     const sc = 0.80 + hash2(i, 19.3) * 0.56;
-    const tree = assets.clone('alien_tree_a', sc);
-    tree.position.set(tx, ty - 0.18, tz);
-    tree.rotation.y = hash2(i, 4.4) * Math.PI * 2;
-    worldGroup.add(tree);
+    const rotY = hash2(i, 4.4) * Math.PI * 2;
+    const bIdx = treeBatch.addInstance(tx, ty - 0.18, tz, rotY, sc);
     const colObj = { id: `tree_${treesPlaced}`, kind: 'cyl', tag: 'tree', cx: tx, cz: tz, x: tx, z: tz, r: 0.9 * sc, yMin: ty - 0.5, yMax: ty + 7.5, active: true };
     colliders.push(colObj);
     // Every Alien Canopy Tree is harvestable for ARK Timber / Wood!
     resources.push({
       id: resources.length, kind: 'wood', label: 'ALIEN TIMBER TREE',
-      mesh: tree, collider: colObj, pos: new THREE.Vector3(tx, ty, tz),
-      hitH: 1.8, hitR: 1.9, hp: 100, maxHp: 100, alive: true, respawnAt: 0, shakeT: 0,
+      mesh: null, batch: treeBatch, batchIdx: bIdx,
+      setAlive(v) { treeBatch.setVisible(bIdx, v); },
+      setShakeOffset(dx, dz) { treeBatch.setOffset(bIdx, dx, dz); },
+      collider: colObj, pos: new THREE.Vector3(tx, ty, tz),
+      hitH: 1.8, hitR: 1.9, hp: 100, maxHp: 100, alive: true, respawnAt: 0, shakeT: 0, wasShaking: false,
     });
     treesPlaced++;
   }
+  treeBatch.commit();
+  worldGroup.add(treeBatch.group);
 
-  /* 6B) 42 ARK TROPICAL COASTAL PALM TREES (Lining Golden Beaches & Winding River Cove — Harvestable for Wood!) */
+  /* 6B) 42 ARK TROPICAL COASTAL PALM TREES (INSTANCEDMESH BATCH -> 2 DRAW CALLS!) */
   let palmsPlaced = 0;
   for (let i = 0; i < 240 && palmsPlaced < 42; i++) {
     const isBeach = i < 160;
@@ -935,19 +943,22 @@ export function buildExoplanetWorld(scene, assets) {
     if (colliders.some((c) => Math.hypot(c.x - px, c.z - pz) < 4.8)) continue;
 
     const psc = 0.85 + hash2(i, 12.7) * 0.42;
-    const palm = assets.clone('palm_tree', psc);
-    palm.position.set(px, py - 0.16, pz);
-    palm.rotation.y = Math.atan2(-px, -pz) + (hash2(i, 7.3) - 0.5) * 1.4; // Leaning gracefully toward the ocean!
-    worldGroup.add(palm);
+    const pRotY = Math.atan2(-px, -pz) + (hash2(i, 7.3) - 0.5) * 1.4;
+    const pIdx = palmBatch.addInstance(px, py - 0.16, pz, pRotY, psc);
     const pCol = { id: `palm_${palmsPlaced}`, kind: 'cyl', tag: 'tree', cx: px, cz: pz, x: px, z: pz, r: 0.65 * psc, yMin: py - 0.5, yMax: py + 7.5, active: true };
     colliders.push(pCol);
     resources.push({
       id: resources.length, kind: 'wood', label: 'COASTAL PALM TREE',
-      mesh: palm, collider: pCol, pos: new THREE.Vector3(px, py, pz),
-      hitH: 1.9, hitR: 1.7, hp: 90, maxHp: 90, alive: true, respawnAt: 0, shakeT: 0,
+      mesh: null, batch: palmBatch, batchIdx: pIdx,
+      setAlive(v) { palmBatch.setVisible(pIdx, v); },
+      setShakeOffset(dx, dz) { palmBatch.setOffset(pIdx, dx, dz); },
+      collider: pCol, pos: new THREE.Vector3(px, py, pz),
+      hitH: 1.9, hitR: 1.7, hp: 90, maxHp: 90, alive: true, respawnAt: 0, shakeT: 0, wasShaking: false,
     });
     palmsPlaced++;
   }
+  palmBatch.commit();
+  worldGroup.add(palmBatch.group);
 
   /* 7) NATURAL EMERALD GRASS TUFTS (14,000) + 5-FROND ARCHED FERNS (1,800) + WILDFLOWERS (420) */
   function createGrassTuftGeo() {
@@ -1096,71 +1107,157 @@ export function buildExoplanetWorld(scene, assets) {
   if (flowerInst.instanceColor) flowerInst.instanceColor.needsUpdate = true;
   worldGroup.add(flowerInst);
 
-  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-FLORA PODS! */
+  /* 8) HARVESTABLE STONE BOULDERS, METAL ALLOY ORE, CRYSTAL CLUSTERS & BIO-FLORA PODS (ALL INSTANCEDMESH!) */
   const stoneMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.5, 1.5), color: 0xaab4c4, roughness: 0.84, metalness: 0.06 });
   const oreRockMat = new THREE.MeshStandardMaterial({ map: tRock, normalMap: nRock, normalScale: new THREE.Vector2(1.4, 1.4), color: 0xcbd5e1, roughness: 0.72, metalness: 0.18 });
   const oreGoldMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.95, metalness: 0.88, roughness: 0.18, toneMapped: false });
   const bioLeafMat = new THREE.MeshStandardMaterial({ map: tGrass, color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.55, roughness: 0.42, metalness: 0.10 });
   const bioCoreMat = new THREE.MeshStandardMaterial({ color: 0x5eead4, emissive: 0x14b8a6, emissiveIntensity: 1.35, roughness: 0.22, metalness: 0.12, toneMapped: false });
 
+  // Helper to build a multi-part primitive InstancedMesh batch (1 draw call per unique material, zero per-node meshes!)
+  function createCompoundBatch(parts, maxCount, castShadow = true) {
+    const group = new THREE.Group();
+    const entries = parts.map((p) => {
+      const inst = new THREE.InstancedMesh(p.geo, p.mat, maxCount * p.locals.length);
+      inst.castShadow = castShadow && (p.castShadow !== false);
+      inst.receiveShadow = true;
+      inst.frustumCulled = false;
+      inst.count = 0;
+      group.add(inst);
+      return { inst, locals: p.locals };
+    });
+    const transforms = [];
+    const parentObj = new THREE.Object3D();
+    const finalMat = new THREE.Matrix4();
+    const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+    let count = 0;
+
+    const writeNode = (idx, pMat, hide = false) => {
+      for (const e of entries) {
+        const stride = e.locals.length;
+        for (let k = 0; k < stride; k++) {
+          if (hide) {
+            e.inst.setMatrixAt(idx * stride + k, zeroMat);
+          } else {
+            finalMat.multiplyMatrices(pMat, e.locals[k]);
+            e.inst.setMatrixAt(idx * stride + k, finalMat);
+          }
+        }
+      }
+    };
+    const markDirty = () => { for (const e of entries) e.inst.instanceMatrix.needsUpdate = true; };
+
+    return {
+      group,
+      addInstance(x, y, z, rotY) {
+        if (count >= maxCount) return -1;
+        const idx = count++;
+        transforms[idx] = { x, y, z, rotY, vis: true };
+        parentObj.position.set(x, y, z);
+        parentObj.rotation.set(0, rotY, 0);
+        parentObj.scale.setScalar(1);
+        parentObj.updateMatrix();
+        writeNode(idx, parentObj.matrix, false);
+        return idx;
+      },
+      setVisible(idx, vis) {
+        const tr = transforms[idx];
+        if (!tr || tr.vis === vis) return;
+        tr.vis = vis;
+        if (!vis) {
+          writeNode(idx, zeroMat, true);
+        } else {
+          parentObj.position.set(tr.x, tr.y, tr.z);
+          parentObj.rotation.set(0, tr.rotY, 0);
+          parentObj.scale.setScalar(1);
+          parentObj.updateMatrix();
+          writeNode(idx, parentObj.matrix, false);
+        }
+        markDirty();
+      },
+      setOffset(idx, dx, dz) {
+        const tr = transforms[idx];
+        if (!tr || !tr.vis) return;
+        parentObj.position.set(tr.x + dx, tr.y, tr.z + dz);
+        parentObj.rotation.set(0, tr.rotY, 0);
+        parentObj.scale.setScalar(1);
+        parentObj.updateMatrix();
+        writeNode(idx, parentObj.matrix, false);
+        markDirty();
+      },
+      setCastShadow(en) { for (const e of entries) e.inst.castShadow = !!en; },
+      commit() {
+        for (const e of entries) {
+          e.inst.count = count * e.locals.length;
+          e.inst.instanceMatrix.needsUpdate = true;
+        }
+      },
+    };
+  }
+
+  function makeLocalMat(px, py, pz, rx, ry, rz, sx = 1, sy = 1, sz = 1) {
+    const o = new THREE.Object3D();
+    o.position.set(px, py, pz); o.rotation.set(rx, ry, rz); o.scale.set(sx, sy, sz);
+    o.updateMatrix();
+    return o.matrix.clone();
+  }
+
+  const stoneBatch = createCompoundBatch([{
+    geo: new THREE.IcosahedronGeometry(1.0, 1), mat: stoneMat,
+    locals: [
+      makeLocalMat(0, 0.50, 0, 0.2, 0.7, 0.15, 1.275, 0.755, 1.071),
+      makeLocalMat(-0.68, 0.34, 0.42, 0.5, 1.1, 0.3, 0.62, 0.62, 0.62),
+      makeLocalMat(0.66, 0.26, -0.32, 0.2, 2.2, 0.4, 0.46, 0.46, 0.46),
+    ],
+  }], 40, true);
+
+  const alloyVeins = [];
+  for (let v = 0; v < 5; v++) {
+    const va = (v / 5) * Math.PI * 2 + 0.3;
+    alloyVeins.push(makeLocalMat(Math.cos(va) * 0.68, 0.78 + (v % 2) * 0.24, Math.sin(va) * 0.58, Math.sin(va) * 0.45, va, Math.cos(va) * 0.45, 0.58, 1.55, 0.58));
+  }
+  const alloyBatch = createCompoundBatch([
+    { geo: new THREE.IcosahedronGeometry(0.98, 1), mat: oreRockMat, locals: [makeLocalMat(0, 0.56, 0, 0, 0, 0, 1.18, 0.78, 1.0)] },
+    { geo: new THREE.OctahedronGeometry(0.36, 0), mat: oreGoldMat, castShadow: false, locals: alloyVeins },
+  ], 40, true);
+
+  const bioPetals = [];
+  for (let k = 0; k < 6; k++) {
+    const ka = (k / 6) * Math.PI * 2;
+    bioPetals.push(makeLocalMat(Math.cos(ka) * 0.34, 0.42, Math.sin(ka) * 0.34, Math.sin(ka) * 0.48, -ka, -Math.cos(ka) * 0.48, 1, 1, 1));
+  }
+  const bioBatch = createCompoundBatch([
+    { geo: new THREE.ConeGeometry(0.24, 0.92, 5), mat: bioLeafMat, castShadow: false, locals: bioPetals },
+    { geo: new THREE.OctahedronGeometry(0.30, 1), mat: bioCoreMat, castShadow: false, locals: [makeLocalMat(0, 0.52, 0, 0, 0, 0, 0.85, 1.35, 0.85)] },
+  ], 32, false);
+
   function spawnResource(kind, x, z) {
     const y = heightAt(x, z);
     if (y < 0.8 || Math.hypot(x - padX, z - padZ) < 15.5 || Math.hypot(x - POD_POS.x, z - POD_POS.z) < 13.8) return;
     if (colliders.some((c) => Math.hypot(c.x - x, c.z - z) < 3.2)) return;
-    let mesh, rad = 1.2;
+    const rotY = hash2(x, z) * Math.PI * 2;
+    let rad = 1.2, batchRef = null, bIdx = -1;
     if (kind === 'stone') {
-      mesh = new THREE.Group();
-      const b1 = new THREE.Mesh(new THREE.IcosahedronGeometry(1.02, 1), stoneMat);
-      b1.scale.set(1.25, 0.74, 1.05); b1.position.y = 0.50; b1.rotation.set(0.2, 0.7, 0.15); b1.castShadow = true; b1.receiveShadow = true;
-      const b2 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.62, 1), stoneMat);
-      b2.position.set(-0.68, 0.34, 0.42); b2.rotation.set(0.5, 1.1, 0.3);
-      const b3 = new THREE.Mesh(new THREE.IcosahedronGeometry(0.46, 1), stoneMat);
-      b3.position.set(0.66, 0.26, -0.32); b3.rotation.set(0.2, 2.2, 0.4);
-      mesh.add(b1, b2, b3);
-      rad = 1.25;
+      batchRef = stoneBatch; bIdx = stoneBatch.addInstance(x, y - 0.05, z, rotY); rad = 1.25;
     } else if (kind === 'alloy') {
-      mesh = new THREE.Group();
-      const mainB = new THREE.Mesh(new THREE.IcosahedronGeometry(0.98, 1), oreRockMat);
-      mainB.scale.set(1.18, 0.78, 1.00); mainB.position.y = 0.56; mainB.castShadow = true; mainB.receiveShadow = true;
-      mesh.add(mainB);
-      for (let v = 0; v < 5; v++) {
-        const va = (v / 5) * Math.PI * 2 + 0.3;
-        const vein = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), oreGoldMat);
-        vein.scale.set(0.58, 1.55, 0.58);
-        vein.position.set(Math.cos(va) * 0.68, 0.78 + (v % 2) * 0.24, Math.sin(va) * 0.58);
-        vein.rotation.set(Math.sin(va) * 0.45, va, Math.cos(va) * 0.45);
-        mesh.add(vein);
-      }
-      rad = 1.25;
+      batchRef = alloyBatch; bIdx = alloyBatch.addInstance(x, y - 0.05, z, rotY); rad = 1.25;
     } else if (kind === 'crystal') {
-      mesh = assets.clone('crystal_cluster', 0.86);
-      rad = 1.05;
+      batchRef = crystalBatch; bIdx = crystalBatch.addInstance(x, y - 0.05, z, rotY, 0.86); rad = 1.05;
     } else {
-      // Sculpted Alien Aloe Bio-Pod Rosette (ZERO flat plastic cyan balls!)
-      mesh = new THREE.Group();
-      for (let k = 0; k < 6; k++) {
-        const ka = (k / 6) * Math.PI * 2;
-        const petal = new THREE.Mesh(new THREE.ConeGeometry(0.24, 0.92, 5), bioLeafMat);
-        petal.position.set(Math.cos(ka) * 0.34, 0.42, Math.sin(ka) * 0.34);
-        petal.rotation.set(Math.sin(ka) * 0.48, -ka, -Math.cos(ka) * 0.48);
-        mesh.add(petal);
-      }
-      const bud = new THREE.Mesh(new THREE.OctahedronGeometry(0.30, 1), bioCoreMat);
-      bud.scale.set(0.85, 1.35, 0.85); bud.position.y = 0.52;
-      mesh.add(bud);
-      rad = 0.90;
+      batchRef = bioBatch; bIdx = bioBatch.addInstance(x, y - 0.05, z, rotY); rad = 0.90;
     }
-    mesh.position.set(x, y - 0.05, z);
-    mesh.rotation.y = hash2(x, z) * Math.PI * 2;
-    worldGroup.add(mesh);
+    if (bIdx < 0) return;
 
     const colObj = { id: `res_${resources.length}`, kind: 'cyl', tag: 'resource', cx: x, cz: z, x, z, r: rad, yMin: y - 0.5, yMax: y + 2.2, active: true };
     colliders.push(colObj);
     const lbls = { stone: 'BASALT STONE', alloy: 'TITANIUM METAL ORE', crystal: 'AETHER CRYSTAL', bio: 'BIO-GEL POD' };
     resources.push({
       id: resources.length, kind, label: lbls[kind] || 'RESOURCE',
-      mesh, collider: colObj, pos: new THREE.Vector3(x, y, z),
-      hitH: 0.95, hitR: 1.75, hp: 100, maxHp: 100, alive: true, respawnAt: 0, shakeT: 0,
+      mesh: null, batch: batchRef, batchIdx: bIdx,
+      setAlive(v) { batchRef.setVisible(bIdx, v); },
+      setShakeOffset(dx, dz) { batchRef.setOffset(bIdx, dx, dz); },
+      collider: colObj, pos: new THREE.Vector3(x, y, z),
+      hitH: 0.95, hitR: 1.75, hp: 100, maxHp: 100, alive: true, respawnAt: 0, shakeT: 0, wasShaking: false,
     });
   }
 
@@ -1177,6 +1274,15 @@ export function buildExoplanetWorld(scene, assets) {
     if (Math.hypot(rx, rz - 42) < 9 || Math.hypot(rx, rz + 58) < 16) continue;
     const kinds = ['stone', 'alloy', 'crystal', 'stone', 'bio', 'alloy'];
     spawnResource(kinds[i % kinds.length], rx, rz);
+  }
+  stoneBatch.commit(); alloyBatch.commit(); crystalBatch.commit(); bioBatch.commit();
+  worldGroup.add(stoneBatch.group, alloyBatch.group, crystalBatch.group, bioBatch.group);
+
+  // Freeze transform matrices on static world landmarks -> zero per-frame matrix traversal CPU cost!
+  for (const stObj of [terrain, water, padGroup, wreck, ruins, doorGroup, pier, pod, skyFortress, cruiserVtol]) {
+    if (!stObj) continue;
+    stObj.updateMatrix();
+    stObj.matrixAutoUpdate = false;
   }
 
   /* 9) 3 STARSHIP REPAIR MODULES (2 on Island: Wreck & Pier + 3rd inside the ANCIENT DUNGEON!) */
@@ -1227,8 +1333,14 @@ export function buildExoplanetWorld(scene, assets) {
   });
 
   function setQuality(q) {
-    grassInst.count = q === 'ultra' ? gPlaced : (q === 'balanced' ? Math.min(gPlaced, 6000) : Math.min(gPlaced, 2000));
-    fernInst.count  = q === 'ultra' ? frPlaced : (q === 'balanced' ? Math.min(frPlaced, 900) : Math.min(frPlaced, 350));
+    grassInst.count = q === 'ultra' ? gPlaced : (q === 'balanced' ? Math.min(gPlaced, 6500) : Math.min(gPlaced, 2200));
+    fernInst.count  = q === 'ultra' ? frPlaced : (q === 'balanced' ? Math.min(frPlaced, 950) : Math.min(frPlaced, 320));
+    flowerInst.count = q === 'ultra' ? fPlaced : (q === 'balanced' ? Math.min(fPlaced, 240) : Math.min(fPlaced, 100));
+    const castSh = q !== 'eco';
+    treeBatch.setCastShadow(castSh);
+    palmBatch.setCastShadow(castSh);
+    stoneBatch.setCastShadow(castSh);
+    alloyBatch.setCastShadow(castSh);
   }
 
   function update(dt, t, sunDir, nightFactor, camPos = null, showSkyDome = true) {

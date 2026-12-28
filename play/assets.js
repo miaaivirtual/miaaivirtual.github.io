@@ -268,5 +268,119 @@ export async function loadAllDracoAssets(onProgress) {
       c.userData.ghostMat = ghostMat;
       return c;
     },
+    createInstancedBatch(key, maxCount, opts = {}) {
+      const tpl = templates[key];
+      const group = new THREE.Group();
+      const meshes = [];
+      const transforms = [];
+      const dummy = new THREE.Object3D();
+      const zeroMat = new THREE.Matrix4().makeScale(0, 0, 0);
+      let count = 0;
+
+      if (tpl) {
+        tpl.updateMatrixWorld(true);
+        tpl.traverse((obj) => {
+          if (obj.isMesh && !obj.isSkinnedMesh && obj.geometry) {
+            const bakedGeo = obj.geometry.clone();
+            bakedGeo.applyMatrix4(obj.matrixWorld);
+            const inst = new THREE.InstancedMesh(bakedGeo, obj.material, maxCount);
+            inst.castShadow = opts.castShadow !== undefined ? !!opts.castShadow : !!obj.castShadow;
+            inst.receiveShadow = opts.receiveShadow !== undefined ? !!opts.receiveShadow : true;
+            inst.frustumCulled = false;
+            inst.count = 0;
+            group.add(inst);
+            meshes.push(inst);
+          }
+        });
+      }
+
+      const writeMat = (idx, mat) => {
+        for (let m = 0; m < meshes.length; m++) meshes[m].setMatrixAt(idx, mat);
+      };
+      const markDirty = () => {
+        for (let m = 0; m < meshes.length; m++) meshes[m].instanceMatrix.needsUpdate = true;
+      };
+
+      return {
+        group,
+        meshes,
+        get count() { return count; },
+        addInstance(x, y, z, rotY = 0, scale = 1.0, rotX = 0, rotZ = 0) {
+          if (count >= maxCount) return -1;
+          const idx = count++;
+          transforms[idx] = { x, y, z, rotY, scale, rotX, rotZ, vis: true };
+          dummy.position.set(x, y, z);
+          dummy.rotation.order = 'YXZ';
+          dummy.rotation.set(rotX, rotY, rotZ);
+          dummy.scale.setScalar(scale);
+          dummy.updateMatrix();
+          writeMat(idx, dummy.matrix);
+          return idx;
+        },
+        setInstance(idx, x, y, z, rotY = 0, scale = 1.0, rotX = 0, rotZ = 0) {
+          if (idx < 0 || idx >= maxCount) return;
+          if (idx >= count) count = idx + 1;
+          const tr = transforms[idx] || (transforms[idx] = { vis: true });
+          tr.x = x; tr.y = y; tr.z = z; tr.rotY = rotY; tr.scale = scale; tr.rotX = rotX; tr.rotZ = rotZ;
+          if (!tr.vis) return;
+          dummy.position.set(x, y, z);
+          dummy.rotation.order = 'YXZ';
+          dummy.rotation.set(rotX, rotY, rotZ);
+          dummy.scale.setScalar(scale);
+          dummy.updateMatrix();
+          writeMat(idx, dummy.matrix);
+        },
+        setVisible(idx, vis) {
+          const tr = transforms[idx];
+          if (!tr || tr.vis === vis) return;
+          tr.vis = vis;
+          if (!vis) {
+            writeMat(idx, zeroMat);
+          } else {
+            dummy.position.set(tr.x, tr.y, tr.z);
+            dummy.rotation.order = 'YXZ';
+            dummy.rotation.set(tr.rotX, tr.rotY, tr.rotZ);
+            dummy.scale.setScalar(tr.scale);
+            dummy.updateMatrix();
+            writeMat(idx, dummy.matrix);
+          }
+          markDirty();
+        },
+        setOffset(idx, dx, dz) {
+          const tr = transforms[idx];
+          if (!tr || !tr.vis) return;
+          dummy.position.set(tr.x + dx, tr.y, tr.z + dz);
+          dummy.rotation.order = 'YXZ';
+          dummy.rotation.set(tr.rotX, tr.rotY, tr.rotZ);
+          dummy.scale.setScalar(tr.scale);
+          dummy.updateMatrix();
+          writeMat(idx, dummy.matrix);
+          markDirty();
+        },
+        setCastShadow(enabled) {
+          for (let m = 0; m < meshes.length; m++) meshes[m].castShadow = !!enabled;
+        },
+        markDirty,
+        commit() {
+          for (let m = 0; m < meshes.length; m++) {
+            meshes[m].count = count;
+            meshes[m].instanceMatrix.needsUpdate = true;
+            if (!opts.dynamic && count > 0) {
+              const box = new THREE.Box3();
+              const pt = new THREE.Vector3();
+              for (let i = 0; i < count; i++) {
+                const tr = transforms[i];
+                if (!tr) continue;
+                pt.set(tr.x, tr.y, tr.z);
+                box.expandByPoint(pt);
+              }
+              box.expandByScalar(16.0);
+              meshes[m].boundingSphere = box.getBoundingSphere(new THREE.Sphere());
+              meshes[m].frustumCulled = true;
+            }
+          }
+        },
+      };
+    },
   };
 }

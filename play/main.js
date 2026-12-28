@@ -37,8 +37,15 @@ import { ObsidianBossArena, ARENA_CENTER } from './boss_arena.js';
 /* -------------------- RENDERER, SCENE, BLOOM COMPOSER -------------------- */
 const canvas = document.getElementById('game-canvas');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+function getTargetDPR(q = 'ultra') {
+  const nativeDpr = window.devicePixelRatio || 1;
+  if (q === 'eco') return 1.0;
+  if (q === 'balanced') return Math.min(nativeDpr, 1.15);
+  return Math.min(nativeDpr, 1.35);
+}
+renderer.setPixelRatio(getTargetDPR('ultra'));
 renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -51,6 +58,7 @@ scene.fog = new THREE.FogExp2('#242038', 0.00155);
 const camera = new THREE.PerspectiveCamera(64, window.innerWidth / window.innerHeight, 0.15, 950);
 
 const composer = new EffectComposer(renderer);
+composer.setPixelRatio(getTargetDPR('ultra'));
 composer.addPass(new RenderPass(scene, camera));
 const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.40, 0.94);
 // Bulletproof GLSL1-compatible HDR NaN/Inf guard inside Bloom High-Pass Filter -> NEVER allows 1 bad pixel to black out the screen!
@@ -1709,11 +1717,25 @@ document.querySelectorAll('.mtab').forEach((btn) => btn.addEventListener('click'
   document.querySelectorAll('.mtab').forEach((b) => b.classList.toggle('active', b === btn));
   document.querySelectorAll('.mtab-pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-' + btn.dataset.tab));
 }));
+function applyQualityPreset(q) {
+  const valid = (q === 'eco' || q === 'balanced' || q === 'ultra') ? q : 'ultra';
+  settings.quality = valid;
+  const dpr = getTargetDPR(valid);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setPixelRatio(dpr);
+  composer.setSize(window.innerWidth, window.innerHeight);
+  const shadowsOn = valid !== 'eco';
+  renderer.shadowMap.enabled = shadowsOn;
+  sunLight.castShadow = shadowsOn;
+  bloomPass.enabled = shadowsOn;
+  if (world) world.setQuality(valid);
+  if (oceanSystem && typeof oceanSystem.setQuality === 'function') oceanSystem.setQuality(valid);
+  document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b.dataset.quality === valid));
+}
+
 document.querySelectorAll('.preset-btn').forEach((btn) => btn.addEventListener('click', () => {
-  document.querySelectorAll('.preset-btn').forEach((b) => b.classList.toggle('active', b === btn));
-  settings.quality = btn.dataset.quality;
-  bloomPass.enabled = settings.quality !== 'eco';
-  if (world) world.setQuality(settings.quality);
+  applyQualityPreset(btn.dataset.quality);
 }));
 document.getElementById('set-vol').addEventListener('input', (e) => { settings.volume = Number(e.target.value) / 100; audio.setVolume(settings.volume); document.getElementById('val-vol').textContent = `${e.target.value}%`; });
 document.getElementById('set-sens').addEventListener('input', (e) => { settings.sensitivity = Number(e.target.value) / 100; document.getElementById('val-sens').textContent = `${settings.sensitivity.toFixed(1)}x`; });
@@ -2817,7 +2839,10 @@ function updateMiningBeam(dt) {
   }
 
   if (best.hp <= 0) {
-    best.alive = false; best.mesh.visible = false; best.collider.active = false;
+    best.alive = false;
+    if (best.setAlive) best.setAlive(false);
+    else if (best.mesh) best.mesh.visible = false;
+    best.collider.active = false;
     best.respawnAt = performance.now() + 45000;
     spawnLootOrbs(best.pos, best.kind, best.kind === 'wood' ? 5 : (best.kind === 'stone' ? 5 : 5));
     emitSparks(targetPt, 0xffffff, 18); audio.orbPickup(); grantXP(15);
@@ -3353,9 +3378,23 @@ function updateWorldEntities(dt, t) {
 
   const now = performance.now();
   for (const r of world.resources) {
-    if (!r.alive && now >= r.respawnAt) { r.alive = true; r.hp = r.maxHp; r.mesh.visible = true; r.collider.active = true; }
-    if (r.shakeT > 0) { r.shakeT -= dt; r.mesh.position.x = r.pos.x + (Math.random() - 0.5) * 0.12; r.mesh.position.z = r.pos.z + (Math.random() - 0.5) * 0.12; }
-    else if (r.alive) { r.mesh.position.x = r.pos.x; r.mesh.position.z = r.pos.z; }
+    if (!r.alive && now >= r.respawnAt) {
+      r.alive = true; r.hp = r.maxHp;
+      if (r.setAlive) r.setAlive(true);
+      else if (r.mesh) r.mesh.visible = true;
+      r.collider.active = true;
+    }
+    if (r.shakeT > 0) {
+      r.shakeT -= dt;
+      r.wasShaking = true;
+      const dx = (Math.random() - 0.5) * 0.12, dz = (Math.random() - 0.5) * 0.12;
+      if (r.setShakeOffset) r.setShakeOffset(dx, dz);
+      else if (r.mesh) { r.mesh.position.x = r.pos.x + dx; r.mesh.position.z = r.pos.z + dz; }
+    } else if (r.wasShaking && r.alive) {
+      r.wasShaking = false;
+      if (r.setShakeOffset) r.setShakeOffset(0, 0);
+      else if (r.mesh) { r.mesh.position.x = r.pos.x; r.mesh.position.z = r.pos.z; }
+    }
   }
 
   for (let i = buildSites.length - 1; i >= 0; i--) {
@@ -3908,7 +3947,11 @@ function updateHUD() {
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
-  renderer.setSize(window.innerWidth, window.innerHeight); composer.setSize(window.innerWidth, window.innerHeight);
+  const dpr = getTargetDPR(settings.quality);
+  renderer.setPixelRatio(dpr);
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  composer.setPixelRatio(dpr);
+  composer.setSize(window.innerWidth, window.innerHeight);
 });
 
 const spawnedDgFloors = new Set();
@@ -4089,6 +4132,21 @@ async function boot() {
   ui.loadWrap.style.borderColor = 'rgba(52,211,153,0.45)';
 
   window.__AETHER9 = {
+    renderer, scene, camera, composer, sunLight, hemiLight, bloomPass, settings, applyQualityPreset,
+    getPerfStats() {
+      const sz = new THREE.Vector2();
+      renderer.getDrawingBufferSize(sz);
+      return {
+        calls: renderer.info.render.calls,
+        triangles: renderer.info.render.triangles,
+        geometries: renderer.info.memory.geometries,
+        textures: renderer.info.memory.textures,
+        dpr: renderer.getPixelRatio(),
+        width: sz.x,
+        height: sz.y,
+        quality: settings.quality,
+      };
+    },
     state, puzzles, structures, buildSites, enemies, world, fauna, hero, starship, lootCrates, aimState, snapBuild, questBoard, dungeonArchive, loreSystem, oceanSystem, marineFauna, worldMap, craftingSystem, bossArena, keys,
     openMenu, handleInteract, toggleVehicle, snapCameraNow, selectTool, triggerSave, refreshSnapBarUI, openSignalBoard, renderSignalBoardUI, getUnlockedReqs, applyQuestUnlocks, syncBuildQuests, spawnDungeonFloorEnemies, openJournal, openEighthDialogue, openEndingChoiceModal, chooseEnding, tryDeployAutoMiner, openInventory, openWorldMap, openWorkbench, awakenObsidianBoss, hitBossPylon, useMedGel, handleWeaponFire,
     demoStarportBenches() {
@@ -4284,6 +4342,7 @@ async function boot() {
     },
   };
 
+  let hudAcc = 0, radarAcc = 0;
   function animate() {
     requestAnimationFrame(animate);
     const dt = Math.min(0.05, clock.getDelta());
@@ -4304,7 +4363,10 @@ async function boot() {
       camera.position.set(-6 + Math.sin(a) * 18, heightAt(-6, 40) + 6.8, 40 + Math.cos(a) * 18);
       camera.lookAt(-6, heightAt(-6, 38) + 2.2, 34);
     }
-    updateHUD(); drawRadar();
+    hudAcc += dt;
+    if (hudAcc >= 0.083) { hudAcc = 0; updateHUD(); }
+    radarAcc += dt;
+    if (radarAcc >= 0.066) { radarAcc = 0; drawRadar(); }
     if (settings.quality === 'eco') renderer.render(scene, camera);
     else composer.render();
   }
