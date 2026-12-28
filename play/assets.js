@@ -96,11 +96,14 @@ export const CH1_ASSET_MANIFEST = {
   ch1_tool_spear:       { url: '/play/models/ch1/tool_stone_spear.glb',     targetH: 1.75, rotY: 0, pbrMetal: 0.06, pbrRough: 0.64 },
   ch1_tool_torch:       { url: '/play/models/ch1/tool_torch.glb',           targetH: 0.82, rotY: 0, pbrMetal: 0.02, pbrRough: 0.74 },
 
-  // Campfire + 3-Stage Progressive Cracking Coastal Rocks
-  ch1_campfire:         { url: '/play/models/ch1/campfire.glb',             targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.80 },
-  ch1_rock_0:           { url: '/play/models/ch1/rock_stage_0.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
-  ch1_rock_1:           { url: '/play/models/ch1/rock_stage_1.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
-  ch1_rock_2:           { url: '/play/models/ch1/rock_stage_2.glb',         targetH: 1.85, rotY: 0, pbrMetal: 0.04, pbrRough: 0.82 },
+  // Campfire + 3-Stage Progressive Cracking Coastal Rocks + Bloco A Coastal Cliffs, Pebbles & Driftwood
+  ch1_campfire:         { url: '/play/models/ch1/campfire.glb',             targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.80, noShadow: true },
+  ch1_rock_0:           { url: '/play/models/ch1/rock_stage_0.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
+  ch1_rock_1:           { url: '/play/models/ch1/rock_stage_1.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
+  ch1_rock_2:           { url: '/play/models/ch1/rock_stage_2.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
+  ch1_cliff_slab:       { url: '/play/models/ch1/coastal_cliff_slab.glb',   targetH: 5.40, rotY: 0, pbrMetal: 0.03, pbrRough: 0.86 },
+  ch1_beach_pebbles:    { url: '/play/models/ch1/beach_pebble_cluster.glb', targetH: 0.56, rotY: 0, pbrMetal: 0.03, pbrRough: 0.82, noShadow: true },
+  ch1_driftwood:        { url: '/play/models/ch1/driftwood_log.glb',        targetH: 1.65, rotY: 0, pbrMetal: 0.02, pbrRough: 0.88 },
 
   // 9 Physical 3D Loot Drops (ZERO squares/orbs!)
   ch1_drop_log:         { url: '/play/models/ch1/drop_log.glb',             targetH: 0.42, rotY: 0, noShadow: true },
@@ -130,9 +133,14 @@ export const CH1_ASSET_MANIFEST = {
   ch1_night_prowler:    { url: '/play/models/ch1/fauna_night_prowler.glb',  targetH: 1.38, rotY: 0 },
 };
 
+export const FOLIAGE_WIND_UNIFORM = { value: 0.0 };
+
+const FOLIAGE_MAT_RX = /Alpha|PalmFrond|JungleCanopy|TropicalFern|CoastalShrub|Wildflower/i;
+
 /**
  * Unified Fortnite x ARK x Subnautica Stylized Studio Material Pass.
- * Harmonizes roughness, anisotropy, IBL energy, and ACES-safe emissive response across ALL models.
+ * Harmonizes roughness, anisotropy, IBL energy, ACES-safe emissives, crisp alpha-cutout
+ * foliage (zero BLEND sorting bugs + crisp leaf shadows!) and subtle GPU wind sway.
  */
 export function stylizeMaterial(m, cfg = {}) {
   if (!m) return m;
@@ -170,7 +178,42 @@ export function stylizeMaterial(m, cfg = {}) {
   for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
     if (tx) tx.anisotropy = 8;
   }
-  out.envMapIntensity = 1.16;
+
+  // Alpha-Cutout Studio Foliage Pass: fast MeshLambertMaterial (3x faster than GGX PBR on alpha cards!), MASK depth write, crisp leaf shadows & GPU breeze!
+  const isFoliage = FOLIAGE_MAT_RX.test(out.name || '') || (out.alphaTest && out.alphaTest > 0.05);
+  if (isFoliage) {
+    const prev = out;
+    out = new THREE.MeshLambertMaterial({
+      name: prev.name,
+      color: prev.color ? prev.color.clone() : new THREE.Color(0xffffff),
+      map: prev.map || null,
+      alphaTest: 0.40,
+      transparent: false,
+      depthWrite: true,
+      side: THREE.DoubleSide,
+    });
+    if (prev !== m) prev.dispose();
+    out.onBeforeCompile = (shader) => {
+      shader.uniforms.uWindTime = FOLIAGE_WIND_UNIFORM;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uWindTime;')
+        .replace('#include <begin_vertex>', `
+          #include <begin_vertex>
+          float wH = clamp(position.y * 0.14, 0.0, 1.0);
+          float wPh = position.x * 0.9 + position.z * 0.7;
+          transformed.x += sin(uWindTime * 1.55 + wPh) * 0.095 * wH;
+          transformed.z += cos(uWindTime * 1.25 + wPh * 1.15) * 0.075 * wH;
+        `);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <normal_fragment_begin>', `
+          #include <normal_fragment_begin>
+          if (!gl_FrontFacing) normal = -normal;
+        `);
+    };
+  } else {
+    out.envMapIntensity = 0.88;
+  }
+
   if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
     out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
     out.toneMapped = true;

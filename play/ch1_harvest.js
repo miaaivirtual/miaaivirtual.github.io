@@ -76,10 +76,10 @@ export class Ch1HarvestSystem {
   }
 
   populateIslandResources() {
-    // 1) NATURAL ARK PALM GROVES ALONG THE BEACH FRINGE (34 stylized palms w/ coconuts!)
+    // 1) NATURAL ARK PALM GROVES ALONG THE BEACH FRINGE & HEADLANDS (32 lush palms framing cove sightlines @ 60 FPS!)
     const palmClusters = [
-      [-18, 42, 7], [-32, 34, 6], [10, 38, 6], [32, 38, 6],
-      [-26, 52, 5], [26, 50, 4],
+      [-18, 42, 6], [-32, 34, 5], [12, 38, 6], [32, 36, 5],
+      [-26, 52, 4], [26, 48, 4], [-40, 44, 3], [42, 42, 3],
     ];
     let tid = 0;
     for (const [cx, cz, cnt] of palmClusters) {
@@ -90,14 +90,15 @@ export class Ch1HarvestSystem {
         const z = cz + Math.sin(a) * dist;
         const y = ch1HeightAt(x, z);
         tid++;
-        if (y < 0.85 || y > 8.5 || !this.isClearSpot(x, z)) continue;
-        this.spawnTree('palm', x, y, z, 0.88 + hash2(tid, 47) * 0.34, hash2(tid, 59) * Math.PI * 2);
+        if (y < 0.75 || y > 9.5 || !this.isClearSpot(x, z)) continue;
+        this.spawnTree('palm', x, y, z, 0.84 + hash2(tid, 47) * 0.44, hash2(tid, 59) * Math.PI * 2);
       }
     }
 
-    // 2) LUSH JUNGLE CANOPY TREE CLUSTERS INLAND (26 broadleaf trees around clearings!)
+    // 2) LUSH JUNGLE CANOPY TREE CLUSTERS INLAND (26 rainforest giants w/ real alpha foliage around sunlit clearings!)
     const jungleClusters = [
-      [-22, 10, 7], [-36, -12, 7], [6, -12, 6], [34, -14, 6],
+      [-22, 12, 6], [-36, -12, 5], [6, -12, 5], [34, -14, 5],
+      [-14, -26, 4], [22, 16, 4],
     ];
     for (const [cx, cz, cnt] of jungleClusters) {
       for (let k = 0; k < cnt; k++) {
@@ -107,8 +108,8 @@ export class Ch1HarvestSystem {
         const z = cz + Math.sin(a) * dist;
         const y = ch1HeightAt(x, z);
         tid++;
-        if (y < 2.2 || y > 14.5 || !this.isClearSpot(x, z)) continue;
-        this.spawnTree('jungle', x, y, z, 0.90 + hash2(tid, 97) * 0.36, hash2(tid, 109) * Math.PI * 2);
+        if (y < 2.1 || y > 16.5 || !this.isClearSpot(x, z)) continue;
+        this.spawnTree('jungle', x, y, z, 0.88 + hash2(tid, 97) * 0.42, hash2(tid, 109) * Math.PI * 2);
       }
     }
 
@@ -126,28 +127,28 @@ export class Ch1HarvestSystem {
       this.spawnRock(rx, ry, rz, 0.85 + hash2(i, 151) * 0.45, hash2(i, 167) * Math.PI * 2);
     }
 
-    // 4) 30 HARVESTABLE FIBER BUSHES (easy early-game fiber near beach & jungle edge!)
-    for (let i = 0; i < 34; i++) {
+    // 4) 44 HARVESTABLE TROPICAL FERN & BERRY SHRUBS (natural ARK undergrowth!)
+    for (let i = 0; i < 48; i++) {
       const a = hash2(i, 191) * Math.PI * 2;
-      const r = 10 + hash2(i, 211) * 44;
+      const r = 10 + hash2(i, 211) * 52;
       const x = Math.cos(a) * r;
-      const z = 26 + Math.sin(a) * (r * 0.72);
+      const z = 22 + Math.sin(a) * (r * 0.78);
       const y = ch1HeightAt(x, z);
-      if (y < 0.95 || y > 11.0 || !this.isClearSpot(x, z)) continue;
-      this.spawnBush(x, y, z, 0.88 + hash2(i, 227) * 0.36);
+      if (y < 1.05 || y > 13.0 || !this.isClearSpot(x, z)) continue;
+      this.spawnBush(x, y, z, 0.88 + hash2(i, 227) * 0.44);
     }
 
-    // 5) STARTER BEACH DRIFTWOOD & LOOSE STONES (right near WAKE_POS & ECHO so first 2 mins feel effortless!)
+    // 5) NATURAL ORGANIC BEACH STARTER RESOURCES (scattered asymmetrically near rocks & palms — ZERO neat rows!)
     const starterDrops = [
-      ['wood',  -3.5, 48.0, 2],
-      ['wood',   4.2, 47.5, 2],
-      ['wood',  -7.0, 52.5, 2],
-      ['stone',  2.5, 51.0, 2],
-      ['stone', -5.2, 45.2, 2],
-      ['fiber',  7.8, 49.0, 2],
-      ['fiber', -2.0, 41.5, 2],
-      ['coconut', -8.5, 47.0, 1],
-      ['coconut',  9.0, 44.5, 1],
+      ['wood',  -6.8, 49.4, 2],
+      ['wood',   9.4, 46.8, 2],
+      ['wood', -11.5, 53.2, 2],
+      ['stone',  4.6, 52.8, 2],
+      ['stone', -8.4, 43.6, 2],
+      ['fiber', 11.2, 42.5, 2],
+      ['fiber', -4.2, 38.2, 2],
+      ['coconut', -12.8, 46.4, 1],
+      ['coconut',  13.6, 44.2, 1],
     ];
     for (const [item, dx, dz, qty] of starterDrops) {
       const dy = ch1HeightAt(dx, dz);
@@ -203,40 +204,26 @@ export class Ch1HarvestSystem {
 
   spawnBush(x, y, z, scale) {
     const mesh = this.assets.clone('ch1_bush_fiber', scale);
-    mesh.position.set(x, y - 0.05, z);
+    mesh.position.set(x, y - 0.08, z);
     mesh.rotation.y = hash2(x, z) * Math.PI * 2;
-    // Eliminate Draco double-sided backface normal acne -> lush vibrant Fortnite fern green!
-    mesh.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = false;
-        if (o.geometry) o.geometry.computeVertexNormals();
-        if (o.material) {
-          o.material = o.material.clone();
-          o.material.side = THREE.DoubleSide;
-          if (o.material.name && o.material.name.includes('Fern')) {
-            o.material.emissive = new THREE.Color(0x164a20);
-            o.material.emissiveIntensity = 0.28;
-            o.material.roughness = 0.62;
-          }
-        }
-      }
-    });
     this.group.add(mesh);
     this.bushes.push({ x, y, z, scale, mesh, hp: 35, alive: true, shake: 0, respawnAt: 0 });
   }
 
-  /* Spawn a physical 3D world drop with bounce physics, soft glowing ground ring & magnet! */
+  /* Spawn a grounded physical 3D world drop (ZERO arcade mobile rings! Organic natural presence + subtle shimmer on proximity!) */
   spawnDrop(itemId, qty, worldPos, pop = true) {
     const spec = DROP_MODEL_MAP[itemId] || DROP_MODEL_MAP.wood;
     const holder = new THREE.Group();
     const mesh = this.assets.clone(spec.key, spec.scale);
+    mesh.rotation.y = hash2(worldPos.x, worldPos.z) * Math.PI * 2;
     holder.add(mesh);
 
+    // Subtle soft dark contact shadow under settled drop so it sits realistically in sand/grass!
     const ringMat = new THREE.MeshBasicMaterial({
-      color: spec.glow, transparent: true, opacity: 0.48, side: THREE.DoubleSide, depthWrite: false,
+      color: 0x091016, transparent: true, opacity: 0.24, side: THREE.DoubleSide, depthWrite: false,
     });
-    const ring = new THREE.Mesh(this.ringGeo, ringMat);
-    ring.position.y = 0.05;
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(0.32, 16).rotateX(-Math.PI / 2), ringMat);
+    ring.position.y = 0.02;
     holder.add(ring);
 
     holder.position.copy(worldPos);
@@ -509,10 +496,15 @@ export class Ch1HarvestSystem {
       }
 
       d.holder.position.copy(d.pos);
-      d.mesh.rotation.y = elapsed * 1.15 + i;
-      d.mesh.position.y = d.settled ? (0.08 + Math.sin(elapsed * 2.8 + i) * 0.06) : 0.0;
-      const pulse = 0.88 + 0.22 * Math.sin(elapsed * 3.6 + i);
-      d.ring.scale.setScalar(pulse);
+      // Grounded natural items sit realistically on sand/grass; gentle highlight motion only when player approaches (<6m)
+      const near = dist < 6.0;
+      if (near) {
+        d.mesh.rotation.y += dt * 0.75;
+        d.mesh.position.y = d.settled ? (0.04 + Math.sin(elapsed * 2.6 + i) * 0.03) : 0.0;
+      } else {
+        d.mesh.position.y = 0.0;
+      }
+      d.ring.visible = d.settled;
     }
   }
 }

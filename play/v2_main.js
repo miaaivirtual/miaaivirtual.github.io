@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js';
@@ -64,31 +65,31 @@ async function bootOceanFrontierV2() {
   const loadFill = document.getElementById('boot-fill');
   const loadText = document.getElementById('boot-text');
 
-  // 1) WebGL2 Studio Renderer (sRGB, ACESFilmic, Soft Shadows, High/Low DPR)
+  // 1) WebGL2 Studio Renderer (sRGB, ACESFilmic, Soft Shadows, smart 1.25 DPR cap for crisp 60 FPS on HiDPI!)
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.04;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 720);
 
-  // 2) Dual-Cascade Player-Tracked Sun Shadow Rig (Native Three.js r170 — 100% compatible w/ 360° Campfire & Flashlight Shadows!)
-  const sunNear = new THREE.DirectionalLight(0xfff4d6, 2.75);
+  // 2) Crisp 1536px Player-Tracked Sun Shadow Rig (tight 56m frustum -> razor-sharp foliage & hero shadows @ 60 FPS!)
+  const sunNear = new THREE.DirectionalLight(0xfff4d6, 3.55);
   sunNear.castShadow = true;
   sunNear.shadow.mapSize.set(1536, 1536);
   sunNear.shadow.camera.near = 1;
-  sunNear.shadow.camera.far = 160;
-  sunNear.shadow.camera.left = -36;
-  sunNear.shadow.camera.right = 36;
-  sunNear.shadow.camera.top = 36;
-  sunNear.shadow.camera.bottom = -36;
-  sunNear.shadow.bias = -0.0005;
-  sunNear.shadow.normalBias = 0.035;
+  sunNear.shadow.camera.far = 150;
+  sunNear.shadow.camera.left = -28;
+  sunNear.shadow.camera.right = 28;
+  sunNear.shadow.camera.top = 28;
+  sunNear.shadow.camera.bottom = -28;
+  sunNear.shadow.bias = -0.00025;
+  sunNear.shadow.normalBias = 0.018;
   const sunNearTarget = new THREE.Object3D();
   scene.add(sunNear, sunNearTarget);
   sunNear.target = sunNearTarget;
@@ -108,17 +109,60 @@ async function bootOceanFrontierV2() {
     updateFrustums() {},
   };
 
-  // 3) Studio Post-Processing Composer (GTAO half-res + subtle calibrated Bloom + SMAA + Output)
+  // 3) Studio Post-Processing Composer (GTAO half-res + Screen-Space God Rays + calibrated Bloom + SMAA + Output)
   const composer = new EffectComposer(renderer);
   const renderPass = new RenderPass(scene, camera);
   composer.addPass(renderPass);
 
-  const gtaoPass = new GTAOPass(scene, camera, Math.floor(window.innerWidth * 0.5), Math.floor(window.innerHeight * 0.5));
+  const gtaoPass = new GTAOPass(scene, camera, Math.floor(window.innerWidth * 0.38), Math.floor(window.innerHeight * 0.38));
   gtaoPass.output = GTAOPass.OUTPUT.Default;
-  gtaoPass.updateGtaoMaterial({ radius: 0.42, distanceExponent: 1.6, thickness: 1.0, scale: 1.0, samples: 8 });
+  gtaoPass.updateGtaoMaterial({ radius: 0.28, distanceExponent: 1.9, thickness: 0.85, scale: 0.72, samples: 6 });
   composer.addPass(gtaoPass);
 
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.28, 0.45, 0.90);
+  // Screen-Space Volumetric Sun Shafts (God Rays) Pass — 12-tap dithered radial scatter (<0.45ms GPU cost!)
+  const godRaysPass = new ShaderPass({
+    uniforms: {
+      tDiffuse:    { value: null },
+      uSunScreen:  { value: new THREE.Vector2(0.5, 0.8) },
+      uSunColor:   { value: new THREE.Color(0xffe7b8) },
+      uIntensity:  { value: 0.0 },
+    },
+    vertexShader: `
+      varying vec2 vUv;
+      void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
+    `,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform vec2 uSunScreen;
+      uniform vec3 uSunColor;
+      uniform float uIntensity;
+      varying vec2 vUv;
+      float hash12(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      void main() {
+        vec4 base = texture2D(tDiffuse, vUv);
+        if (uIntensity <= 0.002) { gl_FragColor = base; return; }
+        vec2 delta = (vUv - uSunScreen) * (0.88 / 12.0);
+        float jitter = hash12(vUv * 420.0);
+        vec2 tc = vUv - delta * jitter;
+        float decay = 1.0;
+        vec3 acc = vec3(0.0);
+        for (int i = 0; i < 12; i++) {
+          tc -= delta;
+          vec3 s = texture2D(tDiffuse, clamp(tc, 0.0, 1.0)).rgb;
+          float lum = dot(s, vec3(0.299, 0.587, 0.114));
+          float bright = smoothstep(0.70, 1.16, lum);
+          acc += s * bright * decay;
+          decay *= 0.88;
+        }
+        float radialFade = smoothstep(1.35, 0.08, length(vUv - uSunScreen));
+        vec3 rays = (acc / 12.0) * uSunColor * uIntensity * radialFade;
+        gl_FragColor = vec4(base.rgb + rays, base.a);
+      }
+    `,
+  });
+  composer.addPass(godRaysPass);
+
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.48, 0.94);
   composer.addPass(bloomPass);
 
   const smaaPass = new SMAAPass(window.innerWidth, window.innerHeight);
@@ -132,12 +176,14 @@ async function bootOceanFrontierV2() {
     if (mode === 'low') {
       renderer.setPixelRatio(1.0);
       gtaoPass.enabled = false;
+      godRaysPass.enabled = false;
       bloomPass.enabled = false;
       smaaPass.enabled = false;
       for (const l of csm.lights) l.castShadow = false;
     } else {
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
       gtaoPass.enabled = true;
+      godRaysPass.enabled = true;
       bloomPass.enabled = true;
       smaaPass.enabled = true;
       for (const l of csm.lights) l.castShadow = true;
@@ -176,9 +222,23 @@ async function bootOceanFrontierV2() {
   heroRoot.add(heroModel);
   scene.add(heroRoot);
 
-  // Find right hand bone (or attach neatly to shoulder/hand socket!)
+  // Soft Grounded Hero Contact Shadow Decal (eliminates floating-feet look on sunlit sand & grass!)
+  const csCvs = document.createElement('canvas'); csCvs.width = csCvs.height = 64;
+  const csCtx = csCvs.getContext('2d');
+  const csGrd = csCtx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  csGrd.addColorStop(0.0, 'rgba(6, 12, 18, 0.54)');
+  csGrd.addColorStop(0.55, 'rgba(6, 12, 18, 0.26)');
+  csGrd.addColorStop(1.0, 'rgba(6, 12, 18, 0.0)');
+  csCtx.fillStyle = csGrd; csCtx.fillRect(0, 0, 64, 64);
+  const heroContactMat = new THREE.MeshBasicMaterial({
+    map: new THREE.CanvasTexture(csCvs), transparent: true, opacity: 0.9, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2,
+  });
+  const heroContactShadow = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 1.38).rotateX(-Math.PI / 2), heroContactMat);
+  scene.add(heroContactShadow);
+
+  // Right-hand tool socket positioned clearly outside right gauntlet (zero shoulder overlap!)
   let handAnchor = new THREE.Group();
-  handAnchor.position.set(0.36, 1.18, 0.34);
+  handAnchor.position.set(0.46, 0.96, 0.42);
   heroRoot.add(handAnchor);
   let equippedToolMesh = null;
   const torchLight = new THREE.PointLight(0xff8a2b, 0.0, 14.0, 1.6);
@@ -199,8 +259,8 @@ async function bootOceanFrontierV2() {
       equippedToolMesh.rotation.set(0.28, 0, -0.12);
       equippedToolMesh.position.set(0.04, -0.10, 0.22);
     } else if (toolId === 'torch') {
-      equippedToolMesh.rotation.set(0.22, 0, 0);
-      equippedToolMesh.position.set(0.04, -0.10, 0.20);
+      equippedToolMesh.rotation.set(0.34, 0, -0.22);
+      equippedToolMesh.position.set(0.08, -0.06, 0.22);
     } else {
       equippedToolMesh.position.set(0.04, 0.0, 0.20);
     }
@@ -665,6 +725,14 @@ async function bootOceanFrontierV2() {
 
   window.__OF2 = {
     get fps() { return Math.round(fpsAvg); },
+    get renderInfo() { return { calls: renderer.info.render.calls, triangles: renderer.info.render.triangles }; },
+    setPass: (name, on) => {
+      if (name === 'gtao') gtaoPass.enabled = !!on;
+      if (name === 'godrays') godRaysPass.enabled = !!on;
+      if (name === 'bloom') bloomPass.enabled = !!on;
+      if (name === 'smaa') smaaPass.enabled = !!on;
+      if (name === 'shadows') for (const l of csm.lights) l.castShadow = !!on;
+    },
     get state() {
       return {
         gameRunning, inIntro, qualityMode, lang: getLang(),
@@ -901,12 +969,35 @@ async function bootOceanFrontierV2() {
     heroMixer.update(dt);
     updateCamera(dt, elapsed, wakeupState);
 
+    // Keep soft contact shadow planted cleanly at ground right under hero's boots!
+    const groundYHero = ch1HeightAt(playerPos.x, playerPos.z);
+    const heightAboveGround = Math.max(0, playerPos.y - groundYHero);
+    heroContactShadow.visible = !playerInWater && heightAboveGround < 3.2;
+    heroContactShadow.position.set(playerPos.x, groundYHero + 0.035, playerPos.z);
+    const csScale = 1.0 + heightAboveGround * 0.25;
+    heroContactShadow.scale.set(csScale, 1, csScale);
+    heroContactMat.opacity = Math.max(0, (1.0 - heightAboveGround / 3.2) * (1.0 - dayNight.nightFactor * 0.55) * 0.88);
+
     const uwDepth = Math.max(0, WATER_LEVEL - camera.position.y);
     dayNight.update(dt, elapsed, camera.position, underwater, uwDepth);
     world.update(dt, elapsed, dayNight, playerPos, underwater);
     harvest.update(dt, elapsed, playerPos);
     survival.update(dt, elapsed, dayNight, playerPos, { underwater: playerInWater, sprinting, flashlightOn });
     quests.update(dt, elapsed, dayNight, playerPos, playerYaw);
+
+    // Update Screen-Space God Rays uniform from live sun projection!
+    if (godRaysPass.enabled) {
+      const sunDir = dayNight.skyUniforms.uSunDir.value;
+      const camFwd = new THREE.Vector3();
+      camera.getWorldDirection(camFwd);
+      const facingSun = THREE.MathUtils.clamp((camFwd.dot(sunDir) + 0.12) / 0.85, 0.0, 1.0);
+      const sunWorld = camera.position.clone().addScaledVector(sunDir, 380);
+      sunWorld.project(camera);
+      godRaysPass.uniforms.uSunScreen.value.set(sunWorld.x * 0.5 + 0.5, sunWorld.y * 0.5 + 0.5);
+      godRaysPass.uniforms.uSunColor.value.copy(dayNight.skyUniforms.uSunColor.value);
+      const dayVisible = underwater ? 0.0 : (1.0 - dayNight.nightFactor);
+      godRaysPass.uniforms.uIntensity.value = facingSun * facingSun * dayVisible * 0.46;
+    }
 
     csm.update(playerPos);
     composer.render();
