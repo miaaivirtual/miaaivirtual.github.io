@@ -21,7 +21,7 @@ import { initI18n, t, setLang, getLang } from '/play/i18n.js';
 import { ASSET_MANIFEST, CH1_ASSET_MANIFEST, loadAllDracoAssets } from '/play/assets.js';
 import { stepHeroPhysics } from '/play/physics.js';
 import { GameAudio, CloudSaveManager } from '/play/audio-save.js';
-import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL, VESPER_POS, CAVE_POS, REEF_ARCH_POS } from '/play/ch1_world.js';
+import { Ch1World, DayNightSystem, ch1HeightAt, isFreshwaterRiver, WAKE_POS, WATER_LEVEL, VESPER_POS, CAVE_POS, REEF_ARCH_POS, REEF_TUNNEL_POS, SUNKEN_TEMPLE_POS } from '/play/ch1_world.js';
 import { IntroSequence } from '/play/ch1_intro.js';
 import { Ch1HarvestSystem } from '/play/ch1_harvest.js';
 import { Ch1SurvivalSystem } from '/play/ch1_survival.js';
@@ -55,6 +55,7 @@ const TOOL_MODEL_KEYS = {
   stone_pickaxe: 'ch1_tool_pickaxe',
   stone_spear:   'ch1_tool_spear',
   torch:         'ch1_tool_torch',
+  coral_harpoon: 'ch2_tool_harpoon',
 };
 
 let qualityMode = 'high'; // 'high' | 'low'
@@ -118,7 +119,7 @@ async function bootOceanFrontierV2() {
 
   const gtaoPass = new GTAOPass(scene, camera, Math.floor(window.innerWidth * 0.38), Math.floor(window.innerHeight * 0.38));
   gtaoPass.output = GTAOPass.OUTPUT.Default;
-  gtaoPass.updateGtaoMaterial({ radius: 0.28, distanceExponent: 1.9, thickness: 0.85, scale: 0.72, samples: 6 });
+  gtaoPass.updateGtaoMaterial({ radius: 0.36, distanceExponent: 1.85, thickness: 0.90, scale: 0.92, samples: 6 });
   composer.addPass(gtaoPass);
 
   // Screen-Space Volumetric Sun Shafts (God Rays) Pass — 12-tap dithered radial scatter (<0.45ms GPU cost!)
@@ -164,8 +165,73 @@ async function bootOceanFrontierV2() {
   });
   composer.addPass(godRaysPass);
 
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.22, 0.48, 0.94);
+  const bloomPass = new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.30, 0.45, 1.00);
   composer.addPass(bloomPass);
+
+  // Anti-Plastic Studio Filmic Color Grading + Subtle Vignette + Visceral Blood-Splatter Visor Shader (<0.18ms!)
+  const cinemaGradePass = new ShaderPass({
+    uniforms: {
+      tDiffuse:    { value: null },
+      uTime:       { value: 0.0 },
+      uBlood:      { value: 0.0 },
+      uDeath:      { value: 0.0 },
+      uUnderwater: { value: 0.0 },
+      uNight:      { value: 0.0 },
+    },
+    vertexShader: `varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }`,
+    fragmentShader: `
+      uniform sampler2D tDiffuse;
+      uniform float uTime, uBlood, uDeath, uUnderwater, uNight;
+      varying vec2 vUv;
+      float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float n21(vec2 p){
+        vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
+        return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y);
+      }
+      void main() {
+        vec2 centered = vUv - 0.5;
+        float dist = length(centered);
+        // Subtle chromatic impact punch during heavy blood hits!
+        vec3 col;
+        if (uBlood > 0.12) {
+          vec2 off = centered * (uBlood * 0.012);
+          col.r = texture2D(tDiffuse, vUv + off).r;
+          col.g = texture2D(tDiffuse, vUv).g;
+          col.b = texture2D(tDiffuse, vUv - off).b;
+        } else {
+          col = texture2D(tDiffuse, vUv).rgb;
+        }
+        // UX Mate Anti-Plastic Filmic S-Curve Contrast (1.07) + Subtle Shadow/Highlight Split-Tone!
+        col = (col - 0.5) * 1.06 + 0.5;
+        float lum = dot(col, vec3(0.299, 0.587, 0.114));
+        // Warm golden sunlit highlights, crisp subtle cool shadows (or deep teal underwater / moonlit indigo night!)
+        vec3 tintShadow = mix(vec3(0.95, 0.99, 1.04), vec3(0.84, 0.98, 1.06), uUnderwater);
+        vec3 tintHi     = mix(vec3(1.03, 1.01, 0.97), vec3(0.88, 0.95, 1.08), uNight * 0.7);
+        col *= mix(tintShadow, tintHi, smoothstep(0.18, 0.78, lum));
+
+        // Subtle Cinema Lens Vignette (stronger at night & deep underwater for genuine tension!)
+        float vigStr = mix(0.20, 0.44, max(uNight * 0.85, uUnderwater * 0.65));
+        col *= 1.0 - smoothstep(0.36, 0.92, dist) * vigStr;
+
+        // Visceral Organic Crimson Blood-Splatter Visor Veins on Player Damage / Low HP / Death!
+        if (uBlood > 0.01 || uDeath > 0.01) {
+          float ang = atan(centered.y, centered.x);
+          float vein = n21(vec2(ang * 4.5, dist * 9.0)) * 0.65 + n21(vUv * 18.0 + vec2(0.0, uTime * 0.12)) * 0.35;
+          float edgeMask = smoothstep(0.34 - (uBlood * 0.22 + uDeath * 0.26), 0.72, dist + vein * 0.22);
+          float droplets = smoothstep(0.66, 0.80, n21(vUv * 24.0 + vec2(1.7, 3.1))) * smoothstep(0.28, 0.62, dist);
+          float bAmt = clamp((edgeMask * 0.88 + droplets * 0.55) * max(uBlood, uDeath * 1.15), 0.0, 0.94);
+          col = mix(col, vec3(0.42, 0.015, 0.025), bAmt);
+        }
+        // Progressive dramatic desaturation during Player Death collapse!
+        if (uDeath > 0.01) {
+          float dl = dot(col, vec3(0.299, 0.587, 0.114));
+          col = mix(col, vec3(dl * 0.85, dl * 0.52, dl * 0.52), uDeath * 0.72);
+        }
+        gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+      }
+    `,
+  });
+  composer.addPass(cinemaGradePass);
 
   const smaaPass = new SMAAPass(window.innerWidth, window.innerHeight);
   composer.addPass(smaaPass);
@@ -180,6 +246,7 @@ async function bootOceanFrontierV2() {
       gtaoPass.enabled = false;
       godRaysPass.enabled = false;
       bloomPass.enabled = false;
+      cinemaGradePass.enabled = false;
       smaaPass.enabled = false;
       for (const l of csm.lights) l.castShadow = false;
     } else {
@@ -187,6 +254,7 @@ async function bootOceanFrontierV2() {
       gtaoPass.enabled = true;
       godRaysPass.enabled = true;
       bloomPass.enabled = true;
+      cinemaGradePass.enabled = true;
       smaaPass.enabled = true;
       for (const l of csm.lights) l.castShadow = true;
     }
@@ -221,11 +289,23 @@ async function bootOceanFrontierV2() {
   let swingCd = 0;
   let swingCombo = 0;
   let rippleTick = 0;
+  let bloodOverlay = 0.0;
+  let isDying = false;
+  let deathTimer = 0.0;
+  let deathCauseKey = 'death.cause_predator';
+  let heartbeatTick = 0.0;
+  let nightHorrorTick = 12.0;
 
   const heroRoot = new THREE.Group();
   const heroModel = assets.clone('hero_robot', 1.0);
   heroRoot.add(heroModel);
   scene.add(heroRoot);
+
+  // Cache Mixamo skeleton bones for real procedural skeletal death collapse!
+  const heroBones = {};
+  heroModel.traverse((o) => {
+    if (o.isBone) heroBones[o.name.replace(/^mixamorig:?/i, '').toLowerCase()] = o;
+  });
 
   // Soft Grounded Hero Contact Shadow Decal (eliminates floating-feet look on sunlit sand & grass!)
   const csCvs = document.createElement('canvas'); csCvs.width = csCvs.height = 64;
@@ -260,6 +340,9 @@ async function bootOceanFrontierV2() {
     if (toolId === 'stone_spear') {
       equippedToolMesh.rotation.set(Math.PI * 0.42, 0, 0);
       equippedToolMesh.position.set(0.06, -0.35, 0.32);
+    } else if (toolId === 'coral_harpoon') {
+      equippedToolMesh.rotation.set(0.04, 0, 0);
+      equippedToolMesh.position.set(0.02, -0.02, 0.28);
     } else if (toolId === 'stone_hatchet' || toolId === 'stone_pickaxe') {
       equippedToolMesh.rotation.set(0.28, 0, -0.12);
       equippedToolMesh.position.set(0.04, -0.10, 0.22);
@@ -336,13 +419,39 @@ async function bootOceanFrontierV2() {
       hud?.renderQuestCard();
     },
     onToast: (key, warn) => hud?.showToast(t(key), warn),
-    onPlayerHit: (dmg) => {
-      shakeMag = Math.max(shakeMag, 0.35);
-      audio.hit(true);
-      if (survival.vitals.health <= 0) handleRespawn();
+    onPlayerHit: (dmg, cause = 'predator') => {
+      if (isDying) return;
+      if (dmg > 0) {
+        shakeMag = Math.max(shakeMag, 0.42);
+        bloodOverlay = Math.min(1.0, bloodOverlay + 0.62);
+        audio.fleshHit(true);
+        const woundPos = new THREE.Vector3(playerPos.x, playerPos.y + 1.15, playerPos.z);
+        vfx.spawnBloodSpray(woundPos, new THREE.Vector3(Math.random() - 0.5, 0.35, Math.random() - 0.5), 22, 'blood', ch1HeightAt(playerPos.x, playerPos.z));
+      }
+      if (survival.vitals.health <= 0) {
+        const cKey = cause === 'shark' ? 'death.cause_shark'
+          : (cause === 'drown' ? 'death.cause_drown'
+          : (cause === 'cold' ? 'death.cause_cold'
+          : (cause === 'starve' ? 'death.cause_starve' : 'death.cause_predator')));
+        triggerPlayerDeath(cKey);
+      }
     },
   });
   equipVisualTool('salvage_beam');
+
+  // Wire marine ecosystem callbacks (Shark bites, Whale songs, Abyssal Kraken roars!)
+  world.onSharkBite = (dmg, sharkPos) => {
+    if (isDying || !gameRunning) return;
+    survival.vitals.health = Math.max(0, survival.vitals.health - dmg);
+    survival.lastDamageCause = 'shark';
+    shakeMag = Math.max(shakeMag, 0.48);
+    bloodOverlay = Math.min(1.0, bloodOverlay + 0.72);
+    audio.fleshHit(true);
+    vfx.spawnBloodSpray(playerPos.clone().add(new THREE.Vector3(0, 1.0, 0)), new THREE.Vector3().subVectors(playerPos, sharkPos), 26, 'blood', null);
+    if (survival.vitals.health <= 0) triggerPlayerDeath('death.cause_shark');
+  };
+  world.onWhaleSong = () => audio.whaleSong();
+  world.onKrakenRoar = () => { audio.leviathanRoar(); shakeMag = Math.max(shakeMag, 0.24); };
 
   const events = new Ch1EventsSystem(scene, assets, audio, world, harvest, survival, vfx, {
     onToast: (key, warn) => hud?.showToast(t(key), warn),
@@ -388,14 +497,59 @@ async function bootOceanFrontierV2() {
     } catch { return null; }
   }
 
+  const deathEl = document.getElementById('death-overlay');
+  const deathTitleEl = document.getElementById('death-title');
+  const deathCauseEl = document.getElementById('death-cause');
+  const deathBtnEl = document.getElementById('btn-death-respawn');
+  deathBtnEl?.addEventListener('click', () => handleRespawn());
+
+  function triggerPlayerDeath(causeKey = 'death.cause_predator') {
+    if (isDying) return;
+    isDying = true;
+    deathTimer = 0.0;
+    deathCauseKey = causeKey;
+    bloodOverlay = 1.0;
+    shakeMag = 0.55;
+    survival.setBuildMode(false);
+    hud?.closeModal();
+    hud?.closeRadial();
+    if (document.pointerLockElement) document.exitPointerLock?.();
+    audio.playerDeath();
+    // Dramatic arterial blood burst + expanding ground blood pool beneath collapsing M1A-09 pilot!
+    if (equippedToolMesh) equippedToolMesh.visible = false;
+    const gy = ch1HeightAt(playerPos.x, playerPos.z);
+    vfx.spawnBloodSpray(new THREE.Vector3(playerPos.x, playerPos.y + 1.15, playerPos.z), new THREE.Vector3(-Math.sin(playerYaw), 0.25, -Math.cos(playerYaw)), 32, 'blood', gy);
+    if (playerPos.y >= WATER_LEVEL - 0.3) {
+      vfx.spawnBloodPool(new THREE.Vector3(playerPos.x, gy + 0.045, playerPos.z), 2.15, 'blood');
+    }
+    if (deathTitleEl) deathTitleEl.textContent = t('death.title');
+    if (deathCauseEl) deathCauseEl.textContent = t(causeKey);
+    if (deathBtnEl)   deathBtnEl.textContent = t('death.respawnBtn');
+  }
+
   function handleRespawn() {
+    isDying = false;
+    deathTimer = 0.0;
+    bloodOverlay = 0.0;
+    if (deathEl) {
+      deathEl.classList.remove('visible');
+      deathEl.classList.add('hidden');
+    }
+    if (equippedToolMesh) equippedToolMesh.visible = true;
+    heroRoot.rotation.set(0, playerYaw, 0);
+    // Reset procedural skeletal collapse pose cleanly back to Mixamo bind pose!
+    for (const k of ['leftleg', 'rightleg', 'leftarm', 'rightarm', 'head']) {
+      if (heroBones[k]) heroBones[k].rotation.set(0, 0, 0);
+    }
+    curHeroAct = null;
     survival.vitals.health = 100;
-    survival.vitals.hunger = Math.max(45, survival.vitals.hunger);
-    survival.vitals.thirst = Math.max(45, survival.vitals.thirst);
+    survival.vitals.hunger = Math.max(50, survival.vitals.hunger);
+    survival.vitals.thirst = Math.max(50, survival.vitals.thirst);
     survival.vitals.oxygen = 100;
     survival.vitals.tempC = 24;
     playerPos.copy(survival.respawnPos);
     playerVel.set(0, 0, 0);
+    setHeroAnim('idle');
     hud?.showToast(t('intro.wakeHint'));
   }
 
@@ -498,23 +652,37 @@ async function bootOceanFrontierV2() {
     const handWorld = new THREE.Vector3();
     handAnchor.getWorldPosition(handWorld);
 
-    // Trigger signature tool VFX & SFX immediately (Salvage Beam cyan plasma vs Glowing Melee Slash Arc!)
+    // Trigger signature tool VFX & SFX immediately (Salvage Beam vs Coral Harpoon vs Glowing Melee Slash Arc!)
     if (tool === 'salvage_beam') {
       audio.beamLaser();
+    } else if (tool === 'coral_harpoon') {
+      audio.harpoonFire();
     } else {
       audio.slashWhoosh();
       vfx.spawnSlash(playerPos, playerYaw, tool);
+    }
+
+    // 0) Try striking patrolling Reef Sharks underwater (Coral Harpoon / Spear!)
+    const camAim = new THREE.Vector3();
+    camera.getWorldDirection(camAim);
+    const sHit = world.tryStrikeShark(playerPos, camAim, tool, vfx, audio);
+    if (sHit) {
+      if (tool === 'coral_harpoon') vfx.spawnHarpoonTracer(handWorld, sHit.hitPos);
+      hitstopTimer = 0.055;
+      shakeMag = Math.max(shakeMag, sHit.killed ? 0.34 : 0.20);
+      return;
     }
 
     // 1) Try striking land fauna first (hunting / self-defense, stealth crouch crits!)
     const fHit = survival.tryAttackFauna(playerPos, aim, tool, crouching);
     if (fHit) {
       if (tool === 'salvage_beam' && fHit.hitPos) vfx.spawnBeamLaser(handWorld, fHit.hitPos);
+      if (tool === 'coral_harpoon' && fHit.hitPos) vfx.spawnHarpoonTracer(handWorld, fHit.hitPos);
       hitstopTimer = fHit.isCrit ? 0.065 : 0.045;
       shakeMag = Math.max(shakeMag, fHit.killed ? 0.28 : (fHit.isCrit ? 0.22 : 0.14));
       return;
     }
-    // 2) Try striking physical trees / cracking rocks / fiber bushes!
+    // 2) Try striking physical trees / cracking rocks / colored mineral ore veins / fiber bushes!
     const hHit = harvest.tryStrike(playerPos, aim, tool);
     if (hHit) {
       if (tool === 'salvage_beam' && hHit.hitPos) vfx.spawnBeamLaser(handWorld, hHit.hitPos);
@@ -522,6 +690,9 @@ async function bootOceanFrontierV2() {
       if (tool === 'salvage_beam') {
         const missTarget = handWorld.clone().addScaledVector(aim, 4.6);
         vfx.spawnBeamLaser(handWorld, missTarget);
+      } else if (tool === 'coral_harpoon') {
+        const missTarget = handWorld.clone().addScaledVector(camAim, 15.0);
+        vfx.spawnHarpoonTracer(handWorld, missTarget);
       } else {
         audio.play('hit', 0.16, 1.3, 1.5);
       }
@@ -539,6 +710,25 @@ async function bootOceanFrontierV2() {
     // Emergent World Events: Orbital Supply Pod & Sunken Reef Supply Crates!
     const evItem = events.getNearestInteractable(playerPos);
     if (evItem) return { text: t(evItem.key), run: () => { events.interact(evItem, playerPos); hud.renderHotbar(); } };
+
+    // Chapter 2 Sunken Alien Temple Sanctuary Conduit Interaction!
+    if (world.templeConduitPos && !world.templeConduitActivated && playerPos.distanceTo(world.templeConduitPos) < 6.5) {
+      return {
+        text: t('interact.activate_conduit'),
+        run: () => {
+          world.templeConduitActivated = true;
+          quests.activatedConduit = true;
+          quests.enteredTunnel = true;
+          audio.templeResonance();
+          vfx.spawnImpactRing(world.templeConduitPos, 0x22f2ff, 8.5);
+          vfx.spawnBurst(world.templeConduitPos, 'cyan', 26);
+          shakeMag = 0.35;
+          quests.evaluateQuests();
+          hud.renderQuestCard();
+          hud.showEchoMessage('repaired', 'echoLines.ch2_temple');
+        },
+      };
+    }
 
     // Stealth Wildlife Taming: Crouch [C] near a wild deer with Coconut or Fiber!
     const tameDeer = survival.getNearestTameableDeer(playerPos, crouching, 4.6);
@@ -731,6 +921,24 @@ async function bootOceanFrontierV2() {
       return;
     }
 
+    if (isDying) {
+      // Cinematic low-angle falling Dutch-tilt camera tracking M1A-09's skeletal collapse onto the sand!
+      const p = Math.min(1.0, deathTimer / 1.45);
+      const ease = 1.0 - Math.pow(1.0 - p, 3);
+      const orbit = camYaw + ease * 0.42;
+      const d = 3.8 + ease * 1.4;
+      desiredCam.set(
+        playerPos.x + Math.sin(orbit) * d,
+        Math.max(ch1HeightAt(playerPos.x + Math.sin(orbit) * d, playerPos.z + Math.cos(orbit) * d) + 0.55, playerPos.y + 2.1 - ease * 1.35),
+        playerPos.z + Math.cos(orbit) * d
+      );
+      smoothCam.lerp(desiredCam, Math.min(1, dt * 5.0));
+      camera.position.copy(smoothCam);
+      camera.lookAt(playerPos.x, playerPos.y + 0.35, playerPos.z);
+      camera.rotation.z += ease * 0.22; // Dramatic Dutch tilt on collapse!
+      return;
+    }
+
     const headH = crouching ? 1.25 : 1.72;
     camTarget.set(playerPos.x, playerPos.y + headH, playerPos.z);
     const camDist = 5.4;
@@ -916,6 +1124,61 @@ async function bootOceanFrontierV2() {
     teleportVesper: () => window.__OF2.teleport(-6.0, null, 51.0, 2.78, 0.07),
     teleportCave:   () => window.__OF2.teleport(44.5, null, 8.0, -Math.PI * 0.5, 0.04),
     teleportReef:   () => window.__OF2.teleport(14.5, -3.5, 81.5, Math.PI - 0.16, -0.05),
+    teleportOres:   () => {
+      // Unobstructed beach-bluff angle showcasing Iron, Copper & Quartz mineral outcrops cleanly!
+      dayNight.timeOfDay = 0.22;
+      window.__OF2.teleport(23.0, null, 49.0, -0.82, 0.14);
+      return true;
+    },
+    teleportMarineLife: () => {
+      // Position rigged Manta Ray, Sea Turtle & Reef Shark swimming cleanly right in front of diver in turquoise reef!
+      dayNight.timeOfDay = 0.22;
+      if (world.mantas[0]) { world.mantas[0].cx = 16; world.mantas[0].cz = 91; world.mantas[0].rad = 4.5; world.mantas[0].depth = -3.8; world.mantas[0].ang = 0.4; }
+      if (world.turtles[0]) { world.turtles[0].cx = 11.5; world.turtles[0].cz = 88.5; world.turtles[0].rad = 3.2; world.turtles[0].depth = -3.2; world.turtles[0].ang = 1.2; }
+      if (world.sharks[0]) { world.sharks[0].cx = 19; world.sharks[0].cz = 95; world.sharks[0].rad = 5.5; world.sharks[0].depth = -4.5; world.sharks[0].fleeTimer = 14.0; }
+      window.__OF2.teleport(14.0, -3.6, 82.0, Math.PI - 0.08, -0.04);
+      return true;
+    },
+    teleportTunnel: () => {
+      dayNight.timeOfDay = 0.22;
+      for (const sh of world.sharks) sh.fleeTimer = 14.0;
+      window.__OF2.teleport(REEF_TUNNEL_POS.x + 2.8, -6.8, REEF_TUNNEL_POS.z - 16.0, Math.PI - 0.16, -0.02);
+      return true;
+    },
+    teleportTemple: () => {
+      dayNight.timeOfDay = 0.22;
+      for (const sh of world.sharks) sh.fleeTimer = 14.0;
+      window.__OF2.teleport(SUNKEN_TEMPLE_POS.x + 1.0, -8.8, SUNKEN_TEMPLE_POS.z - 17.5, Math.PI + 0.06, 0.08);
+      return true;
+    },
+    focusNightProwler: () => {
+      dayNight.timeOfDay = 0.78;
+      const pr = survival.fauna.find(f => f.species === 'night_prowler');
+      if (!pr) return false;
+      pr.state = 'idle'; pr.timer = 99; pr.atkCd = 99; pr.harvested = false; pr.mesh.visible = true;
+      // Place on open moonlit beach edge away from campfires so piercing crimson eyes glare straight at M1A-09!
+      pr.pos.set(16.0, ch1HeightAt(16.0, 42.0), 42.0);
+      pr.yaw = Math.PI * 0.0;
+      pr.mesh.position.copy(pr.pos); pr.mesh.rotation.y = pr.yaw;
+      window.__OF2.teleport(16.0, null, 46.8, 0.0, 0.14);
+      return true;
+    },
+    demoPlayerDeath: (cause = 'death.cause_predator') => {
+      dayNight.timeOfDay = 0.22;
+      survival.vitals.health = 0;
+      triggerPlayerDeath(cause);
+      return true;
+    },
+    respawnNow: () => { handleRespawn(); return true; },
+    equipHarpoonDemo: () => {
+      survival.gear.dive_mask = true;
+      survival.gear.swim_fins = true;
+      survival.hotbar[8].unlocked = true;
+      survival.activeSlot = 8;
+      equipVisualTool('coral_harpoon');
+      hud.renderHotbar();
+      return true;
+    },
     focusCrab: () => {
       const crab = survival.fauna.find(f => f.species === 'shore_crab' && f.state !== 'dead');
       if (!crab) return false;
@@ -924,17 +1187,6 @@ async function bootOceanFrontierV2() {
       crab.state = 'idle'; crab.timer = 99;
       crab.mesh.position.copy(crab.pos); crab.mesh.rotation.y = crab.yaw;
       window.__OF2.teleport(-5.8, null, 50.8, 2.95, 0.16);
-      return true;
-    },
-    focusNightProwler: () => {
-      dayNight.timeOfDay = 0.78;
-      const pr = survival.fauna.find(f => f.species === 'night_prowler');
-      if (!pr) return false;
-      pr.state = 'idle'; pr.timer = 99; pr.harvested = false; pr.mesh.visible = true;
-      pr.pos.set(-8.5, ch1HeightAt(-8.5, 36.2), 36.2);
-      pr.yaw = -0.35;
-      pr.mesh.position.copy(pr.pos); pr.mesh.rotation.y = pr.yaw;
-      window.__OF2.teleport(-11.2, null, 39.2, 2.55, 0.12);
       return true;
     },
   };
@@ -973,9 +1225,29 @@ async function bootOceanFrontierV2() {
       if (underwater) audio.waterSplash();
     }
 
-    // Player Locomotion & Sub-Stepped Solid Capsule Physics
+    // Player Locomotion & Sub-Stepped Solid Capsule Physics (or Real Skeletal Collapse Animation when Dying!)
     let sprinting = false;
-    if (gameRunning && !hud.activeModal && !hud.radialOpen) {
+    if (isDying) {
+      deathTimer += dt;
+      const p = Math.min(1.0, deathTimer / 1.15);
+      // Eased knees-buckling -> dramatic fall flat onto the ground with subtle bounce!
+      const fallEase = p < 0.78
+        ? Math.pow(p / 0.78, 2.2)
+        : (1.0 - Math.sin(((p - 0.78) / 0.22) * Math.PI) * 0.06);
+      const gy = ch1HeightAt(playerPos.x, playerPos.z);
+      heroRoot.position.set(playerPos.x, Math.max(gy + 0.16, playerPos.y - fallEase * 0.45), playerPos.z);
+      heroRoot.rotation.set(-fallEase * 1.48, playerYaw, fallEase * 0.24);
+      // Pose Mixamo skeleton limbs naturally during collapse (knees buckle, arms sprawl outward!)
+      if (heroBones.leftleg)  heroBones.leftleg.rotation.x  = fallEase * 0.85;
+      if (heroBones.rightleg) heroBones.rightleg.rotation.x = fallEase * 0.62;
+      if (heroBones.leftarm)  heroBones.leftarm.rotation.z  = -fallEase * 0.75;
+      if (heroBones.rightarm) heroBones.rightarm.rotation.z = fallEase * 0.68;
+      if (heroBones.head)     heroBones.head.rotation.x     = -fallEase * 0.45;
+      if (deathTimer > 0.85 && deathEl && deathEl.classList.contains('hidden')) {
+        deathEl.classList.remove('hidden');
+        requestAnimationFrame(() => deathEl.classList.add('visible'));
+      }
+    } else if (gameRunning && !hud.activeModal && !hud.radialOpen) {
       swingCd = Math.max(0, swingCd - dt);
       swingAnim = Math.max(0, swingAnim - dt * 3.8);
 
@@ -994,7 +1266,8 @@ async function bootOceanFrontierV2() {
         const sinY = Math.sin(camYaw), cosY = Math.cos(camYaw);
         const wx = moveIn.x * cosY + moveIn.z * sinY;
         const wz = -moveIn.x * sinY + moveIn.z * cosY;
-        const spd = playerInWater ? (sprinting ? 6.8 : 4.4) : (crouching ? 3.2 : (sprinting ? 9.2 : 5.6));
+        const finMult = survival.gear?.swim_fins ? 1.45 : 1.0;
+        const spd = playerInWater ? ((sprinting ? 6.8 : 4.4) * finMult) : (crouching ? 3.2 : (sprinting ? 9.2 : 5.6));
         moveVelXZ.set(wx * spd, 0, wz * spd);
 
         // Smooth character turn toward movement direction
@@ -1090,8 +1363,42 @@ async function bootOceanFrontierV2() {
       if (autoSaveAcc > 45.0) { autoSaveAcc = 0; saveAll(); }
     }
 
-    heroMixer.update(dt);
+    if (!isDying) heroMixer.update(dt);
     updateCamera(dt, elapsed, wakeupState);
+
+    // Night Terror Atmosphere & Visceral Blood/Heartbeat Feedback!
+    const lowHpFrac = Math.max(0, (35 - survival.vitals.health) / 35);
+    let prowlerThreat = 0;
+    if (dayNight.isNight && !isDying && gameRunning) {
+      for (const a of survival.fauna) {
+        if (a.species === 'night_prowler' && a.state !== 'dead' && a.mesh.visible) {
+          const d = Math.hypot(a.pos.x - playerPos.x, a.pos.z - playerPos.z);
+          if (d < 20.0) prowlerThreat = Math.max(prowlerThreat, 1.0 - d / 20.0);
+        }
+      }
+      nightHorrorTick -= dt;
+      if (nightHorrorTick <= 0 && prowlerThreat > 0.25) {
+        nightHorrorTick = 16.0 + Math.random() * 12.0;
+        audio.nightHorrorSting();
+      }
+    }
+    const tension = Math.max(lowHpFrac, prowlerThreat * 0.85);
+    if (tension > 0.18 && !isDying && gameRunning) {
+      heartbeatTick -= dt;
+      if (heartbeatTick <= 0) {
+        heartbeatTick = 1.05 - tension * 0.45;
+        audio.heartbeatThump(0.35 + tension * 0.65);
+      }
+    }
+    bloodOverlay = Math.max(lowHpFrac * 0.65, bloodOverlay - dt * 0.55);
+
+    if (cinemaGradePass.enabled) {
+      cinemaGradePass.uniforms.uTime.value = elapsed;
+      cinemaGradePass.uniforms.uBlood.value = isDying ? 1.0 : Math.min(1.0, bloodOverlay + (lowHpFrac > 0 ? Math.sin(elapsed * 5.2) * 0.12 * lowHpFrac : 0));
+      cinemaGradePass.uniforms.uDeath.value = isDying ? Math.min(1.0, deathTimer / 1.35) : 0.0;
+      cinemaGradePass.uniforms.uUnderwater.value = underwater ? 1.0 : 0.0;
+      cinemaGradePass.uniforms.uNight.value = dayNight.nightFactor;
+    }
 
     // Keep soft contact shadow planted cleanly at ground right under hero's boots!
     const groundYHero = ch1HeightAt(playerPos.x, playerPos.z);

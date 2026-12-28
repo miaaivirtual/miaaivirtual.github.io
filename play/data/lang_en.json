@@ -82,7 +82,18 @@
   "interact": {
     "salvage_pod": "[E] Salvage Orbital Supply Pod",
     "open_crate": "[E] Open Sunken Vesper Crate",
-    "tame_deer": "[E] Tame Island Deer (Offer Food)"
+    "tame_deer": "[E] Tame Island Deer (Offer Food)",
+    "activate_conduit": "[E] Investigate Sunken Temple Sanctuary"
+  },
+  "death": {
+    "title": "YOU DIED",
+    "subtitle": "Unit M1A-09 vital signs flatlined.",
+    "cause_predator": "Mauled by a predator in the dark.",
+    "cause_shark": "Torn down by a patrolling reef shark.",
+    "cause_drown": "Oxygen depleted beneath the waves.",
+    "cause_cold": "Severe hypothermia in the freezing night.",
+    "cause_starve": "Critical exhaustion from hunger or dehydration.",
+    "respawnBtn": "Respawn at Shelter"
   },
   "items": {
     "salvage_beam": "Emergency Beam",
@@ -101,12 +112,18 @@
     "bone": "Bone",
     "canteen": "Water Canteen",
     "bedroll": "Bedroll",
-    "echo_shard": "Diagnostic Shard"
+    "echo_shard": "Diagnostic Shard",
+    "iron_ore": "Iron Ore",
+    "copper_ore": "Copper Ore",
+    "quartz": "Luminous Quartz",
+    "dive_mask": "Oxygen Dive Mask",
+    "swim_fins": "Hydro Swim Fins",
+    "coral_harpoon": "Coral Harpoon"
   },
   "itemDesc": {
     "salvage_beam": "Short-range emergency utility cutter. Gathers materials slowly.",
     "stone_hatchet": "Fells palm and jungle trees quickly. Best for wood and coconuts.",
-    "stone_pickaxe": "Cracks coastal boulders into stone and ore fragments.",
+    "stone_pickaxe": "Cracks boulders to harvest stone, iron, copper, and luminous quartz.",
     "stone_spear": "Crafted melee weapon for hunting and defending against predators.",
     "torch": "Pierces pitch-black nights and keeps shadow prowlers back.",
     "campfire": "Casts warm flickering shadows, cooks meat, and staves off freezing nights.",
@@ -115,7 +132,13 @@
     "meat_cooked": "Flame-seared steak (+45 Hunger, +20 Health).",
     "canteen": "Clean fresh water (+45 Thirst).",
     "bedroll": "Sleep until dawn, save your expedition, and set your respawn point.",
-    "echo_shard": "Diagnostic core salvaged from Vesper wreckage to repair ECHO."
+    "echo_shard": "Diagnostic core salvaged from Vesper wreckage to repair ECHO.",
+    "iron_ore": "Rust-amber metallic veins mined from volcanic rock. Used for advanced tools.",
+    "copper_ore": "Oxidized turquoise-bronze mineral essential for dive gear and circuitry.",
+    "quartz": "Glowing cyan cave crystal used for pressure optics and harpoon conduits.",
+    "dive_mask": "Doubles underwater oxygen capacity (+100% O₂) for deep ruin expeditions.",
+    "swim_fins": "Boosts underwater swimming speed by +45% across reef currents.",
+    "coral_harpoon": "High-pressure underwater harpoon gun lethal against reef sharks and predators."
   },
   "build": {
     "title": "Build Mode [B]",
@@ -203,14 +226,26 @@
     "ch1_q6_desc": "Search Vesper's burning hull and the low-tide coastal cave for 3 Diagnostic Shards to bring ECHO back online.",
     "ch1_q6_s1": "Recover Diagnostic Shards ({n}/3)",
     "ch1_q6_s2": "Return to the beach and repair ECHO",
-    "ch1_complete_banner": "CHAPTER 1 COMPLETE — THE REEF AWAITS!"
+    "ch1_complete_banner": "CHAPTER 1 COMPLETE — THE REEF AWAITS!",
+    "ch2_q1_title": "Ch. 2 · Gear Up for the Reef",
+    "ch2_q1_desc": "Mine Iron, Copper, and Quartz from the colored ore outcrops and craft diving gear [V].",
+    "ch2_q1_s1": "Mine Copper or Quartz ({n}/4)",
+    "ch2_q1_s2": "Craft Oxygen Dive Mask ({n}/1)",
+    "ch2_q1_s3": "Craft Swim Fins or Coral Harpoon ({n}/1)",
+    "ch2_q2_title": "Ch. 2 · The Sunken Temple",
+    "ch2_q2_desc": "Dive south through the Coral Reef Tunnel, evade patrolling sharks, and investigate the Sunken Temple Sanctuary.",
+    "ch2_q2_s1": "Swim through the Underwater Coral Tunnel",
+    "ch2_q2_s2": "Activate the Sunken Temple Conduit",
+    "ch2_complete_banner": "REEF SANCTUARY UNLOCKED — THE ABYSS AWAKENS!"
   },
   "echoLines": {
     "damagedIntro": "ECHO: \"Bzzz… M1A-09! You're in one piece! My core is cracked — grab wood, stone, and fibers to gear up before dark!\"",
-    "toolsDone": "ECHO: \"Solid craftsmanship! That hatchet will fell whole palms and the pickaxe splits coastal rock. Next: fire and food.\"",
+    "toolsDone": "ECHO: \"Solid craftsmanship! That hatchet fells whole palms and the pickaxe splits iron, copper, and quartz veins. Next: fire and food.\"",
     "campfireDone": "ECHO: \"Heat signature confirmed! Fire keeps night prowlers away. Snap together a proper shelter before sunset.\"",
     "shelterDone": "ECHO: \"Shelter sealed and respawn anchor active! Once you survive the night, hunt down my 3 shards in Vesper's wreckage and the coastal cave.\"",
-    "repairedReveal": "ECHO: \"All systems 100%! Radar and 3D scan online! Pilot… I just traced the beam that downed Vesper. It came from a colossal alien machine beneath the reef…\""
+    "repairedReveal": "ECHO: \"All systems 100%! Pilot… I traced the beam that downed Vesper! It comes from a Sunken Temple south of the reef. Mine copper & quartz to craft an O₂ Dive Mask!\"",
+    "ch2_tunnel": "ECHO: \"Entering the Coral Reef Tunnel! Watch for patrolling sharks along the drop-off — use thermal vents to refill oxygen!\"",
+    "ch2_temple": "ECHO: \"Unbelievable… these carved algae-covered columns are millennia old! The alien conduit points deeper into the trench where the Leviathan sleeps…\""
   },
   "logs": {
     "log1_title": "Log #01 — Vesper Bridge",

@@ -214,7 +214,7 @@ export class Ch1Hud {
       this.elModalTitle.textContent = t('panels.craftingTitle');
       this.elModalBody.innerHTML = `<div class="craft-list">${CRAFT_RECIPES.map(r => {
         const can = this.survival.hasCost(r.cost);
-        const owned = r.unlockSlot && this.survival.hotbar[r.slot]?.unlocked;
+        const owned = (r.unlockSlot && this.survival.hotbar[r.slot]?.unlocked) || (r.gear && this.survival.gear?.[r.gear]);
         const costsHtml = Object.entries(r.cost).map(([ck, cv]) => {
           const have = this.survival.inventory[ck] || 0;
           return `<span class="cost-chip ${have >= cv ? 'ok' : 'no'}">${t(`items.${ck}`)} ${have}/${cv}</span>`;

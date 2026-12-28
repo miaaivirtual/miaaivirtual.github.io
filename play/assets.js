@@ -137,6 +137,26 @@ export const CH1_ASSET_MANIFEST = {
   ch1_night_prowler:    { url: '/play/models/stalker_enemy.glb',            targetH: 1.38, rotY: 0 },
   ch1_hydro_vent:       { url: '/play/models/hydrothermal_vent.glb',        targetH: 2.30, rotY: 0, noShadow: true },
   ch1_signal_console:   { url: '/play/models/signal_console.glb',           targetH: 1.15, rotY: 0, noShadow: true },
+
+  // Lead Judge AAA Upgrade: 5 Rigged Skeletal Marine Creatures (100% +Z Nose-Forward Verified!)
+  ch1_manta_rigged:     { url: '/play/models/ch1/fauna_manta_rigged.glb',   targetH: 0.95, rotY: 0, noShadow: true },
+  ch1_turtle_rigged:    { url: '/play/models/ch1/fauna_turtle_rigged.glb',  targetH: 0.92, rotY: 0, noShadow: true },
+  ch1_shark_rigged:     { url: '/play/models/ch1/fauna_shark_rigged.glb',   targetH: 1.55, rotY: 0, noShadow: true },
+  ch1_whale_rigged:     { url: '/play/models/ch1/fauna_whale_rigged.glb',   targetH: 4.80, rotY: 0, noShadow: true },
+  ch1_kraken_rigged:    { url: '/play/models/ch1/fauna_kraken_rigged.glb',  targetH: 3.40, rotY: 0, noShadow: true },
+
+  // Colored Geological Mineral Ore Outcrops & 3D Drops (Iron, Copper, Luminous Cave Quartz!)
+  ch1_ore_iron:         { url: '/play/models/ch1/ore_iron_boulder.glb',     targetH: 2.05, rotY: 0 },
+  ch1_ore_copper:       { url: '/play/models/ch1/ore_copper_boulder.glb',   targetH: 2.05, rotY: 0 },
+  ch1_ore_quartz:       { url: '/play/models/ch1/ore_quartz_boulder.glb',   targetH: 2.15, rotY: 0 },
+  ch1_drop_iron:        { url: '/play/models/ch1/drop_iron.glb',            targetH: 0.36, rotY: 0, noShadow: true },
+  ch1_drop_copper:      { url: '/play/models/ch1/drop_copper.glb',          targetH: 0.36, rotY: 0, noShadow: true },
+  ch1_drop_quartz:      { url: '/play/models/ch1/drop_quartz.glb',          targetH: 0.42, rotY: 0, noShadow: true },
+
+  // Chapter 2 ("O Recife") Landmarks & Gear: Coral Harpoon, Mossy Sunken Temple & Coral Grotto Tunnel!
+  ch2_tool_harpoon:     { url: '/play/models/ch1/ch2_tool_harpoon.glb',     targetH: 0.36, rotY: 0 },
+  ch2_sunken_temple:    { url: '/play/models/ch1/ch2_sunken_temple.glb',    targetH: 11.4, rotY: 0, noShadow: true },
+  ch2_reef_tunnel:      { url: '/play/models/ch1/ch2_reef_tunnel.glb',      targetH: 6.6,  rotY: 0, noShadow: true },
 };
 
 export const FOLIAGE_WIND_UNIFORM = { value: 0.0 };

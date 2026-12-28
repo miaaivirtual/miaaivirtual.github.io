@@ -9,7 +9,7 @@
  * - 3D-Projected Floating Combat Damage & Crit Numbers ("-28", "CRÍTICO -52!")
  * ========================================================================== */
 import * as THREE from 'three';
-import { WATER_LEVEL } from '/play/ch1_world.js';
+import { WATER_LEVEL, ch1HeightAt } from '/play/ch1_world.js';
 
 export class Ch1VfxSystem {
   constructor(scene) {
@@ -23,6 +23,7 @@ export class Ch1VfxSystem {
     this.ripples = [];
     this.flashes = [];
     this.floatTexts = [];
+    this.bloodPools = [];
     this._projVec = new THREE.Vector3();
 
     // Create dedicated floating damage/status overlay layer in DOM
@@ -44,6 +45,36 @@ export class Ch1VfxSystem {
     dCtx.fillStyle = dGrd; dCtx.fillRect(0, 0, 64, 64);
     this.softPuffTex = new THREE.CanvasTexture(dCvs);
 
+    // Visceral Irregular Organic Blood Splatter Texture (ragged droplets + crimson blotch — ZERO round circles!)
+    const bCvs = document.createElement('canvas'); bCvs.width = bCvs.height = 128;
+    const bCtx = bCvs.getContext('2d');
+    const bGrd = bCtx.createRadialGradient(64, 64, 6, 64, 64, 52);
+    bGrd.addColorStop(0.0, 'rgba(135, 6, 12, 0.98)');
+    bGrd.addColorStop(0.58, 'rgba(175, 14, 20, 0.88)');
+    bGrd.addColorStop(1.0, 'rgba(95, 4, 8, 0.0)');
+    bCtx.fillStyle = bGrd;
+    bCtx.beginPath();
+    for (let i = 0; i < 24; i++) {
+      const a = (i / 24) * Math.PI * 2;
+      const r = 34 + Math.sin(i * 3.7) * 14 + Math.cos(i * 7.1) * 8;
+      const px = 64 + Math.cos(a) * r, py = 64 + Math.sin(a) * r;
+      if (i === 0) bCtx.moveTo(px, py); else bCtx.lineTo(px, py);
+    }
+    bCtx.closePath(); bCtx.fill();
+    // Satellite splatter droplets around blotch!
+    for (let k = 0; k < 14; k++) {
+      const a = k * 2.39996;
+      const rr = 38 + (k % 4) * 6;
+      const sz = 2.8 + (k % 3) * 2.6;
+      bCtx.fillStyle = 'rgba(165, 10, 16, 0.90)';
+      bCtx.beginPath();
+      bCtx.ellipse(64 + Math.cos(a) * rr, 64 + Math.sin(a) * rr, sz * 1.35, sz * 0.78, a, 0, Math.PI * 2);
+      bCtx.fill();
+    }
+    this.bloodSplatTex = new THREE.CanvasTexture(bCvs);
+    this.bloodSplatTex.colorSpace = THREE.SRGBColorSpace;
+    this.bloodPoolGeo = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
+
     // Shared geometries & materials (zero runtime geometry creation!)
     this.sparkGeo = new THREE.PlaneGeometry(0.08, 0.32);
     this.leafGeo  = new THREE.PlaneGeometry(0.24, 0.14);
@@ -54,8 +85,9 @@ export class Ch1VfxSystem {
       cyan:    new THREE.MeshBasicMaterial({ map: this.softPuffTex, color: 0x38f2ff, transparent: true, opacity: 1.0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
       fire:    new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xff7a1a, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
       leaf:    new THREE.MeshLambertMaterial({ color: 0x4ade80, side: THREE.DoubleSide }),
-      blood:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xef4444, transparent: true, opacity: 0.92, depthWrite: false }),
-      ichor:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xc084fc, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
+      blood:   new THREE.SpriteMaterial({ map: this.bloodSplatTex, color: 0xdc1420, transparent: true, opacity: 0.96, depthWrite: false }),
+      bloodMist: new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0x990b12, transparent: true, opacity: 0.72, depthWrite: false }),
+      ichor:   new THREE.SpriteMaterial({ map: this.bloodSplatTex, color: 0xc026d3, transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false }),
       splash:  new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xd8f8ff, transparent: true, opacity: 0.85, depthWrite: false }),
       dust:    new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0xd6c49e, transparent: true, opacity: 0.62, depthWrite: false }),
       build:   new THREE.SpriteMaterial({ map: this.softPuffTex, color: 0x4ade80, transparent: true, opacity: 0.95, blending: THREE.AdditiveBlending, depthWrite: false }),
@@ -181,6 +213,101 @@ export class Ch1VfxSystem {
     this.group.add(grp);
     this.beams.push({ grp, coreMat, glowMat, age: 0, life: 0.16 });
     this.spawnBurst(toPos, 'cyan', 9);
+  }
+
+  /* 2B) HIGH-VELOCITY CORAL HARPOON TRACER + BUBBLE STREAK */
+  spawnHarpoonTracer(fromPos, toPos) {
+    const dir = new THREE.Vector3().subVectors(toPos, fromPos);
+    const len = Math.max(0.4, dir.length());
+    const mid = new THREE.Vector3().addVectors(fromPos, toPos).multiplyScalar(0.5);
+    const coreMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.98, blending: THREE.AdditiveBlending, depthWrite: false });
+    const glowMat = new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false });
+    const grp = new THREE.Group();
+    const core = new THREE.Mesh(this.beamGeo, coreMat); core.scale.set(0.55, 0.55, len);
+    const glow = new THREE.Mesh(this.beamGeo, glowMat); glow.scale.set(1.9, 1.9, len);
+    grp.add(core, glow); grp.position.copy(mid); grp.lookAt(toPos);
+    this.group.add(grp);
+    this.beams.push({ grp, coreMat, glowMat, age: 0, life: 0.24 });
+    this.spawnBurst(toPos, 'cyan', 12);
+    this.spawnBurst(toPos, 'splash', 8);
+  }
+
+  /* 2C) VISCERAL DIRECTIONAL ARTERIAL BLOOD SPRAY + PERSISTENT GROUND BLOOD SPLATTER POOLS! */
+  spawnBloodSpray(pos, dirVec = null, count = 20, kind = 'blood', groundY = null) {
+    const mat = kind === 'ichor' ? this.mats.ichor : this.mats.blood;
+    const mistMat = kind === 'ichor' ? this.mats.ichor : this.mats.bloodMist;
+    const baseDir = dirVec ? dirVec.clone().normalize() : new THREE.Vector3(0, 0.35, 0);
+    const underwater = pos.y < WATER_LEVEL - 0.25;
+
+    // Arterial directional spray droplets arcing outward with gravity (or billowing blood cloud underwater!)
+    for (let i = 0; i < count; i++) {
+      if (this.particles.length > 290) break;
+      const isMist = i < Math.floor(count * 0.32);
+      const sp = new THREE.Sprite(isMist ? mistMat : mat);
+      sp.position.copy(pos);
+      const spread = isMist ? 2.6 : 4.4;
+      const vx = baseDir.x * (2.6 + Math.random() * 3.8) + (Math.random() - 0.5) * spread;
+      const vy = (underwater ? 0.6 : 2.2) + Math.random() * (underwater ? 1.8 : 4.0);
+      const vz = baseDir.z * (2.6 + Math.random() * 3.8) + (Math.random() - 0.5) * spread;
+      const sc = isMist ? (0.62 + Math.random() * 0.68) : (0.28 + Math.random() * 0.36);
+      sp.scale.setScalar(sc);
+      this.group.add(sp);
+      this.particles.push({
+        mesh: sp, isSprite: true,
+        vel: new THREE.Vector3(vx, vy, vz),
+        rot: new THREE.Vector3(),
+        grav: underwater ? 0.9 : (isMist ? 2.6 : 15.8),
+        drag: underwater ? 2.4 : (isMist ? 2.8 : 0.45),
+        age: 0,
+        life: underwater ? (1.1 + Math.random() * 0.8) : (isMist ? 0.62 : (0.50 + Math.random() * 0.40)),
+        baseScale: sc, orientVel: false,
+      });
+    }
+
+    // Persistent slope-aligned ground blood splatter decals on sand/grass/rock!
+    if (!underwater && groundY !== null) {
+      this.spawnBloodPool(new THREE.Vector3(pos.x, groundY, pos.z), 1.35 + Math.random() * 0.85, kind);
+      if (count >= 16) {
+        const ox = baseDir.x * (0.85 + Math.random() * 0.8) + (Math.random() - 0.5) * 0.5;
+        const oz = baseDir.z * (0.85 + Math.random() * 0.8) + (Math.random() - 0.5) * 0.5;
+        this.spawnBloodPool(new THREE.Vector3(pos.x + ox, ch1HeightAt(pos.x + ox, pos.z + oz), pos.z + oz), 0.85 + Math.random() * 0.70, kind);
+      }
+    }
+  }
+
+  spawnBloodPool(worldPos, targetScale = 1.5, kind = 'blood') {
+    if (this.bloodPools.length >= 24) {
+      const old = this.bloodPools.shift();
+      this.group.remove(old.mesh);
+      old.mat.dispose();
+    }
+    const mat = new THREE.MeshStandardMaterial({
+      map: this.bloodSplatTex,
+      color: kind === 'ichor' ? 0xc026d3 : 0xa50914,
+      emissive: kind === 'ichor' ? 0x701a75 : 0x3b0408,
+      emissiveIntensity: kind === 'ichor' ? 0.95 : 0.25,
+      roughness: 0.14, // Wet arterial crimson gloss!
+      metalness: 0.06,
+      transparent: true,
+      opacity: 0.94,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -4,
+    });
+    // Align blood decal cleanly to terrain surface slope so it NEVER clips under sloped beaches!
+    const eps = 0.45;
+    const gx = worldPos.x, gz = worldPos.z;
+    const gy = ch1HeightAt(gx, gz);
+    const nx = ch1HeightAt(gx - eps, gz) - ch1HeightAt(gx + eps, gz);
+    const nz = ch1HeightAt(gx, gz - eps) - ch1HeightAt(gx, gz + eps);
+    const surfNorm = new THREE.Vector3(nx, 2.0 * eps, nz).normalize();
+    const mesh = new THREE.Mesh(this.bloodPoolGeo, mat);
+    mesh.position.set(gx, gy + 0.08, gz);
+    mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), surfNorm);
+    mesh.rotateY(Math.random() * Math.PI * 2);
+    mesh.scale.setScalar(0.35);
+    this.group.add(mesh);
+    this.bloodPools.push({ mesh, mat, age: 0, life: 30.0, targetScale });
   }
 
   /* 3) MATERIAL-SPECIFIC PARTICLE BURSTS (Soft Volumetric Sprites & Stretched Sparks — ZERO Poly Balls!) */
@@ -316,7 +443,22 @@ export class Ch1VfxSystem {
       }
     }
 
-    // 4) Expanding water ripple rings
+    // 4) Expanding water ripple rings + persistent blood splatter pools
+    for (let i = this.bloodPools.length - 1; i >= 0; i--) {
+      const bp = this.bloodPools[i];
+      bp.age += dt;
+      if (bp.age >= bp.life) {
+        this.group.remove(bp.mesh);
+        bp.mat.dispose();
+        this.bloodPools.splice(i, 1);
+        continue;
+      }
+      const spread = Math.min(1.0, bp.age / 0.55);
+      bp.mesh.scale.setScalar(0.25 + (bp.targetScale - 0.25) * (1.0 - Math.pow(1.0 - spread, 3)));
+      if (bp.age > bp.life - 5.0) {
+        bp.mat.opacity = Math.max(0, ((bp.life - bp.age) / 5.0) * 0.90);
+      }
+    }
     for (let i = this.ripples.length - 1; i >= 0; i--) {
       const r = this.ripples[i];
       r.age += dt;

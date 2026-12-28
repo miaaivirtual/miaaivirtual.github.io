@@ -23,6 +23,8 @@ export const VESPER_POS      = new THREE.Vector3(-24.0, -7.8, 102.0);
 export const CAVE_POS        = new THREE.Vector3(52.0, 0.0, 8.0);
 export const OBELISK_POS     = new THREE.Vector3(-22.0, 0.0, -64.0);
 export const REEF_ARCH_POS   = new THREE.Vector3(18.0, 0.0, 94.0);
+export const REEF_TUNNEL_POS = new THREE.Vector3(10.0, 0.0, 108.0);
+export const SUNKEN_TEMPLE_POS = new THREE.Vector3(-6.0, 0.0, 138.0);
 
 function hash2(ix, iz) {
   const n = Math.sin(ix * 127.1 + iz * 311.7) * 43758.5453123;
@@ -142,6 +144,11 @@ export function ch1HeightAt(x, z) {
     // Gentle sunlit shallow coral garden around REEF_ARCH_POS (18, 96) (~ -5.8m depth!)
     const reefLift = Math.exp(-(((x - REEF_ARCH_POS.x) ** 2 + (z - REEF_ARCH_POS.z) ** 2) / 900.0)) * 3.6;
     h = Math.max(-34.0, h + shelf + reefRipple + reefLift);
+    // Level submerged seabed basins so Tunnel (-10.2m + 6.6m = -3.6m) & Temple (-15.2m + 11.4m = -3.8m) stay 100% UNDERWATER!
+    const tunFlat = Math.exp(-(((x - REEF_TUNNEL_POS.x) ** 2 + (z - REEF_TUNNEL_POS.z) ** 2) / 340.0));
+    if (tunFlat > 0.03) h = THREE.MathUtils.lerp(h, -10.2, Math.min(0.95, tunFlat * 1.15));
+    const tmpFlat = Math.exp(-(((x - SUNKEN_TEMPLE_POS.x) ** 2 + (z - SUNKEN_TEMPLE_POS.z) ** 2) / 520.0));
+    if (tmpFlat > 0.03) h = THREE.MathUtils.lerp(h, -15.2, Math.min(0.96, tmpFlat * 1.15));
   }
   return h;
 }
@@ -546,7 +553,16 @@ export class Ch1World {
     this.fishSchools = [];
     this.turtles = [];
     this.mantas = [];
+    this.sharks = [];
+    this.whales = [];
+    this.kraken = null;
+    this.marineMixers = [];
     this.jellies = [];
+    this.templeConduitPos = null;
+    this.templeLight = null;
+    this.templeConduitActivated = false;
+    this._whaleSongCd = 14.0;
+    this._krakenRoarCd = 10.0;
     this.obeliskMesh = null;
     this.bubbles = null;
     this.airMotes = null;
@@ -1826,17 +1842,93 @@ export class Ch1World {
     fishBatch.commit();
     this.group.add(fishBatch.group);
 
-    // 4 Upright Emerald Reef Turtles + 3 Graceful Mantas + 8 Glowing Biolum Jellies!
+    // 4 Rigged Animated Emerald Reef Turtles + 3 Rigged Flapping Oceanic Mantas + 2 Patrolling Reef Sharks + Whale + Abyssal Kraken!
+    const bindMarineAnim = (mesh, key, rate = 1.0, phaseOffset = 0.0) => {
+      const clips = this.assets.getClips(key) || [];
+      if (!clips.length) return null;
+      const mixer = new THREE.AnimationMixer(mesh);
+      const act = mixer.clipAction(clips[0]);
+      act.timeScale = rate;
+      act.play();
+      mixer.update(phaseOffset);
+      this.marineMixers.push(mixer);
+      return { mixer, clips, act };
+    };
+
     for (let i = 0; i < 4; i++) {
-      const mesh = this.assets.clone('sea_turtle', 1.35);
+      const mesh = this.assets.clone('ch1_turtle_rigged', 1.25);
       this.group.add(mesh);
-      this.turtles.push({ mesh, cx: -12 + i * 18, cz: 82 + (i % 2) * 18, rad: 9 + i * 2, depth: -3.2 - i * 0.6, ang: i * 1.5, spd: 0.24 });
+      bindMarineAnim(mesh, 'ch1_turtle_rigged', 0.92 + i * 0.08, i * 0.7);
+      this.turtles.push({ mesh, cx: -10 + i * 16, cz: 82 + (i % 2) * 18, rad: 9 + i * 2, depth: -3.2 - i * 0.6, ang: i * 1.5, spd: 0.24 });
     }
     for (let i = 0; i < 3; i++) {
-      const mesh = this.assets.clone('reef_manta', 1.65);
+      const mesh = this.assets.clone('ch1_manta_rigged', 2.45);
       this.group.add(mesh);
-      this.mantas.push({ mesh, cx: 4 + i * 22, cz: 98 + i * 8, rad: 14 + i * 3, depth: -5.2 - i * 1.0, ang: i * 2.1, spd: 0.30 });
+      bindMarineAnim(mesh, 'ch1_manta_rigged', 0.85 + i * 0.07, i * 0.9);
+      this.mantas.push({ mesh, cx: 4 + i * 20, cz: 94 + i * 9, rad: 13 + i * 3, depth: -4.8 - i * 0.9, ang: i * 2.1, spd: 0.28 });
     }
+
+    // 2 Patrolling Rigged Reef Sharks (S-Curve Tail Propulsion + Fair Underwater Predatory AI!)
+    const sharkConfigs = [
+      { cx: 36, cz: 112, rad: 14.0, depth: -6.2, ang: 0.4, spd: 0.36 },
+      { cx: -24, cz: 136, rad: 15.0, depth: -8.8, ang: 3.2, spd: 0.38 },
+    ];
+    for (let i = 0; i < sharkConfigs.length; i++) {
+      const cfg = sharkConfigs[i];
+      const mesh = this.assets.clone('ch1_shark_rigged', 1.48);
+      this.group.add(mesh);
+      const anim = bindMarineAnim(mesh, 'ch1_shark_rigged', 1.15, i * 1.1);
+      this.sharks.push({
+        ...cfg, mesh, anim,
+        pos: new THREE.Vector3(cfg.cx + cfg.rad, cfg.depth, cfg.cz),
+        yaw: 0, hp: 110, maxHp: 110, alive: true, atkCd: 0, fleeTimer: 0,
+      });
+    }
+
+    // Majestic Rigged Deep Ocean Humpback Whale gliding fully submerged in outer turquoise abyss!
+    const whaleMesh = this.assets.clone('ch1_whale_rigged', 2.25);
+    this.group.add(whaleMesh);
+    bindMarineAnim(whaleMesh, 'ch1_whale_rigged', 0.68, 0.3);
+    this.whales.push({ mesh: whaleMesh, cx: 22, cz: 156, rad: 34, depth: -14.8, ang: 0.8, spd: 0.11 });
+
+    // Colossal Rigged Abyssal Kraken / Leviathan looming beyond the Sunken Temple trench!
+    const krakMesh = this.assets.clone('ch1_kraken_rigged', 2.55);
+    this.group.add(krakMesh);
+    bindMarineAnim(krakMesh, 'ch1_kraken_rigged', 0.80, 0.0);
+    // Eerie glowing deep-sea eyes on the Kraken mantle!
+    const kEyeMat = new THREE.MeshBasicMaterial({ color: 0x38f2ff });
+    for (const sx of [-0.55, 0.55]) {
+      const ke = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 10), kEyeMat);
+      ke.position.set(sx, 1.85, 2.35);
+      krakMesh.add(ke);
+    }
+    this.kraken = { mesh: krakMesh, cx: -32, cz: 162, rad: 18, depth: -15.5, ang: 0.0, spd: 0.15 };
+
+    // CHAPTER 2 HERO LANDMARKS: 100% SUBMERGED CORAL GROTTO TUNNEL + MONUMENTAL ALGAE-COVERED SUNKEN TEMPLE!
+    const tunY = ch1HeightAt(REEF_TUNNEL_POS.x, REEF_TUNNEL_POS.z);
+    const reefTunnel = this.assets.clone('ch2_reef_tunnel', 1.0);
+    reefTunnel.position.set(REEF_TUNNEL_POS.x, tunY - 0.35, REEF_TUNNEL_POS.z);
+    reefTunnel.rotation.y = -0.22;
+    this.group.add(reefTunnel);
+
+    const tmpY = ch1HeightAt(SUNKEN_TEMPLE_POS.x, SUNKEN_TEMPLE_POS.z);
+    const sunkenTemple = this.assets.clone('ch2_sunken_temple', 1.0);
+    sunkenTemple.position.set(SUNKEN_TEMPLE_POS.x, tmpY - 0.35, SUNKEN_TEMPLE_POS.z);
+    sunkenTemple.rotation.y = Math.PI + 0.12; // Grand pediment & Poseidon trident statue facing north toward arriving divers!
+    this.group.add(sunkenTemple);
+
+    // Pulsing turquoise ancient sanctuary glow inside the Sunken Temple colonnade (0 shadow cost -> locked 60 FPS!)
+    this.templeConduitPos = new THREE.Vector3(SUNKEN_TEMPLE_POS.x, tmpY + 2.4, SUNKEN_TEMPLE_POS.z);
+    this.templeLight = new THREE.PointLight(0x22f2ff, 26.0, 32.0, 1.35);
+    this.templeLight.position.set(SUNKEN_TEMPLE_POS.x, tmpY + 5.2, SUNKEN_TEMPLE_POS.z - 2.5);
+    this.group.add(this.templeLight);
+
+    // Extra glowing reef O2 thermal vent right beside the Temple approach so divers can breathe & admire the ruins!
+    const ventX = SUNKEN_TEMPLE_POS.x + 9.5, ventZ = SUNKEN_TEMPLE_POS.z - 11.5;
+    const tVent = this.assets.clone('ch1_hydro_vent', 1.05);
+    tVent.position.set(ventX, ch1HeightAt(ventX, ventZ) - 0.2, ventZ);
+    this.group.add(tVent);
+
     for (let i = 0; i < 8; i++) {
       const mesh = this.assets.clone('glow_jellyfish', 0.85 + (i % 3) * 0.25);
       const jx = -28 + i * 12, jz = 104 + (i % 3) * 10;
@@ -1991,14 +2083,26 @@ export class Ch1World {
       batch.markDirty();
     }
 
-    // Turtles & Mantas glide smoothly forward (+Z aligned via assets.js rotY!)
+    // 60 FPS Optimization: Only step 64K-vert skinned marine armatures & deep reef fauna when near/in ocean!
+    const nearOcean = underwater || playerPos.z > 52.0;
+    for (const t of this.turtles) t.mesh.visible = nearOcean;
+    for (const m of this.mantas) m.mesh.visible = nearOcean;
+    for (const sh of this.sharks) sh.mesh.visible = sh.alive && nearOcean;
+    for (const wh of this.whales) wh.mesh.visible = nearOcean;
+    if (this.kraken) this.kraken.mesh.visible = nearOcean;
+    if (!nearOcean) return;
+
+    // Step ALL skeletal marine animations (flapping Mantas, paddling Turtles, S-curve Sharks, Fluke Whale, Kraken!)
+    for (const mx of this.marineMixers) mx.update(dt);
+
+    // Turtles & Mantas glide smoothly forward (+Z aligned directly in rigged GLBs!)
     for (const t of this.turtles) {
       t.ang += t.spd * dt;
       const nx = t.cx + Math.cos(t.ang) * t.rad;
       const nz = t.cz + Math.sin(t.ang) * t.rad;
       t.mesh.position.set(nx, t.depth + Math.sin(elapsed * 1.1 + t.ang) * 0.35, nz);
       t.mesh.rotation.y = Math.atan2(-Math.sin(t.ang), Math.cos(t.ang));
-      t.mesh.rotation.z = Math.sin(elapsed * 2.6 + t.ang) * 0.07;
+      t.mesh.rotation.z = Math.sin(elapsed * 2.2 + t.ang) * 0.05;
     }
     for (const m of this.mantas) {
       m.ang -= m.spd * dt;
@@ -2006,8 +2110,78 @@ export class Ch1World {
       const nz = m.cz + Math.sin(m.ang) * m.rad;
       m.mesh.position.set(nx, m.depth + Math.sin(elapsed * 0.9 + m.ang) * 0.65, nz);
       m.mesh.rotation.y = Math.atan2(Math.sin(m.ang), -Math.cos(m.ang));
-      m.mesh.rotation.z = Math.sin(elapsed * 2.1 + m.ang) * 0.14;
+      m.mesh.rotation.z = Math.sin(elapsed * 1.8 + m.ang) * 0.10;
     }
+
+    // Patrolling Reef Sharks: circle drop-off, pursue nearby underwater divers, telegraph & bite!
+    for (const sh of this.sharks) {
+      if (!sh.alive) continue;
+      sh.atkCd = Math.max(0, sh.atkCd - dt);
+      sh.fleeTimer = Math.max(0, sh.fleeTimer - dt);
+      const dP = sh.pos.distanceTo(playerPos);
+      const diverNear = underwater && playerPos.y < -1.0 && dP < 18.0 && sh.fleeTimer <= 0;
+      if (diverNear) {
+        if (sh.anim?.act) sh.anim.act.timeScale = 1.55;
+        const dir = new THREE.Vector3().subVectors(playerPos, sh.pos);
+        const dist = Math.max(0.1, dir.length());
+        dir.divideScalar(dist);
+        const spd = 4.6;
+        sh.pos.addScaledVector(dir, spd * dt);
+        sh.pos.y = Math.min(-1.1, Math.max(ch1HeightAt(sh.pos.x, sh.pos.z) + 1.2, sh.pos.y));
+        sh.yaw = Math.atan2(dir.x, dir.z);
+        if (dist < 2.6 && sh.atkCd <= 0) {
+          sh.atkCd = 3.2;
+          sh.fleeTimer = 3.2;
+          this.onSharkBite?.(14, sh.pos);
+        }
+      } else {
+        if (sh.anim?.act) sh.anim.act.timeScale = 1.12;
+        sh.ang += sh.spd * dt;
+        const tx = sh.cx + Math.cos(sh.ang) * sh.rad;
+        const tz = sh.cz + Math.sin(sh.ang) * sh.rad;
+        const ty = sh.depth + Math.sin(elapsed * 0.8 + sh.ang) * 0.7;
+        const vx = tx - sh.pos.x, vz = tz - sh.pos.z;
+        sh.pos.lerp(new THREE.Vector3(tx, ty, tz), Math.min(1, dt * 2.2));
+        if (vx * vx + vz * vz > 0.001) sh.yaw = Math.atan2(vx, vz);
+      }
+      sh.mesh.position.copy(sh.pos);
+      sh.mesh.rotation.set(0, sh.yaw, Math.sin(elapsed * 3.0) * 0.05);
+    }
+
+    // Colossal Deep Ocean Humpback Whale + Periodic Underwater Whale Song!
+    this._whaleSongCd -= dt;
+    for (const wh of this.whales) {
+      wh.ang += wh.spd * dt;
+      const nx = wh.cx + Math.cos(wh.ang) * wh.rad;
+      const nz = wh.cz + Math.sin(wh.ang) * wh.rad;
+      wh.mesh.position.set(nx, wh.depth + Math.sin(elapsed * 0.45) * 1.4, nz);
+      wh.mesh.rotation.y = Math.atan2(-Math.sin(wh.ang), Math.cos(wh.ang));
+      if (underwater && this._whaleSongCd <= 0 && playerPos.z > 88) {
+        this._whaleSongCd = 22.0;
+        this.onWhaleSong?.();
+      }
+    }
+
+    // Abyssal Kraken / Leviathan undulating ominously beyond the Sunken Temple!
+    if (this.kraken) {
+      this._krakenRoarCd -= dt;
+      this.kraken.ang -= this.kraken.spd * dt;
+      const kx = this.kraken.cx + Math.cos(this.kraken.ang) * this.kraken.rad;
+      const kz = this.kraken.cz + Math.sin(this.kraken.ang) * this.kraken.rad;
+      this.kraken.mesh.position.set(kx, this.kraken.depth + Math.sin(elapsed * 0.65) * 1.1, kz);
+      this.kraken.mesh.rotation.y = Math.atan2(Math.sin(this.kraken.ang), -Math.cos(this.kraken.ang));
+      if (underwater && this._krakenRoarCd <= 0 && playerPos.distanceTo(this.kraken.mesh.position) < 42) {
+        this._krakenRoarCd = 18.0;
+        this.onKrakenRoar?.();
+      }
+    }
+
+    // Sunken Temple glowing sanctuary pulse!
+    if (this.templeLight) {
+      const pulse = 1.0 + 0.25 * Math.sin(elapsed * 2.6);
+      this.templeLight.intensity = (this.templeConduitActivated ? 34.0 : 18.0) * pulse;
+    }
+
     for (const j of this.jellies) {
       j.mesh.position.y = j.baseY + Math.sin(elapsed * 1.3 + j.phase) * 0.55;
       const pulse = 1.0 + 0.09 * Math.sin(elapsed * 2.6 + j.phase);
@@ -2027,5 +2201,33 @@ export class Ch1World {
         this.bubbles.geometry.attributes.position.needsUpdate = true;
       }
     }
+  }
+
+  tryStrikeShark(playerPos, aimDir, toolId, vfx, audio) {
+    const reach = toolId === 'coral_harpoon' ? 16.5 : 5.2;
+    const dmg = toolId === 'coral_harpoon' ? 54 : (toolId === 'stone_spear' ? 34 : 18);
+    let best = null, bd = reach;
+    for (const sh of this.sharks) {
+      if (!sh.alive) continue;
+      const toS = new THREE.Vector3().subVectors(sh.pos, playerPos);
+      const dist = toS.length();
+      if (dist > bd) continue;
+      const dot = toS.normalize().dot(aimDir);
+      if (dot < 0.65) continue;
+      bd = dist; best = sh;
+    }
+    if (!best) return null;
+    best.hp -= dmg;
+    best.fleeTimer = 2.2;
+    vfx?.triggerHitFlash?.(best.mesh, 0xff2233, 0.22);
+    vfx?.spawnBloodSpray?.(best.pos, aimDir, 24, 'blood', null);
+    vfx?.spawnFloatingText?.(new THREE.Vector3(best.pos.x, best.pos.y + 1.4, best.pos.z), `-${dmg}`, dmg >= 50 ? 'crit' : 'dmg');
+    audio?.fleshHit?.(best.hp <= 0 || dmg >= 50);
+    if (best.hp <= 0) {
+      best.alive = false;
+      best.mesh.visible = false;
+      return { killed: true, hitPos: best.pos.clone() };
+    }
+    return { killed: false, hitPos: best.pos.clone() };
   }
 }

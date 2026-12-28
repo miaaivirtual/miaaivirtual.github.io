@@ -82,7 +82,18 @@
   "interact": {
     "salvage_pod": "[E] Recuperar Cápsula Orbital",
     "open_crate": "[E] Abrir Arca Submersa da Vésper",
-    "tame_deer": "[E] Domesticar Veado (Oferecer Comida)"
+    "tame_deer": "[E] Domesticar Veado (Oferecer Comida)",
+    "activate_conduit": "[E] Investigar Santuário do Templo Submerso"
+  },
+  "death": {
+    "title": "MORRESTE",
+    "subtitle": "Sinais vitais da unidade M1A-09 perdidos.",
+    "cause_predator": "Abatido por um predador nas sombras.",
+    "cause_shark": "Atacado por um tubarão do recife nas profundezas.",
+    "cause_drown": "Oxigénio esgotado debaixo de água.",
+    "cause_cold": "Hipotermia severa na noite gélida.",
+    "cause_starve": "Exaustão crítica por fome ou desidratação.",
+    "respawnBtn": "Renascer no Abrigo"
   },
   "items": {
     "salvage_beam": "Feixe de Emergência",
@@ -101,12 +112,18 @@
     "bone": "Osso",
     "canteen": "Cantil de Água",
     "bedroll": "Saco de Dormir",
-    "echo_shard": "Módulo de Diagnóstico"
+    "echo_shard": "Módulo de Diagnóstico",
+    "iron_ore": "Minério de Ferro",
+    "copper_ore": "Minério de Cobre",
+    "quartz": "Quartzo Luminoso",
+    "dive_mask": "Máscara de Oxigénio",
+    "swim_fins": "Barbatanas Hidrodinâmicas",
+    "coral_harpoon": "Arpão de Coral"
   },
   "itemDesc": {
     "salvage_beam": "Ferramenta de emergência de curto alcance. Recolhe recursos lentamente.",
     "stone_hatchet": "Corta palmeiras e árvores rapidamente. Ideal para obter madeira e cocos.",
-    "stone_pickaxe": "Abre fendas em rochas costeiras e extrai pedra e minério.",
+    "stone_pickaxe": "Abre fendas em rochas costeiras e extrai pedra, ferro, cobre e quartzo.",
     "stone_spear": "Arma artesanal de defesa e caça contra criaturas hostis.",
     "torch": "Ilumina a noite escura e afasta predadores das sombras.",
     "campfire": "Ilumina com sombras reais, aquece durante a noite e cozinha carne.",
@@ -115,7 +132,13 @@
     "meat_cooked": "Bife quente assado na brasa (+45 Fome, +20 Vida).",
     "canteen": "Água doce purificada (+45 Sede).",
     "bedroll": "Permite dormir até ao amanhecer, gravar progresso e definir renascimento.",
-    "echo_shard": "Componente recuperado dos destroços da Vésper para reparar o ECHO."
+    "echo_shard": "Componente recuperado dos destroços da Vésper para reparar o ECHO.",
+    "iron_ore": "Veio metálico ferruginoso extraído de rochas vulcânicas. Base para equipamento avançado.",
+    "copper_ore": "Minério oxidado verde-bronze essencial para circuitos e equipamento de mergulho.",
+    "quartz": "Cristal bioluminescente das grutas e falésias para lentes e armas de energia.",
+    "dive_mask": "Duplica a capacidade de oxigénio subaquático (+100% O₂) para explorar o Templo Submerso.",
+    "swim_fins": "Aumenta drasticamente a velocidade de natação no recife (+45% velocidade).",
+    "coral_harpoon": "Arpão submarino de alta pressão eficaz contra tubarões e predadores abissais."
   },
   "build": {
     "title": "Modo de Construção [B]",
@@ -203,14 +226,26 @@
     "ch1_q6_desc": "Explora os destroços da Vésper e a gruta costeira para recuperar 3 Módulos de Diagnóstico e reativar o ECHO.",
     "ch1_q6_s1": "Recuperar Módulos de Diagnóstico ({n}/3)",
     "ch1_q6_s2": "Regressar à praia e reparar o ECHO",
-    "ch1_complete_banner": "CAPÍTULO 1 CONCLUÍDO — O RECIFE AGUARDA!"
+    "ch1_complete_banner": "CAPÍTULO 1 CONCLUÍDO — O RECIFE AGUARDA!",
+    "ch2_q1_title": "Cap. 2 · Equipar para o Recife",
+    "ch2_q1_desc": "Extrai minérios de Ferro, Cobre e Quartzo nas rochas coloridas da ilha e fabrica equipamento de mergulho [V].",
+    "ch2_q1_s1": "Extrair Cobre ou Quartzo ({n}/4)",
+    "ch2_q1_s2": "Fabricar Máscara de Oxigénio ({n}/1)",
+    "ch2_q1_s3": "Fabricar Barbatanas ou Arpão de Coral ({n}/1)",
+    "ch2_q2_title": "Cap. 2 · O Templo Submerso",
+    "ch2_q2_desc": "Mergulha a sul através do Túnel de Coral, evita os tubarões do recife e investiga o Santuário do Templo Submerso.",
+    "ch2_q2_s1": "Atravessar o Túnel Subaquático de Coral",
+    "ch2_q2_s2": "Ativar o Condutor no Templo Submerso",
+    "ch2_complete_banner": "SANTUÁRIO DO RECIFE DESBLOQUEADO — AS PROFUNDEZAS DESPERTAM!"
   },
   "echoLines": {
     "damagedIntro": "ECHO: «Bzzz… M1A-09! Ainda estás inteiro! O meu núcleo está partido — traz madeira, pedra e fibras para te equipares antes da noite!»",
-    "toolsDone": "ECHO: «Excelente trabalho! Esse machado parte troncos inteiros e a picareta racha as rochas costeiras. Agora precisamos de fogo e comida.»",
+    "toolsDone": "ECHO: «Excelente trabalho! Esse machado parte troncos inteiros e a picareta racha rochas e veios de ferro, cobre e quartzo. Agora precisamos de fogo e comida.»",
     "campfireDone": "ECHO: «Calor confirmado! A chama mantém os predadores noturnos à distância. Constrói um abrigo fechado antes que o sol desapareça.»",
     "shelterDone": "ECHO: «Abrigo estável e ponto de gravação ativo! Se sobreviveres à noite, procura os meus 3 módulos nos destroços da Vésper e na gruta.»",
-    "repairedReveal": "ECHO: «Sistemas a 100 %! Radar e scan ativos! Piloto… acabei de captar o sinal que abateu a Vésper. Vem de uma máquina alienígena gigante sob o recife…»"
+    "repairedReveal": "ECHO: «Sistemas a 100 %! Piloto… captei o sinal que abateu a Vésper! Vem de um Templo Submerso a sul do recife. Minera cobre e quartzo para fabricares a Máscara de O₂!»",
+    "ch2_tunnel": "ECHO: «A entrar no Túnel de Coral! Cuidado com os tubarões na queda abissal — usa os respiradouros térmicos para recarregar O₂!»",
+    "ch2_temple": "ECHO: «Incrível… estas colunas esculpidas têm milhares de anos! O condutor alienígena aponta para a fossa abissal onde dorme o Leviatã…»"
   },
   "logs": {
     "log1_title": "Registo #01 — Ponte da Vésper",

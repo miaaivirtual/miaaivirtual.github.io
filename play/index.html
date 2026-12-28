@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/play/style.css?v=2.0.0" />
+  <link rel="stylesheet" href="/play/style.css?v=2.2.0" />
   <script type="importmap">
     {
       "imports": {
@@ -76,6 +76,17 @@
 
   <!-- REAL-TIME 3D BEACH WAKEUP EYELIDS -->
   <div id="wakeup-eyelids" class="hidden"></div>
+
+  <!-- CINEMATIC PLAYER DEATH OVERLAY -->
+  <div id="death-overlay" class="hidden">
+    <div class="death-vignette"></div>
+    <div class="death-card">
+      <div class="death-eyebrow">M1A-09 · FLATLINE</div>
+      <h1 id="death-title">MORRESTE</h1>
+      <p id="death-cause">Sinais vitais perdidos.</p>
+      <button type="button" id="btn-death-respawn" class="death-btn">Renascer no Abrigo</button>
+    </div>
+  </div>
 
   <!-- ================= MINIMALIST PROGRESSIVE STUDIO HUD ================= -->
   <div id="hud-root" class="hidden">
@@ -168,6 +179,6 @@
     </div>
   </div>
 
-  <script type="module" src="/play/v2_main.js?v=2.0.0"></script>
+  <script type="module" src="/play/v2_main.js?v=2.2.0"></script>
 </body>
 </html>

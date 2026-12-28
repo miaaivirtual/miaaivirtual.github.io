@@ -26,6 +26,9 @@ const DROP_MODEL_MAP = {
   hide:        { key: 'ch1_drop_hide',        scale: 1.20, glow: 0xd97706 },
   bone:        { key: 'ch1_drop_bone',        scale: 1.30, glow: 0xfef3c7 },
   echo_shard:  { key: 'ch1_drop_echo_shard',  scale: 1.35, glow: 0x22d3ee },
+  iron_ore:    { key: 'ch1_drop_iron',        scale: 1.25, glow: 0xea580c },
+  copper_ore:  { key: 'ch1_drop_copper',      scale: 1.25, glow: 0x14b8a6 },
+  quartz:      { key: 'ch1_drop_quartz',      scale: 1.25, glow: 0x38f2ff },
 };
 
 export class Ch1HarvestSystem {
@@ -116,7 +119,7 @@ export class Ch1HarvestSystem {
       }
     }
 
-    // 3) 24 HARVESTABLE 3-STAGE CRACKING COASTAL ROCKS (clear of beach-edge shelter building lawn!)
+    // 3) 24 HARVESTABLE 3-STAGE COASTAL ROCKS + 18 COLORED GEOLOGICAL MINERAL ORE VEINS (Iron, Copper, Quartz!)
     const rockZones = [
       [-14, 47], [-20, 52], [13, 52], [24, 34], [-24, 26], [34, 24],
       [-34, 18], [40, 18], [16, 20], [-16, 14], [28, 8], [-28, 2],
@@ -127,7 +130,26 @@ export class Ch1HarvestSystem {
       const [rx, rz] = rockZones[i];
       const ry = ch1HeightAt(rx, rz);
       if (ry < 0.45 || isFreshwaterRiver(rx, rz)) continue;
-      this.spawnRock(rx, ry, rz, 0.85 + hash2(i, 151) * 0.45, hash2(i, 167) * Math.PI * 2);
+      this.spawnRock(rx, ry, rz, 0.85 + hash2(i, 151) * 0.45, hash2(i, 167) * Math.PI * 2, 'stone');
+    }
+
+    // Distinct colored mineral ore veins: Iron (amber-rust cliffs), Copper (emerald-bronze headlands), Quartz (glowing cyan cave/cliffs!)
+    const oreZones = [
+      // Iron Ore Outcrops (6)
+      ['iron_ore', -17, 41], ['iron_ore', -35, 29], ['iron_ore', -45, 16],
+      ['iron_ore', -22, -32], ['iron_ore', 31, 32], ['iron_ore', 41, 4],
+      // Copper Ore Outcrops (6)
+      ['copper_ore', 16, 48], ['copper_ore', 28, 46], ['copper_ore', -24, 48],
+      ['copper_ore', 34, 38], ['copper_ore', -32, 38], ['copper_ore', 19, 31],
+      // Luminous Cave Quartz Outcrops (6 — right near beach cliffs & inside Coastal Cave!)
+      ['quartz', 46, 10], ['quartz', 52, 11], ['quartz', 57, 6],
+      ['quartz', 49, 4], ['quartz', -15, 49], ['quartz', 37, 44],
+    ];
+    for (let i = 0; i < oreZones.length; i++) {
+      const [oreType, rx, rz] = oreZones[i];
+      const ry = ch1HeightAt(rx, rz);
+      if (ry < 0.35 || isFreshwaterRiver(rx, rz)) continue;
+      this.spawnRock(rx, ry, rz, 0.92 + hash2(i, 283) * 0.38, hash2(i, 293) * Math.PI * 2, oreType);
     }
 
     // 4) 44 HARVESTABLE TROPICAL FERN & BERRY SHRUBS (natural ARK undergrowth!)
@@ -185,11 +207,14 @@ export class Ch1HarvestSystem {
     });
   }
 
-  spawnRock(x, y, z, scale, rotY) {
+  spawnRock(x, y, z, scale, rotY, oreType = 'stone') {
     const holder = new THREE.Group();
     holder.position.set(x, y - 0.18, z);
     holder.rotation.y = rotY;
-    const m0 = this.assets.clone('ch1_rock_0', scale);
+    const key = oreType === 'iron_ore' ? 'ch1_ore_iron'
+      : (oreType === 'copper_ore' ? 'ch1_ore_copper'
+      : (oreType === 'quartz' ? 'ch1_ore_quartz' : 'ch1_rock_0'));
+    const m0 = this.assets.clone(key, scale);
     holder.add(m0);
     this.group.add(holder);
 
@@ -198,9 +223,11 @@ export class Ch1HarvestSystem {
 
     this.rocks.push({
       id: `rock_${this.rocks.length}`,
+      oreType,
       x, y, z, scale, rotY,
       holder, mesh: m0, stage: 0, col,
-      hp: 100, maxHp: 100,
+      hp: oreType === 'stone' ? 100 : 120,
+      maxHp: oreType === 'stone' ? 100 : 120,
       alive: true, shake: 0, respawnAt: 0,
     });
   }
@@ -354,14 +381,19 @@ export class Ch1HarvestSystem {
       this.onHitstop(0.045);
       this.onShake(0.18);
 
-      // Swap visually through 3 progressive fracture stages (rock_stage_0 -> 1 -> 2)!
+      // Swap visually through 3 progressive fracture stages for standard stone (ore outcrops shrink slightly as mined!)
       const frac = rk.hp / rk.maxHp;
-      const nextStage = frac <= 0.36 ? 2 : (frac <= 0.70 ? 1 : 0);
-      if (nextStage !== rk.stage && rk.hp > 0) {
-        rk.stage = nextStage;
-        rk.holder.remove(rk.mesh);
-        rk.mesh = this.assets.clone(`ch1_rock_${nextStage}`, rk.scale);
-        rk.holder.add(rk.mesh);
+      if (rk.oreType === 'stone') {
+        const nextStage = frac <= 0.36 ? 2 : (frac <= 0.70 ? 1 : 0);
+        if (nextStage !== rk.stage && rk.hp > 0) {
+          rk.stage = nextStage;
+          rk.holder.remove(rk.mesh);
+          rk.mesh = this.assets.clone(`ch1_rock_${nextStage}`, rk.scale);
+          rk.holder.add(rk.mesh);
+        }
+      } else if (rk.hp > 0) {
+        const sMul = 0.78 + 0.22 * frac;
+        rk.mesh.scale.setScalar(rk.scale * sMul);
       }
 
       if (rk.hp <= 0) {
@@ -370,14 +402,21 @@ export class Ch1HarvestSystem {
         rk.col.active = false;
         rk.respawnAt = performance.now() + 240000;
         this.spawnChips(new THREE.Vector3(rk.x, rk.y + 0.9, rk.z), this.stoneChipMat, 18);
-        this.vfx?.spawnBurst?.(rockHitPos, 'spark', 16);
+        this.vfx?.spawnBurst?.(rockHitPos, rk.oreType === 'quartz' ? 'cyan' : 'spark', 18);
         this.vfx?.spawnBurst?.(rockHitPos, 'dust', 12);
         this.audio?.rockShatter?.();
         this.onShake(0.32);
-        for (let i = 0; i < 3; i++) {
-          this.spawnDrop('stone', 2, new THREE.Vector3(rk.x + (Math.random() - 0.5) * 1.4, rk.y + 0.9, rk.z + (Math.random() - 0.5) * 1.4), true);
+        if (rk.oreType && rk.oreType !== 'stone') {
+          for (let i = 0; i < 3; i++) {
+            this.spawnDrop(rk.oreType, 2, new THREE.Vector3(rk.x + (Math.random() - 0.5) * 1.4, rk.y + 0.95, rk.z + (Math.random() - 0.5) * 1.4), true);
+          }
+          this.spawnDrop('stone', 2, new THREE.Vector3(rk.x, rk.y + 0.8, rk.z), true);
+        } else {
+          for (let i = 0; i < 3; i++) {
+            this.spawnDrop('stone', 2, new THREE.Vector3(rk.x + (Math.random() - 0.5) * 1.4, rk.y + 0.9, rk.z + (Math.random() - 0.5) * 1.4), true);
+          }
         }
-        return { kind: 'rock', shattered: true, hitPos: rockHitPos };
+        return { kind: 'rock', oreType: rk.oreType, shattered: true, hitPos: rockHitPos };
       }
       return { kind: 'rock', shattered: false, hpFrac: Math.max(0, frac), hitPos: rockHitPos };
     }

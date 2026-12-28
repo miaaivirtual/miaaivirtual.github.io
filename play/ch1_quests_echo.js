@@ -8,7 +8,7 @@
  * - Clear 6-Mission Chapter 1 Arc with 3D Waypoint & "Missão Concluída" rewards!
  * ========================================================================== */
 import * as THREE from 'three';
-import { ch1HeightAt, ECHO_CRASH_POS, ESCAPE_POD_POS, VESPER_POS, CAVE_POS, OBELISK_POS } from '/play/ch1_world.js';
+import { ch1HeightAt, ECHO_CRASH_POS, ESCAPE_POD_POS, VESPER_POS, CAVE_POS, OBELISK_POS, REEF_TUNNEL_POS, SUNKEN_TEMPLE_POS } from '/play/ch1_world.js';
 
 export class Ch1QuestsAndEcho {
   constructor(scene, assets, audio, survival, callbacks = {}) {
@@ -36,6 +36,8 @@ export class Ch1QuestsAndEcho {
     this.survivedNight = false;
     this.sawNightFall = false;
     this.echoRepaired = false;
+    this.enteredTunnel = false;
+    this.activatedConduit = false;
 
     // Companion ECHO state (seated cleanly on dry beach sand when damaged, sleek compact shoulder buddy when repaired!)
     this.echoMode = 'follow'; // 'follow' | 'stay' | 'attack' | 'carry'
@@ -210,15 +212,42 @@ export class Ch1QuestsAndEcho {
         ],
       };
     }
+    if (this.questIdx === 6) {
+      const oreCount = (inv.copper_ore || 0) + (inv.quartz || 0);
+      const hasMask = !!this.survival.gear?.dive_mask;
+      const hasFinsOrHarp = !!this.survival.gear?.swim_fins || !!this.survival.hotbar[8]?.unlocked;
+      return {
+        idx: 6, titleKey: 'quests.ch2_q1_title', descKey: 'quests.ch2_q1_desc',
+        waypoint: new THREE.Vector3(28, 3.0, 46),
+        steps: [
+          { key: 'quests.ch2_q1_s1', vars: { n: Math.min(4, oreCount) }, done: oreCount >= 4 },
+          { key: 'quests.ch2_q1_s2', vars: { n: hasMask ? 1 : 0 }, done: hasMask },
+          { key: 'quests.ch2_q1_s3', vars: { n: hasFinsOrHarp ? 1 : 0 }, done: hasFinsOrHarp },
+        ],
+      };
+    }
+    if (this.questIdx === 7) {
+      const wp = this.enteredTunnel
+        ? new THREE.Vector3(SUNKEN_TEMPLE_POS.x, -8.5, SUNKEN_TEMPLE_POS.z)
+        : new THREE.Vector3(REEF_TUNNEL_POS.x, -5.0, REEF_TUNNEL_POS.z);
+      return {
+        idx: 7, titleKey: 'quests.ch2_q2_title', descKey: 'quests.ch2_q2_desc',
+        waypoint: wp,
+        steps: [
+          { key: 'quests.ch2_q2_s1', done: this.enteredTunnel },
+          { key: 'quests.ch2_q2_s2', done: this.activatedConduit },
+        ],
+      };
+    }
     return {
-      idx: 6, titleKey: 'quests.ch1_complete_banner', descKey: 'echoLines.repairedReveal',
+      idx: 8, titleKey: 'quests.ch2_complete_banner', descKey: 'echoLines.ch2_temple',
       waypoint: new THREE.Vector3(OBELISK_POS.x, 28, OBELISK_POS.z),
       steps: [],
     };
   }
 
   evaluateQuests() {
-    if (this.questIdx >= 6) return;
+    if (this.questIdx >= 8) return;
     const view = this.getActiveQuestView();
     if (view.steps.length > 0 && view.steps.every(s => s.done)) {
       const doneIdx = this.questIdx;
@@ -232,6 +261,9 @@ export class Ch1QuestsAndEcho {
       if (doneIdx === 5) {
         this.onEchoSpeak('repaired', 'echoLines.repairedReveal');
         this.onChapterComplete();
+      }
+      if (doneIdx === 7) {
+        this.onEchoSpeak('repaired', 'echoLines.ch2_temple');
       }
     }
   }
@@ -313,10 +345,15 @@ export class Ch1QuestsAndEcho {
     // 1) Reveal Fog-of-War smoothly around player
     this.revealFogAt(playerPos.x, playerPos.z, this.echoRepaired ? 30 : 18);
 
-    // 2) Detect natural survival through Night 1 -> Dawn!
+    // 2) Detect natural survival through Night 1 -> Dawn + Chapter 2 Coral Tunnel arrival!
     if (dayNight.isNight) this.sawNightFall = true;
     if (this.sawNightFall && !dayNight.isNight && !this.survivedNight && this.questIdx >= 4) {
       this.onGameplayEvent('night_survived');
+    }
+    if (!this.enteredTunnel && Math.hypot(playerPos.x - REEF_TUNNEL_POS.x, playerPos.z - REEF_TUNNEL_POS.z) < 12.0 && playerPos.y < -2.0) {
+      this.enteredTunnel = true;
+      this.onEchoSpeak(this.echoRepaired ? 'repaired' : 'damaged', 'echoLines.ch2_tunnel');
+      this.evaluateQuests();
     }
 
     // 3) Auto-pickup ECHO Diagnostic Shards when walking close (< 2.4m)!
@@ -392,6 +429,8 @@ export class Ch1QuestsAndEcho {
       cookedSteak: this.cookedSteak,
       survivedNight: this.survivedNight,
       echoRepaired: this.echoRepaired,
+      enteredTunnel: this.enteredTunnel,
+      activatedConduit: this.activatedConduit,
       shardsCollected: this.shards.filter(s => s.collected).map(s => s.id),
       logsRead: [...this.readLogIds],
     };
@@ -409,6 +448,8 @@ export class Ch1QuestsAndEcho {
     this.cookedSteak = !!d.cookedSteak;
     this.survivedNight = !!d.survivedNight;
     this.echoRepaired = !!d.echoRepaired;
+    this.enteredTunnel = !!d.enteredTunnel;
+    this.activatedConduit = !!d.activatedConduit;
     if (this.echoRepaired) {
       this.echoHaloMat.color.setHex(0x22d3ee);
       this.echoLight.color.setHex(0x38bdf8);

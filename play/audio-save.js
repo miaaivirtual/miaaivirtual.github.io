@@ -408,6 +408,113 @@ export class GameAudio {
   uiClick() {
     this.playTone(560, 0.05);
   }
+  fleshHit(crit = false) {
+    this.play('hit', crit ? 0.92 : 0.68, crit ? 0.72 : 0.86, crit ? 0.84 : 1.02);
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const len = Math.floor(c.sampleRate * 0.14);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.04));
+      const src = c.createBufferSource(); src.buffer = buf;
+      const flt = c.createBiquadFilter(); flt.type = 'bandpass';
+      flt.frequency.setValueAtTime(crit ? 980 : 680, now);
+      flt.frequency.exponentialRampToValueAtTime(220, now + 0.13);
+      flt.Q.value = 1.4;
+      const g = c.createGain(); g.gain.value = crit ? 0.42 : 0.28;
+      src.connect(flt); flt.connect(g); g.connect(this.masterGain);
+      src.start(now);
+    } catch {}
+  }
+  harpoonFire() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      const osc = c.createOscillator(), g = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(0.36, now + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.20);
+      osc.connect(g); g.connect(this.masterGain);
+      osc.start(now); osc.stop(now + 0.22);
+      this.play('plasma', 0.42, 1.15, 1.32);
+    } catch {}
+  }
+  heartbeatThump(intensity = 0.7) {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      for (const [delay, f0, amp] of [[0.0, 68, 0.34], [0.22, 56, 0.24]]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f0, now + delay);
+        osc.frequency.exponentialRampToValueAtTime(32, now + delay + 0.18);
+        g.gain.setValueAtTime(0.001, now + delay);
+        g.gain.linearRampToValueAtTime(amp * intensity, now + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.20);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now + delay); osc.stop(now + delay + 0.22);
+      }
+    } catch {}
+  }
+  nightHorrorSting() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Eerie dissonant tritone dark pad + distant nocturnal predator rasp!
+      for (const [freq, dur, pk] of [[116.54, 2.2, 0.12], [164.81, 2.4, 0.09], [58.27, 2.6, 0.18]]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(freq, now);
+        osc.frequency.linearRampToValueAtTime(freq * 0.94, now + dur);
+        const flt = c.createBiquadFilter(); flt.type = 'lowpass'; flt.frequency.value = 320;
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(pk, now + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(flt); flt.connect(g); g.connect(this.masterGain);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      }
+    } catch {}
+  }
+  playerDeath() {
+    if (this.muted || this.volume <= 0.01) return;
+    const c = this.ensure();
+    if (!c) return;
+    try {
+      const now = c.currentTime;
+      // Heavy cinematic impact collapse + dark descending sub-bass death gong + visor flatline tone!
+      this.play('explosion', 0.55, 0.45, 0.55);
+      for (const [type, f0, f1, dur, pk] of [
+        ['sine', 86, 28, 3.2, 0.42],
+        ['triangle', 146.8, 110.0, 2.8, 0.20],
+        ['sine', 138.6, 103.8, 2.8, 0.16],
+      ]) {
+        const osc = c.createOscillator(), g = c.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(f0, now);
+        osc.frequency.exponentialRampToValueAtTime(f1, now + dur);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(pk, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g); g.connect(this.masterGain);
+        osc.start(now); osc.stop(now + dur + 0.05);
+      }
+    } catch {}
+  }
+  templeResonance() {
+    [220, 277.18, 329.63, 440, 554.37, 659.25].forEach((f, i) => setTimeout(() => this.playTone(f, 0.65), i * 110));
+  }
   leviathanRoar() {
     if (this.muted || this.volume <= 0.01) return;
     const c = this.ensure();

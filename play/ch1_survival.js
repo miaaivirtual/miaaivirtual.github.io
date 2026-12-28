@@ -20,6 +20,9 @@ export const CRAFT_RECIPES = [
   { id: 'torch',         icon: 'torch',         slot: 4, cost: { wood: 3, fiber: 3 }, unlockSlot: true },
   { id: 'canteen',       icon: 'canteen',       slot: 5, cost: { hide: 2, fiber: 2 }, unlockSlot: true },
   { id: 'bedroll',       icon: 'bedroll',       slot: -1, cost: { wood: 4, fiber: 4, hide: 2 }, buildable: true },
+  { id: 'dive_mask',     icon: 'dive_mask',     slot: -1, cost: { copper_ore: 2, quartz: 2, fiber: 3 }, gear: 'dive_mask' },
+  { id: 'swim_fins',     icon: 'swim_fins',     slot: -1, cost: { copper_ore: 2, hide: 2, fiber: 3 }, gear: 'swim_fins' },
+  { id: 'coral_harpoon', icon: 'coral_harpoon', slot: 8, cost: { iron_ore: 3, copper_ore: 2, quartz: 2 }, unlockSlot: true },
 ];
 
 export const BUILD_PIECES = [
@@ -71,7 +74,10 @@ export class Ch1SurvivalSystem {
       wood: 0, stone: 0, fiber: 0, coconut: 0,
       meat_raw: 0, meat_cooked: 0, hide: 0, bone: 0,
       echo_shard: 0, canteen_water: 0,
+      iron_ore: 0, copper_ore: 0, quartz: 0,
     };
+    this.gear = { dive_mask: false, swim_fins: false };
+    this.lastDamageCause = 'predator';
     this.hotbar = [
       { id: 'salvage_beam', icon: 'salvage_beam', unlocked: true,  kind: 'tool' },
       { id: 'stone_hatchet', icon: 'stone_hatchet', unlocked: false, kind: 'tool' },
@@ -81,6 +87,7 @@ export class Ch1SurvivalSystem {
       { id: 'canteen',       icon: 'canteen',       unlocked: false, kind: 'drink' },
       { id: 'coconut',       icon: 'coconut',       unlocked: false, kind: 'food' },
       { id: 'meat_cooked',   icon: 'meat_cooked',   unlocked: false, kind: 'food' },
+      { id: 'coral_harpoon', icon: 'coral_harpoon', unlocked: false, kind: 'tool' },
     ];
     this.activeSlot = 0;
     this.respawnPos = WAKE_POS.clone();
@@ -206,6 +213,9 @@ export class Ch1SurvivalSystem {
       this.hotbar[rec.slot].unlocked = true;
       this.activeSlot = rec.slot;
       if (rec.id === 'canteen') this.inventory.canteen_water = 2;
+    }
+    if (rec.gear) {
+      this.gear[rec.gear] = true;
     }
     if (rec.buildable) {
       // Automatically switch to build mode with the crafted campfire / bedroll selected!
@@ -534,6 +544,37 @@ export class Ch1SurvivalSystem {
     mesh.position.set(x, y, z);
     this.group.add(mesh);
 
+    // NIGHT TERROR: Attach piercing glowing crimson predator eyes + eerie red halo glints onto Night Prowler's head bone!
+    if (species === 'night_prowler') {
+      const eyeGeo = new THREE.SphereGeometry(0.014, 10, 10);
+      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xff1a3c, toneMapped: false });
+      const gCvs = document.createElement('canvas'); gCvs.width = gCvs.height = 64;
+      const gCtx = gCvs.getContext('2d');
+      const gGrd = gCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+      gGrd.addColorStop(0.0, 'rgba(255, 210, 210, 1.0)');
+      gGrd.addColorStop(0.32, 'rgba(255, 24, 58, 0.92)');
+      gGrd.addColorStop(1.0, 'rgba(220, 0, 30, 0.0)');
+      gCtx.fillStyle = gGrd; gCtx.fillRect(0, 0, 64, 64);
+      const eyeGlowMat = new THREE.SpriteMaterial({
+        map: new THREE.CanvasTexture(gCvs), color: 0xff2244, transparent: true, opacity: 0.95,
+        blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false,
+      });
+      let headBone = null;
+      mesh.traverse((o) => { if (o.isBone && o.name.toLowerCase() === 'head') headBone = o; });
+      if (headBone) {
+        // Exact anatomically measured eye sockets in Panther_Rig head-bone local coordinates!
+        for (const [ex, ey, ez] of [[0.014, 0.082, -0.044], [-0.044, 0.082, 0.015]]) {
+          const e = new THREE.Mesh(eyeGeo, eyeMat);
+          e.position.set(ex, ey, ez);
+          headBone.add(e);
+          const sp = new THREE.Sprite(eyeGlowMat);
+          sp.position.set(ex, ey + 0.012, ez);
+          sp.scale.setScalar(0.11);
+          headBone.add(sp);
+        }
+      }
+    }
+
     const mixer = new THREE.AnimationMixer(mesh);
     const clips = this.assets.getClips(key) || [];
     const actions = {};
@@ -636,8 +677,8 @@ export class Ch1SurvivalSystem {
   }
 
   tryAttackFauna(playerPos, aimDir, toolId, stealthCrit = false) {
-    const reach = toolId === 'stone_spear' ? 4.5 : (toolId === 'salvage_beam' ? 4.8 : 3.3);
-    let dmg = toolId === 'stone_spear' ? 38 : (toolId === 'stone_hatchet' ? 24 : (toolId === 'torch' ? 18 : 14));
+    const reach = toolId === 'coral_harpoon' ? 14.5 : (toolId === 'stone_spear' ? 4.5 : (toolId === 'salvage_beam' ? 4.8 : 3.3));
+    let dmg = toolId === 'coral_harpoon' ? 52 : (toolId === 'stone_spear' ? 38 : (toolId === 'stone_hatchet' ? 24 : (toolId === 'torch' ? 18 : 14)));
     let best = null, bd = reach;
     for (const a of this.fauna) {
       if (a.state === 'dead' || a.tamed || !a.mesh.visible) continue;
@@ -645,12 +686,12 @@ export class Ch1SurvivalSystem {
       const dist = Math.hypot(dx, dz) - a.hitR * 0.5;
       if (dist > bd) continue;
       const dot = (dx / Math.max(0.01, Math.hypot(dx, dz))) * aimDir.x + (dz / Math.max(0.01, Math.hypot(dx, dz))) * aimDir.z;
-      if (dot < 0.36) continue;
+      if (dot < (toolId === 'coral_harpoon' ? 0.72 : 0.36)) continue;
       bd = dist; best = a;
     }
     if (!best) return null;
 
-    const critChance = stealthCrit ? 0.85 : (toolId === 'stone_spear' ? 0.35 : 0.20);
+    const critChance = stealthCrit ? 0.85 : (toolId === 'coral_harpoon' ? 0.45 : (toolId === 'stone_spear' ? 0.35 : 0.20));
     const isCrit = Math.random() < critChance;
     if (isCrit) dmg = Math.round(dmg * 1.48);
 
@@ -661,13 +702,15 @@ export class Ch1SurvivalSystem {
     // Physical knockback away from player!
     const kx = best.pos.x - playerPos.x, kz = best.pos.z - playerPos.z;
     const kLen = Math.max(0.01, Math.hypot(kx, kz));
-    const kbPower = toolId === 'stone_spear' ? 9.5 : 6.2;
+    const kbPower = (toolId === 'stone_spear' || toolId === 'coral_harpoon') ? 9.5 : 6.2;
     best.knockVel.set((kx / kLen) * kbPower, 0, (kz / kLen) * kbPower);
 
-    // Studio Hit VFX: emissive flash, blood/ichor/fire burst & 3D floating damage number!
+    // Studio Visceral Hit VFX: emissive flash, directional arterial blood/ichor spray + ground splatter decals + 3D crit numbers!
     const isProwler = best.species === 'night_prowler';
-    this.vfx?.triggerHitFlash?.(best.mesh, isProwler ? 0xc084fc : 0xff4422, 0.16);
-    this.vfx?.spawnBurst?.(hitPos, toolId === 'torch' ? 'fire' : (isProwler ? 'ichor' : 'blood'), isCrit ? 14 : 9);
+    const hitDir = new THREE.Vector3(kx / kLen, 0.28, kz / kLen);
+    this.vfx?.triggerHitFlash?.(best.mesh, isProwler ? 0xc084fc : 0xdc1420, 0.18);
+    this.vfx?.spawnBloodSpray?.(hitPos, hitDir, isCrit ? 26 : 18, isProwler ? 'ichor' : 'blood', best.pos.y);
+    if (toolId === 'torch') this.vfx?.spawnBurst?.(hitPos, 'fire', 14);
     this.vfx?.spawnFloatingText?.(
       new THREE.Vector3(best.pos.x, best.pos.y + 1.85, best.pos.z),
       isCrit ? `★ -${dmg}` : `-${dmg}`,
@@ -683,7 +726,7 @@ export class Ch1SurvivalSystem {
       this.vfx?.spawnBurst?.(hitPos, 'fire', 14);
     }
 
-    this.audio?.hit?.(best.hp <= 0 || isCrit);
+    this.audio?.fleshHit?.(best.hp <= 0 || isCrit);
     if (best.hp <= 0) {
       best.state = 'dead';
       best.burnTimer = 0;
@@ -692,7 +735,7 @@ export class Ch1SurvivalSystem {
         best.mesh.rotation.z = Math.PI * 0.46;
         best.pos.y -= 0.15;
       }
-      this.vfx?.spawnBurst?.(hitPos, isProwler ? 'ichor' : 'dust', 16);
+      this.vfx?.spawnBloodSpray?.(hitPos, hitDir, 28, isProwler ? 'ichor' : 'blood', best.pos.y);
       this.onEvent('fauna_killed', { species: best.species });
       return { killed: true, species: best.species, hitPos, isCrit };
     } else {
@@ -754,8 +797,13 @@ export class Ch1SurvivalSystem {
     this.vitals.thirst = Math.max(0, this.vitals.thirst - thirstDrain * dt);
 
     if (underwater) {
-      this.vitals.oxygen = Math.max(0, this.vitals.oxygen - 4.2 * dt);
-      if (this.vitals.oxygen <= 0) this.vitals.health = Math.max(0, this.vitals.health - 6.5 * dt);
+      const o2Rate = this.gear.dive_mask ? 2.0 : 4.2;
+      this.vitals.oxygen = Math.max(0, this.vitals.oxygen - o2Rate * dt);
+      if (this.vitals.oxygen <= 0) {
+        this.lastDamageCause = 'drown';
+        this.vitals.health = Math.max(0, this.vitals.health - 7.5 * dt);
+        if (this.vitals.health <= 0) this.onPlayerHit(0, 'drown');
+      }
     } else {
       this.vitals.oxygen = Math.min(100, this.vitals.oxygen + 28.0 * dt);
     }
@@ -769,8 +817,16 @@ export class Ch1SurvivalSystem {
     this.vitals.tempC += (targetTemp - this.vitals.tempC) * Math.min(1, dt * 1.4);
 
     // Gentle HP regen when well-fed & warm; slow drain if freezing/starving/dehydrated
-    if (this.vitals.tempC < 10.5) this.vitals.health = Math.max(0, this.vitals.health - 1.6 * dt);
-    if (this.vitals.hunger <= 1 || this.vitals.thirst <= 1) this.vitals.health = Math.max(0, this.vitals.health - 1.4 * dt);
+    if (this.vitals.tempC < 10.5) {
+      this.lastDamageCause = 'cold';
+      this.vitals.health = Math.max(0, this.vitals.health - 1.6 * dt);
+      if (this.vitals.health <= 0) this.onPlayerHit(0, 'cold');
+    }
+    if (this.vitals.hunger <= 1 || this.vitals.thirst <= 1) {
+      this.lastDamageCause = 'starve';
+      this.vitals.health = Math.max(0, this.vitals.health - 1.4 * dt);
+      if (this.vitals.health <= 0) this.onPlayerHit(0, 'starve');
+    }
     if (this.vitals.hunger > 55 && this.vitals.thirst > 45 && this.vitals.tempC > 16 && !underwater) {
       this.vitals.health = Math.min(100, this.vitals.health + 1.8 * dt);
     }
@@ -995,6 +1051,7 @@ export class Ch1SurvivalSystem {
     return {
       vitals: { ...this.vitals },
       inventory: { ...this.inventory },
+      gear: { ...this.gear },
       unlockedSlots: this.hotbar.map(s => s.unlocked),
       activeSlot: this.activeSlot,
       respawn: [this.respawnPos.x, this.respawnPos.y, this.respawnPos.z],
@@ -1006,6 +1063,7 @@ export class Ch1SurvivalSystem {
     if (!data) return;
     if (data.vitals) Object.assign(this.vitals, data.vitals);
     if (data.inventory) Object.assign(this.inventory, data.inventory);
+    if (data.gear) Object.assign(this.gear, data.gear);
     if (Array.isArray(data.unlockedSlots)) {
       data.unlockedSlots.forEach((u, i) => { if (this.hotbar[i]) this.hotbar[i].unlocked = !!u; });
     }

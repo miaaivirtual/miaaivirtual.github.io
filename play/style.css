@@ -187,3 +187,14 @@ html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
 .map-locked { text-align: center; padding: 24px; }
 .map-locked img { width: 96px; height: 96px; border-radius: 16px; margin-bottom: 12px; }
 .big-map-cvs { display: block; margin: 0 auto; border-radius: 14px; border: 1px solid var(--cyan); max-width: 100%; }
+
+/* CINEMATIC PLAYER DEATH OVERLAY (Upper-Third Card so Fallen Pilot & Crimson Blood Pool Stay Visible Below!) */
+#death-overlay { position: fixed; inset: 0; z-index: 85; display: flex; align-items: flex-start; justify-content: center; padding-top: 9vh; opacity: 0; transition: opacity 0.85s ease; }
+#death-overlay.visible { opacity: 1; }
+.death-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(40,4,8,0.18) 28%, rgba(128,10,18,0.72) 78%, rgba(12,2,4,0.95) 100%); }
+.death-card { position: relative; text-align: center; padding: 34px 42px; border-radius: 18px; background: rgba(12, 4, 8, 0.78); border: 1px solid rgba(239, 68, 68, 0.55); box-shadow: 0 24px 70px rgba(0,0,0,0.85), 0 0 60px rgba(185, 28, 28, 0.35); backdrop-filter: blur(8px); max-width: min(460px, 90vw); }
+.death-eyebrow { font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.24em; color: #f87171; margin-bottom: 8px; }
+#death-title { margin: 0 0 10px; font-size: clamp(38px, 6vw, 56px); font-weight: 900; letter-spacing: 0.16em; color: #ef4444; text-shadow: 0 0 28px rgba(239,68,68,0.75), 0 4px 16px #000; }
+#death-cause { margin: 0 0 24px; font-size: 15px; color: #fecaca; line-height: 1.5; }
+.death-btn { border: 1px solid rgba(248,113,113,0.7); border-radius: 12px; padding: 13px 28px; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(135deg, #b91c1c, #dc2626); cursor: pointer; box-shadow: 0 8px 24px rgba(185,28,28,0.45); transition: transform 0.14s ease, filter 0.14s ease; }
+.death-btn:hover { transform: translateY(-2px); filter: brightness(1.14); }
