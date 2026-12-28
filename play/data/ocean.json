@@ -41,8 +41,8 @@
     { "cx": -92, "cz": 44,  "radius": 24, "count": 40 }
   ],
   "caveTunnels": [
-    { "id": "reef_tun_1", "network": "Coral Reef Grotto Tunnel", "x": 32,   "z": 86,  "yaw": 0.65, "scale": 1.05 },
-    { "id": "reef_tun_2", "network": "Coral Reef Grotto Tunnel", "x": 45,   "z": 77,  "yaw": 0.65, "scale": 1.05 },
+    { "id": "reef_tun_1", "network": "Coral Reef Grotto Tunnel", "x": 38,   "z": 104, "yaw": 0.65, "scale": 1.05 },
+    { "id": "reef_tun_2", "network": "Coral Reef Grotto Tunnel", "x": 54,   "z": 96,  "yaw": 0.65, "scale": 1.05 },
     { "id": "west_tun_1", "network": "West Bioluminescent Tunnel", "x": -88,  "z": 12,  "yaw": 0.62, "scale": 1.18 },
     { "id": "west_tun_2", "network": "West Bioluminescent Tunnel", "x": -97,  "z": 1,   "yaw": 0.68, "scale": 1.22 },
     { "id": "west_tun_3", "network": "West Bioluminescent Tunnel", "x": -106, "z": -11, "yaw": 0.72, "scale": 1.26 },

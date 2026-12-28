@@ -71,9 +71,10 @@ export const ASSET_MANIFEST = {
   abyss_kraken:           { url: '/play/models/abyss_kraken.glb',           targetH: 3.10, rotY: -Math.PI / 2 },
   abyss_leviathan:        { url: '/play/models/abyss_leviathan.glb',        targetH: 3.60, rotY: 0 },
 
-  // Ocean Frontier v6.4 — ARK Coconut Palms, Underwater Cave Tunnels & Oceanic Manta Rays
+  // Ocean Frontier v6.4 + Stage 6 Subnautica 2 Sculpted Submerged Reef Arch!
   palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 9.00, rotY: 0, pbrMetal: 0.02, pbrRough: 0.72 },
   underwater_cave_tunnel: { url: '/play/models/underwater_cave_tunnel.glb', targetH: 8.20, rotY: 0 },
+  reef_arch:              { url: '/play/models/reef_arch.glb',              targetH: 5.90, rotY: 0 },
   reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.72, rotY: Math.PI },
 };
 
@@ -100,7 +101,7 @@ function normalizeModelRoot(rawScene, cfg) {
   const noShadowKeys = new Set([
     'reef_coral', 'coral_sponge', 'reef_fish', 'glow_jellyfish', 'sea_turtle',
     'reef_manta', 'reef_shark', 'abyss_whale', 'abyss_kraken', 'abyss_leviathan',
-    'underwater_cave_tunnel', 'hydrothermal_vent', 'treasure_chest_abyss',
+    'underwater_cave_tunnel', 'reef_arch', 'hydrothermal_vent', 'treasure_chest_abyss',
     'sunken_wreck', 'alien_underwater_base', 'submarine_deep_scout', 'crystal_cluster',
   ]);
   const wantShadow = !cfg.alignTop && !noShadowKeys.has(cfg._key);

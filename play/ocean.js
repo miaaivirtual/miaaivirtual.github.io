@@ -162,10 +162,10 @@ export class OceanExplorationSystem {
     return this.blueprints.has(bpId);
   }
 
-  /* -------------------- 0) VOLUMETRIC SUBNAUTICA UNDERWATER SUNBEAMS (GOD-RAYS!) -------------------- */
+  /* -------------------- 0) VOLUMETRIC SOFT-FRESNEL SUBNAUTICA UNDERWATER SUNBEAMS (ZERO HARD CONE EDGES!) -------------------- */
   buildSunbeams() {
-    const rayGeo = new THREE.ConeGeometry(2.6, 13.5, 10, 1, true);
-    rayGeo.translate(0, -6.75, 0);
+    const rayGeo = new THREE.CylinderGeometry(1.1, 3.2, 14.5, 14, 1, true);
+    rayGeo.translate(0, -7.25, 0);
     const spots = [
       [-12, 74], [-4, 78], [6, 75], [14, 80], [22, 77], [30, 84], [42, 78],
       [-24, 82], [0, 88], [18, 92], [-18, 68], [28, 68], [52, 66], [76, 32],
@@ -175,18 +175,49 @@ export class OceanExplorationSystem {
       const [rx, rz] = spots[i];
       const bed = this.heightAt(rx, rz);
       if (bed > -1.2) continue;
-      const mat = new THREE.MeshBasicMaterial({
-        color: i % 3 === 0 ? 0xa5f3fc : 0x67e8f9,
-        transparent: true, opacity: 0.0,
-        blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false,
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uColor:   { value: new THREE.Color(i % 3 === 0 ? 0xbaf8ff : 0x67e8f9) },
+          uOpacity: { value: 0.0 },
+        },
+        transparent: true,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vN;
+          varying vec3 vV;
+          void main() {
+            vUv = uv;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vN = normalize(mat3(modelMatrix) * normal);
+            vV = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          varying vec3 vN;
+          varying vec3 vV;
+          void main() {
+            float edge = pow(abs(dot(normalize(vN), normalize(vV))), 2.2);
+            float vert = smoothstep(0.0, 0.42, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+            float a = uOpacity * edge * vert;
+            if (a < 0.002) discard;
+            gl_FragColor = vec4(uColor, a);
+          }
+        `,
       });
       const m = new THREE.Mesh(rayGeo, mat);
-      m.position.set(rx, -0.15, rz);
-      m.rotation.set(0.18, 0, -0.24); // Slanted toward sun azimuth!
+      m.position.set(rx, -0.05, rz);
+      m.rotation.set(0.18, 0, -0.24);
       const sc = 0.72 + (i % 4) * 0.25;
       m.scale.set(sc, Math.min(1.25, Math.max(0.42, -bed / 10.5)), sc);
       this.group.add(m);
-      this.sunbeams.push({ mesh: m, mat, phase: i * 1.15, baseOp: 0.095 + (i % 3) * 0.025 });
+      this.sunbeams.push({ mesh: m, mat, phase: i * 1.15, baseOp: 0.14 + (i % 3) * 0.03 });
     }
   }
 
@@ -473,6 +504,33 @@ export class OceanExplorationSystem {
     rockInst.count = rPlaced;
     rockInst.instanceMatrix.needsUpdate = true;
     this.group.add(rockInst);
+
+    // 3) Subnautica 2 Sculpted Submerged Coral Reef Rock Arches off the Fishing Pier Cove!
+    const archSpots = [
+      { id: 'reef_arch_main', x: 14.5, z: 87.5, yaw: 0.18, sc: 1.02, yBias: 0.15 },
+      { id: 'reef_arch_deep', x: 18.5, z: 106.5, yaw: -0.45, sc: 1.25, yBias: -0.35 },
+    ];
+    for (const a of archSpots) {
+      const ay = this.heightAt(a.x, a.z);
+      const arch = this.assets.clone('reef_arch', a.sc);
+      const placeY = Math.min(ay + a.yBias, -5.85 * a.sc - 0.08);
+      arch.position.set(a.x, placeY, a.z);
+      arch.rotation.y = a.yaw;
+      arch.updateMatrix();
+      arch.matrixAutoUpdate = false;
+      this.group.add(arch);
+      // Solid flanking base pillar colliders leaving the wide ~9m center arch swim-through completely open!
+      const spanHalf = 6.8 * a.sc;
+      const cY = Math.cos(a.yaw), sY = Math.sin(a.yaw);
+      for (const side of [-1, 1]) {
+        const px = a.x + side * spanHalf * cY;
+        const pz = a.z - side * spanHalf * sY;
+        this.colliders.push({
+          id: `${a.id}_p${side > 0 ? 'R' : 'L'}`, kind: 'cyl', active: true,
+          cx: px, cz: pz, x: px, z: pz, r: 2.1 * a.sc, yMin: placeY - 1.0, yMax: placeY + 5.6 * a.sc,
+        });
+      }
+    }
   }
 
   /* -------------------- 2) REAL NAVIGABLE HOLLOW UNDERWATER CAVE TUNNELS! -------------------- */
@@ -1167,14 +1225,14 @@ export class OceanExplorationSystem {
     this.pressureAtm = Math.round((1.0 + this.depth / 10.0) * 10) / 10;
     this.highPressure = this.isUnderwater && this.depth > this.safeDepth;
 
-    // Volumetric Underwater Sunbeams (bright & shimmering in shallow reefs, smoothly invisible on land or in pitch abyss!)
+    // Volumetric Soft-Fresnel Underwater Sunbeams (bright shimmering shafts in shallow reefs, ZERO hard edges!)
     const sunVis = this.isUnderwater ? Math.max(0, 1.0 - this.depth / 17.0) * (1.0 - nightFactor * 0.82) : 0;
     for (const sb of this.sunbeams) {
       if (sunVis <= 0.01) {
         sb.mesh.visible = false;
       } else {
         sb.mesh.visible = true;
-        sb.mat.opacity = sb.baseOp * sunVis * (0.76 + 0.24 * Math.sin(t * 1.4 + sb.phase));
+        sb.mat.uniforms.uOpacity.value = sb.baseOp * sunVis * (0.76 + 0.24 * Math.sin(t * 1.4 + sb.phase));
       }
     }
 

@@ -4507,6 +4507,18 @@ async function boot() {
       updateDayNight(0.016, clock.elapsedTime);
       updateHUD();
     },
+    demoReefArch() {
+      state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
+      state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
+      if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
+      // Swim right in front of the sculpted Subnautica 2 Coral Reef Rock Arch off the Fishing Pier!
+      state.pos.set(11.5, -2.8, 76.5);
+      state.camYaw = Math.PI - 0.24; state.camPitch = 0.06;
+      snapCameraNow();
+      const camFwd = new THREE.Vector3(); camera.getWorldDirection(camFwd);
+      oceanSystem.update(0.016, clock.elapsedTime, state.pos, camera.position, camFwd, false, null, 0);
+      updateDayNight(0.016, clock.elapsedTime); updateHUD();
+    },
     demoOceanDive(x = 100, y = -9.5, z = 28, yaw = -0.35, pitch = 0.08) {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
