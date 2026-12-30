@@ -4,20 +4,29 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="index,follow" />
-  <title>MIA FUTURE · 3D AI Lab, Gaming Guides, 44+ Copy-Paste Prompts &amp; Free Creator Stack</title>
-  <meta name="description" content="Interactive 3D AI Lab and weekly hub: Pure-Code 3D Blender &amp; WebGL experiments, verified GTA 6 &amp; blockbuster gaming guides, 44+ copy-paste AI prompts, $0 open-source software stacks, and Dark Tech forensics." />
+  <title>MIA FUTURE · Building a game with AI, in public</title>
+  <meta name="description" content="Follow the MIA FUTURE game development series: a Viking game built with AI, shown episode by episode. Plus 3D Lab films, free tools, guides and copy-paste prompts." />
   <link rel="canonical" href="https://miafuture.com/" />
   <meta name="impact-site-verification" value="81e5504c-ab81-4435-9424-a127d9c20462" />
-  <meta property="og:title" content="MIA FUTURE · 3D AI Lab, Gaming Guides, 44+ Prompts &amp; Free Stack" />
-  <meta property="og:description" content="Explore Mia Future's interactive 3D WebGL portal: Pure-Code 3D experiments, blockbuster game guides, 44+ copy-paste AI prompts, honest software comparisons &amp; Dark Tech cases." />
-  <meta property="og:image" content="https://miafuture.com/assets/visuals/lab_purecode3d_thumb.jpg" />
+  <meta property="og:site_name" content="MIA FUTURE" />
+  <meta property="og:title" content="MIA FUTURE · Building a game with AI, in public" />
+  <meta property="og:description" content="The game development series: what we made, what broke and what changed. Plus 3D Lab films, free tools, guides and prompts." />
+  <meta property="og:url" content="https://miafuture.com/" />
+  <meta property="og:image" content="https://miafuture.com/assets/visuals/series/og-series.jpg" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
   <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="MIA FUTURE · Building a game with AI, in public" />
+  <meta name="twitter:description" content="The game development series, episode by episode." />
+  <meta name="twitter:image" content="https://miafuture.com/assets/visuals/series/og-series.jpg" />
   <link rel="icon" type="image/jpeg" href="/assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Lora:ital,wght@0,500;1,500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/mia-portal.css?v=20261220v6" />
-  <link rel="stylesheet" href="/assets/mia-3d-portal.css?v=20261227v2" />
+  <link rel="stylesheet" href="/assets/mia-3d-portal.css?v=20261230" />
+  <link rel="stylesheet" href="/assets/series.css?v=20261230" />
   <script type="importmap">
     {
       "imports": {
@@ -33,72 +42,117 @@
 
   <div id="mp-header-slot"></div>
 
-  <!-- ================= FUTURISTIC 3D WEBGL HERO PORTAL ================= -->
-  <section class="mp-3d-hero">
+  <!-- game series: hero -->
+  <section class="sr sr-hero">
     <div class="mp-wrap">
-      <div class="mp-3d-hero-grid">
+      <div class="sr-hero-head">
         <div>
-          <span class="mp-hero-eyebrow"><span class="mp-live-dot"></span> MIA FUTURE 3.0 · 3D WEBGL AI LAB</span>
-          <h1 class="mp-h1">Your Futuristic Hub for <em>3D AI Builds, Gaming &amp; €0 Tools.</em></h1>
-          <p class="mp-lead">Hands-on <strong>Pure-Code 3D &amp; WebGL experiments</strong>, verified <strong>blockbuster gaming guides</strong>, <strong>44+ copy-paste AI prompts</strong>, <strong>$0 open-source creator stacks</strong>, and <strong>Dark Tech crime dossiers</strong> — all running live in one interactive portal.</p>
-
-          <button type="button" data-open-search class="mp-search-bar-hero">
-            <span>🔍 Search Pure-Code 3D, GTA 6, Elden Ring, Veo prompts, Claude...</span>
-            <span class="mp-kbd">Ctrl K</span>
-          </button>
-
-          <div class="mp-hero-ctas">
-            <a class="mp-btn" href="/play/">🎮 Play AETHER-9 3D Game (Free)</a>
-            <a class="mp-btn cyan" href="#dept-lab">🚀 3D Lab Film #00</a>
-            <a class="mp-btn ghost" href="#dept-gaming">🕹️ Gaming Guides (6)</a>
-            <a class="mp-btn ghost" href="#dept-prompts">✨ Prompt Studio (44)</a>
-            <a class="mp-btn ghost" href="#dept-ai">⚡ AI &amp; €0 Apps</a>
-            <a class="mp-btn ghost" href="#dept-cases">🕵️‍♀️ True Tech Cases</a>
-          </div>
+          <p class="sr-kicker">The game series · Episode 3 is out</p>
+          <h1>We are building a game with AI, in public.</h1>
         </div>
-
-        <!-- Interactive 3D Refractive Glass Portal Crystals (Three.js + Raycaster!) -->
-        <div class="mp-crystal-stage-wrap" aria-label="Interactive 3D Department Portal Crystals">
-          <canvas id="mia-crystal-canvas"></canvas>
-          <div id="mp-crystal-tooltip" role="tooltip"></div>
-
-          <div class="mp-crystal-hud-top">
-            <span class="mp-hud-chip gold">✦ 4 PORTAL CRYSTALS · LIVE WEBGL</span>
-            <span class="mp-hud-chip cyan">HOVER &amp; CLICK</span>
-          </div>
-
-          <div class="mp-crystal-hud-bot">
-            <div class="mp-crystal-dock">
-              <button type="button" class="mp-crystal-btn" data-portal="dept-gaming" style="--c-accent:#38bdf8">
-                <span>🎮 Gaming</span><small>01 · Guides</small>
-              </button>
-              <button type="button" class="mp-crystal-btn" data-portal="dept-prompts" style="--c-accent:#eab965">
-                <span>✨ Prompts</span><small>02 · 44+ Pro</small>
-              </button>
-              <button type="button" class="mp-crystal-btn" data-portal="dept-ai" style="--c-accent:#34d399">
-                <span>⚡ AI Lab</span><small>03 · €0 Stack</small>
-              </button>
-              <button type="button" class="mp-crystal-btn" data-portal="dept-cases" style="--c-accent:#f43f5e">
-                <span>🕵️ Forensics</span><small>04 · 5 Cases</small>
-              </button>
-            </div>
+        <div class="sr-hero-side">
+          <p>I'm Mia. Every episode shows what we made, what broke and what changed.</p>
+          <div class="sr-actions">
+            <a class="sr-btn" href="https://youtu.be/50UAm2-D8BA" target="_blank" rel="noopener">Watch Episode 3</a>
+            <a class="sr-btn line" href="/game/">Follow the series</a>
           </div>
         </div>
       </div>
+      <figure class="sr-frame">
+        <picture>
+          <source media="(max-width: 640px)" srcset="/assets/visuals/series/viking-bus-tall.webp" width="640" height="540" />
+          <img src="/assets/visuals/series/viking-bus-wide.webp" width="1280" height="540" fetchpriority="high" alt="A Viking with a spear finds an overgrown orange bus beneath a giant tree" />
+        </picture>
+        <figcaption><span>From Episode 3: a Viking, and something that should not be there.</span><a class="sr-link" href="#name-the-game">Help name the game</a></figcaption>
+      </figure>
     </div>
   </section>
 
   <main class="mp-wrap">
 
+    <div class="sr">
+    <section class="sr-sec" id="game-series">
+      <div class="sr-head">
+        <div>
+          <p class="sr-kicker">The series so far</p>
+          <h2>Three episodes, two engines, one big turn.</h2>
+        </div>
+        <a class="sr-link" href="/game/">All episodes and Shorts</a>
+      </div>
+      <ol class="sr-line">
+        <li><a href="/game/#ep1"><strong>Ep. 1</strong>Browser prototype</a></li>
+        <li><a href="/game/#ep2"><strong>Ep. 2</strong>Rebuilt in Godot 4</a></li>
+        <li><a href="/game/#ep3"><strong>Ep. 3</strong>Vikings arrive</a></li>
+        <li class="soon"><strong>Ep. 4</strong>Coming soon</li>
+      </ol>
+      <div class="sr-cards">
+        <article class="sr-card">
+          <div class="sr-video">
+            <img src="/assets/visuals/series/episode-3.webp" width="1280" height="720" loading="lazy" alt="Before and after: a sci-fi crash site next to a Viking on a tropical beach with a longship" />
+            <button type="button" class="sr-play" data-yt="50UAm2-D8BA" data-title="Episode 3: We Threw Away the Sci-Fi. My AI Game Has Vikings Now" aria-label="Play episode 3 here"><span>Play here</span></button>
+          </div>
+          <p class="sr-meta">Episode 3 · Latest</p>
+          <h3>We Threw Away the Sci-Fi. My AI Game Has Vikings Now</h3>
+          <p>A new direction: Vikings in a world that does not add up. A longship, a dark night, a bus up in a tree. The game still has no name.</p>
+          <div class="sr-links">
+            <a class="sr-link" href="https://youtu.be/50UAm2-D8BA" target="_blank" rel="noopener">Open on YouTube</a>
+            <a class="sr-link" href="https://youtube.com/shorts/PegVt2Ve8yA" target="_blank" rel="noopener">Short</a>
+          </div>
+        </article>
+        <article class="sr-card">
+          <div class="sr-video">
+            <img src="/assets/visuals/series/episode-2.webp" width="1280" height="720" loading="lazy" alt="Before and after: flat low-poly trees next to a wrecked ship on a beach at dusk" />
+            <button type="button" class="sr-play" data-yt="L0rCDzT_3XE" data-title="Episode 2: 29 Hours of Building a Game With AI" aria-label="Play episode 2 here"><span>Play here</span></button>
+          </div>
+          <p class="sr-meta">Episode 2</p>
+          <h3>29 Hours of Building a Game With AI</h3>
+          <p>We moved to Godot 4 and put before and after side by side, honest mistakes included. Among them, a panther too polite to attack.</p>
+          <div class="sr-links">
+            <a class="sr-link" href="https://youtu.be/L0rCDzT_3XE" target="_blank" rel="noopener">Open on YouTube</a>
+            <a class="sr-link" href="https://youtube.com/shorts/Vc6OF425HVs" target="_blank" rel="noopener">Short</a>
+          </div>
+        </article>
+        <article class="sr-card">
+          <div class="sr-video">
+            <img src="/assets/visuals/series/episode-1.webp" width="1280" height="720" loading="lazy" alt="The first browser prototype: a hover vehicle on a beach with violet and teal trees" />
+            <button type="button" class="sr-play" data-yt="Ma4MHZOoQb8" data-title="Episode 1: It starts in the browser" aria-label="Play episode 1 here"><span>Play here</span></button>
+          </div>
+          <p class="sr-meta">Episode 1</p>
+          <h3>It starts in the browser</h3>
+          <p>A playable sci-fi prototype made with Three.js and AI, with Gemini, Blender and Tripo 3D. This is where the series began.</p>
+          <div class="sr-links">
+            <a class="sr-link" href="https://youtu.be/Ma4MHZOoQb8" target="_blank" rel="noopener">Open on YouTube</a>
+            <a class="sr-link" href="https://youtube.com/shorts/vL_a5Pftxb0" target="_blank" rel="noopener">Short</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sr-sec" id="name-the-game">
+      <div class="sr-name">
+        <img src="/assets/visuals/series/viking-shore.webp" width="632" height="545" loading="lazy" alt="A Viking looks out at a wrecked longship from a tropical beach" />
+        <div>
+          <p class="sr-kicker">Help name the game</p>
+          <h2>Our Vikings need a title.</h2>
+          <p>The game has no official name yet. Watch Episode 3 and leave your suggestion in the comments.</p>
+          <div class="sr-actions">
+            <a class="sr-btn" href="https://youtu.be/50UAm2-D8BA" target="_blank" rel="noopener">Suggest a name on YouTube</a>
+            <a class="sr-btn line" href="https://www.youtube.com/@MiaFuture?sub_confirmation=1" target="_blank" rel="noopener">Subscribe to @MiaFuture</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    </div>
+
     <!-- FEATURED MIA LAB 3.0 EXPERIMENT #00: PURE-CODE 3D + INTERACTIVE VFX SLIDER -->
     <section class="mp-sec mp-reveal" id="dept-lab">
       <div class="mp-sec-head">
         <div>
-          <span class="mp-badge">Mia Lab · Flagship Experiment #00 · Just Published</span>
-          <h2 class="mp-h2">🚀 100% Pure-Code 3D in Blender 5.2 (Zero Assets, 3 Prompts)</h2>
+          <span class="mp-badge">Mia Lab · Experiment #00</span>
+          <h2 class="mp-h2">100% Pure-Code 3D in Blender 5.2 (Zero Assets, 3 Prompts)</h2>
           <p>Drag the golden slider below to inspect the real leap from our Prompt #1 black-ocean draft to Prompt #3's blazing sunset clouds and physical 3D Tessendorf FFT ocean waves — coded 100% in Python on a single consumer GPU.</p>
         </div>
-        <a class="mp-btn sm" href="https://youtu.be/PehitQp-z54" target="_blank" rel="noopener">▶ Watch 10-Min Documentary &rarr;</a>
+        <a class="mp-btn sm" href="https://youtu.be/PehitQp-z54" target="_blank" rel="noopener">Watch the 10-minute film &rarr;</a>
       </div>
 
       <div class="mp-lab-panel">
@@ -132,39 +186,67 @@
           </div>
 
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px">
-            <a class="mp-btn" href="https://youtu.be/PehitQp-z54" target="_blank" rel="noopener">▶ Watch Full Film</a>
-            <a class="mp-btn cyan" href="/play/">🎮 Play Project #02: AETHER-9</a>
-            <a class="mp-btn ghost" href="https://www.comfy.org?via=mia-ai" target="_blank" rel="noopener sponsored">☁️ Try ComfyUI Cloud (Affiliate)</a>
+            <a class="mp-btn" href="https://youtu.be/PehitQp-z54" target="_blank" rel="noopener">Watch the full film</a>
+            <a class="mp-btn ghost" href="/play/">Play Ep. 1 Browser Prototype (Archive)</a>
+            <a class="mp-btn ghost" href="https://www.comfy.org?via=mia-ai" target="_blank" rel="noopener sponsored">Try ComfyUI Cloud (Affiliate)</a>
           </div>
-          <p style="font-size:12.5px;color:var(--mp-muted);margin:0">Live now in Mia Lab: <strong>Project #02 — AETHER-9: Robot Frontier</strong>, our playable 3D sci-fi survival sandbox running directly in this browser with free Google Cloud Save.</p>
         </div>
       </div>
 
-      <!-- FEATURED MIA LAB 3.0 EXPERIMENT #02: PLAYABLE 3D BROWSER GAME AETHER-9 -->
-      <div class="mp-lab-panel" id="dept-aether9" style="margin-top:22px;border-color:rgba(56,189,248,0.34)">
+      <!-- archive: first browser prototype -->
+      <div class="mp-lab-panel" id="dept-aether9" style="margin-top:22px">
         <div>
-          <a href="/play/" style="display:block;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,0.14);position:relative">
-            <img src="/assets/visuals/lab_aether9_hero.jpg" alt="AETHER-9: Robot Frontier — Playable 3D Sci-Fi Survival Sandbox in Browser" style="width:100%;display:block" loading="lazy" />
-            <span style="position:absolute;top:12px;left:12px;padding:5px 11px;border-radius:999px;background:rgba(5,9,18,0.88);border:1px solid rgba(56,189,248,0.55);color:#38bdf8;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700">● PLAYABLE LIVE IN BROWSER · 60 FPS WEBGL</span>
+          <a href="/play/" style="display:block;border-radius:16px;overflow:hidden">
+            <img src="/assets/visuals/series/episode-1.webp" width="1280" height="720" alt="The first browser prototype: a hover vehicle on a beach" style="width:100%;height:auto;display:block" loading="lazy" />
           </a>
         </div>
         <div>
-          <span class="mp-badge cyan">Mia Lab · Experiment #02 · Studio Build V2 · Play Free</span>
-          <h3 style="font-size:24px;margin:4px 0 10px;line-height:1.22;color:#fff">🎮 AETHER-9: Robot Frontier V2 — 3D Sci-Fi Survival Sandbox</h3>
-          <p style="font-size:14.8px;color:var(--mp-body);margin:0 0 12px">Built with <strong>16 sculpted Blender Draco 3D models</strong>, real planar mirror-reflective water, HDR Bloom, 12,000 wind-swaying grass blades, living alien fauna, <strong>3 sci-fi weapons + continuous mining beam</strong>, solid collisions, timed holographic base building, 6 story quests &amp; <strong>$0 Google Cloud Save</strong>.</p>
-
-          <div class="mp-lab-metrics">
-            <div class="mp-lab-metric"><strong>16 GLB</strong><span>Draco 3D Models (346 KB)</span></div>
-            <div class="mp-lab-metric"><strong>3 Weapons</strong><span>Mining · Rifle · Rail-Cannon</span></div>
-            <div class="mp-lab-metric"><strong>$0 Cloud</strong><span>Google Account Save</span></div>
-          </div>
-
+          <span class="mp-badge">Archive · Where the series began</span>
+          <h3 style="font-size:24px;margin:4px 0 10px;line-height:1.22;color:#fff">The browser prototype</h3>
+          <p style="font-size:14.8px;color:var(--mp-body);margin:0 0 16px">Our first playable build, made with Three.js before the project moved to Godot 4. It is kept online as an archive and is not the current game.</p>
           <div style="display:flex;flex-wrap:wrap;gap:10px">
-            <a class="mp-btn" href="/play/">🚀 Launch AETHER-9 Now (Free) &rarr;</a>
-            <a class="mp-btn ghost" href="#dept-gaming">🕹️ Browse Gaming Guides</a>
+            <a class="mp-btn" href="/play/">Play Ep. 1 Browser Prototype (Archive)</a>
+            <a class="mp-btn ghost" href="/game/">See the current game</a>
           </div>
         </div>
       </div>
+    </section>
+
+    <section class="mp-sec mp-reveal" id="explore">
+      <div class="mp-sec-head">
+        <div>
+          <span class="mp-badge">Also on Mia Future</span>
+          <h2 class="mp-h2">Guides, prompts, free tools and true tech cases</h2>
+          <p>Pick a crystal, or a button below it, to jump to a department.</p>
+        </div>
+      </div>
+        <!-- Interactive 3D Refractive Glass Portal Crystals (Three.js + Raycaster!) -->
+        <div class="mp-crystal-stage-wrap" aria-label="Interactive 3D Department Portal Crystals">
+          <canvas id="mia-crystal-canvas"></canvas>
+          <div id="mp-crystal-tooltip" role="tooltip"></div>
+
+          <div class="mp-crystal-hud-top">
+            <span class="mp-hud-chip gold">4 departments · live WebGL</span>
+            <span class="mp-hud-chip cyan">HOVER &amp; CLICK</span>
+          </div>
+
+          <div class="mp-crystal-hud-bot">
+            <div class="mp-crystal-dock">
+              <button type="button" class="mp-crystal-btn" data-portal="dept-gaming" style="--c-accent:#38bdf8">
+                <span>Gaming</span><small>01 · Guides</small>
+              </button>
+              <button type="button" class="mp-crystal-btn" data-portal="dept-prompts" style="--c-accent:#eab965">
+                <span>Prompts</span><small>02 · 44+ Pro</small>
+              </button>
+              <button type="button" class="mp-crystal-btn" data-portal="dept-ai" style="--c-accent:#34d399">
+                <span>AI Lab</span><small>03 · €0 Stack</small>
+              </button>
+              <button type="button" class="mp-crystal-btn" data-portal="dept-cases" style="--c-accent:#f43f5e">
+                <span>Forensics</span><small>04 · 5 Cases</small>
+              </button>
+            </div>
+          </div>
+        </div>
     </section>
 
     <!-- DEPARTMENT 1: GAMING (6 DISTINCT VISUALS, ZERO REPEATS) -->
@@ -172,7 +254,7 @@
       <div class="mp-sec-head">
         <div>
           <span class="mp-badge cyan">Department 01 · Gaming &amp; Weekly Freebies</span>
-          <h2 class="mp-h2">🎮 Blockbuster Game Guides &amp; €0 Drops Radar</h2>
+          <h2 class="mp-h2">Blockbuster Game Guides &amp; €0 Drops Radar</h2>
           <p>Dedicated progression guides, pro audio/FOV settings, and verified answers for the biggest games right now — plus every Thursday's legal free games.</p>
         </div>
         <a class="mp-btn sm ghost" href="/gaming/">Open Gaming Department &rarr;</a>
@@ -192,7 +274,7 @@
         </article>
         <article class="mp-card">
           <a class="mp-thumb" href="/gaming/free-games-radar.html"><img src="/assets/visuals/game_cyberpunk_free.jpg" alt="Weekly Free Games" loading="lazy" /><span class="mp-thumb-tag">Thursdays · €0</span></a>
-          <div class="mp-card-body"><div><h3><a href="/gaming/free-games-radar.html">Weekly €0 Free PC/Console Games Radar</a></h3><p>Epic Thursday freebies, Steam 100%-off keep-forever tracker, Twitch Drops &amp; Prime GOG keys.</p></div><div class="mp-card-foot"><span>Updated Weekly</span><a href="/gaming/free-games-radar.html">Claim &rarr;</a></div></div>
+          <div class="mp-card-body"><div><h3><a href="/gaming/free-games-radar.html">Weekly €0 Free PC/Console Games Radar</a></h3><p>Epic Thursday freebies, Steam 100%-off tracker, Twitch Drops &amp; Prime GOG keys.</p></div><div class="mp-card-foot"><span>Updated Weekly</span><a href="/gaming/free-games-radar.html">Claim &rarr;</a></div></div>
         </article>
       </div>
     </section>
@@ -202,7 +284,7 @@
       <div class="mp-sec-head">
         <div>
           <span class="mp-badge">Department 02 · Dedicated Prompt Studio</span>
-          <h2 class="mp-h2">✨ 44 Tested Copy-Paste Prompts (Bad vs Pro)</h2>
+          <h2 class="mp-h2">44 Tested Copy-Paste Prompts (Bad vs Pro)</h2>
           <p>Four separate, searchable prompt libraries — compare what beginners type against the exact camera, code, or workflow formula that upgrades output.</p>
         </div>
         <a class="mp-btn sm ghost" href="/prompts/">Open Full Prompt Studio &rarr;</a>
@@ -210,19 +292,19 @@
       <div class="mp-grid-4">
         <article class="mp-card">
           <a class="mp-thumb" href="/prompts/image-prompts.html"><img src="/assets/visuals/prompt_images.jpg" alt="AI Image Prompts" loading="lazy" /><span class="mp-thumb-tag">12 Image Prompts</span></a>
-          <div class="mp-card-body"><div><h3><a href="/prompts/image-prompts.html">🖼️ AI Image Prompts (Midjourney, Flux, GPT)</a></h3><p>Portraits without plastic skin, midnight rain supercars, RPG key-art &amp; macro product lighting.</p></div><div class="mp-card-foot"><span>1-Click Copy</span><a href="/prompts/image-prompts.html">Browse 12 &rarr;</a></div></div>
+          <div class="mp-card-body"><div><h3><a href="/prompts/image-prompts.html">AI Image Prompts (Midjourney, Flux, GPT)</a></h3><p>Portraits without plastic skin, midnight rain supercars, RPG key-art &amp; macro product lighting.</p></div><div class="mp-card-foot"><span>1-Click Copy</span><a href="/prompts/image-prompts.html">Browse 12 &rarr;</a></div></div>
         </article>
         <article class="mp-card">
           <a class="mp-thumb" href="/prompts/video-prompts.html"><img src="/assets/visuals/prompt_videos.jpg" alt="AI Video Prompts" loading="lazy" /><span class="mp-thumb-tag">12 Video Prompts</span></a>
-          <div class="mp-card-body"><div><h3><a href="/prompts/video-prompts.html">🎬 AI Video Prompts (Veo, Flow, Runway)</a></h3><p>Low gimbal tracking shots, 180° parallax orbits, optical rack focus, FPV dives &amp; noir B-roll.</p></div><div class="mp-card-foot"><span>1-Click Copy</span><a href="/prompts/video-prompts.html">Browse 12 &rarr;</a></div></div>
+          <div class="mp-card-body"><div><h3><a href="/prompts/video-prompts.html">AI Video Prompts (Veo, Flow, Runway)</a></h3><p>Low gimbal tracking shots, 180° parallax orbits, optical rack focus, FPV dives &amp; noir B-roll.</p></div><div class="mp-card-foot"><span>1-Click Copy</span><a href="/prompts/video-prompts.html">Browse 12 &rarr;</a></div></div>
         </article>
         <article class="mp-card">
           <a class="mp-thumb" href="/prompts/apps-coding-prompts.html"><img src="/assets/visuals/prompt_coding.jpg" alt="Coding and App Prompts" loading="lazy" /><span class="mp-thumb-tag">10 Coding Prompts</span></a>
-          <div class="mp-card-body"><div><h3><a href="/prompts/apps-coding-prompts.html">💻 Apps, Coding &amp; Automation Prompts</a></h3><p>Build full single-file web apps, debug stack traces in 1 shot, audit security &amp; clean messy CSVs.</p></div><div class="mp-card-foot"><span>Claude · Cursor</span><a href="/prompts/apps-coding-prompts.html">Browse 10 &rarr;</a></div></div>
+          <div class="mp-card-body"><div><h3><a href="/prompts/apps-coding-prompts.html">Apps, Coding &amp; Automation Prompts</a></h3><p>Build full single-file web apps, debug stack traces in 1 shot, audit security &amp; clean messy CSVs.</p></div><div class="mp-card-foot"><span>Claude · Cursor</span><a href="/prompts/apps-coding-prompts.html">Browse 10 &rarr;</a></div></div>
         </article>
         <article class="mp-card">
           <a class="mp-thumb" href="/prompts/everyday-tricks-prompts.html"><img src="/assets/visuals/prompt_daily.jpg" alt="Daily Work Prompts" loading="lazy" /><span class="mp-thumb-tag">10 Work Prompts</span></a>
-          <div class="mp-card-body"><div><h3><a href="/prompts/everyday-tricks-prompts.html">🧠 Contracts, Negotiation &amp; Study Prompts</a></h3><p>Spot hidden auto-renewal traps, negotiate bills politely, de-robotize emails &amp; learn 3× faster.</p></div><div class="mp-card-foot"><span>Daily Utility</span><a href="/prompts/everyday-tricks-prompts.html">Browse 10 &rarr;</a></div></div>
+          <div class="mp-card-body"><div><h3><a href="/prompts/everyday-tricks-prompts.html">Contracts, Negotiation &amp; Study Prompts</a></h3><p>Spot hidden auto-renewal traps, negotiate bills politely, de-robotize emails &amp; learn 3× faster.</p></div><div class="mp-card-foot"><span>Daily Utility</span><a href="/prompts/everyday-tricks-prompts.html">Browse 10 &rarr;</a></div></div>
         </article>
       </div>
     </section>
@@ -232,8 +314,8 @@
       <div class="mp-sec-head">
         <div>
           <span class="mp-badge green">Department 03 · AI Models, €0 Apps &amp; Practical Tech</span>
-          <h2 class="mp-h2">⚡ Honest AI Comparisons, Free Software &amp; Tech Tricks</h2>
-          <p>Know exactly which AI model wins per job, replace €120/month of paid software legally, or launch our 20 local zero-watermark browser studios.</p>
+          <h2 class="mp-h2">Honest AI Comparisons, Free Software &amp; Tech Tricks</h2>
+          <p>Know exactly which AI model wins per job, swap paid subscriptions for free software, or launch our 20 local zero-watermark browser studios.</p>
         </div>
         <a class="mp-btn sm ghost" href="/ai/">Open AI &amp; Apps Hub &rarr;</a>
       </div>
@@ -243,7 +325,7 @@
           <div class="mp-card-body"><div><h3><a href="/ai/model-comparison-2026.html">Claude vs ChatGPT vs Gemini (2026): Honest Comparison</a></h3><p>Task-by-task breakdown for writing, coding, 500-page PDFs &amp; video research — plus smart free-tier rotation.</p></div><div class="mp-card-foot"><span>8 min read</span><a href="/ai/model-comparison-2026.html">Read Matrix &rarr;</a></div></div>
         </article>
         <article class="mp-card">
-          <a class="mp-thumb" href="/ai/free-software-stack.html"><img src="/assets/visuals/ai_free_stack.jpg" alt="Free Creator Stack" loading="lazy" /><span class="mp-thumb-tag">Save €1,200/Year</span></a>
+          <a class="mp-thumb" href="/ai/free-software-stack.html"><img src="/assets/visuals/ai_free_stack.jpg" alt="Free Creator Stack" loading="lazy" /><span class="mp-thumb-tag">€0 Stack</span></a>
           <div class="mp-card-body"><div><h3><a href="/ai/free-software-stack.html">The €0 Free Creator &amp; Productivity Software Stack</a></h3><p>Replace Premiere, Photoshop, paid PDF tools &amp; password subscriptions with DaVinci Resolve, Photopea, Bitwarden &amp; MIACUT.</p></div><div class="mp-card-foot"><span>Zero Watermarks</span><a href="/ai/free-software-stack.html">See €0 Stack &rarr;</a></div></div>
         </article>
         <article class="mp-card">
@@ -254,10 +336,10 @@
       <div style="margin-top:18px;padding:16px 20px;border-radius:14px;background:rgba(13,17,28,.78);backdrop-filter:blur(14px);border:1px solid var(--mp-line);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
         <span style="font-size:14.2px;color:var(--mp-body)"><strong>Want hands-on tools or step-by-step tutorials?</strong> Launch 20 free in-browser studio apps or browse 98 bilingual tutorials:</span>
         <div style="display:flex;flex-wrap:wrap;gap:8px">
-          <a class="mp-btn sm ghost" href="/apps.html">🛠️ 20 Free Browser Studios</a>
-          <a class="mp-btn sm ghost" href="/en/guides/">📚 49 Guides (EN)</a>
-          <a class="mp-btn sm ghost" href="/pt/guias/">🇵🇹 49 Guias (PT-PT)</a>
-          <a class="mp-btn sm ghost" href="/gaming/minecraft-sandbox.html">🧱 Minecraft Guide</a>
+          <a class="mp-btn sm ghost" href="/apps.html">20 Free Browser Studios</a>
+          <a class="mp-btn sm ghost" href="/en/guides/">49 Guides (EN)</a>
+          <a class="mp-btn sm ghost" href="/pt/guias/">49 Guias (PT-PT)</a>
+          <a class="mp-btn sm ghost" href="/gaming/minecraft-sandbox.html">Minecraft Guide</a>
         </div>
       </div>
     </section>
@@ -267,11 +349,11 @@
       <div class="mp-sec-head">
         <div>
           <span class="mp-badge red">Department 04 · Digital Forensics &amp; Scam Defense</span>
-          <h2 class="mp-h2">🕵️‍♀️ Dark Tech Files: Real AI &amp; Police Investigations</h2>
+          <h2 class="mp-h2">Dark Tech Files: Real AI &amp; Police Investigations</h2>
           <p>Documented real-world cases where deepfakes, wearables, and satellite OSINT changed investigations — paired with our 60s Survival Quiz &amp; Local Scam Shield.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <a class="mp-btn sm red" href="/en/cases/scam-test.html">🚨 60s Deepfake Quiz</a>
+          <a class="mp-btn sm red" href="/en/cases/scam-test.html">60s Deepfake Quiz</a>
           <a class="mp-btn sm ghost" href="/en/cases/">All 5 Case Dossiers &rarr;</a>
         </div>
       </div>
@@ -298,12 +380,13 @@
     <span class="mp-hud-sector" id="mp-hud-sector">SECTOR 01 · QUANTUM CORE</span>
     <span class="mp-3d-hud-sep mp-hud-sector"></span>
     <span id="mp-hud-fps">60 FPS</span>
-    <button type="button" id="mp-hud-mode" title="Toggle 3D Quality Mode">⚡ ULTRA</button>
-    <button type="button" id="mp-hud-audio" title="Toggle Ambient Web Audio">🔇 AUDIO OFF</button>
+    <button type="button" id="mp-hud-mode" title="Toggle 3D Quality Mode">ULTRA</button>
+    <button type="button" id="mp-hud-audio" title="Toggle Ambient Web Audio">AUDIO OFF</button>
   </aside>
 
   <div id="mp-footer-slot"></div>
-  <script src="/assets/mia-portal.js?v=20261227v3"></script>
-  <script type="module" src="/assets/mia-3d-portal.js?v=20261227v2"></script>
+  <script src="/assets/mia-portal.js?v=20261230"></script>
+  <script src="/assets/series.js?v=20261230" defer></script>
+  <script type="module" src="/assets/mia-3d-portal.js?v=20261230"></script>
 </body>
 </html>
