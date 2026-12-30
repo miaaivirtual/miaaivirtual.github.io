@@ -345,10 +345,10 @@ function initBackgroundCosmos() {
   const fpsEl = document.getElementById('mp-hud-fps');
   const modeBtn = document.getElementById('mp-hud-mode');
   if (modeBtn) {
-    modeBtn.textContent = ecoMode ? '⚡ ECO' : '⚡ ULTRA';
+    modeBtn.textContent = ecoMode ? 'ECO' : 'ULTRA';
     modeBtn.addEventListener('click', () => {
       ecoMode = !ecoMode;
-      modeBtn.textContent = ecoMode ? '⚡ ECO' : '⚡ ULTRA';
+      modeBtn.textContent = ecoMode ? 'ECO' : 'ULTRA';
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, ecoMode ? 1.15 : 1.75));
       geom.setDrawRange(0, ecoMode ? Math.floor(MAX_COUNT * 0.45) : MAX_COUNT);
     });
@@ -359,7 +359,7 @@ function initBackgroundCosmos() {
   let frames = 0, lastFpsT = performance.now();
 
   function tick() {
-    requestAnimationFrame(tick);
+    if (!prefersReduced) requestAnimationFrame(tick);
     if (document.hidden) return;
     const t = clock.getElapsedTime();
     smoothScroll += (scrollFrac - smoothScroll) * 0.065;
@@ -411,6 +411,7 @@ function initBackgroundCosmos() {
     }
   }
   tick();
+  if (prefersReduced) ['scroll', 'resize'].forEach((ev) => window.addEventListener(ev, () => requestAnimationFrame(tick), { passive: true }));
 
   return {
     pulseWarp() { warpVel = 1.0; },
@@ -438,6 +439,7 @@ function initHeroCrystals(cosmosCtrl) {
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    camera.position.z = Math.max(7.6, 8.6 / camera.aspect);
     camera.updateProjectionMatrix();
   };
 
@@ -638,10 +640,13 @@ function initHeroCrystals(cosmosCtrl) {
 
   window.addEventListener('resize', resize);
 
+  let onScreen = false;
+  new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }).observe(wrap);
+
   const clock = new THREE.Clock();
   function animate() {
     requestAnimationFrame(animate);
-    if (document.hidden) return;
+    if (document.hidden || !onScreen) return;
     const t = clock.getElapsedTime();
 
     hubRing.rotation.z = t * 0.22;
@@ -731,7 +736,7 @@ function initPortalUI() {
   if (audioBtn) {
     audioBtn.addEventListener('click', () => {
       const on = portalAudio.toggle();
-      audioBtn.textContent = on ? '🔊 AUDIO ON' : '🔇 AUDIO OFF';
+      audioBtn.textContent = on ? 'AUDIO ON' : 'AUDIO OFF';
       audioBtn.classList.toggle('on', on);
       if (on) portalAudio.chime(587.33);
     });
@@ -745,6 +750,7 @@ function initPortalUI() {
       }
     });
   }, { threshold: 0.08 });
+  document.documentElement.classList.add('mp-anim');
   document.querySelectorAll('.mp-reveal').forEach((el) => obs.observe(el));
 }
 

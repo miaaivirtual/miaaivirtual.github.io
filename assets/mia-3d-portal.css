@@ -444,10 +444,9 @@ body.mp-portal-3d .mp-footer {
 
 /* Scroll reveal smooth animation */
 .mp-reveal {
-  opacity: 0;
-  transform: translateY(22px);
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
+html.mp-anim .mp-reveal:not(.in) { opacity: 0; transform: translateY(22px); }
 .mp-reveal.in {
   opacity: 1;
   transform: translateY(0);
@@ -466,4 +465,27 @@ body.mp-portal-3d .mp-footer {
   .mp-3d-hud { right: 10px; bottom: 10px; padding: 6px 10px; font-size: 10px; }
   .mp-3d-hud .mp-hud-sector,
   .mp-3d-hud #mp-hud-fps { display: none; }
+}
+
+/* calmer backdrop behind the game imagery */
+#mia-3d-bg canvas { opacity: .32; }
+body.mp-portal-3d .sr-hero { position: relative; z-index: 2; }
+body.mp-portal-3d #explore .mp-crystal-stage-wrap { min-height: 420px; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .mp-reveal, html.mp-anim .mp-reveal { opacity: 1; transform: none; transition: none; }
+  .mp-live-dot { animation: none; }
+}
+
+/* floating control: keep only the two toggles, out of the way of the imagery */
+.mp-3d-hud .mp-hud-sector, .mp-3d-hud #mp-hud-fps { display: none; }
+
+@media (max-width: 640px) {
+  #explore .mp-crystal-hud-top, .mp-vfx-lbl.right { display: none; }
+}
+
+#explore .mp-crystal-hud-bot { margin-top: auto; }
+@media (max-width: 640px) {
+  body.mp-portal-3d #explore .mp-crystal-stage-wrap { min-height: 500px; }
+  .mp-3d-hud { display: none; }
 }
