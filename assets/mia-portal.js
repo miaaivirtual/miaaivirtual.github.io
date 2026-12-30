@@ -5,8 +5,8 @@
 (function () {
   const SEARCH_INDEX = [
     // Game series
-    { t: "The Game Series: we are building a game with AI", d: "Episodes 1 to 3, Shorts and how we build it: Godot 4, Blender and AI", u: "/game/", c: "Game Series" },
-    { t: "Help name the game", d: "Our Viking game has no title yet. Leave your suggestion on Episode 3", u: "/game/#name-the-game", c: "Game Series" },
+    { t: "Born from the Storm: the game series", d: "Episodes 1 to 3, Shorts and how we build it: Godot 4, Blender and AI", u: "/game/", c: "Game Series" },
+    { t: "Born from the Storm: join in", d: "Watch the latest episode and tell us what you would like to see next", u: "/game/#join-in", c: "Game Series" },
     { t: "Play Ep. 1 Browser Prototype (Archive)", d: "The browser build from the start of the series", u: "/play/", c: "Archive" },
 
     // Gaming Department
@@ -66,8 +66,8 @@
         <div class="mp-item">
           <a class="mp-link ${activeDept==='game'?'active':''}" href="/game/">Game Series <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
-            <a href="/game/"><strong>The Game Series</strong><span>Episodes, Shorts and how we build it</span></a>
-            <a href="/game/#name-the-game"><strong>Help name the game</strong><span>Suggest a title on Episode 3</span></a>
+            <a href="/game/"><strong>Born from the Storm</strong><span>Episodes, Shorts and how we build it</span></a>
+            <a href="/game/#join-in"><strong>Join in</strong><span>Tell us what to build next</span></a>
             <a href="/#dept-lab"><strong>3D Lab</strong><span>Pure-code 3D in Blender</span></a>
             <a href="/play/"><strong>Play Ep. 1 Browser Prototype (Archive)</strong><span>The build from the start of the series</span></a>
           </div>
@@ -143,7 +143,7 @@
       <div class="mp-drawer-group">
         <div class="mp-drawer-title">The Game Series</div>
         <a href="/game/">Episodes &amp; Shorts</a>
-        <a href="/game/#name-the-game">Help name the game</a>
+        <a href="/game/#join-in">Join in</a>
         <a href="/#dept-lab">3D Lab</a>
         <a href="/play/">Play Ep. 1 Browser Prototype (Archive)</a>
       </div>
@@ -199,13 +199,13 @@
             <img src="/assets/mia-avatar.jpg" alt="MIA FUTURE" />
             <span>MIA FUTURE</span>
           </a>
-          <p style="margin:10px 0 0;font-size:13.3px;line-height:1.6">A game built with AI, shown episode by episode. Alongside it: a 3D lab, free tools, guides and prompts.</p>
+          <p style="margin:10px 0 0;font-size:13.3px;line-height:1.6">Born from the Storm, a game built with AI, shown episode by episode. Alongside it: a 3D lab, free tools, guides and prompts.</p>
           <p style="margin:12px 0 0;font-size:13.3px"><a style="display:inline-block;margin-right:14px" href="https://www.youtube.com/@MiaFuture" target="_blank" rel="noopener">YouTube</a><a style="display:inline-block;margin-right:14px" href="https://www.tiktok.com/@mia.ai.virtual" target="_blank" rel="noopener">TikTok</a><a style="display:inline-block;margin-right:14px" href="https://www.instagram.com/miaaivirtual/" target="_blank" rel="noopener">Instagram</a><a style="display:inline-block" href="https://www.facebook.com/profile.php?id=61596396883471" target="_blank" rel="noopener">Facebook</a></p>
         </div>
         <div class="mp-foot-col">
           <h4>Game Series</h4>
           <a href="/game/">All episodes</a>
-          <a href="/game/#name-the-game">Help name the game</a>
+          <a href="/game/#join-in">Join in</a>
           <a href="/play/">Ep. 1 prototype (archive)</a>
         </div>
         <div class="mp-foot-col">

@@ -5,7 +5,10 @@
 .sr-kicker { font:600 12px/1.4 'Inter',sans-serif; letter-spacing:.2em; text-transform:uppercase; color:var(--sr-gold); margin:0 0 18px; }
 
 .sr-hero { padding:64px 0 88px; }
-.sr-hero-head { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:48px; align-items:end; margin-bottom:40px; }
+.sr-logo { margin:0; line-height:0; }
+.sr-logo img { display:block; width:100%; max-width:600px; height:auto; }
+.sr-hero-side .sr-tag { font:500 26px/1.3 'Lora',Georgia,serif; color:var(--sr-ink); margin:0 0 12px; text-wrap:balance; }
+.sr-hero-head { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:56px; align-items:center; margin-bottom:40px; }
 .sr-hero h1 { font-size:clamp(40px,6vw,76px); line-height:1.03; }
 .sr-hero-side p { margin:0 0 24px; font-size:17px; color:var(--sr-soft); }
 .sr-actions { display:flex; flex-wrap:wrap; gap:12px 22px; align-items:center; }
@@ -65,7 +68,7 @@
 .sr-soon { padding:56px 0 0; border-top:1px dashed var(--sr-gold); }
 .sr-soon h3 { font-size:30px; }
 
-/* name the game */
+/* join in */
 .sr-name { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:56px; align-items:center; }
 .sr-name img { display:block; width:100%; height:auto; aspect-ratio:632/545; object-fit:cover; }
 .sr-name p { color:var(--sr-soft); font-size:17px; margin:18px 0 28px; }
