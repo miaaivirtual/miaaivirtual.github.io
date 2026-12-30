@@ -2,13 +2,12 @@
  * MIA FUTURE — Community Forum Controller (community.js)
  * Supports:
  *  1) Live Supabase + 1-Click Google OAuth when SUPABASE_URL & KEY are set
- *  2) Smart Showcase + Local Interactive Mode (localStorage) out of the box
+ *  2) Local mode (localStorage) if the backend cannot be reached
  *  3) Full EN & PT-PT interface localization
  * ============================================================================ */
 
 // ----------------------------------------------------------------------------
-// CONFIGURATION — Paste your Supabase Free Tier credentials here to go Live!
-// (See supabase_forum_schema.sql for 3-minute setup instructions)
+// CONFIGURATION — Supabase project for the live forum (publishable key only)
 // ----------------------------------------------------------------------------
 const SUPABASE_URL = 'https://bmpvinhoaarzkjwjdxzg.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_UMr2ArK0oH_0NjHchTs0IQ_BbSglJRl';
@@ -35,11 +34,14 @@ const I18N = {
     navVault: 'Free Vault',
     liveBadge: 'Live · 21:45',
     heroKicker: 'MIA FUTURE · Community Hub',
+    inviteTitle: 'Talk to us',
+    inviteText: 'The liveliest place is the comments. Tell us what you would like to see next in Born from the Storm.',
+    inviteCta: 'Comment on Episode 3',
     heroTitlePrefix: 'Ask, Share & Stay Safe ',
     heroTitleGrad: 'Together',
     heroSub: 'A friendly, zero-jargon forum for scam alerts, practical AI prompts, everyday tech help, free tool ideas, and Angel vs Devil debates.',
-    modePreview: 'Community Preview Mode',
-    modePreviewTip: 'Local interactive demo — posts & upvotes save in your browser. Add Supabase keys to enable Live Google Sign-In.',
+    modePreview: 'Offline mode',
+    modePreviewTip: 'The forum server is unreachable. Anything you write stays on this device only.',
     modeLive: 'Community Online',
     modeLiveTip: 'Connected to Supabase with real-time Google authentication.',
     statDiscussions: 'Discussions',
@@ -75,8 +77,8 @@ const I18N = {
     solution: 'Accepted Solution',
     repliesLabel: 'replies',
     replySingular: 'reply',
-    noThreadsTitle: 'No matching discussions yet',
-    noThreadsSub: 'Try clearing your search filter or start a new thread to ask the community.',
+    noThreadsTitle: 'No posts here yet',
+    noThreadsSub: 'Start the first one, or come and talk to us on YouTube and social media.',
     modalNewTitle: 'Start a New Discussion',
     fieldCategory: 'Category',
     fieldLanguage: 'Language',
@@ -111,7 +113,7 @@ const I18N = {
     confirmDeleteThread: 'Are you sure you want to delete this post? This cannot be undone.',
     confirmDeleteReply: 'Are you sure you want to delete this reply?',
     toastSignInRequired: 'Please sign in with Google first.',
-    toastPreviewAuth: 'Preview Mode active — you can post & upvote locally right now! Add Supabase keys in community.js for real Google Sign-In.',
+    toastPreviewAuth: 'Offline mode: what you write stays on this device only.',
     toastError: 'Something went wrong. Please try again.',
     footerCopy: '© 2026 MIA FUTURE · miafuture.com · Built for everyday clarity & digital safety.',
     footerPrivacy: 'Privacy Policy',
@@ -130,11 +132,14 @@ const I18N = {
     navVault: 'Cofre Grátis',
     liveBadge: 'Direto · 21:45',
     heroKicker: 'MIA FUTURE · Centro Comunitário',
+    inviteTitle: 'Fala connosco',
+    inviteText: 'A conversa está nos comentários. Conta-nos o que gostavas de ver a seguir em Born from the Storm.',
+    inviteCta: 'Comentar no Episódio 3',
     heroTitlePrefix: 'Pergunta, Partilha e Protege-te ',
     heroTitleGrad: 'Em Conjunto',
     heroSub: 'Um fórum amigável e sem jargão técnico para alertas de burlas, prompts úteis de IA, ajuda tecnológica do dia a dia, ideias de ferramentas grátis e debates Anjo vs Diabo.',
-    modePreview: 'Modo de Pré-visualização',
-    modePreviewTip: 'Demonstração interativa local — publicações e votos ficam guardados no teu navegador. Adiciona as chaves Supabase para ativar o Login Google em direto.',
+    modePreview: 'Modo offline',
+    modePreviewTip: 'Não há ligação ao servidor do fórum. O que escreveres fica apenas neste dispositivo.',
     modeLive: 'Comunidade Online',
     modeLiveTip: 'Ligado ao Supabase com autenticação Google real.',
     statDiscussions: 'Discussões',
@@ -170,8 +175,8 @@ const I18N = {
     solution: 'Solução Aceite',
     repliesLabel: 'respostas',
     replySingular: 'resposta',
-    noThreadsTitle: 'Ainda não há discussões correspondentes',
-    noThreadsSub: 'Tenta limpar o filtro de pesquisa ou cria uma nova publicação para perguntar à comunidade.',
+    noThreadsTitle: 'Ainda não há publicações',
+    noThreadsSub: 'Começa a primeira, ou vem falar connosco no YouTube e nas redes.',
     modalNewTitle: 'Criar Nova Discussão',
     fieldCategory: 'Categoria',
     fieldLanguage: 'Idioma',
@@ -206,7 +211,7 @@ const I18N = {
     confirmDeleteThread: 'Tem a certeza que pretende apagar esta publicação? Esta ação não pode ser anulada.',
     confirmDeleteReply: 'Tem a certeza que pretende apagar esta resposta?',
     toastSignInRequired: 'Por favor, inicia sessão com Google primeiro.',
-    toastPreviewAuth: 'Modo de Pré-visualização ativo — podes publicar e votar localmente já! Adiciona as chaves Supabase em community.js para Login Google real.',
+    toastPreviewAuth: 'Modo offline: o que escreveres fica apenas neste dispositivo.',
     toastError: 'Ocorreu um erro. Por favor, tenta novamente.',
     footerCopy: '© 2026 MIA FUTURE · miafuture.com · Clareza no dia a dia e segurança digital.',
     footerPrivacy: 'Política de Privacidade',
@@ -227,312 +232,8 @@ const CATEGORY_META = {
 // ----------------------------------------------------------------------------
 // 8 RICH STARTER THREADS (SHOWCASE & LOCAL INTERACTIVE MODE)
 // ----------------------------------------------------------------------------
-const STARTER_THREADS = [
-  {
-    id: 'starter-1',
-    author_id: 'mia-official',
-    author_name: 'MIA FUTURE · Official',
-    author_avatar: 'assets/mia-avatar.jpg',
-    author_badge: 'Official',
-    category: 'scam-alerts',
-    title: 'Alerta MB Way & CTT SMS em Portugal: 3 novas burlas a circular esta semana',
-    body: 'Atenção comunidade em Portugal! Esta semana recebemos dezenas de relatos de 3 esquemas muito convincentes:\n\n1. **SMS "CTT: A sua encomenda está retida na alfândega (1,99 €)"** — o link usa domínios falsos como `ctt-entregas-pt.info` e pede os dados do cartão.\n2. **Chamada falsa do "Olá Pai / Olá Mãe"** no WhatsApp a pedir transferência urgente via MB Way porque "o telemóvel caiu à água".\n3. **Burla no OLX / Vinted** onde o comprador diz que já pagou e envia um QR Code para "receber o dinheiro" (na verdade estás a autorizar um pagamento!).\n\nRegra de ouro: NUNCA introduzas o teu PIN MB Way para *receber* dinheiro. Se tiveres dúvidas sobre uma mensagem, cola-a no nosso **Scam Shield** primeiro!',
-    lang: 'pt',
-    upvotes_count: 84,
-    replies_count: 3,
-    is_pinned: true,
-    is_solved: false,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 5).toISOString(),
-    replies: [
-      {
-        id: 'rep-101',
-        thread_id: 'starter-1',
-        author_name: 'Carla Mendes',
-        author_avatar: null,
-        body: 'Recebi exatamente a SMS dos CTT ontem à noite! Como estava mesmo à espera de uma encomenda, quase cliquei. Ainda bem que verifiquei o link e vi que não terminava em ctt.pt. Obrigada pelo alerta, Mia!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString()
-      },
-      {
-        id: 'rep-102',
-        thread_id: 'starter-1',
-        author_name: 'Rui Ferreira',
-        author_avatar: null,
-        body: 'Dica extra para ajudar os pais e avós: digam-lhes para combinarem uma "palavra-chave de família" caso alguém mande mensagem de um número desconhecido a pedir dinheiro.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 2.5).toISOString()
-      },
-      {
-        id: 'rep-103',
-        thread_id: 'starter-1',
-        author_name: 'MIA FUTURE · Official',
-        author_avatar: 'assets/mia-avatar.jpg',
-        author_badge: 'Official',
-        body: 'Excelente ideia, Rui! A palavra-chave de família também funciona contra clonagem de voz por IA. Vou adicionar essa dica à nossa aula do Escudo Anti-Burlas.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 90).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-2',
-    author_id: 'mia-official',
-    author_name: 'MIA FUTURE · Official',
-    author_avatar: 'assets/mia-avatar.jpg',
-    author_badge: 'Official',
-    category: 'scam-alerts',
-    title: 'Fake PayPal & "Account Suspended" AI Voice Calls: How to Spot Them in 10 Seconds',
-    body: 'Scammers are now combining spoofed caller IDs with smooth AI voices claiming your PayPal, Apple ID, or bank account was charged $649.\n\n**3 instant red flags:**\n- Artificial urgency ("Press 1 right now or the charge becomes permanent").\n- Asking you to install AnyDesk, TeamViewer, or read back a 6-digit SMS code.\n- Refusing to let you hang up and call the official number on the back of your card.\n\nHang up immediately, open the official app directly (never from a link), and check your real activity log. Drop any weird scripts you have heard below so others can recognize them!',
-    lang: 'en',
-    upvotes_count: 67,
-    replies_count: 2,
-    is_pinned: true,
-    is_solved: false,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 11).toISOString(),
-    replies: [
-      {
-        id: 'rep-201',
-        thread_id: 'starter-2',
-        author_name: 'Daniel Brooks',
-        author_avatar: null,
-        body: 'Got one claiming to be Apple Support about an unauthorized MacBook order. The voice sounded shockingly natural until I asked a random question about the weather and it completely glitched out.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 8).toISOString()
-      },
-      {
-        id: 'rep-202',
-        thread_id: 'starter-2',
-        author_name: 'Sofia Nunes',
-        author_avatar: null,
-        body: 'My rule: if a caller creates panic, I hang up automatically. Real banks have fraud departments that never ask for remote desktop access.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 6).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-3',
-    author_id: 'user-elena',
-    author_name: 'Elena Vance',
-    author_avatar: null,
-    category: 'ai-prompts',
-    title: 'My 5-Line Prompt Framework That Turns Generic AI Answers into Expert Output',
-    body: 'I kept getting bland, robotic paragraphs from ChatGPT and Gemini until I started structuring every important prompt with these 5 lines:\n\n1. **Role:** "Act as a senior [expert role] with 15 years of practical experience."\n2. **Context:** "I am [your situation] trying to [specific goal]."\n3. **Constraints:** "Keep it under 200 words, zero fluff, no corporate buzzwords."\n4. **Format:** "Use a 3-step checklist with one concrete example per step."\n5. **Clarify first:** "If any detail is missing, ask me 2 short questions before answering."\n\nLine #5 alone doubled the quality of every output. What is your go-to prompt trick?',
-    lang: 'en',
-    upvotes_count: 92,
-    replies_count: 2,
-    is_pinned: false,
-    is_solved: true,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString(),
-    replies: [
-      {
-        id: 'rep-301',
-        thread_id: 'starter-3',
-        author_name: 'MIA FUTURE · Official',
-        author_avatar: 'assets/mia-avatar.jpg',
-        author_badge: 'Official',
-        body: 'Line #5 ("ask me 2 short questions first") is absolute gold! I also love adding: "Give me a contrarian critique of your own answer in 2 bullet points" when making big decisions.',
-        is_solution: true,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 15).toISOString()
-      },
-      {
-        id: 'rep-302',
-        thread_id: 'starter-3',
-        author_name: 'Marcus Sterling',
-        author_avatar: null,
-        body: 'Tested this for rewriting my LinkedIn summary and it actually sounded like a human being for once. Saved!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 12).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-4',
-    author_id: 'user-tiago',
-    author_name: 'Tiago Almeida',
-    author_avatar: null,
-    category: 'ai-prompts',
-    title: 'Prompt em Português de Portugal para resumir contratos, faturas e emails chatos em 30s',
-    body: 'Partilho o prompt que uso todos os dias para ler contratos de telecomunicações, seguros e emails longos do trabalho sem adormecer:\n\n> "Age como um consultor português prático e direto. Lê o texto abaixo e responde em Português de Portugal (PT-PT) com:\n> 1) Resumo em 3 pontos simples;\n> 2) Datas, valores e prazos críticos (em negrito);\n> 3) Letras pequenas ou armadilhas a que devo ter atenção;\n> 4) Sugestão de resposta educada em 4 linhas."\n\nNota: removam sempre NIF, IBAN e moradas antes de colar documentos pessoais!',
-    lang: 'pt',
-    upvotes_count: 58,
-    replies_count: 2,
-    is_pinned: false,
-    is_solved: false,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(),
-    replies: [
-      {
-        id: 'rep-401',
-        thread_id: 'starter-4',
-        author_name: 'Inês Costa',
-        author_avatar: null,
-        body: 'A parte de pedir explicitamente "Português de Portugal (PT-PT)" e "letras pequenas ou armadilhas" salva vidas! Usei para rever uma renovação de seguro automóvel e detetou logo uma franquia escondida.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 20).toISOString()
-      },
-      {
-        id: 'rep-402',
-        thread_id: 'starter-4',
-        author_name: 'Pedro Silva',
-        author_avatar: null,
-        body: 'Muito bom! E obrigado pelo lembrete de apagar o NIF e IBAN antes de colar.',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 16).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-5',
-    author_id: 'user-hannah',
-    author_name: 'Hannah Kim',
-    author_avatar: null,
-    category: 'tech-help',
-    title: 'Phone storage 99% full even after deleting 500 photos — what am I missing?',
-    body: 'I deleted hundreds of photos and videos today, yet my phone still warns "Storage Almost Full" and refuses to update apps. Is there a hidden folder or cache eating gigabytes?',
-    lang: 'en',
-    upvotes_count: 45,
-    replies_count: 2,
-    is_pinned: false,
-    is_solved: true,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
-    replies: [
-      {
-        id: 'rep-501',
-        thread_id: 'starter-5',
-        author_name: 'Liam O\'Connor',
-        author_avatar: null,
-        body: 'Two classic culprits:\n1. **Recently Deleted / Trash album** — deleted photos still occupy full space for 30 days until you empty the Trash folder.\n2. **WhatsApp / Telegram Media** — go to WhatsApp → Settings → Storage and Data → Manage Storage. Forwarded videos quietly eat 10–25 GB!',
-        is_solution: true,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 28).toISOString()
-      },
-      {
-        id: 'rep-502',
-        thread_id: 'starter-5',
-        author_name: 'Hannah Kim',
-        author_avatar: null,
-        body: 'WHOA. WhatsApp had 18.4 GB of forwarded family group videos and my Recently Deleted had another 6 GB. Freed up 24 GB in two minutes. Marked as solution, thank you!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 26).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-6',
-    author_id: 'user-joao',
-    author_name: 'João Martins',
-    author_avatar: null,
-    category: 'tech-help',
-    title: 'O portátil ficou super lento depois da atualização do Windows — o que desativar no arranque?',
-    body: 'O meu portátil demora quase 3 minutos a ficar utilizável depois de ligar. Já passei antivírus e está limpo. Que programas é seguro desativar no arranque do Windows 11 sem estragar nada?',
-    lang: 'pt',
-    upvotes_count: 39,
-    replies_count: 2,
-    is_pinned: false,
-    is_solved: true,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 38).toISOString(),
-    replies: [
-      {
-        id: 'rep-601',
-        thread_id: 'starter-6',
-        author_name: 'Diogo Tavares',
-        author_avatar: null,
-        body: 'Carrega em `Ctrl + Shift + Esc` para abrir o Gestor de Tarefas → separador **Aplicações de arranque**.\nÉ 100% seguro desativar: Spotify, Steam, Discord, Teams, Adobe Updater, OneDrive (se não usares) e Edge.\nMantém ativos apenas o Windows Security e os drivers de áudio/touchpad. Reinicia e vais notar logo uma diferença enorme!',
-        is_solution: true,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 36).toISOString()
-      },
-      {
-        id: 'rep-602',
-        thread_id: 'starter-6',
-        author_name: 'João Martins',
-        author_avatar: null,
-        body: 'Espetacular! Tinha 11 programas com impacto "Alto" no arranque. Desativei 8 e agora liga em menos de 20 segundos. Obrigado Diogo!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 34).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-7',
-    author_id: 'user-clara',
-    author_name: 'Clara Rossi',
-    author_avatar: null,
-    category: 'free-tools',
-    title: 'Tool Request: 1-Click Private Photo Metadata (EXIF) Stripper & Image Compressor?',
-    body: 'Love the free browser apps here because everything runs locally without uploading files to random servers. Could we get a super simple tool that strips GPS location metadata (EXIF) from phone photos and shrinks them for email/listings in one click?',
-    lang: 'en',
-    upvotes_count: 73,
-    replies_count: 2,
-    is_pinned: false,
-    is_solved: false,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 44).toISOString(),
-    replies: [
-      {
-        id: 'rep-701',
-        thread_id: 'starter-7',
-        author_name: 'MIA FUTURE · Official',
-        author_avatar: 'assets/mia-avatar.jpg',
-        author_badge: 'Official',
-        body: 'Love this idea, Clara! Stripping GPS EXIF data before posting photos on marketplaces or forums is a huge privacy win, and doing it 100% client-side via Canvas/Blob keeps your photos completely private. Adding it to our Free Apps roadmap!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 41).toISOString()
-      },
-      {
-        id: 'rep-702',
-        thread_id: 'starter-7',
-        author_name: 'Nuno Lopes',
-        author_avatar: null,
-        body: '+1 for batch mode (dropping 5–10 photos at once)!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 39).toISOString()
-      }
-    ]
-  },
-  {
-    id: 'starter-8',
-    author_id: 'mia-official',
-    author_name: 'MIA FUTURE · Official',
-    author_avatar: 'assets/mia-avatar.jpg',
-    author_badge: 'Official',
-    category: 'angel-devil',
-    title: 'Angel Mia vs Devil Mia: Is it okay to use AI to write a birthday message to your best friend?',
-    body: 'Time for this week\'s **Angel vs Devil** debate!\n\n😇 **Angel Mia:** "Never outsource genuine affection! Even 2 clumsy sentences written from your own heart mean 10x more than a polished AI poem."\n😈 **Devil Mia:** "Relax! Use AI to brainstorm 5 funny inside-joke angles in 10 seconds, tweak one in your own voice, and look like the most thoughtful friend on earth."\n\nWhere do YOU stand? Team Angel 😇 or Team Devil 😈?',
-    lang: 'en',
-    upvotes_count: 61,
-    replies_count: 3,
-    is_pinned: false,
-    is_solved: false,
-    created_at: new Date(Date.now() - 1000 * 60 * 60 * 52).toISOString(),
-    replies: [
-      {
-        id: 'rep-801',
-        thread_id: 'starter-8',
-        author_name: 'Beatriz Rocha',
-        author_avatar: null,
-        body: 'Team Angel 😇 for best friends! You can spot an AI birthday message from a mile away ("Here\'s to another trip around the sun! ✨").',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 49).toISOString()
-      },
-      {
-        id: 'rep-802',
-        thread_id: 'starter-8',
-        author_name: 'Sam Carter',
-        author_avatar: null,
-        body: 'Team Devil 😈 for coworkers and distant cousins, Team Angel 😇 for close friends. Balance is key!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 47).toISOString()
-      },
-      {
-        id: 'rep-803',
-        thread_id: 'starter-8',
-        author_name: 'Mariana Vaz',
-        author_avatar: null,
-        body: 'Concordo com o Sam — IA para o colega de trabalho que mal conheces, coração humano para os amigos verdadeiros!',
-        is_solution: false,
-        created_at: new Date(Date.now() - 1000 * 60 * 60 * 45).toISOString()
-      }
-    ]
-  }
-];
+// No example posts: the list only ever shows what real visitors write.
+const STARTER_THREADS = [];
 
 // ----------------------------------------------------------------------------
 // APPLICATION STATE
@@ -729,7 +430,7 @@ async function signOut() {
 function loadLocalData() {
   try {
     const savedThreads = localStorage.getItem(STORAGE_KEYS.threads);
-    state.threads = savedThreads ? JSON.parse(savedThreads) : structuredClone(STARTER_THREADS);
+    state.threads = savedThreads ? JSON.parse(savedThreads).filter((th) => !String(th.id).startsWith('starter-')) : [];
   } catch {
     state.threads = structuredClone(STARTER_THREADS);
   }

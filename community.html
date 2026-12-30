@@ -5,9 +5,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Community Forum · MIA FUTURE</title>
-  <meta name="description" content="Join the MIA FUTURE Community Forum — share scam alerts (EN &amp; PT-PT), practical AI prompts, everyday tech help, free tool ideas, and Angel vs Devil debates." />
+  <meta name="description" content="Talk to MIA FUTURE: comment on the Born from the Storm episodes and follow us on YouTube, TikTok, Instagram and Facebook." />
   <meta property="og:title" content="Community Forum · MIA FUTURE" />
-  <meta property="og:description" content="A friendly, zero-jargon community hub for digital safety, practical AI prompts, and everyday tech help." />
+  <meta property="og:description" content="Comment on the episodes and follow MIA FUTURE." />
   <meta property="og:image" content="https://miafuture.com/assets/mia-hero.jpg" />
   <link rel="icon" type="image/jpeg" href="assets/mia-avatar.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -375,171 +375,28 @@
       <div class="cm-hero-copy">
         <div class="v3-kicker" data-i18n="heroKicker">MIA FUTURE · Community Hub</div>
         <h1 class="cm-hero-title">
-          <span data-i18n="heroTitlePrefix">Ask, Share &amp; Stay Safe </span>
-          <span class="v3-grad" data-i18n="heroTitleGrad">Together</span>
+          <span>Come and </span>
+          <span class="v3-grad">talk to us</span>
         </h1>
-        <p class="cm-hero-sub" data-i18n="heroSub">
-          A friendly, zero-jargon forum for scam alerts, practical AI prompts, everyday tech help, free tool ideas, and Angel vs Devil debates.
-        </p>
-      </div>
-      <div class="cm-hero-right">
-        <div class="cm-mode-badge preview" id="cm-mode-badge">
-          <span class="cm-mode-dot"></span>
-          <span>Community Preview Mode</span>
-        </div>
-        <div class="cm-stats">
-          <div class="cm-stat">
-            <strong id="stat-threads">8</strong>
-            <span data-i18n="statDiscussions">Discussions</span>
-          </div>
-          <div class="cm-stat">
-            <strong id="stat-solved">3</strong>
-            <span data-i18n="statSolved">Solved</span>
-          </div>
-          <div class="cm-stat">
-            <strong id="stat-replies">18</strong>
-            <span data-i18n="statReplies">Replies</span>
-          </div>
-        </div>
+        <p class="cm-hero-sub">Questions, ideas and reactions: we read the comments.<br /><span lang="pt-PT">Perguntas, ideias e reações: lemos os comentários.</span></p>
       </div>
     </section>
 
-    <!-- REDDIT + GITHUB DISCUSSIONS HYBRID LAYOUT -->
-    <section class="cm-layout">
-      <!-- LEFT SIDEBAR -->
-      <aside class="cm-sidebar">
-        <div class="cm-panel">
-          <div class="cm-panel-title" data-i18n="catTitle">Categories</div>
-          <div class="cm-cat-list" id="cm-category-list"></div>
-        </div>
-
-        <div class="cm-panel">
-          <div class="cm-panel-title" data-i18n="rulesTitle">Community Rules</div>
-          <ul class="cm-rules">
-            <li data-i18n="rule1">Be kind &amp; zero jargon — everyone starts somewhere.</li>
-            <li data-i18n="rule2">Never share passwords, PINs, or private bank details.</li>
-            <li data-i18n="rule3">No spam, affiliate dumps, or shady crypto links.</li>
-            <li data-i18n="rule4">English &amp; Português (PT) are both warmly welcome.</li>
-          </ul>
-        </div>
-
-        <div class="cm-panel">
-          <div class="cm-panel-title" data-i18n="quickLinksTitle">Quick Hub Links</div>
-          <div class="cm-quick-links">
-            <a class="cm-quick-link" href="/en/guides/">
-              <span>🎓 <span data-i18n="quickAcademy">Free AI Academy Lessons</span></span>
-              <span>&rarr;</span>
-            </a>
-            <a class="cm-quick-link" href="scam-shield.html">
-              <span>🛡️ <span data-i18n="quickScam">Scam Shield Checker</span></span>
-              <span>&rarr;</span>
-            </a>
-            <a class="cm-quick-link" href="apps.html">
-              <span>⚡ <span data-i18n="quickApps">15+ Free Browser Apps</span></span>
-              <span>&rarr;</span>
-            </a>
-          </div>
-        </div>
-      </aside>
-
-      <!-- MAIN FEED -->
-      <div>
-        <div class="cm-toolbar">
-          <div class="cm-search-wrap">
-            <span class="cm-search-icon" aria-hidden="true">🔍</span>
-            <input
-              type="search"
-              id="cm-search"
-              class="cm-search"
-              placeholder="Search scam alerts, prompts, tech help..."
-              data-i18n-placeholder="searchPlaceholder"
-              aria-label="Search discussions"
-            />
-          </div>
-          <div id="cm-auth-slot"></div>
-          <button type="button" class="v3-btn v3-btn-primary cm-new-btn" id="cm-new-post-btn" data-i18n="newPost">+ New Post</button>
-        </div>
-
-        <div class="cm-sort-bar">
-          <div class="cm-sort-tabs" role="tablist" aria-label="Sort discussions">
-            <button type="button" class="cm-sort-tab active" data-sort="hot">🔥 <span data-i18n="sortHot">Hot</span></button>
-            <button type="button" class="cm-sort-tab" data-sort="new">🆕 <span data-i18n="sortNew">New</span></button>
-            <button type="button" class="cm-sort-tab" data-sort="top">⭐ <span data-i18n="sortTop">Top</span></button>
-            <button type="button" class="cm-sort-tab" data-sort="solved">✅ <span data-i18n="sortSolved">Solved</span></button>
-          </div>
-          <select id="cm-lang-filter" class="cm-lang-select" aria-label="Filter by language">
-            <option value="all" data-i18n="langFilterAll">All Languages</option>
-            <option value="en">🇬🇧 English</option>
-            <option value="pt">🇵🇹 Português</option>
-          </select>
-        </div>
-
-        <div class="cm-thread-list" id="cm-thread-list"></div>
-      </div>
+    <section class="cm-panel" aria-labelledby="cm-invite-title" style="margin-bottom:22px">
+      <div class="cm-panel-title" id="cm-invite-title">Where we are</div>
+      <p style="margin:0 0 6px">Watch the latest episode of Born from the Storm and tell us in the comments what you would like to see next.</p>
+      <p style="margin:0 0 14px" lang="pt-PT">Vê o episódio mais recente de Born from the Storm e conta-nos nos comentários o que gostavas de ver a seguir.</p>
+      <p style="margin:0;display:flex;flex-wrap:wrap;gap:8px 20px">
+        <a href="https://youtu.be/50UAm2-D8BA" target="_blank" rel="noopener">Watch and comment</a>
+        <a href="https://www.youtube.com/@MiaFuture" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://www.tiktok.com/@mia.ai.virtual" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.instagram.com/miaaivirtual/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.facebook.com/profile.php?id=61596396883471" target="_blank" rel="noopener">Facebook</a>
+      </p>
     </section>
+
   </main>
 
-  <!-- THREAD DETAIL MODAL -->
-  <div class="cm-modal-backdrop" id="cm-thread-modal" role="dialog" aria-modal="true" aria-label="Discussion details">
-    <div class="cm-modal">
-      <button type="button" class="cm-modal-close" id="cm-thread-close" aria-label="Close">&times;</button>
-      <div id="cm-thread-modal-body"></div>
-    </div>
-  </div>
-
-  <!-- NEW THREAD MODAL -->
-  <div class="cm-modal-backdrop" id="cm-new-modal" role="dialog" aria-modal="true" aria-labelledby="cm-new-modal-title">
-    <div class="cm-modal cm-modal-sm">
-      <button type="button" class="cm-modal-close" id="cm-new-close" aria-label="Close">&times;</button>
-      <h2 class="v3-h2" id="cm-new-modal-title" data-i18n="modalNewTitle">Start a New Discussion</h2>
-      <form class="cm-form" id="cm-new-form">
-        <div class="cm-form-row">
-          <div class="cm-field">
-            <label for="cm-new-category" data-i18n="fieldCategory">Category</label>
-            <select id="cm-new-category" class="cm-select">
-              <option value="scam-alerts">🛡️ Scam Alerts</option>
-              <option value="ai-prompts">🤖 AI Tips &amp; Prompts</option>
-              <option value="tech-help">💻 Everyday Tech Help</option>
-              <option value="free-tools">🛠️ Free Tools &amp; Ideas</option>
-              <option value="angel-devil">😈 Angel vs Devil</option>
-            </select>
-          </div>
-          <div class="cm-field">
-            <label for="cm-new-lang" data-i18n="fieldLanguage">Language</label>
-            <select id="cm-new-lang" class="cm-select">
-              <option value="en">🇬🇧 English</option>
-              <option value="pt">🇵🇹 Português (PT)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="cm-field" id="cm-guest-name-wrap">
-          <label for="cm-new-guest" data-i18n="fieldAuthor">Your Display Name (Preview Mode)</label>
-          <input type="text" id="cm-new-guest" class="cm-input" maxlength="48" placeholder="e.g. Ana Silva or Alex" data-i18n-placeholder="fieldAuthorPlaceholder" />
-        </div>
-
-        <div class="cm-field">
-          <label for="cm-new-title" data-i18n="fieldTitle">Title</label>
-          <input type="text" id="cm-new-title" class="cm-input" required minlength="4" maxlength="180" placeholder="Write a clear, helpful headline..." data-i18n-placeholder="fieldTitlePlaceholder" />
-        </div>
-
-        <div class="cm-field">
-          <label for="cm-new-body" data-i18n="fieldBody">Details</label>
-          <textarea id="cm-new-body" class="cm-textarea" rows="5" required minlength="10" maxlength="8000" placeholder="Share context, paste a suspicious SMS (without personal info), or describe what you need help with..." data-i18n-placeholder="fieldBodyPlaceholder"></textarea>
-        </div>
-
-        <div class="cm-form-actions">
-          <button type="button" class="v3-btn v3-btn-ghost" id="cm-new-cancel" data-i18n="cancel">Cancel</button>
-          <button type="submit" class="v3-btn v3-btn-primary" data-i18n="publishPost">Publish Discussion</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- TOAST NOTIFICATION -->
-  <div class="cm-toast" id="cm-toast" role="status" aria-live="polite"></div>
-
-  <!-- FOOTER -->
   <footer class="v3-footer">
     <div class="cm-footer-links">
       <a href="sponsor.html">Advertise / Sponsor</a>
@@ -551,9 +408,6 @@
     <p data-i18n="footerCopy">&copy; 2026 MIA FUTURE · miafuture.com · Built for everyday clarity &amp; digital safety.</p>
   </footer>
 
-  <!-- Supabase v2 CDN (used automatically when keys are configured in community.js) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="community.js?v=3"></script>
   <script src="mia-future-fx.js?v=20261212a" defer></script>
   <script src="v3-i18n.js?v=20261212a"></script>
   <script src="mia-follow.js?v=20261211a" defer></script>
