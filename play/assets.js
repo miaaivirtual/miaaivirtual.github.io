@@ -78,220 +78,23 @@ export const ASSET_MANIFEST = {
   reef_manta:             { url: '/play/models/reef_manta.glb',             targetH: 0.72, rotY: Math.PI },
 };
 
-// Ocean Frontier V2 — Chapter 1 ("A Praia") Stylized Studio Pack (Blender 5.2 + Poly Haven CC0 + Draco/WebP)
-export const CH1_ASSET_MANIFEST = {
-  // Normal-Transferred Tropical Trees, Stumps & Flora
-  ch1_palm_tree:        { url: '/play/models/ch1/palm_tree_stylized.glb',   targetH: 9.20, rotY: 0, pbrMetal: 0.02, pbrRough: 0.56 },
-  ch1_stump_palm:       { url: '/play/models/ch1/tree_stump_palm.glb',      targetH: 1.05, rotY: 0, pbrMetal: 0.02, pbrRough: 0.78 },
-  ch1_jungle_tree:      { url: '/play/models/ch1/jungle_tree_stylized.glb', targetH: 10.4, rotY: 0, pbrMetal: 0.02, pbrRough: 0.58 },
-  ch1_stump_jungle:     { url: '/play/models/ch1/tree_stump_jungle.glb',    targetH: 1.25, rotY: 0, pbrMetal: 0.02, pbrRough: 0.78 },
-  ch1_bush_fiber:       { url: '/play/models/ch1/bush_fiber.glb',           targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.54 },
-  ch1_flower_tropical:  { url: '/play/models/ch1/flower_tropical.glb',      targetH: 0.85, rotY: 0, pbrMetal: 0.02, pbrRough: 0.45, noShadow: true },
-  ch1_mushroom_biolum:  { url: '/play/models/ch1/mushroom_biolum.glb',      targetH: 0.95, rotY: 0, pbrMetal: 0.04, pbrRough: 0.36, noShadow: true },
-
-  // 5 Hand-Held Tools & Weapons (+Z Forward)
-  ch1_tool_beam:        { url: '/play/models/ch1/tool_salvage_beam.glb',    targetH: 0.28, rotY: 0, pbrMetal: 0.38, pbrRough: 0.34 },
-  ch1_tool_hatchet:     { url: '/play/models/ch1/tool_stone_hatchet.glb',   targetH: 0.68, rotY: 0, pbrMetal: 0.04, pbrRough: 0.68 },
-  ch1_tool_pickaxe:     { url: '/play/models/ch1/tool_stone_pickaxe.glb',   targetH: 0.76, rotY: 0, pbrMetal: 0.06, pbrRough: 0.66 },
-  ch1_tool_spear:       { url: '/play/models/ch1/tool_stone_spear.glb',     targetH: 1.75, rotY: 0, pbrMetal: 0.06, pbrRough: 0.64 },
-  ch1_tool_torch:       { url: '/play/models/ch1/tool_torch.glb',           targetH: 0.82, rotY: 0, pbrMetal: 0.02, pbrRough: 0.74 },
-
-  // Campfire + 3-Stage Progressive Cracking Coastal Rocks + Bloco A Coastal Cliffs, Pebbles & Driftwood
-  ch1_campfire:         { url: '/play/models/ch1/campfire.glb',             targetH: 1.15, rotY: 0, pbrMetal: 0.02, pbrRough: 0.80, noShadow: true },
-  ch1_rock_0:           { url: '/play/models/ch1/rock_stage_0.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
-  ch1_rock_1:           { url: '/play/models/ch1/rock_stage_1.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
-  ch1_rock_2:           { url: '/play/models/ch1/rock_stage_2.glb',         targetH: 1.95, rotY: 0, pbrMetal: 0.03, pbrRough: 0.84 },
-  ch1_cliff_slab:       { url: '/play/models/ch1/coastal_cliff_slab.glb',   targetH: 5.40, rotY: 0, pbrMetal: 0.03, pbrRough: 0.86 },
-  ch1_beach_pebbles:    { url: '/play/models/ch1/beach_pebble_cluster.glb', targetH: 0.56, rotY: 0, pbrMetal: 0.03, pbrRough: 0.82, noShadow: true },
-  ch1_driftwood:        { url: '/play/models/ch1/driftwood_log.glb',        targetH: 1.65, rotY: 0, pbrMetal: 0.02, pbrRough: 0.88 },
-
-  // 9 Physical 3D Loot Drops (ZERO squares/orbs!)
-  ch1_drop_log:         { url: '/play/models/ch1/drop_log.glb',             targetH: 0.42, rotY: 0, noShadow: true },
-  ch1_drop_stone:       { url: '/play/models/ch1/drop_stone.glb',           targetH: 0.34, rotY: 0, noShadow: true },
-  ch1_drop_fiber:       { url: '/play/models/ch1/drop_fiber.glb',           targetH: 0.34, rotY: 0, noShadow: true },
-  ch1_drop_coconut:     { url: '/play/models/ch1/drop_coconut.glb',         targetH: 0.32, rotY: 0, noShadow: true },
-  ch1_drop_meat_raw:    { url: '/play/models/ch1/drop_meat_raw.glb',        targetH: 0.18, rotY: 0, noShadow: true },
-  ch1_drop_meat_cooked: { url: '/play/models/ch1/drop_meat_cooked.glb',     targetH: 0.18, rotY: 0, noShadow: true },
-  ch1_drop_hide:        { url: '/play/models/ch1/drop_hide.glb',            targetH: 0.30, rotY: 0, noShadow: true },
-  ch1_drop_bone:        { url: '/play/models/ch1/drop_bone.glb',            targetH: 0.22, rotY: 0, noShadow: true },
-  ch1_drop_echo_shard:  { url: '/play/models/ch1/drop_echo_shard.glb',      targetH: 0.44, rotY: 0, noShadow: true },
-
-  // 8 Stylized Modular Shelter Pieces (4m Grid x 3m Floor Height)
-  ch1_foundation:       { url: '/play/models/ch1/ch1_foundation.glb',       targetH: 0.72, rotY: 0 },
-  ch1_wall:             { url: '/play/models/ch1/ch1_wall.glb',             targetH: 3.00, rotY: 0 },
-  ch1_doorway:          { url: '/play/models/ch1/ch1_doorway.glb',          targetH: 3.00, rotY: 0 },
-  ch1_window:           { url: '/play/models/ch1/ch1_window.glb',           targetH: 3.00, rotY: 0 },
-  ch1_roof:             { url: '/play/models/ch1/ch1_roof.glb',             targetH: 1.55, rotY: 0 },
-  ch1_floor:            { url: '/play/models/ch1/ch1_floor.glb',            targetH: 0.30, rotY: 0 },
-  ch1_ramp:             { url: '/play/models/ch1/ch1_ramp.glb',             targetH: 3.85, rotY: 0 },
-  ch1_bedroll:          { url: '/play/models/ch1/ch1_bedroll.glb',          targetH: 0.44, rotY: 0 },
-
-  // Hero Landmarks, AAA Tripo Cruiser Vésper, Event Props & Rigged Animated Fauna (Real Skeletal Clips!)
-  ch1_vesper_hero:      { url: '/play/models/ocean_cruiser_vtol.glb',       targetH: 18.5, rotY: 0, pbrMetal: 0.48, pbrRough: 0.42 },
-  ch1_vesper_debris:    { url: '/play/models/ch1/vesper_debris_shard.glb',  targetH: 2.35, rotY: 0, pbrMetal: 0.52, pbrRough: 0.46 },
-  ch1_orbital_pod:      { url: '/play/models/nano_forge.glb',               targetH: 2.75, rotY: 0, pbrMetal: 0.46, pbrRough: 0.34 },
-  ch1_sunken_crate:     { url: '/play/models/ch1/sunken_supply_crate.glb',  targetH: 1.05, rotY: 0, noShadow: true },
-  ch1_coastal_cave:     { url: '/play/models/ch1/coastal_cave.glb',         targetH: 14.5, rotY: 0 },
-  ch1_horizon_obelisk:  { url: '/play/models/ch1/horizon_obelisk.glb',      targetH: 52.0, rotY: 0 },
-  ch1_shore_crab:       { url: '/play/models/ch1/fauna_shore_crab.glb',     targetH: 0.68, rotY: 0 },
-  ch1_night_prowler:    { url: '/play/models/stalker_enemy.glb',            targetH: 1.38, rotY: 0 },
-  ch1_hydro_vent:       { url: '/play/models/hydrothermal_vent.glb',        targetH: 2.30, rotY: 0, noShadow: true },
-  ch1_signal_console:   { url: '/play/models/signal_console.glb',           targetH: 1.15, rotY: 0, noShadow: true },
-
-  // Lead Judge AAA Upgrade: 5 Rigged Skeletal Marine Creatures (100% +Z Nose-Forward Verified!)
-  ch1_manta_rigged:     { url: '/play/models/ch1/fauna_manta_rigged.glb',   targetH: 0.95, rotY: 0, noShadow: true },
-  ch1_turtle_rigged:    { url: '/play/models/ch1/fauna_turtle_rigged.glb',  targetH: 0.92, rotY: 0, noShadow: true },
-  ch1_shark_rigged:     { url: '/play/models/ch1/fauna_shark_rigged.glb',   targetH: 1.55, rotY: 0, noShadow: true },
-  ch1_whale_rigged:     { url: '/play/models/ch1/fauna_whale_rigged.glb',   targetH: 4.80, rotY: 0, noShadow: true },
-  ch1_kraken_rigged:    { url: '/play/models/ch1/fauna_kraken_rigged.glb',  targetH: 3.40, rotY: 0, noShadow: true },
-
-  // Colored Geological Mineral Ore Outcrops & 3D Drops (Iron, Copper, Luminous Cave Quartz!)
-  ch1_ore_iron:         { url: '/play/models/ch1/ore_iron_boulder.glb',     targetH: 2.05, rotY: 0 },
-  ch1_ore_copper:       { url: '/play/models/ch1/ore_copper_boulder.glb',   targetH: 2.05, rotY: 0 },
-  ch1_ore_quartz:       { url: '/play/models/ch1/ore_quartz_boulder.glb',   targetH: 2.15, rotY: 0 },
-  ch1_drop_iron:        { url: '/play/models/ch1/drop_iron.glb',            targetH: 0.36, rotY: 0, noShadow: true },
-  ch1_drop_copper:      { url: '/play/models/ch1/drop_copper.glb',          targetH: 0.36, rotY: 0, noShadow: true },
-  ch1_drop_quartz:      { url: '/play/models/ch1/drop_quartz.glb',          targetH: 0.42, rotY: 0, noShadow: true },
-
-  // Chapter 2 ("O Recife") Landmarks & Gear: Coral Harpoon, Mossy Sunken Temple & Coral Grotto Tunnel!
-  ch2_tool_harpoon:     { url: '/play/models/ch1/ch2_tool_harpoon.glb',     targetH: 0.36, rotY: 0 },
-  ch2_sunken_temple:    { url: '/play/models/ch1/ch2_sunken_temple.glb',    targetH: 11.4, rotY: 0, noShadow: true },
-  ch2_reef_tunnel:      { url: '/play/models/ch1/ch2_reef_tunnel.glb',      targetH: 6.6,  rotY: 0, noShadow: true },
-
-  // Selectable Female Pilot VEX-09 (65-bone Mixamo rig, pixel-baked obsidian/rose-titanium EVA suit + ponytail)
-  hero_pilot_female:    { url: '/play/models/ch1/hero_pilot_female.glb',    targetH: 1.94, rotY: -Math.PI / 2 },
-
-  // Star Citizen x ARK 4-Slot Modular 3D Armor Attachments (rawPivot preserves exact Blender bone-socket origin!)
-  armor_chitin_head:    { url: '/play/models/ch1/armor_chitin_head.glb',    rawPivot: true, noShadow: true },
-  armor_chitin_torso:   { url: '/play/models/ch1/armor_chitin_torso.glb',   rawPivot: true, noShadow: true },
-  armor_chitin_legs:    { url: '/play/models/ch1/armor_chitin_legs.glb',    rawPivot: true, noShadow: true },
-  armor_chitin_feet:    { url: '/play/models/ch1/armor_chitin_feet.glb',    rawPivot: true, noShadow: true },
-  armor_scuba_head:     { url: '/play/models/ch1/armor_scuba_head.glb',     rawPivot: true, noShadow: true },
-  armor_scuba_torso:    { url: '/play/models/ch1/armor_scuba_torso.glb',    rawPivot: true, noShadow: true },
-  armor_scuba_legs:     { url: '/play/models/ch1/armor_scuba_legs.glb',     rawPivot: true, noShadow: true },
-  armor_scuba_feet:     { url: '/play/models/ch1/armor_scuba_feet.glb',     rawPivot: true, noShadow: true },
-  armor_flak_head:      { url: '/play/models/ch1/armor_flak_head.glb',      rawPivot: true, noShadow: true },
-  armor_flak_torso:     { url: '/play/models/ch1/armor_flak_torso.glb',     rawPivot: true, noShadow: true },
-  armor_flak_legs:      { url: '/play/models/ch1/armor_flak_legs.glb',      rawPivot: true, noShadow: true },
-  armor_flak_feet:      { url: '/play/models/ch1/armor_flak_feet.glb',      rawPivot: true, noShadow: true },
-
-  // ARK x Star Citizen Craftable Arsenal: Hunting Bow, Flying 3D Stone Arrow & Longneck Optical Sniper Rifle
-  ch2_weapon_bow:       { url: '/play/models/ch1/ch2_weapon_bow.glb',       rawPivot: true, scale: 0.92, noShadow: true },
-  ch2_proj_arrow:       { url: '/play/models/ch1/ch2_proj_arrow.glb',       rawPivot: true, scale: 0.95, noShadow: true },
-  ch2_weapon_sniper:    { url: '/play/models/ch1/ch2_weapon_sniper.glb',    rawPivot: true, scale: 0.78, noShadow: true },
-};
-
-export const FOLIAGE_WIND_UNIFORM = { value: 0.0 };
-
-const FOLIAGE_MAT_RX = /Alpha|PalmFrond|JungleCanopy|TropicalFern|CoastalShrub|Wildflower/i;
-
-/**
- * Unified Fortnite x ARK x Subnautica Stylized Studio Material Pass.
- * Harmonizes roughness, anisotropy, IBL energy, ACES-safe emissives, crisp alpha-cutout
- * foliage (zero BLEND sorting bugs + crisp leaf shadows!) and subtle GPU wind sway.
- */
-export function stylizeMaterial(m, cfg = {}) {
-  if (!m) return m;
-  let out = m;
-  if (m.isMeshPhysicalMaterial && (!m.transmission || m.transmission <= 0.02)) {
-    out = new THREE.MeshStandardMaterial({
-      name: m.name,
-      color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
-      map: m.map || null,
-      normalMap: m.normalMap || null,
-      normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
-      roughnessMap: m.roughnessMap || null,
-      metalnessMap: m.metalnessMap || null,
-      aoMap: m.aoMap || null,
-      emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000),
-      emissiveMap: m.emissiveMap || null,
-      emissiveIntensity: Math.min(3.0, m.emissiveIntensity ?? 1.0),
-      roughness: Math.max(0.22, Number.isFinite(m.roughness) ? m.roughness : 0.64),
-      metalness: Math.min(0.92, Math.max(0.0, Number.isFinite(m.metalness) ? m.metalness : 0.16)),
-      side: m.side,
-      transparent: m.transparent,
-      opacity: m.opacity,
-      alphaTest: m.alphaTest,
-      vertexColors: m.vertexColors,
-    });
-    m.dispose();
-  } else {
-    if (typeof out.roughness === 'number') out.roughness = Math.min(0.90, Math.max(0.22, out.roughness));
-    if (typeof out.metalness === 'number') out.metalness = Math.min(0.92, Math.max(0.0, out.metalness));
-  }
-  if (!out.roughnessMap && !out.metalnessMap) {
-    if (typeof cfg.pbrMetal === 'number') out.metalness = cfg.pbrMetal;
-    if (typeof cfg.pbrRough === 'number') out.roughness = cfg.pbrRough;
-  }
-  for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
-    if (tx) tx.anisotropy = 8;
-  }
-
-  // Alpha-Cutout Studio Foliage Pass: fast MeshLambertMaterial (3x faster than GGX PBR on alpha cards!), MASK depth write, crisp leaf shadows & GPU breeze!
-  const isFoliage = FOLIAGE_MAT_RX.test(out.name || '') || (out.alphaTest && out.alphaTest > 0.05);
-  if (isFoliage) {
-    const prev = out;
-    out = new THREE.MeshLambertMaterial({
-      name: prev.name,
-      color: prev.color ? prev.color.clone() : new THREE.Color(0xffffff),
-      map: prev.map || null,
-      alphaTest: 0.40,
-      transparent: false,
-      depthWrite: true,
-      side: THREE.DoubleSide,
-    });
-    if (prev !== m) prev.dispose();
-    out.onBeforeCompile = (shader) => {
-      shader.uniforms.uWindTime = FOLIAGE_WIND_UNIFORM;
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uWindTime;')
-        .replace('#include <begin_vertex>', `
-          #include <begin_vertex>
-          float wH = clamp(position.y * 0.14, 0.0, 1.0);
-          float wPh = position.x * 0.9 + position.z * 0.7;
-          transformed.x += sin(uWindTime * 1.55 + wPh) * 0.095 * wH;
-          transformed.z += cos(uWindTime * 1.25 + wPh * 1.15) * 0.075 * wH;
-        `);
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <normal_fragment_begin>', `
-          #include <normal_fragment_begin>
-          if (!gl_FrontFacing) normal = -normal;
-        `);
-    };
-  } else {
-    out.envMapIntensity = 0.88;
-  }
-
-  if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
-    out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
-    out.toneMapped = true;
-  }
-  return out;
-}
-
 function normalizeModelRoot(rawScene, cfg) {
   rawScene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(rawScene);
+  const size = new THREE.Vector3();
+  const center = new THREE.Vector3();
+  box.getSize(size);
+  box.getCenter(center);
+
   const wrapper = new THREE.Group();
   const inner = new THREE.Group();
+  const h = Math.max(0.001, size.y);
+  const scale = cfg.targetH ? (cfg.targetH / h) : 1.0;
 
-  if (cfg.rawPivot) {
-    const sc = cfg.scale || 1.0;
-    if (sc !== 1.0) rawScene.scale.multiplyScalar(sc);
-  } else {
-    const box = new THREE.Box3().setFromObject(rawScene);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-
-    const h = Math.max(0.001, size.y);
-    const scale = cfg.targetH ? (cfg.targetH / h) : 1.0;
-
-    rawScene.scale.multiplyScalar(scale);
-    // For floating sky_platform, keep deck top cleanly aligned at y=0 (local) so surfaceHeightAt matches exact deck!
-    const yOff = cfg.alignTop ? (-box.max.y * scale + 1.05) : (-box.min.y * scale);
-    rawScene.position.set(-center.x * scale, yOff, -center.z * scale);
-  }
+  rawScene.scale.multiplyScalar(scale);
+  // For floating sky_platform, keep deck top cleanly aligned at y=0 (local) so surfaceHeightAt matches exact deck!
+  const yOff = cfg.alignTop ? (-box.max.y * scale + 1.05) : (-box.min.y * scale);
+  rawScene.position.set(-center.x * scale, yOff, -center.z * scale);
   inner.add(rawScene);
   if (cfg.rotY) inner.rotation.y = cfg.rotY;
 
@@ -301,7 +104,7 @@ function normalizeModelRoot(rawScene, cfg) {
     'underwater_cave_tunnel', 'reef_arch', 'hydrothermal_vent', 'treasure_chest_abyss',
     'sunken_wreck', 'alien_underwater_base', 'submarine_deep_scout', 'crystal_cluster',
   ]);
-  const wantShadow = !cfg.alignTop && !cfg.noShadow && !noShadowKeys.has(cfg._key);
+  const wantShadow = !cfg.alignTop && !noShadowKeys.has(cfg._key);
   rawScene.traverse((obj) => {
     if (obj.isMesh || obj.isSkinnedMesh) {
       // Sanitize degenerate/zero/NaN normals from Draco/Meshopt decimation -> prevents WebGL PBR NaN blackout!
@@ -339,7 +142,53 @@ function normalizeModelRoot(rawScene, cfg) {
       // Enable GPU frustum culling on ALL static meshes (massive 3x-5x FPS boost!); only disable on SkinnedMesh!
       obj.frustumCulled = !obj.isSkinnedMesh;
       const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
-      const cleanMats = mats.map((m) => stylizeMaterial(m, cfg));
+      const cleanMats = mats.map((m) => {
+        if (!m) return m;
+        // Convert Tripo KHR_materials_volume MeshPhysicalMaterial (zero transmission) -> fast, NaN-free MeshStandardMaterial!
+        let out = m;
+        if (m.isMeshPhysicalMaterial && (!m.transmission || m.transmission <= 0.02)) {
+          out = new THREE.MeshStandardMaterial({
+            name: m.name,
+            color: m.color ? m.color.clone() : new THREE.Color(0xffffff),
+            map: m.map || null,
+            normalMap: m.normalMap || null,
+            normalScale: m.normalScale ? m.normalScale.clone() : new THREE.Vector2(1, 1),
+            roughnessMap: m.roughnessMap || null,
+            metalnessMap: m.metalnessMap || null,
+            aoMap: m.aoMap || null,
+            emissive: m.emissive ? m.emissive.clone() : new THREE.Color(0x000000),
+            emissiveMap: m.emissiveMap || null,
+            emissiveIntensity: Math.min(3.0, m.emissiveIntensity ?? 1.0),
+            roughness: Math.max(0.18, Number.isFinite(m.roughness) ? m.roughness : 0.65),
+            metalness: Math.min(0.95, Math.max(0.0, Number.isFinite(m.metalness) ? m.metalness : 0.2)),
+            side: m.side,
+            transparent: m.transparent,
+            opacity: m.opacity,
+            alphaTest: m.alphaTest,
+            vertexColors: m.vertexColors,
+          });
+          m.dispose();
+        } else {
+          if (typeof out.roughness === 'number') out.roughness = Math.max(0.18, out.roughness);
+          if (typeof out.metalness === 'number') out.metalness = Math.min(0.95, Math.max(0.0, out.metalness));
+        }
+        // Calibrate Tripo models missing metallicRoughness maps so hulls/tech gleam instead of matte chalk!
+        if (!out.roughnessMap && !out.metalnessMap) {
+          if (typeof cfg.pbrMetal === 'number') out.metalness = cfg.pbrMetal;
+          if (typeof cfg.pbrRough === 'number') out.roughness = cfg.pbrRough;
+        }
+        // Razor-sharp anisotropic filtering on ALL embedded PBR maps!
+        for (const tx of [out.map, out.normalMap, out.roughnessMap, out.metalnessMap, out.emissiveMap, out.aoMap]) {
+          if (tx) tx.anisotropy = 8;
+        }
+        out.envMapIntensity = 1.18;
+        if (out.emissiveIntensity && out.emissiveIntensity > 1.0) {
+          // Keep GLB emissives ACES-tone-mapped & capped so monolith crystals keep rich color instead of clipping pure white!
+          out.emissiveIntensity = Math.min(1.45, out.emissiveIntensity);
+          out.toneMapped = true;
+        }
+        return out;
+      });
       obj.material = Array.isArray(obj.material) ? cleanMats : cleanMats[0];
     }
   });
@@ -347,7 +196,7 @@ function normalizeModelRoot(rawScene, cfg) {
   return wrapper;
 }
 
-export async function loadAllDracoAssets(onProgress, manifestOverride = null) {
+export async function loadAllDracoAssets(onProgress) {
   const draco = new DRACOLoader();
   draco.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.6/');
   draco.preload();
@@ -355,16 +204,15 @@ export async function loadAllDracoAssets(onProgress, manifestOverride = null) {
   const loader = new GLTFLoader();
   loader.setDRACOLoader(draco);
 
-  const manifest = manifestOverride || ASSET_MANIFEST;
-  const keys = Object.keys(manifest);
+  const keys = Object.keys(ASSET_MANIFEST);
   let loaded = 0;
   const templates = {};
   const animations = {};
   const hasSkeleton = {};
 
-  const cacheBust = `?v=2.3.0`;
+  const cacheBust = `?v=6.4b`;
   await Promise.all(keys.map((key) => new Promise((resolve) => {
-    const cfg = { ...manifest[key], _key: key };
+    const cfg = { ...ASSET_MANIFEST[key], _key: key };
     loader.load(
       cfg.url + cacheBust,
       (gltf) => {
@@ -537,8 +385,4 @@ export async function loadAllDracoAssets(onProgress, manifestOverride = null) {
       };
     },
   };
-}
-
-export async function loadCh1Assets(onProgress) {
-  return loadAllDracoAssets(onProgress, CH1_ASSET_MANIFEST);
 }
