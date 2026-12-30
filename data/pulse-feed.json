@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-29T22:44:56Z",
+  "updated_utc": "2026-12-30T22:48:23Z",
   "overall_sentiment": {
-    "score": 66,
+    "score": 65,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 72,
-      "trend": "-6%",
+      "score": 76,
+      "trend": "-2%",
       "stance": "bullish"
     },
     {
@@ -20,14 +20,14 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 84,
-      "trend": "+10%",
+      "score": 80,
+      "trend": "+6%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 44,
-      "trend": "+2%",
+      "score": 38,
+      "trend": "-6%",
       "stance": "risk"
     },
     {
@@ -39,70 +39,70 @@
   ],
   "events": [
     {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
+      "sector": "Creator Economy & Monetization",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Meta AI Chief Apologizes for Saying AI Is Superior to ‘Stupid’ Humans, Using Slur",
+      "summary": "Alexandr Wang expressed regret for remarks in which he said AI might hollow out ‘the entirety of human society’ Alexandr Wang, Meta’s chief AI officer, apologized on…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/technology/2026/dec/30/meta-chief-apologizes-ai-comments",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
+    },
+    {
+      "date": "2026-12-30",
+      "sector": "AI Models & Agents",
+      "stance": "bullish",
+      "impact": "High",
+      "title": "SpaceX Reportedly Used Anthropic's AI Models to Train Grok",
+      "summary": "Anthropic has yet to publicly comment on the allegations.",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2360256/spacex-reportedly-used-anthropics-ai-models-to-train-grok/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-30",
       "sector": "AI Models & Agents",
       "stance": "risk",
       "impact": "High",
-      "title": "Anthropic Ends Claude Data Collection Test from Desktops After Privacy Backlash",
-      "summary": "Anthropic ended a Claude Desktop fraud test that collected device data from less than 10% of users on eligible plans, the company said.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/29/anthropic-claude-desktop-fraud-test-privacy-backlash.html",
+      "title": "How Elon Musk Copied Anthropic’s A.I. and Got Caught",
+      "summary": "Engineers at Mr. Musk’s SpaceX covertly used Anthropic’s artificial intelligence models to train its Grok chatbot. Anthropic caught on, and access was cut off.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
       "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
     },
     {
-      "date": "2026-12-29",
-      "sector": "Creator Economy & Monetization",
-      "stance": "watch",
-      "impact": "High",
-      "title": "At Private Retreat, Meta A.I. Chief Called Humans ‘Retards’ Whom A.I. Will Supplant",
-      "summary": "In unsparing and at times offensive terms, the 29-year-old executive told a gathering of start-up founders that artificial intelligence would replace them all.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/29/science/alexandr-wang-meta-leaked-audio.html",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-29",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "Australian Writer Who Won Multiple Literary Prizes in His Debut Year Accused of Wholesale Use of Generative AI",
-      "summary": "Kailum Graves, who won at least eight awards in 2026, has denied using generative AI, but some of the prize-givers now say they have serious concerns An Australian…",
+      "date": "2026-12-30",
+      "sector": "GPU & AI Infrastructure",
+      "stance": "bullish",
+      "impact": "Medium",
+      "title": "Trump as Christ and a Robot Kicking a Child: Seven Dumb AI Moments in 2026",
+      "summary": "Artificial intelligence may have supreme compute power, but the humans in its realm have behaved rather bizarrely The past year has seen remarkable advances in…",
       "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/30/australian-writer-who-won-multiple-literary-prizes-in-his-debut-year-accused-of-wholesale-use-of-generative-ai",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-29",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "How Megaspeed Became a Conduit for Nvidia Chips to China",
-      "summary": "Internal documents show how the Megaspeed executive Alice Huang, with help from Mr. Huang and others, turned her obscure Singaporean company into a conduit for American…",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/29/technology/nvidia-jensen-huang-megaspeed-china-ai-chips.html",
+      "url": "https://www.theguardian.com/technology/2026/dec/30/ai-wrap-2026",
       "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     },
     {
-      "date": "2026-12-29",
+      "date": "2026-12-30",
       "sector": "Creator Economy & Monetization",
       "stance": "watch",
       "impact": "Medium",
-      "title": "Marbles on Stream Dev Defiant in the Face of AI Backlash",
-      "summary": "A beloved indie game known as Marbles on Stream is getting slammed for using AI, but its creator is doubling down.",
-      "source": "IGN",
-      "url": "https://www.ign.com/articles/marbles-on-stream-dev-defiant-in-the-face-of-ai-backlash",
+      "title": "Meta AI Boss Apologises for Using Slur and Calling Humans 'Stupid' in Leaked Audio",
+      "summary": "Alexandr Wang apologised for his language and said his comments had been taken \"out of context\".",
+      "source": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/c6877pgrel7jo?at_medium=RSS&at_campaign=rss",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-29",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
+      "date": "2026-12-30",
+      "sector": "Copyright & AI Regulation",
+      "stance": "risk",
       "impact": "Medium",
-      "title": "Nvidia’s Biggest Startup Bets Since 2023, from AI Labs to Robots",
-      "summary": "Over the last few years, Nvidia has used its ballooning fortunes to invest in more than 100 AI startups. Here are the semiconductor giant's largest investments.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments/",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+      "title": "Australia’s Arts Sector Sounds Alarm on AI Copyright Plans After Invite-only Government Briefing",
+      "summary": "Attorney general Michelle Rowland tries to convince creative industry that Labor’s plans will be ‘AI the Australian way’ Get our breaking news email , free app or daily…",
+      "source": "The Guardian",
+      "url": "https://www.theguardian.com/australia-news/2026/dec/31/australias-arts-sector-sounds-alarm-on-ai-copyright-plans-after-invite-only-government-briefing",
+      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
     }
   ]
 }
