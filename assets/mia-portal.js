@@ -4,8 +4,10 @@
  * ========================================================================== */
 (function () {
   const SEARCH_INDEX = [
-    // Mia Lab 3D Playable Game
-    { t: "PLAY NOW: AETHER-9: Robot Frontier (Free 3D Browser Survival Sandbox)", d: "4 alien biomes, base turrets, driveable Valkyrie-X Hover-Car, 3 laser puzzles, Titan Boss & Google Cloud Save", u: "/play/", c: "3D Game" },
+    // Game series
+    { t: "The Game Series: we are building a game with AI", d: "Episodes 1 to 3, Shorts and how we build it: Godot 4, Blender and AI", u: "/game/", c: "Game Series" },
+    { t: "Help name the game", d: "Our Viking game has no title yet. Leave your suggestion on Episode 3", u: "/game/#name-the-game", c: "Game Series" },
+    { t: "Play Ep. 1 Browser Prototype (Archive)", d: "The browser build from the start of the series", u: "/play/", c: "Archive" },
 
     // Gaming Department
     { t: "Gaming Hub Overview — All Blockbuster Guides & Freebies", d: "GTA 6, Elden Ring, Warzone, Fortnite, Marvel Rivals, Minecraft & weekly €0 drops", u: "/gaming/", c: "Gaming" },
@@ -13,7 +15,7 @@
     { t: "Elden Ring, Path of Exile 2 & Cyberpunk 2077 Mastery Guide", d: "Early rune & Bell Bearing routes, PoE 2 resistance caps, Cyberpunk 2.x builds & BG3", u: "/gaming/rpg-guides.html", c: "RPGs" },
     { t: "Warzone, Marvel Rivals & Fortnite Competitive Settings & Free Skins", d: "Footstep audio isolation, zero-blur FOV settings, Rivals team-ups & official free skins", u: "/gaming/competitive-shooters.html", c: "Shooters" },
     { t: "Minecraft & Sandbox Survival Blueprint: Trading Halls & Mods", d: "Day-1 iron farm, villager Mending hall, Sodium/Iris shader setup & chunk-border tricks", u: "/gaming/minecraft-sandbox.html", c: "Minecraft" },
-    { t: "Weekly €0 Free Games & Official Twitch Drops Radar", d: "Epic Thursday 16:00 UTC schedule, Steam 100%-off keep-forever tracker & Prime keys", u: "/gaming/free-games-radar.html", c: "Free Games" },
+    { t: "Weekly €0 Free Games & Official Twitch Drops Radar", d: "Epic Thursday 16:00 UTC schedule, Steam 100%-off tracker & Prime keys", u: "/gaming/free-games-radar.html", c: "Free Games" },
 
     // Prompt Studio (4 Dedicated Areas)
     { t: "Prompt Studio Hub — 44+ Copy-Paste Prompts (Bad vs Pro)", d: "Browse Image, Video, App/Coding & Everyday Work prompt libraries", u: "/prompts/", c: "Prompts" },
@@ -25,7 +27,7 @@
     // AI, Apps & Tech Tricks
     { t: "AI, Free Software & Tech Tricks Hub", d: "Model comparisons, €0 creator software replacements, OS shortcuts & 20 browser tools", u: "/ai/", c: "AI & Tech" },
     { t: "Claude vs ChatGPT vs Gemini (2026 Honest Task-by-Task Comparison)", d: "Which model wins for coding, writing, long PDFs, video analysis & free tiers", u: "/ai/model-comparison-2026.html", c: "AI Models" },
-    { t: "The €0 Free Creator & Productivity Software Stack (Replace €120/mo)", d: "DaVinci Resolve, Photopea, OBS, Bitwarden, Inkscape & MIACUT browser editor", u: "/ai/free-software-stack.html", c: "Free Apps" },
+    { t: "The €0 Free Creator & Productivity Software Stack", d: "DaVinci Resolve, Photopea, OBS, Bitwarden, Inkscape & MIACUT browser editor", u: "/ai/free-software-stack.html", c: "Free Apps" },
     { t: "25 Essential Phone, PC & Privacy Tricks Everyone Should Know", d: "Clipboard history, DNS ad-blocking, Wi-Fi QR sharing, EXIF privacy & travel hacks", u: "/ai/everyday-tech-tricks.html", c: "Tech Tricks" },
     { t: "20 Free Browser Studio Apps (MIACUT Video Editor, QR, PDF, Calculators)", d: "100% free local browser studios with zero watermark and zero login", u: "/apps.html", c: "Studio Tools" },
     { t: "49 Step-by-Step AI & Digital Safety Guides (English Archive)", d: "Complete library of practical tutorials on scams, passwords, 2FA & AI tools", u: "/en/guides/", c: "Guides EN" },
@@ -44,6 +46,7 @@
 
   const path = location.pathname;
   const activeDept =
+    path.startsWith("/game/") ? "game" :
     path.startsWith("/gaming") ? "gaming" :
     path.startsWith("/prompts") ? "prompts" :
     (path.startsWith("/ai") || path.startsWith("/en/guides") || path.startsWith("/pt/guias") || path === "/apps.html" || path === "/calculators.html") ? "ai" :
@@ -56,55 +59,60 @@
     <div class="mp-nav-bar">
       <a class="mp-brand" href="/">
         <img src="/assets/mia-avatar.jpg" alt="MIA FUTURE" />
-        <span>MIA FUTURE<small class="mp-brand-sub">GAMING · PROMPTS · AI · FORENSICS</small></span>
+        <span>MIA FUTURE<small class="mp-brand-sub">GAME SERIES · 3D LAB · TOOLS</small></span>
       </a>
 
       <nav class="mp-menu" aria-label="Main Portal Navigation">
         <div class="mp-item">
-          <a class="mp-link ${activeDept==='home'?'active':''}" href="/">Home</a>
-        </div>
-
-        <div class="mp-item">
-          <a class="mp-link ${activeDept==='gaming'?'active':''}" href="/gaming/">🎮 Gaming <span class="mp-caret">▾</span></a>
+          <a class="mp-link ${activeDept==='game'?'active':''}" href="/game/">Game Series <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
-            <a href="/play/"><strong>🚀 PLAY: AETHER-9 3D Game (Free)</strong><span>Browser 3D sci-fi survival sandbox + Google Cloud Save</span></a>
-            <a href="/gaming/"><strong>🎮 Gaming Hub Overview</strong><span>All blockbuster game guides &amp; weekly freebies</span></a>
-            <a href="/gaming/gta-6.html"><strong>🚗 GTA 6 Complete Survival Guide</strong><span>Keep cars, trunk weapon armory, K-9 heat &amp; cash</span></a>
-            <a href="/gaming/rpg-guides.html"><strong>⚔️ Elden Ring, PoE 2 &amp; Cyberpunk</strong><span>Fast progression, builds &amp; resistance caps</span></a>
-            <a href="/gaming/competitive-shooters.html"><strong>🎯 Warzone, Marvel Rivals &amp; Fortnite</strong><span>Pro audio/FOV settings &amp; official free skins</span></a>
-            <a href="/gaming/minecraft-sandbox.html"><strong>🧱 Minecraft &amp; Sandbox Mastery</strong><span>Trading halls, performance shaders &amp; redstone</span></a>
-            <a href="/gaming/free-games-radar.html"><strong>🎁 Weekly €0 Free Games Radar</strong><span>Epic Thursday, Steam 100%-off &amp; Twitch Drops</span></a>
+            <a href="/game/"><strong>The Game Series</strong><span>Episodes, Shorts and how we build it</span></a>
+            <a href="/game/#name-the-game"><strong>Help name the game</strong><span>Suggest a title on Episode 3</span></a>
+            <a href="/#dept-lab"><strong>3D Lab</strong><span>Pure-code 3D in Blender</span></a>
+            <a href="/play/"><strong>Play Ep. 1 Browser Prototype (Archive)</strong><span>The build from the start of the series</span></a>
           </div>
         </div>
 
         <div class="mp-item">
-          <a class="mp-link ${activeDept==='prompts'?'active':''}" href="/prompts/">✨ Prompts <span class="mp-caret">▾</span></a>
+          <a class="mp-link ${activeDept==='gaming'?'active':''}" href="/gaming/">Gaming <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
-            <a href="/prompts/"><strong>✨ Prompt Studio (44+ Copy-Paste)</strong><span>Bad vs Pro formulas across all 4 departments</span></a>
-            <a href="/prompts/image-prompts.html"><strong>🖼️ AI Image Prompts (12)</strong><span>Midjourney, Flux &amp; ChatGPT cinema lighting</span></a>
-            <a href="/prompts/video-prompts.html"><strong>🎬 AI Video Prompts (12)</strong><span>Veo, Google Flow, Runway &amp; Kling camera motion</span></a>
-            <a href="/prompts/apps-coding-prompts.html"><strong>💻 Apps &amp; Coding Prompts (10)</strong><span>Build web apps, debug &amp; automate with Claude/GPT</span></a>
-            <a href="/prompts/everyday-tricks-prompts.html"><strong>🧠 Daily Work &amp; Trick Prompts (10)</strong><span>Contracts, negotiations, study &amp; productivity</span></a>
+            <a href="/gaming/"><strong>Gaming Hub Overview</strong><span>All blockbuster game guides &amp; weekly freebies</span></a>
+            <a href="/gaming/gta-6.html"><strong>GTA 6 Complete Survival Guide</strong><span>Keep cars, trunk weapon armory, K-9 heat &amp; cash</span></a>
+            <a href="/gaming/rpg-guides.html"><strong>Elden Ring, PoE 2 &amp; Cyberpunk</strong><span>Fast progression, builds &amp; resistance caps</span></a>
+            <a href="/gaming/competitive-shooters.html"><strong>Warzone, Marvel Rivals &amp; Fortnite</strong><span>Pro audio/FOV settings &amp; official free skins</span></a>
+            <a href="/gaming/minecraft-sandbox.html"><strong>Minecraft &amp; Sandbox Mastery</strong><span>Trading halls, performance shaders &amp; redstone</span></a>
+            <a href="/gaming/free-games-radar.html"><strong>Weekly €0 Free Games Radar</strong><span>Epic Thursday, Steam 100%-off &amp; Twitch Drops</span></a>
           </div>
         </div>
 
         <div class="mp-item">
-          <a class="mp-link ${activeDept==='ai'?'active':''}" href="/ai/">⚡ AI &amp; Apps <span class="mp-caret">▾</span></a>
+          <a class="mp-link ${activeDept==='prompts'?'active':''}" href="/prompts/">Prompts <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
-            <a href="/ai/"><strong>⚡ AI, Apps &amp; Tech Tricks Hub</strong><span>Honest comparisons, €0 apps &amp; OS shortcuts</span></a>
-            <a href="/ai/model-comparison-2026.html"><strong>⚖️ Claude vs ChatGPT vs Gemini</strong><span>2026 task-by-task winner matrix &amp; limits</span></a>
-            <a href="/ai/free-software-stack.html"><strong>🆓 The €0 Free Creator Stack</strong><span>Replace €120/mo subscriptions legally</span></a>
-            <a href="/ai/everyday-tech-tricks.html"><strong>⌨️ 25 Phone, PC &amp; Privacy Tricks</strong><span>Hidden Windows, Mac, iOS &amp; Wi-Fi shortcuts</span></a>
-            <a href="/apps.html"><strong>🛠️ 20 Free Browser Studio Apps</strong><span>MIACUT video editor, QR, PDF &amp; calculators</span></a>
-            <a href="/en/guides/"><strong>📚 49 Step-by-Step Guides (EN / PT)</strong><span>Full practical archive in English &amp; Portuguese</span></a>
+            <a href="/prompts/"><strong>Prompt Studio (44+ Copy-Paste)</strong><span>Bad vs Pro formulas across all 4 departments</span></a>
+            <a href="/prompts/image-prompts.html"><strong>AI Image Prompts (12)</strong><span>Midjourney, Flux &amp; ChatGPT cinema lighting</span></a>
+            <a href="/prompts/video-prompts.html"><strong>AI Video Prompts (12)</strong><span>Veo, Google Flow, Runway &amp; Kling camera motion</span></a>
+            <a href="/prompts/apps-coding-prompts.html"><strong>Apps &amp; Coding Prompts (10)</strong><span>Build web apps, debug &amp; automate with Claude/GPT</span></a>
+            <a href="/prompts/everyday-tricks-prompts.html"><strong>Daily Work &amp; Trick Prompts (10)</strong><span>Contracts, negotiations, study &amp; productivity</span></a>
           </div>
         </div>
 
         <div class="mp-item">
-          <a class="mp-link ${activeDept==='cases'?'active':''}" href="/en/cases/">🕵️‍♀️ True Cases <span class="mp-caret">▾</span></a>
+          <a class="mp-link ${activeDept==='ai'?'active':''}" href="/ai/">AI &amp; Apps <span class="mp-caret">▾</span></a>
           <div class="mp-drop">
-            <a href="/en/cases/"><strong>🕵️‍♀️ Dark Tech Files (All 5 Dossiers)</strong><span>Real police investigations &amp; AI crime forensics</span></a>
-            <a href="/en/cases/scam-test.html"><strong>🚨 60s Deepfake Survival Quiz</strong><span>Interactive test: would you spot a 2026 AI scam?</span></a>
+            <a href="/ai/"><strong>AI, Apps &amp; Tech Tricks Hub</strong><span>Honest comparisons, €0 apps &amp; OS shortcuts</span></a>
+            <a href="/ai/model-comparison-2026.html"><strong>Claude vs ChatGPT vs Gemini</strong><span>2026 task-by-task winner matrix &amp; limits</span></a>
+            <a href="/ai/free-software-stack.html"><strong>The €0 Free Creator Stack</strong><span>Free software for paid subscriptions</span></a>
+            <a href="/ai/everyday-tech-tricks.html"><strong>25 Phone, PC &amp; Privacy Tricks</strong><span>Hidden Windows, Mac, iOS &amp; Wi-Fi shortcuts</span></a>
+            <a href="/apps.html"><strong>20 Free Browser Studio Apps</strong><span>MIACUT video editor, QR, PDF &amp; calculators</span></a>
+            <a href="/en/guides/"><strong>49 Step-by-Step Guides (EN / PT)</strong><span>Full practical archive in English &amp; Portuguese</span></a>
+          </div>
+        </div>
+
+        <div class="mp-item">
+          <a class="mp-link ${activeDept==='cases'?'active':''}" href="/en/cases/">True Cases <span class="mp-caret">▾</span></a>
+          <div class="mp-drop">
+            <a href="/en/cases/"><strong>Dark Tech Files (All 5 Dossiers)</strong><span>Real police investigations &amp; AI crime forensics</span></a>
+            <a href="/en/cases/scam-test.html"><strong>60s Deepfake Survival Quiz</strong><span>Interactive test: would you spot a 2026 AI scam?</span></a>
             <a href="/en/cases/hong-kong-25m-deepfake-zoom-heist.html"><strong>Case #01 · $25M Fake Zoom Call</strong><span>Multi-person executive deepfake heist</span></a>
             <a href="/en/cases/smartwatch-heartbeat-forensics-alibi.html"><strong>Case #02 · Smartwatch Alibi</strong><span>How wearable heart-rate logs solved timelines</span></a>
             <a href="/en/cases/google-maps-satellite-cold-case.html"><strong>Case #03 · Satellite Cold Case</strong><span>22-year mystery solved from Google Earth</span></a>
@@ -123,17 +131,24 @@
 
     <nav class="mp-mob-tabs" aria-label="Quick Mobile Sections">
       <a href="/" class="${activeDept==='home'?'active':''}">Home</a>
-      <a href="/gaming/" class="${activeDept==='gaming'?'active':''}">🎮 Gaming</a>
-      <a href="/prompts/" class="${activeDept==='prompts'?'active':''}">✨ Prompts (44)</a>
-      <a href="/ai/" class="${activeDept==='ai'?'active':''}">⚡ AI &amp; Apps</a>
-      <a href="/en/cases/" class="${activeDept==='cases'?'active':''}">🕵️‍♀️ True Cases</a>
-      <a href="/scam-shield.html" class="${path==='/scam-shield.html'?'active':''}">🛡️ Scam Shield</a>
+      <a href="/game/" class="${activeDept==='game'?'active':''}">Game Series</a>
+      <a href="/gaming/" class="${activeDept==='gaming'?'active':''}">Gaming</a>
+      <a href="/prompts/" class="${activeDept==='prompts'?'active':''}">Prompts (44)</a>
+      <a href="/ai/" class="${activeDept==='ai'?'active':''}">AI &amp; Apps</a>
+      <a href="/en/cases/" class="${activeDept==='cases'?'active':''}">True Cases</a>
+      <a href="/scam-shield.html" class="${path==='/scam-shield.html'?'active':''}">Scam Shield</a>
     </nav>
 
     <div class="mp-drawer" id="mp-drawer">
       <div class="mp-drawer-group">
-        <div class="mp-drawer-title">🎮 Gaming &amp; 3D Browser Game</div>
-        <a href="/play/">🚀 PLAY: AETHER-9 3D Game (Free)</a>
+        <div class="mp-drawer-title">The Game Series</div>
+        <a href="/game/">Episodes &amp; Shorts</a>
+        <a href="/game/#name-the-game">Help name the game</a>
+        <a href="/#dept-lab">3D Lab</a>
+        <a href="/play/">Play Ep. 1 Browser Prototype (Archive)</a>
+      </div>
+      <div class="mp-drawer-group">
+        <div class="mp-drawer-title">Gaming</div>
         <a href="/gaming/">Gaming Hub Overview</a>
         <a href="/gaming/gta-6.html">GTA 6 Complete Survival Guide</a>
         <a href="/gaming/rpg-guides.html">Elden Ring, PoE 2 &amp; Cyberpunk</a>
@@ -142,7 +157,7 @@
         <a href="/gaming/free-games-radar.html">Weekly €0 Free Games Radar</a>
       </div>
       <div class="mp-drawer-group">
-        <div class="mp-drawer-title">✨ Prompt Studio (44+ Copy-Paste)</div>
+        <div class="mp-drawer-title">Prompt Studio (44+ Copy-Paste)</div>
         <a href="/prompts/">Prompt Studio Overview</a>
         <a href="/prompts/image-prompts.html">AI Image Prompts</a>
         <a href="/prompts/video-prompts.html">AI Video Prompts</a>
@@ -150,14 +165,14 @@
         <a href="/prompts/everyday-tricks-prompts.html">Daily Work &amp; Trick Prompts</a>
       </div>
       <div class="mp-drawer-group">
-        <div class="mp-drawer-title">⚡ AI, Apps &amp; Security</div>
+        <div class="mp-drawer-title">AI, Apps &amp; Security</div>
         <a href="/ai/">AI &amp; Apps Hub</a>
         <a href="/ai/model-comparison-2026.html">Claude vs ChatGPT vs Gemini (2026)</a>
         <a href="/ai/free-software-stack.html">€0 Free Creator Software Stack</a>
         <a href="/ai/everyday-tech-tricks.html">25 Phone, PC &amp; Privacy Tricks</a>
         <a href="/en/cases/">Dark Tech Files (Real Police Cases)</a>
         <a href="/en/cases/scam-test.html">60s Deepfake Survival Quiz</a>
-        <a href="/scam-shield.html">🛡️ Scam Shield Checker</a>
+        <a href="/scam-shield.html">Scam Shield Checker</a>
         <a href="/en/guides/">49 Guides (EN)</a>
         <a href="/pt/guias/">49 Guias (PT-PT)</a>
       </div>
@@ -184,11 +199,17 @@
             <img src="/assets/mia-avatar.jpg" alt="MIA FUTURE" />
             <span>MIA FUTURE</span>
           </a>
-          <p style="margin:10px 0 0;font-size:13.3px;line-height:1.6">Independent digital publication &amp; studio updated weekly. Verified blockbuster gaming guides, tested copy-paste AI prompts, honest software comparisons, and source-verified digital forensics.</p>
+          <p style="margin:10px 0 0;font-size:13.3px;line-height:1.6">A game built with AI, shown episode by episode. Alongside it: a 3D lab, free tools, guides and prompts.</p>
+          <p style="margin:12px 0 0;font-size:13.3px"><a style="display:inline-block;margin-right:14px" href="https://www.youtube.com/@MiaFuture" target="_blank" rel="noopener">YouTube</a><a style="display:inline-block;margin-right:14px" href="https://www.tiktok.com/@mia.ai.virtual" target="_blank" rel="noopener">TikTok</a><a style="display:inline-block;margin-right:14px" href="https://www.instagram.com/miaaivirtual/" target="_blank" rel="noopener">Instagram</a><a style="display:inline-block" href="https://www.facebook.com/profile.php?id=61596396883471" target="_blank" rel="noopener">Facebook</a></p>
         </div>
         <div class="mp-foot-col">
-          <h4>🎮 Gaming</h4>
-          <a href="/play/">🚀 Play AETHER-9 (3D Game)</a>
+          <h4>Game Series</h4>
+          <a href="/game/">All episodes</a>
+          <a href="/game/#name-the-game">Help name the game</a>
+          <a href="/play/">Ep. 1 prototype (archive)</a>
+        </div>
+        <div class="mp-foot-col">
+          <h4>Gaming</h4>
           <a href="/gaming/gta-6.html">GTA 6 Survival Guide</a>
           <a href="/gaming/rpg-guides.html">Elden Ring &amp; PoE 2</a>
           <a href="/gaming/competitive-shooters.html">Warzone &amp; Rivals</a>
@@ -196,14 +217,14 @@
           <a href="/gaming/free-games-radar.html">Weekly Free Games</a>
         </div>
         <div class="mp-foot-col">
-          <h4>✨ Prompt Studio</h4>
+          <h4>Prompt Studio</h4>
           <a href="/prompts/image-prompts.html">Image Prompts</a>
           <a href="/prompts/video-prompts.html">Video Prompts (Veo)</a>
           <a href="/prompts/apps-coding-prompts.html">Apps &amp; Coding</a>
           <a href="/prompts/everyday-tricks-prompts.html">Daily Work Tricks</a>
         </div>
         <div class="mp-foot-col">
-          <h4>⚡ AI &amp; Tools</h4>
+          <h4>AI &amp; Tools</h4>
           <a href="/ai/model-comparison-2026.html">Claude vs ChatGPT</a>
           <a href="/ai/free-software-stack.html">€0 Creator Stack</a>
           <a href="/ai/everyday-tech-tricks.html">25 Tech Tricks</a>
@@ -212,7 +233,7 @@
           <a href="/pt/guias/">49 Guias (PT-PT)</a>
         </div>
         <div class="mp-foot-col">
-          <h4>🕵️‍♀️ Cases &amp; Info</h4>
+          <h4>Cases &amp; Info</h4>
           <a href="/en/cases/">Dark Tech Files</a>
           <a href="/en/cases/scam-test.html">60s Deepfake Quiz</a>
           <a href="/scam-shield.html">Scam Shield</a>
@@ -223,7 +244,7 @@
         </div>
       </div>
       <div class="mp-foot-bot">
-        <span>© 2026 MIA FUTURE · Updated Every Week · 100% Free Access.</span>
+        <span>© 2026 MIA FUTURE</span>
         <span>🇬🇧 <a href="/en/guides/">English</a> &nbsp;·&nbsp; 🇵🇹 <a href="/pt/guias/">Português (PT)</a></span>
       </div>
     </div>
