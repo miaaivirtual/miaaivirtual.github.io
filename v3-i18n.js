@@ -165,7 +165,6 @@
       '32 Prompts': '32 Prompts',
       '1-click copy · EN & PT-PT': 'Copiar com 1 clique · EN & PT-PT',
       '16 Free Swaps': '16 Alternativas Grátis',
-      'Save €1,500+ / year': 'Poupa 1.500 €+ / ano',
       '5-Min Card': 'Cartão 5 Min',
       'Scam & MB WAY emergency': 'Emergência burlas & MB WAY',
       '18 Shortcuts': '18 Atalhos',

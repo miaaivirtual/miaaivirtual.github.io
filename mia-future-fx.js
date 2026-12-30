@@ -1541,7 +1541,7 @@
           },
           {
             devil: 'Quem precisa de ferramentas grátis no browser quando podes pagar 4 subscrições que nunca usas?',
-            angel: 'Podes poupar mais de 300€/ano! Abre o Cofre de Prompts ou as 15 Apps Grátis — zero marcas de água.'
+            angel: 'Não precisas! Abre o Cofre de Prompts ou as 15 Apps Grátis — zero marcas de água.'
           }
         ]
       },

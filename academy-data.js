@@ -945,8 +945,8 @@
         pt: 'Guardar Fotos de Família Grátis e em Segurança (Nunca Perca Memórias)'
       },
       summary: {
-        en: 'Phones get dropped, stolen, or die without warning. Set up a simple 2-place backup so your family photos and videos stay safe forever.',
-        pt: 'Os telemóveis caem, são roubados ou avariam sem aviso. Configure uma cópia simples em 2 locais para que as fotos e vídeos de família fiquem seguros para sempre.'
+        en: 'Phones get dropped, stolen, or die without warning. Set up a simple 2-place backup so your family photos and videos have a second safe copy.',
+        pt: 'Os telemóveis caem, são roubados ou avariam sem aviso. Configure uma cópia simples em 2 locais para que as fotos e vídeos de família tenham uma segunda cópia segura.'
       },
       devilTrap: {
         en: 'Keeping 10 years of priceless grandchildren, travel, and family photos ONLY on one phone—until the screen breaks or the phone is lost.',
@@ -1997,8 +1997,8 @@
         pt: 'Criar Códigos QR Grátis e Páginas Link-in-Bio (Sem Subscrições)'
       },
       summary: {
-        en: 'Beware "free" QR code websites that turn off your printed flyer QR code after 14 days unless you pay €29/month! Learn how static QR codes work forever.',
-        pt: 'Cuidado com sites de códigos QR "grátis" que desativam o QR do seu folheto impresso ao fim de 14 dias se não pagar 29 €/mês! Saiba como criar QRs estáticos para sempre.'
+        en: 'Beware "free" QR code websites that turn off your printed flyer QR code after 14 days unless you pay €29/month! Learn how static QR codes keep working without a subscription.',
+        pt: 'Cuidado com sites de códigos QR "grátis" que desativam o QR do seu folheto impresso ao fim de 14 dias se não pagar 29 €/mês! Saiba como criar QRs estáticos sem subscrição.'
       },
       devilTrap: {
         en: 'Printing 500 business cards or café menus with a "dynamic trial" QR code from a paid service—only for it to expire two weeks later.',
@@ -2363,8 +2363,8 @@
       badge: '50+ Friendly',
       readMin: 5,
       title: {
-        en: 'Auditing & Canceling Hidden Subscriptions (Save €300–€800/Year)',
-        pt: 'Descobrir e Cancelar Subscrições Escondidas (Poupe 300 € a 800 €/Ano)'
+        en: 'Auditing & Canceling Hidden Subscriptions',
+        pt: 'Descobrir e Cancelar Subscrições Escondidas'
       },
       summary: {
         en: 'Free 7-day trials quietly turn into €14.99/month charges for years. Follow this 15-minute audit across your bank, Apple, and Google accounts to keep your money.',
@@ -2400,15 +2400,15 @@
         {
           title: { en: 'Rotate streaming services instead of paying all at once', pt: 'Alterne serviços de streaming em vez de pagar todos ao mesmo tempo' },
           text: {
-            en: 'You can only watch one show at a time. Keep 1 streaming service per month (e.g., Netflix in March, Disney+ in April) and save €25–€40 every single month effortlessly.',
-            pt: 'Só consegue ver uma série de cada vez. Mantenha apenas 1 serviço de streaming por mês (ex.: Netflix em março, Disney+ em abril) e poupe 25 € a 40 € todos os meses sem esforço.'
+            en: 'You can only watch one show at a time. Keep 1 streaming service per month (e.g., Netflix in March, Disney+ in April) and you only pay for what you are watching.',
+            pt: 'Só consegue ver uma série de cada vez. Mantenha apenas 1 serviço de streaming por mês (ex.: Netflix em março, Disney+ em abril) e paga apenas aquilo que está a ver.'
           }
         },
         {
           title: { en: 'Call your telecom/internet provider once a year', pt: 'Ligue à sua operadora de internet/telemóvel uma vez por ano' },
           text: {
-            en: 'Check when your loyalty contract ("fidelização") ends. Calling retention or comparing newer plans often drops your monthly bill by €10–€20 for faster speed.',
-            pt: 'Confirme quando termina a sua fidelização. Ligar para a linha de retenção ou comparar tarifários atuais reduz muitas vezes a fatura em 10 € a 20 € por mês.'
+            en: 'Check when your loyalty contract ("fidelização") ends. Calling retention or comparing newer plans can get you a better deal.',
+            pt: 'Confirme quando termina a sua fidelização. Ligar para a linha de retenção ou comparar tarifários atuais pode trazer-lhe melhores condições.'
           }
         }
       ],
@@ -2436,7 +2436,7 @@
         pt: 'Criar um site lento de 12 páginas cheio de fotos genéricas e esquecer as 3 coisas que os clientes locais realmente procuram: telefone, horário e localização.'
       },
       angelTruth: {
-        en: 'A crisp 1-page HTML website hosted free on GitHub Pages, Cloudflare Pages, or Netlify loads in under 1 second and costs €0/month forever (just ~€12/year if you want a custom `.pt`/`.com` domain).',
+        en: 'A crisp 1-page HTML website hosted free on GitHub Pages, Cloudflare Pages, or Netlify loads in under 1 second and costs €0/month on their free plans (just ~€12/year if you want a custom `.pt`/`.com` domain).',
         pt: 'Um site limpo de 1 página em HTML alojado grátis no GitHub Pages, Cloudflare Pages ou Netlify carrega em menos de 1 segundo e custa 0 €/mês (apenas ~12 €/ano se quiser domínio `.pt`/`.com`).'
       },
       miaRule: {
@@ -2773,8 +2773,8 @@
         {
           title: { en: 'Compare your electricity tariff once a year (ERSE simulator)', pt: 'Compare o seu tarifário de luz uma vez por ano (Simulador ERSE)' },
           text: {
-            en: 'In Portugal, use the 100% official free simulator at `simulador.precos.erse.pt` with your last electricity bill. Switching from an outdated tariff often saves €150–€300/year in 10 minutes.',
-            pt: 'Em Portugal, use o simulador oficial gratuito da ERSE em `simulador.precos.erse.pt` com a sua última fatura. Trocar um tarifário desatualizado poupa muitas vezes 150 € a 300 €/ano em 10 minutos.'
+            en: 'In Portugal, use the 100% official free simulator at `simulador.precos.erse.pt` with your last electricity bill. If your tariff is out of date, it is worth the 10 minutes.',
+            pt: 'Em Portugal, use o simulador oficial gratuito da ERSE em `simulador.precos.erse.pt` com a sua última fatura. Se o seu tarifário estiver desatualizado, vale os 10 minutos.'
           }
         }
       ],
