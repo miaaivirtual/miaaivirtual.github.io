@@ -1,8 +1,8 @@
 /* ==========================================================================
- * AETHER-9: OCEAN FRONTIER · AAA MINIMALIST SCI-FI HUD (SUBNAUTICA x NMS)
+ * AETHER-9: OCEAN FRONTIER · AAA MINIMALIST SCI-FI HUD (underwater x NMS)
  * - Ultra-clean translucent glassmorphism (>75% unobstructed 3D viewport!)
  * - Unified Top Telemetry + Live Heading Compass (ZERO overlapping bars!)
- * - Subnautica-style Circular SVG O2 Dive Gauge + Slim Vitals + Compact Hotbar
+ * - underwater-style Circular SVG O2 Dive Gauge + Slim Vitals + Compact Hotbar
  * - Codex Modal with Memory Logs + Xenobiology Marine Database Tabs
  * ========================================================================== */
 :root {
@@ -281,7 +281,7 @@ body.underwater-tint #game-canvas { filter: saturate(1.10) contrast(1.04); }
 #radar-canvas { width: 126px; height: 126px; display: block; }
 .radar-n { position: absolute; top: 2px; left: 50%; transform: translateX(-50%); font-family: 'JetBrains Mono', monospace; font-size: 8.5px; font-weight: 800; color: var(--gold); }
 
-/* ================= BOTTOM HUD (SUBNAUTICA CIRCULAR O2 + SLIM VITALS + COMPACT HOTBAR) ================= */
+/* ================= BOTTOM HUD (underwater CIRCULAR O2 + SLIM VITALS + COMPACT HOTBAR) ================= */
 .hud-bottom {
   position: fixed; bottom: 12px; left: 14px; right: 14px; z-index: 20;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 12px;
@@ -292,7 +292,7 @@ body.underwater-tint #game-canvas { filter: saturate(1.10) contrast(1.04); }
 
 .vitals-cluster { display: flex; align-items: flex-end; gap: 9px; }
 
-/* Subnautica-Style Circular SVG O2 Dive Gauge! */
+/* underwater-Style Circular SVG O2 Dive Gauge! */
 .o2-ring-wrap {
   position: relative; width: 84px; height: 84px; flex-shrink: 0;
   border-radius: 50%; background: rgba(4, 18, 30, 0.84); backdrop-filter: blur(12px);

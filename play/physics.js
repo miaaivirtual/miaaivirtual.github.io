@@ -232,7 +232,7 @@ export function stepHeroPhysics(pos, vel, moveVelXZ, dt, opts) {
   return anyGrounded;
 }
 
-/* 3D Scuba Diving & Swimming Physics (Subnautica-Style Smooth 3D Buoyancy + Solid Underwater Colliders!) */
+/* 3D Scuba Diving & Swimming Physics (underwater-Style Smooth 3D Buoyancy + Solid Underwater Colliders!) */
 export function stepHeroSwimPhysics(pos, vel, swimVel3D, dt, opts) {
   const {
     terrainHeightFn,

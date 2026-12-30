@@ -1,6 +1,6 @@
 /* ==========================================================================
  * OCEAN FRONTIER (v6.2 POLISH) · PLAY/WORLD_MAP.JS
- * ARK-STYLE PROGRESSIVE FOG-OF-WAR EXPLORATION MAP [M]
+ * PROGRESSIVE FOG-OF-WAR EXPLORATION MAP [M]
  * - 64x64 persistent discovery grid (-200m..+200m) saved in v:5 Cloud Save!
  * - Pre-renders crisp island topography & -38m ocean bathymetry contours once!
  * - Reveals terrain, coral lagoons, tunnels, wrecks & abyssal trenches LIVE

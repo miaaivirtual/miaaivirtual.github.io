@@ -1,5 +1,5 @@
 /* ==========================================================================
- * AETHER-9 V4 · SKYFORGE PROTOCOL — ENTITIES, ARK BASE STRUCTURES,
+ * AETHER-9 V4 · SKYFORGE PROTOCOL — ENTITIES, survival BASE STRUCTURES,
  * CHITIN RAVAGER BEASTS, SKY-INTERCEPTORS, HUNTABLE STAGS & MARINE LIFE!
  * - ZERO dynamic PointLights inside enemies/structures -> 0.00ms kill/build FPS!
  * - Compact shoulder-mounted Plasma Carbine cleanly aligned to Hero's Spine2!
@@ -200,7 +200,7 @@ export function createCompanionDrone(assets) {
   return cg;
 }
 
-/* Dedicated ARK Tek-Suit Jetpack Flight Pose (Computed strictly from clean restQuats — ZERO frame compounding!) */
+/* Dedicated survival Tek-Suit Jetpack Flight Pose (Computed strictly from clean restQuats — ZERO frame compounding!) */
 const _tmpEuler = new THREE.Euler(0, 0, 0, 'XYZ');
 const _tmpQuat  = new THREE.Quaternion();
 const _poseQuat = new THREE.Quaternion();
@@ -251,7 +251,7 @@ export function updateHeroFlightPose(hero, dt, airborne, boosting, forwardSpeed,
   }
   hero.wasAirborne = true;
 
-  // Compute target ARK Tek-Suit flight pose strictly from restQuats (0% drift across any flight duration!)
+  // Compute target survival Tek-Suit flight pose strictly from restQuats (0% drift across any flight duration!)
   const hoverWave = Math.sin(t * 4.8) * 0.035;
   const thrustF   = Math.min(1, Math.max(0, forwardSpeed / 11.0) + (boosting ? 0.42 : 0));
   const B = hero.bones, R = hero.restQuats;
@@ -435,7 +435,7 @@ export function createEnemyMesh(assets, type) {
   return g;
 }
 
-/* -------------------- 4) ARK-STYLE BUILDABLE STRUCTURES -------------------- */
+/* -------------------- 4) BUILDABLE STRUCTURES -------------------- */
 export function createStructureMesh(assets, type, isGhost = false) {
   const cfg = BUILD_COSTS[type];
   if (cfg && cfg.glb) {

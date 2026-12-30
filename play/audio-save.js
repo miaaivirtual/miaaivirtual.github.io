@@ -1,7 +1,7 @@
 /* ==========================================================================
  * AETHER-9 V3 · MASTERED STUDIO AUDIO ENGINE (.mp3) + $0 GOOGLE CLOUD SAVE
  * Replaces raw browser oscillator beeps with mastered SciPy studio audio
- * buffers (polyphonic SFX + seamless No Man's Sky ocean/synth ambience).
+ * buffers (polyphonic SFX + seamless sci-fi ocean/synth ambience).
  * ========================================================================== */
 
 const SUPABASE_URL = 'https://bmpvinhoaarzkjwjdxzg.supabase.co';

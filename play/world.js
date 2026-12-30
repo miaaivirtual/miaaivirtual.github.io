@@ -1,5 +1,5 @@
 /* ==========================================================================
- * AETHER-9 V4 · SKYFORGE PROTOCOL (NO MAN'S SKY x SUBNAUTICA x ARK WORLD)
+ * AETHER-9 V4 · SKYFORGE PROTOCOL (sci-fi x underwater x survival WORLD)
  * - 1024px 4-Layer PBR Splatmap Terrain + Seamless 360° PMREM Sunset Skybox
  * - Crystal Turquoise Ocean + Bioluminescent Coral Reef + Coastal Fishing Pier
  * - Crashed Colony Mothership Wreck (USV HELIOS-9) + Ancient Precursor Ruins
@@ -101,7 +101,7 @@ export function heightAt(x, z) {
     const kelpLift = Math.exp(-kelpD2 / 1400.0) * 3.2;
     h = Math.max(-38.0, h + shelf + seaNoise + trenchDip + caveDip + kelpLift);
   } else if (z > -20 && z < 70) {
-    // ARK-Style Winding Crystal-Turquoise River flowing from North Meadow Spring (18,-14) -> SE Ocean Bay (32,68)!
+    // survival-Style Winding Crystal-Turquoise River flowing from North Meadow Spring (18,-14) -> SE Ocean Bay (32,68)!
     // Deep enough (-1.45m below WATER_LEVEL=0.0) so real animated GLSL water fills the ENTIRE channel with zero dry spots!
     const riverX = 22.0 + Math.sin(z * 0.072 - 0.35) * 4.8 + Math.max(0, z - 24) * 0.28;
     const dRiver = Math.abs(x - riverX);
@@ -117,7 +117,7 @@ export function heightAt(x, z) {
   return h;
 }
 
-/* Multi-Level Solid Walkable Surface Height (Dungeon + Terrain + Starport Pad + Vault + Pier + ARK Foundations + 54m Sky-Fortress!) */
+/* Multi-Level Solid Walkable Surface Height (Dungeon + Terrain + Starport Pad + Vault + Pier + survival Foundations + 54m Sky-Fortress!) */
 export function surfaceHeightAt(x, z, currentY = 0, structures = null) {
   // 0) Underground Ancient Precursor Dungeon Floor!
   if (currentY < -60) return DUNGEON_ORIGIN.y;
@@ -167,7 +167,7 @@ export function surfaceHeightAt(x, z, currentY = 0, structures = null) {
     else h = Math.max(h, THREE.MathUtils.lerp(podFloor, h, (podD - 5.0) / 1.4));
   }
 
-  // 5) Player-Built ARK Modular Base Foundations!
+  // 5) Player-Built survival Modular Base Foundations!
   if (structures) {
     for (const s of structures) {
       if (s.type === 'foundation' && s.pos.y < 30 && Math.abs(x - s.pos.x) < 2.6 && Math.abs(z - s.pos.z) < 2.6) {
@@ -254,7 +254,7 @@ export function setupExoplanetSkyAndEnv(renderer, scene) {
         float up = clamp(d.y, 0.0, 1.0);
         float sunDot = max(dot(d, sunD), 0.0);
 
-        // Subnautica 2 x Golden-Hour Atmospheric Gradient (rich coastal cobalt zenith + luminous warm horizon mist!)
+        // underwater x Golden-Hour Atmospheric Gradient (rich coastal cobalt zenith + luminous warm horizon mist!)
         vec3 dayZenith   = vec3(0.055, 0.23, 0.52);
         vec3 dayMid      = vec3(0.20, 0.47, 0.72);
         vec3 dayHoriz    = vec3(0.95, 0.72, 0.54);
@@ -282,7 +282,7 @@ export function setupExoplanetSkyAndEnv(renderer, scene) {
         vec3 sunCol   = mix(vec3(1.0, 0.86, 0.62), vec3(1.0, 0.64, 0.32), golden);
         sky += sunCol * (sunHalo + sunOrb) * (1.0 - uNight * 0.95) * smoothstep(-0.04, 0.05, d.y);
 
-        // Distant Subnautica-style Gas Giant Exoplanet Crescent Moon in upper sky!
+        // Distant underwater-style Gas Giant Exoplanet Crescent Moon in upper sky!
         vec3 moonDir = normalize(vec3(-0.56, 0.42, -0.71));
         float mDot = dot(d, moonDir);
         if (mDot > 0.9945 && d.y > 0.05) {
@@ -511,7 +511,7 @@ float subCaustic(vec2 uv, float t) {
         // Subtle distance macro-variation breaks tiling completely across beaches & meadows!
         float macro = 0.90 + 0.20 * sin(vWPos.x * 0.045) * cos(vWPos.z * 0.042);
         blended *= macro;
-        // Subnautica Seabed Shading + Dancing Animated Solar Caustics (-0.1m .. -18m)!
+        // underwater Seabed Shading + Dancing Animated Solar Caustics (-0.1m .. -18m)!
         float subMask = smoothstep(-0.12, -2.4, vWPos.y);
         float abyssMask = smoothstep(-14.0, -28.0, vWPos.y);
         vec3 reefBed = cSand * vec3(0.84, 1.04, 1.06);
@@ -701,7 +701,7 @@ float subCaustic(vec2 uv, float t) {
         float ndv = max(dot(N, V), 0.0);
         float fresnel = 0.02 + 0.98 * pow(1.0 - ndv, 4.8);
 
-        // Subnautica 2 Beer-Lambert Optical Water Absorption (Crystal Reef Turquoise -> Deep Cobalt)
+        // underwater Beer-Lambert Optical Water Absorption (Crystal Reef Turquoise -> Deep Cobalt)
         vec3 absorb = exp(-max(0.0, vDepth) * vec3(0.34, 0.105, 0.062));
         vec3 dayDeep    = vec3(0.012, 0.125, 0.285);
         vec3 dayShallow = vec3(0.065, 0.68, 0.72);
@@ -901,7 +901,7 @@ float subCaustic(vec2 uv, float t) {
     hx: 2.35, hy: 0.20, hz: 7.45, yaw: 0,
   });
 
-  // Moored Subnautica Deep-Scout Submersible beside the Fishing Pier dock (Heroic Scale + Solid Hull Collider!)
+  // Moored underwater Deep-Scout Submersible beside the Fishing Pier dock (Heroic Scale + Solid Hull Collider!)
   const dockedSub = assets.clone('submarine_deep_scout', 1.12);
   const subX = PIER_POS.x - 7.4, subZ = PIER_POS.z + 4.8;
   dockedSub.position.set(subX, -2.45, subZ);
@@ -920,7 +920,7 @@ float subCaustic(vec2 uv, float t) {
     hx: 2.05, hy: 1.95, hz: 3.95, yaw: 0.42,
   });
 
-  // 52 Natural Subnautica Reef Corals & Red Coral Sponges (InstancedMesh Batches -> 2 draw calls!)
+  // 52 Natural underwater Reef Corals & Red Coral Sponges (InstancedMesh Batches -> 2 draw calls!)
   const coralBatch = assets.createInstancedBatch('reef_coral', 32, { castShadow: false });
   const spongeBatch = assets.createInstancedBatch('coral_sponge', 32, { castShadow: false });
   for (let i = 0; i < 52; i++) {
@@ -1056,7 +1056,7 @@ float subCaustic(vec2 uv, float t) {
     const bIdx = treeBatch.addInstance(tx, ty - 0.18, tz, rotY, sc);
     const colObj = { id: `tree_${treesPlaced}`, kind: 'cyl', tag: 'tree', cx: tx, cz: tz, x: tx, z: tz, r: 0.9 * sc, yMin: ty - 0.5, yMax: ty + 7.5, active: true };
     colliders.push(colObj);
-    // Every Alien Canopy Tree is harvestable for ARK Timber / Wood!
+    // Every Alien Canopy Tree is harvestable for survival Timber / Wood!
     resources.push({
       id: resources.length, kind: 'wood', label: 'ALIEN TIMBER TREE',
       mesh: null, batch: treeBatch, batchIdx: bIdx,
@@ -1070,7 +1070,7 @@ float subCaustic(vec2 uv, float t) {
   treeBatch.commit();
   worldGroup.add(treeBatch.group);
 
-  /* 6B) 42 ARK TROPICAL COASTAL PALM TREES (INSTANCEDMESH BATCH -> 2 DRAW CALLS!) */
+  /* 6B) 42 survival TROPICAL COASTAL PALM TREES (INSTANCEDMESH BATCH -> 2 DRAW CALLS!) */
   let palmsPlaced = 0;
   for (let i = 0; i < 240 && palmsPlaced < 42; i++) {
     const isBeach = i < 160;

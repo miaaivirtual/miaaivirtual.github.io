@@ -5,7 +5,7 @@
  * - Step 2: Forge Overdrive Ignition Module inside Survival Habitat Dome -> Jetpack Mk.II (+40% Energy)
  * - Step 3: Solve 2-Relay Coastal Energy Conduit Puzzle overlooking the Turquoise Cove
  * - Step 4: Ignite the Helios-9 Coastal Beacon -> Real-Time Orbital Shockwave & Sky Spire Climax!
- * - Diegetic Subnautica 2-Style 3D World Waypoint Diamond + Live Distance (m)
+ * - Diegetic underwater-Style 3D World Waypoint Diamond + Live Distance (m)
  * ========================================================================== */
 import * as THREE from 'three';
 

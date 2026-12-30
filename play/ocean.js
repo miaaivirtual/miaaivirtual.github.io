@@ -1,7 +1,7 @@
 /* ==========================================================================
  * OCEAN FRONTIER (v6.2 POLISH) · PLAY/OCEAN.JS — MODULAR UNDERWATER WORLD
  * - 100% Data-Driven from play/data/ocean.json?v=6.2
- * - Volumetric Subnautica Underwater Sunbeams (God-Rays) in Shallow Reefs!
+ * - Volumetric underwater Underwater Sunbeams (God-Rays) in Shallow Reefs!
  * - 2 Real Navigable Hollow Underwater Cave Tunnel Networks (underwater_cave_tunnel.glb)
  *   with solid rocky side-wall colliders & open glowing crystal swimways!
  * - ENTERABLE SUBMERGED ALIEN BASE (-30m Trench):
@@ -13,7 +13,7 @@
  *       - Moonpool Airlock Exit returning cleanly to the -30m Abyss with 100% O2!
  * - Killable Deep-Sea Manta-Sentinels (Guardians) with HP, hit recoil & loot drops!
  * - 2 Sunken Wrecks, 6 O2 Hydrothermal Vents, 4 Blueprint Chests, 9 Sea Ores,
- *   Giant Swaying Kelp Forest & Deployable Surface ATLAS Auto-Miners!
+ *   Giant Swaying Kelp Forest & Deployable Surface Auto-Miners!
  * ========================================================================== */
 import * as THREE from 'three';
 
@@ -162,7 +162,7 @@ export class OceanExplorationSystem {
     return this.blueprints.has(bpId);
   }
 
-  /* -------------------- 0) VOLUMETRIC SOFT-FRESNEL SUBNAUTICA UNDERWATER SUNBEAMS (ZERO HARD CONE EDGES!) -------------------- */
+  /* -------------------- 0) VOLUMETRIC SOFT-FRESNEL underwater UNDERWATER SUNBEAMS (ZERO HARD CONE EDGES!) -------------------- */
   buildSunbeams() {
     const rayGeo = new THREE.CylinderGeometry(1.1, 3.2, 14.5, 14, 1, true);
     rayGeo.translate(0, -7.25, 0);
@@ -221,7 +221,7 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 1) SCULPTED SUBNAUTICA MULTI-FROND KELP FOREST (INSTANCEDMESH 60 FPS!) -------------------- */
+  /* -------------------- 1) SCULPTED underwater MULTI-FROND KELP FOREST (INSTANCEDMESH 60 FPS!) -------------------- */
   buildKelpForest() {
     const total = (this.spec.kelpGroves || []).reduce((s, g) => s + g.count, 0);
     if (!total) return;
@@ -381,7 +381,7 @@ export class OceanExplorationSystem {
     this.group.add(inst, bulbs);
   }
 
-  /* -------------------- 1B) SUBNAUTICA SHALLOW SEAGRASS MEADOWS (4,200 BLADES) + 58 TEXTURED VOLCANIC REEF ROCKS! -------------------- */
+  /* -------------------- 1B) underwater SHALLOW SEAGRASS MEADOWS (4,200 BLADES) + 58 TEXTURED VOLCANIC REEF ROCKS! -------------------- */
   buildSeagrassAndReefRocks() {
     // 1) Swaying Underwater Seagrass Carpeting Sunlit Coral Shallows (-0.6m .. -12m)
     const sgPos = [], sgUv = [], sgIdx = [];
@@ -505,7 +505,7 @@ export class OceanExplorationSystem {
     rockInst.instanceMatrix.needsUpdate = true;
     this.group.add(rockInst);
 
-    // 3) Subnautica 2 Sculpted Submerged Coral Reef Rock Arches off the Fishing Pier Cove!
+    // 3) underwater Sculpted Submerged Coral Reef Rock Arches off the Fishing Pier Cove!
     const archSpots = [
       { id: 'reef_arch_main', x: 14.5, z: 87.5, yaw: 0.18, sc: 1.02, yBias: 0.15 },
       { id: 'reef_arch_deep', x: 18.5, z: 106.5, yaw: -0.45, sc: 1.25, yBias: -0.35 },
@@ -955,7 +955,7 @@ export class OceanExplorationSystem {
     }
   }
 
-  /* -------------------- 10) DEPLOYABLE ATLAS AUTO-MINER RIGS (4K PBR TRIPO DRILLING CRAWLER!) -------------------- */
+  /* -------------------- 10) DEPLOYABLE AUTO-MINER RIGS (4K PBR TRIPO DRILLING CRAWLER!) -------------------- */
   placeAutoMiner(x, y, z) {
     if (this.autoMiners.length >= 6) return { ok: false, reason: 'MAXIMUM OF 6 AUTO-MINERS REACHED!' };
     const mg = new THREE.Group();

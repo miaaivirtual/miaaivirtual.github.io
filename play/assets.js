@@ -55,7 +55,7 @@ export const ASSET_MANIFEST = {
   weapon_blade:     { url: '/play/models/weapon_blade.glb',     targetH: 0.115, rotY: 0 },
   weapon_railgun:   { url: '/play/models/weapon_railgun.glb',   targetH: 0.34, rotY: Math.PI / 2 },
 
-  // Ocean Frontier Stage A — Deep Underwater Landmarks + Subnautica Submarine Dock!
+  // Ocean Frontier Stage A — Deep Underwater Landmarks + underwater Submarine Dock!
   sunken_wreck:          { url: '/play/models/sunken_wreck.glb',          targetH: 6.20, rotY: 0 },
   alien_underwater_base: { url: '/play/models/alien_underwater_base.glb', targetH: 15.5, rotY: 0 },
   treasure_chest_abyss:  { url: '/play/models/treasure_chest_abyss.glb',  targetH: 1.35, rotY: 0 },
@@ -71,7 +71,7 @@ export const ASSET_MANIFEST = {
   abyss_kraken:           { url: '/play/models/abyss_kraken.glb',           targetH: 3.10, rotY: -Math.PI / 2 },
   abyss_leviathan:        { url: '/play/models/abyss_leviathan.glb',        targetH: 3.60, rotY: 0 },
 
-  // Ocean Frontier v6.4 + Stage 6 Subnautica 2 Sculpted Submerged Reef Arch!
+  // Ocean Frontier v6.4 + Stage 6 underwater Sculpted Submerged Reef Arch!
   palm_tree:              { url: '/play/models/palm_tree.glb',              targetH: 9.00, rotY: 0, pbrMetal: 0.02, pbrRough: 0.72 },
   underwater_cave_tunnel: { url: '/play/models/underwater_cave_tunnel.glb', targetH: 8.20, rotY: 0 },
   reef_arch:              { url: '/play/models/reef_arch.glb',              targetH: 5.90, rotY: 0 },

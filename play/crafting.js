@@ -38,7 +38,7 @@ export class CraftingSystem {
   }
 
   buildStarterBenches() {
-    // Pre-Installed Futuristic Survival Stations RIGHT INSIDE the 2x Crash Habitat Dome (Subnautica Lifepod Style!)
+    // Pre-Installed Futuristic Survival Stations RIGHT INSIDE the 2x Crash Habitat Dome (underwater Lifepod Style!)
     const podY = this.heightAt(POD_POS.x, POD_POS.z);
     const floorY = 0.31;
     const defs = [

@@ -110,7 +110,7 @@
     {
       "id": "bp_auto_miner",
       "blueprint": "auto_miner",
-      "name": "BLUEPRINT: ATLAS AUTO-MINER RIG",
+      "name": "BLUEPRINT: AUTO-MINER RIG",
       "desc": "Deploy automated surface mining drills [8] to passively extract Metal, Stone, and Crystal every 18s!",
       "x": 108,
       "z": 20,

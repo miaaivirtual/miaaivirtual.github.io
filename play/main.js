@@ -1,11 +1,11 @@
 /* ==========================================================================
- * AETHER-9 V4 · SKYFORGE PROTOCOL (NO MAN'S SKY x SUBNAUTICA x ARK ENGINE)
+ * AETHER-9 V4 · SKYFORGE PROTOCOL (sci-fi x underwater x survival ENGINE)
  * - USV Helios-9 Crash Story + 5 Resources (Wood, Stone, Metal, Crystal, Food)
  * - Hunting Alien Stags & Chitin Ravager Beasts + Coastal Reef Fishing + Plasma Cooking
  * - Physical Enemy Loot Crates + Zero Dynamic PointLights (0.00ms kill/pickup FPS!)
  * - Real Enterable Underground Ancient Precursor Dungeon with 4-Obelisk Puzzle & Boss Loot
  * - 3-Stage Starship Repair + Animated Vertical Takeoff/Landing + 6 Sky-Rings + Aerial Dogfights
- * - Walkable Floating Sky-Fortress Platform (54m altitude) with Full ARK Base Building!
+ * - Walkable Floating Sky-Fortress Platform (54m altitude) with Full survival Base Building!
  * ========================================================================== */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -530,7 +530,7 @@ function triggerVictorySequence() {
 }
 ui.btnVicCont.addEventListener('click', () => { ui.vicOv.classList.add('hidden'); requestLockSafe(); });
 
-/* -------------------- COLLISIONS & MULTI-LEVEL ARK BUILD VALIDATOR (GROUND + 54m SKY-FORTRESS!) -------------------- */
+/* -------------------- COLLISIONS & MULTI-LEVEL survival BUILD VALIDATOR (GROUND + 54m SKY-FORTRESS!) -------------------- */
 function resolveCollisions(posVec, actorRadius) {
   if (!world || state.inDungeon || posVec.y > 46) return;
   for (const c of world.colliders) {
@@ -935,7 +935,7 @@ function updateJournalButtonBadge() {
   if (ui.sqXeno) ui.sqXeno.classList.toggle('done', nX >= totX);
 }
 
-/* -------------------- ARK-STYLE SURVIVOR INVENTORY & FIELD CRAFTING [I] -------------------- */
+/* -------------------- SURVIVOR INVENTORY & FIELD CRAFTING [I] -------------------- */
 function closeAllModalsExcept(keepId = null) {
   for (const m of [ui.sbModal, ui.journalModal, ui.invModal, ui.mapModal, ui.wbModal]) {
     if (m && m.id !== keepId) m.classList.add('hidden');
@@ -1051,7 +1051,7 @@ function renderWorkbenchUI() {
           const mx = state.pos.x + fwd.x * 5.0, mz = state.pos.z + fwd.z * 5.0;
           const my = Math.max(0.85, heightAt(mx, mz));
           const placed = oceanSystem?.placeAutoMiner(mx, my, mz);
-          if (placed?.ok) toast(`⚙️ ATLAS Auto-Miner #${placed.count} deployed!`, 'green');
+          if (placed?.ok) toast(`⚙️ Auto-Miner #${placed.count} deployed!`, 'green');
         },
       });
       if (res.ok) {
@@ -1099,7 +1099,7 @@ function renderInventoryUI() {
       { name: '🤿 Pressure Suit Mk.II', on: !!craftingSystem?.hasUpgrade('pressure_mk2'), tag: craftingSystem?.hasUpgrade('pressure_mk2') ? '-60m / +45 O₂' : 'FABRICATOR' },
       { name: '💎 Precursor Core Amp', on: !!oceanSystem?.hasBlueprint('precursor_core'), tag: oceanSystem?.hasBlueprint('precursor_core') ? '+60 O₂/+25%' : 'ALIEN BASE' },
       { name: '🦶 Bio-Insulated Fins', on: !!marineFauna?.hasUnlock('bio_fins'), tag: marineFauna?.hasUnlock('bio_fins') ? '+30% SWIM' : '2 BIO SCANS' },
-      { name: '⚙️ ATLAS Auto-Miners', on: !!oceanSystem?.hasBlueprint('auto_miner'), tag: oceanSystem?.hasBlueprint('auto_miner') ? `${oceanSystem.autoMiners.length}/6 ONLINE` : 'FABRICATOR / WRECK' },
+      { name: '⚙️ Auto-Miners', on: !!oceanSystem?.hasBlueprint('auto_miner'), tag: oceanSystem?.hasBlueprint('auto_miner') ? `${oceanSystem.autoMiners.length}/6 ONLINE` : 'FABRICATOR / WRECK' },
     ];
     ui.invGearList.innerHTML = gears.map((g) => `<div class="inv-gear-row${g.on ? ' on' : ''}"><strong>${g.name}</strong><span>${g.tag}</span></div>`).join('');
   }
@@ -1152,7 +1152,7 @@ function renderInventoryUI() {
         },
       },
       {
-        name: '⚙️ Deploy ATLAS Auto-Miner', costTxt: '12M · 8S · 6C (Blueprint)',
+        name: '⚙️ Deploy Auto-Miner', costTxt: '12M · 8S · 6C (Blueprint)',
         desc: 'Automated surface drill extracting Metal, Stone & Crystal every 18s.',
         can: !!oceanSystem?.hasBlueprint('auto_miner') && state.inv.alloy >= 12 && state.inv.stone >= 8 && state.inv.crystal >= 6,
         act: 'DEPLOY',
@@ -1209,7 +1209,7 @@ function renderInventoryUI() {
   }
 }
 
-/* -------------------- ARK-STYLE PROGRESSIVE FOG-OF-WAR WORLD MAP [M] -------------------- */
+/* -------------------- PROGRESSIVE FOG-OF-WAR WORLD MAP [M] -------------------- */
 function getWorldMapPOIs() {
   const pois = [
     { x: -14, z: 38, color: '#38bdf8', label: 'Starport Pad', always: true },
@@ -1513,7 +1513,7 @@ function tryDeployAutoMiner() {
     return;
   }
   if (state.inDungeon || state.pos.y < WATER_LEVEL - 0.35) {
-    toast('⚠️ ATLAS Auto-Miners can only be deployed on dry island terrain!', 'red');
+    toast('⚠️ Auto-Miners can only be deployed on dry island terrain!', 'red');
     audio.blocked();
     return;
   }
@@ -1535,7 +1535,7 @@ function tryDeployAutoMiner() {
   state.inv.alloy -= 12; state.inv.stone -= 8; state.inv.crystal -= 6;
   audio.buildComplete(); grantXP(45);
   emitSparks(new THREE.Vector3(mx, my + 1.5, mz), 0x34d399, 20);
-  toast(`⚙️ ATLAS Auto-Miner #${res.count} online! (+2M · +2S · +1C every 18s!)`, 'green');
+  toast(`⚙️ Auto-Miner #${res.count} online! (+2M · +2S · +1C every 18s!)`, 'green');
   triggerSave(true);
 }
 
@@ -3162,7 +3162,7 @@ function updateDayNight(dt, t) {
 function updatePlayer(dt, t) {
   if (state.fishingT > 0) state.fishingT = Math.max(0, state.fishingT - dt);
   if (state.speedBuffT > 0) state.speedBuffT = Math.max(0, state.speedBuffT - dt);
-  // Gentle ARK Nutrition drain (slow enough to be fun, motivates hunting/fishing/cooking!)
+  // Gentle survival Nutrition drain (slow enough to be fun, motivates hunting/fishing/cooking!)
   state.food = Math.max(0, state.food - dt * 0.22);
   if (state.food <= 0 && Math.random() < dt * 0.4) { state.hp = Math.max(10, state.hp - 1); }
 
@@ -4254,7 +4254,7 @@ async function boot() {
   oceanSystem.onAudioSonar  = () => audio.sonarPing();
   oceanSystem.onMinerHarvest = (yieldObj) => {
     state.inv.alloy += yieldObj.alloy; state.inv.stone += yieldObj.stone; state.inv.crystal += yieldObj.crystal;
-    toast(`⚙️ ATLAS Auto-Miners (${yieldObj.miners}): +${yieldObj.alloy} Metal · +${yieldObj.stone} Stone · +${yieldObj.crystal} Crystal`, 'green', 'miner');
+    toast(`⚙️ Auto-Miners (${yieldObj.miners}): +${yieldObj.alloy} Metal · +${yieldObj.stone} Stone · +${yieldObj.crystal} Crystal`, 'green', 'miner');
   };
   oceanSystem.onEnterAlienBase = (spawn, isFirst, base) => {
     state.pos.copy(spawn);
@@ -4511,7 +4511,7 @@ async function boot() {
       state.started = true; ui.storyIntro.classList.add('hidden'); openMenu(false);
       state.inDungeon = false; state.inShip = false; hero.root.visible = true; ui.flightHud.classList.remove('show');
       if (oceanSystem.inAlienBase) oceanSystem.exitAlienInterior();
-      // Swim right in front of the sculpted Subnautica 2 Coral Reef Rock Arch off the Fishing Pier!
+      // Swim right in front of the sculpted underwater Coral Reef Rock Arch off the Fishing Pier!
       state.pos.set(11.5, -2.8, 76.5);
       state.camYaw = Math.PI - 0.24; state.camPitch = 0.06;
       snapCameraNow();

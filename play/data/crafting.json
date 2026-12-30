@@ -146,7 +146,7 @@
         },
         {
           "id": "auto_miner_bp",
-          "name": "Deploy ATLAS Auto-Miner Rig",
+          "name": "Deploy Auto-Miner Rig",
           "desc": "Places a vertical drilling rig that passively extracts Metal, Stone & Crystal.",
           "cost": { "alloy": 12, "stone": 8, "crystal": 4 },
           "type": "deploy",
