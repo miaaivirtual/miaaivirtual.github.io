@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-30T22:48:23Z",
+  "updated_utc": "2026-12-31T22:51:04Z",
   "overall_sentiment": {
     "score": 65,
     "label": "Constructive · High Disruption",
@@ -8,8 +8,8 @@
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 76,
-      "trend": "-2%",
+      "score": 78,
+      "trend": "+2%",
       "stance": "bullish"
     },
     {
@@ -20,89 +20,78 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 80,
-      "trend": "+6%",
+      "score": 70,
+      "trend": "-6%",
       "stance": "bullish"
     },
     {
       "name": "Copyright & AI Regulation",
-      "score": 38,
-      "trend": "-6%",
+      "score": 44,
+      "trend": "+2%",
       "stance": "risk"
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 74,
-      "trend": "+2%",
+      "score": 78,
+      "trend": "+6%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "sector": "Creator Economy & Monetization",
       "stance": "watch",
       "impact": "High",
-      "title": "Meta AI Chief Apologizes for Saying AI Is Superior to ‘Stupid’ Humans, Using Slur",
-      "summary": "Alexandr Wang expressed regret for remarks in which he said AI might hollow out ‘the entirety of human society’ Alexandr Wang, Meta’s chief AI officer, apologized on…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/30/meta-chief-apologizes-ai-comments",
+      "title": "2026’s Biggest Power Play",
+      "summary": "At the start of the year, Meta's new AI data center in rural Louisiana was expected to consume triple the amount of electricity annually that the City of New Orleans…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/report/1057753/ai-tech-data-center-influence-energy-electricity-grids",
       "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     },
     {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "AI Is Coming up with Math That Even Experts Find Strange",
+      "summary": "AI may be coming up with ideas of its own now, including a strange new kind of math.",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-31",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "5 Surprising Truths Hiding in Steam's Best-Selling Games of 2026",
+      "summary": "Valve's best-selling games of 2026 charts illuminate unexpected trends for AI games, sport titles, and even GTA 6's PC port.",
+      "source": "Polygon",
+      "url": "https://www.polygon.com/steam-best-selling-top-played-2026-analysis/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2026-12-31",
+      "sector": "Cybersecurity & Scam Defense",
       "stance": "bullish",
-      "impact": "High",
-      "title": "SpaceX Reportedly Used Anthropic's AI Models to Train Grok",
-      "summary": "Anthropic has yet to publicly comment on the allegations.",
-      "source": "Engadget",
-      "url": "https://www.engadget.com/2360256/spacex-reportedly-used-anthropics-ai-models-to-train-grok/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+      "impact": "Medium",
+      "title": "What to Know Before Giving Personal AI Agents Access to Your Data or Money",
+      "summary": "Personal AI agents are making consumers' and workers' lives easier — even as AI experts raise red flags over privacy, errors and accountability.",
+      "source": "CNBC",
+      "url": "https://www.cnbc.com/2026/12/31/personal-ai-agents-privacy-financial-risks.html",
+      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
     },
     {
-      "date": "2026-12-30",
-      "sector": "AI Models & Agents",
-      "stance": "risk",
-      "impact": "High",
-      "title": "How Elon Musk Copied Anthropic’s A.I. and Got Caught",
-      "summary": "Engineers at Mr. Musk’s SpaceX covertly used Anthropic’s artificial intelligence models to train its Grok chatbot. Anthropic caught on, and access was cut off.",
-      "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-30",
+      "date": "2026-12-31",
       "sector": "GPU & AI Infrastructure",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "Trump as Christ and a Robot Kicking a Child: Seven Dumb AI Moments in 2026",
-      "summary": "Artificial intelligence may have supreme compute power, but the humans in its realm have behaved rather bizarrely The past year has seen remarkable advances in…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/technology/2026/dec/30/ai-wrap-2026",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
-    },
-    {
-      "date": "2026-12-30",
-      "sector": "Creator Economy & Monetization",
-      "stance": "watch",
-      "impact": "Medium",
-      "title": "Meta AI Boss Apologises for Using Slur and Calling Humans 'Stupid' in Leaked Audio",
-      "summary": "Alexandr Wang apologised for his language and said his comments had been taken \"out of context\".",
-      "source": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/c6877pgrel7jo?at_medium=RSS&at_campaign=rss",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-30",
-      "sector": "Copyright & AI Regulation",
       "stance": "risk",
       "impact": "Medium",
-      "title": "Australia’s Arts Sector Sounds Alarm on AI Copyright Plans After Invite-only Government Briefing",
-      "summary": "Attorney general Michelle Rowland tries to convince creative industry that Labor’s plans will be ‘AI the Australian way’ Get our breaking news email , free app or daily…",
-      "source": "The Guardian",
-      "url": "https://www.theguardian.com/australia-news/2026/dec/31/australias-arts-sector-sounds-alarm-on-ai-copyright-plans-after-invite-only-government-briefing",
-      "takeaway": "Build original packaging, clear disclosures, and owned distribution channels to stay resilient against policy changes."
+      "title": "A Spy Warning, Trump’s Silence and the Undoing of Nvidia CEO Jensen Huang",
+      "summary": "Investigators closed in on the Megaspeed executive Alice Huang, with whom Nvidia’s chief was having an affair, setting a spectacular fallout into motion.",
+      "source": "The New York Times",
+      "url": "https://www.nytimes.com/2026/12/30/technology/nvidia-jensen-huang-megaspeed-spy-trump.html",
+      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
     }
   ]
 }
