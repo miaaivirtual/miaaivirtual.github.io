@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-12-31T22:51:04Z",
+  "updated_utc": "2027-01-01T22:52:30Z",
   "overall_sentiment": {
-    "score": 65,
+    "score": 64,
     "label": "Constructive · High Disruption",
     "summary": "Daily distilled intelligence across AI models, creator monetization, local/cloud GPU infrastructure, policy shifts, and scam defense."
   },
   "sectors": [
     {
       "name": "AI Models & Agents",
-      "score": 78,
-      "trend": "+2%",
+      "score": 72,
+      "trend": "-6%",
       "stance": "bullish"
     },
     {
@@ -20,8 +20,8 @@
     },
     {
       "name": "GPU & AI Infrastructure",
-      "score": 70,
-      "trend": "-6%",
+      "score": 76,
+      "trend": "+2%",
       "stance": "bullish"
     },
     {
@@ -32,66 +32,44 @@
     },
     {
       "name": "Cybersecurity & Scam Defense",
-      "score": 78,
-      "trend": "+6%",
+      "score": 74,
+      "trend": "+2%",
       "stance": "bullish"
     }
   ],
   "events": [
     {
-      "date": "2026-12-31",
+      "date": "2027-01-01",
+      "sector": "AI Models & Agents",
+      "stance": "risk",
+      "impact": "High",
+      "title": "Anthropic Says Some Claude User Data Was 'Unintentionally' Sent to a Fraud Detection Vendor",
+      "summary": "Anthropic said the data includes chat titles, page addresses and device locations from various Claude apps.",
+      "source": "Engadget",
+      "url": "https://www.engadget.com/2361715/anthropic-claude-user-data-unintentionally-sent-to-a-fraud-detection-vendor/",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2027-01-01",
+      "sector": "AI Models & Agents",
+      "stance": "watch",
+      "impact": "High",
+      "title": "Plaud Says a Hacker May Have Accessed Your Private Recordings and Conversations",
+      "summary": "Has someone ever recorded you with a Plaud AI voice recorder? It's possible that a hacker now has a complete recording, transcription, and / or AI summary of things you…",
+      "source": "The Verge",
+      "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder",
+      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
+    },
+    {
+      "date": "2027-01-01",
       "sector": "Creator Economy & Monetization",
       "stance": "watch",
       "impact": "High",
-      "title": "2026’s Biggest Power Play",
-      "summary": "At the start of the year, Meta's new AI data center in rural Louisiana was expected to consume triple the amount of electricity annually that the City of New Orleans…",
-      "source": "The Verge",
-      "url": "https://www.theverge.com/report/1057753/ai-tech-data-center-influence-energy-electricity-grids",
-      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
-    },
-    {
-      "date": "2026-12-31",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "AI Is Coming up with Math That Even Experts Find Strange",
-      "summary": "AI may be coming up with ideas of its own now, including a strange new kind of math.",
-      "source": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-31",
-      "sector": "AI Models & Agents",
-      "stance": "watch",
-      "impact": "High",
-      "title": "5 Surprising Truths Hiding in Steam's Best-Selling Games of 2026",
-      "summary": "Valve's best-selling games of 2026 charts illuminate unexpected trends for AI games, sport titles, and even GTA 6's PC port.",
-      "source": "Polygon",
-      "url": "https://www.polygon.com/steam-best-selling-top-played-2026-analysis/",
-      "takeaway": "Track model pricing and latency shifts—faster inference directly expands solo creator output without extra compute spend."
-    },
-    {
-      "date": "2026-12-31",
-      "sector": "Cybersecurity & Scam Defense",
-      "stance": "bullish",
-      "impact": "Medium",
-      "title": "What to Know Before Giving Personal AI Agents Access to Your Data or Money",
-      "summary": "Personal AI agents are making consumers' and workers' lives easier — even as AI experts raise red flags over privacy, errors and accountability.",
-      "source": "CNBC",
-      "url": "https://www.cnbc.com/2026/12/31/personal-ai-agents-privacy-financial-risks.html",
-      "takeaway": "Use verification habits, browser-side link checks, and family code-words as AI-driven impersonation tactics evolve."
-    },
-    {
-      "date": "2026-12-31",
-      "sector": "GPU & AI Infrastructure",
-      "stance": "risk",
-      "impact": "Medium",
-      "title": "A Spy Warning, Trump’s Silence and the Undoing of Nvidia CEO Jensen Huang",
-      "summary": "Investigators closed in on the Megaspeed executive Alice Huang, with whom Nvidia’s chief was having an affair, setting a spectacular fallout into motion.",
+      "title": "Meta A.I. Chief Apologizes to Colleagues for Comments About A.I. and Human Workers",
+      "summary": "At a private retreat this summer, Alexandr Wang had used unsparing terms and a slur in predicting that artificial intelligence would supplant human labor.",
       "source": "The New York Times",
-      "url": "https://www.nytimes.com/2026/12/30/technology/nvidia-jensen-huang-megaspeed-spy-trump.html",
-      "takeaway": "Lower hardware and quantization barriers keep shifting broadcast-grade AI workflows from cloud bills to local studios."
+      "url": "https://www.nytimes.com/2026/12/31/science/meta-ai-chief-apologizes.html",
+      "takeaway": "Diversify beyond single-platform payouts by pairing high-retention long-form video with owned search-indexed web properties."
     }
   ]
 }
